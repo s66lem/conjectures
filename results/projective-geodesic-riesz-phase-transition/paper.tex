@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hq}{\mathbb{H}}
+\newcommand{\Oc}{\mathbb{O}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\sgn}{\mathrm{sgn}}
+
+\title{Exact Geodesic Riesz Energy Phase Transition on All Compact Projective Spaces}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We determine the exact critical exponent for conditional positive definiteness of the geodesic Riesz kernel $K_s(\theta)$ on every compact projective space $\F\mathrm{P}^d$ ($\F \in \{\R, \C, \Hq\}$ with $d \ge 2$, and the Cayley plane $\Oc\mathrm{P}^2$). Writing $m = \dim_{\R}\F \in \{1, 2, 4, 8\}$ and $D = md$ for the real manifold dimension, we prove by a purely analytic method that all degree-$n$ ($n \ge 1$) Jacobi--Fourier coefficients $c_n(K_s)$ are strictly positive whenever $s \in [s_c, D)$, where $s_c(\F\mathrm{P}^d) = (D - m)/2 - 1 = m(d - 1)/2 - 1$, while for every $s \in (-1, s_c)$ all sufficiently large even-degree coefficients are strictly negative. In addition, $c_n(K_s) > 0$ holds unconditionally for every odd $n \ge 1$ and every $s \in (-1, D)$. Combined with the potential-theory characterization on compact two-point homogeneous spaces, this establishes $S(\F\mathrm{P}^d) = [s_c(\F\mathrm{P}^d), D)$ with unique energy minimization by the invariant probability measure throughout $[s_c, D)$, resolves both open entries ($\R\mathrm{P}^3$ and $\C\mathrm{P}^2$) of Table~1 in Bilyk--Grabner, refutes prior numerical threshold estimates for $\R\mathrm{P}^2$ and $\R\mathrm{P}^3$, and answers Grabner's interval question affirmatively for canonical geodesic distances. The complete analytic proof is formally verified in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\Omega = \F\mathrm{P}^d$ denote a compact rank-one symmetric space of projective type, namely $\R\mathrm{P}^d$, $\C\mathrm{P}^d$, $\Hq\mathrm{P}^d$ ($d \ge 2$), or the Cayley plane $\Oc\mathrm{P}^2$. Let $m = \dim_{\R}\F \in \{1, 2, 4, 8\}$ and $D = md$ be the real dimension of $\Omega$, equipped with its canonical Riemannian geodesic distance $\theta \in [0, \pi/2]$ and invariant probability measure $\sigma$. For $s \in (-2, D)$, the geodesic Riesz kernel is
+\[
+K_s(\theta) :=
+\begin{cases}
+\sgn(s)\,\theta^{-s}, & s \neq 0, \\
+-\log\theta, & s = 0,
+\end{cases}
+\]
+and the associated Riesz energy of a Borel probability measure $\mu$ on $\Omega$ is
+\[
+I_s(\mu) = \iint_{\Omega \times \Omega} K_s(\theta(x, y))\,d\mu(x)\,d\mu(y).
+\]
+Denote by $S(\Omega)$ the set of exponents $s \in (-2, D)$ for which $\sigma$ minimizes $I_s$.
+
+Under the radial coordinate $t = \cos(2\theta) \in [-1, 1]$, the invariant measure $\sigma$ has radial density proportional to
+\[
+\sin^{D-1}\theta \cos^{m-1}\theta\,d\theta = 2^{-(\alpha+\beta+2)}(1-t)^\alpha(1+t)^\beta\,dt,
+\qquad \alpha := \frac{D}{2} - 1 \ge 0, \qquad \beta := \frac{m}{2} - 1 \ge -\frac{1}{2}.
+\]
+The zonal spherical functions of degree $n \ge 0$ are $P_n^{(\alpha,\beta)}(t)/P_n^{(\alpha,\beta)}(1)$, where $P_n^{(\alpha,\beta)}$ is the classical Jacobi polynomial
+\begin{equation}\label{eq:jacobi-def}
+P_n^{(\alpha,\beta)}(t) = \sum_{k=0}^{n} (-1)^k \binom{n+\alpha}{n-k}\binom{n+\beta}{k} \left(\frac{1-t}{2}\right)^k \left(\frac{1+t}{2}\right)^{n-k}.
+\end{equation}
+For any radial kernel $f$, its unnormalized degree-$n$ Jacobi--Fourier coefficient is
+\begin{equation}\label{eq:jacobi-coeff}
+c_n(\alpha, \beta, f) := \int_{-1}^{1} f\!\left(\frac{\arccos t}{2}\right) P_n^{(\alpha,\beta)}(t)\,(1-t)^\alpha(1+t)^\beta\,dt.
+\end{equation}
+Because $P_n^{(\alpha,\beta)}(1) = \binom{n+\alpha}{n} > 0$, $c_n(\alpha, \beta, K_s)$ has the exact same sign as the normalized Fourier--Jacobi coefficient. By the potential-theory characterization of Bilyk and Grabner \cite{BG2025}, for $s \in (-2, D)$, $\sigma$ minimizes $I_s$ if and only if $c_n(\alpha, \beta, K_s) \ge 0$ for all $n \ge 1$, and $\sigma$ is the unique minimizer if and only if $c_n(\alpha, \beta, K_s) > 0$ for all $n \ge 1$.
+
+While the sphere case $S(\mathbb{S}^d) = [-1, d)$ was settled by Bilyk--Dai \cite{BD2019}, determining the exact threshold on compact projective spaces remained open. Bilyk, Matzke, and Nathe \cite{BMN2024} proved upper bounds roughly twice the true threshold (e.g.\ $d - 2$ on $\R\mathrm{P}^d$ and $2d - 3$ on $\C\mathrm{P}^d$), and Bilyk--Grabner \cite{BG2025} noted that the exact phase transition remained unknown, leaving the logarithmic energy ($s = 0$) open on $\R\mathrm{P}^3$ and $\C\mathrm{P}^2$ (Table~1 of \cite{BG2025}) while reporting numerical estimates suggesting $s_c(\R\mathrm{P}^2) \le -0.59$ and $s_c(\R\mathrm{P}^3) \le -0.125$. Furthermore, Grabner \cite{UP24} asked whether $s^* > 0$ belonging to $S(\Omega)$ implies $[s^*, D) \subset S(\Omega)$.
+
+Our main result determines the exact threshold across all compact projective spaces and continuous real parameter pairs $(\alpha, \beta)$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $(\alpha, \beta) \in \R^2$ satisfy either $(\alpha, \beta) \in \{(0, -\tfrac{1}{2}), (\tfrac{1}{2}, -\tfrac{1}{2}), (1, 0)\}$ or $\beta \ge -\tfrac{1}{2}$ and $s_c := \alpha - \beta - 1 \ge \tfrac{1}{2}$. Set $D := 2\alpha + 2$. Then:
+\begin{enumerate}
+\item \emph{(Unconditional odd-degree positivity)} For every $s \in (-1, D)$ and every odd integer $n \ge 1$, $c_n(\alpha, \beta, K_s) > 0$.
+\item \emph{(Sufficiency and strict positivity)} For every $s \in [s_c, D)$ and every integer $n \ge 1$, $c_n(\alpha, \beta, K_s) > 0$.
+\item \emph{(Necessity)} For every $s \in (-1, s_c)$, there exists $N_0 \in \N$ such that $c_n(\alpha, \beta, K_s) < 0$ for every even integer $n \ge N_0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Exact Phase Transition on All $\F\mathrm{P}^d$]\label{cor:proj}
+For every compact projective space $\F\mathrm{P}^d$ ($d \ge 2$ for $\F \in \{\R, \C, \Hq\}$ and $\Oc\mathrm{P}^2$) with $m = \dim_{\R}\F$ and $D = md$, the exact critical exponent is
+\[
+s_c(\F\mathrm{P}^d) = \frac{D - m}{2} - 1 = \frac{m(d - 1)}{2} - 1.
+\]
+Specifically, $c_n(K_s) > 0$ for all $n \ge 1$ when $s \in [s_c, D)$, while $c_n(K_s) < 0$ for all sufficiently large even $n$ when $s \in (-1, s_c)$. Under the Bilyk--Grabner potential-theory characterization (including the negative-exponent interval theorem for $s \in (-2, -1]$), $S(\F\mathrm{P}^d) = [s_c(\F\mathrm{P}^d), D)$, with unique minimization by $\sigma$ throughout $[s_c, D)$. In particular, $-\log\theta$ ($s = 0$) has strictly positive coefficients on $\R\mathrm{P}^2$, $\R\mathrm{P}^3$, and $\C\mathrm{P}^2$, and fails on $\R\mathrm{P}^d$ ($d \ge 4$), $\C\mathrm{P}^d$ ($d \ge 3$), $\Hq\mathrm{P}^d$ ($d \ge 2$), and $\Oc\mathrm{P}^2$.
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Space $\F\mathrm{P}^d$ & Real dim $D$ & Jacobi $(\alpha, \beta)$ & Exact $s_c$ & $-\log\theta$ ($s = 0$) \\
+\midrule
+$\R\mathrm{P}^2$ & $2$ & $(0, -1/2)$ & $-1/2$ & Strictly positive \\
+$\R\mathrm{P}^3$ & $3$ & $(1/2, -1/2)$ & $0$ & Strictly positive (resolves open entry) \\
+$\R\mathrm{P}^d$ ($d \ge 4$) & $d$ & $(d/2 - 1, -1/2)$ & $(d - 3)/2$ & Fails ($c_n < 0$ for large even $n$) \\
+$\C\mathrm{P}^2$ & $4$ & $(1, 0)$ & $0$ & Strictly positive (resolves open entry) \\
+$\C\mathrm{P}^d$ ($d \ge 3$) & $2d$ & $(d - 1, 0)$ & $d - 2$ & Fails ($c_n < 0$ for large even $n$) \\
+$\Hq\mathrm{P}^d$ ($d \ge 2$) & $4d$ & $(2d - 1, 1)$ & $2d - 3$ & Fails ($c_n < 0$ for large even $n$) \\
+$\Oc\mathrm{P}^2$ & $16$ & $(7, 3)$ & $3$ & Fails ($c_n < 0$ for large even $n$) \\
+\bottomrule
+\end{tabular}
+\caption{Exact geodesic Riesz thresholds $s_c(\F\mathrm{P}^d)$ and complete resolution of Table~1 of Bilyk--Grabner \cite{BG2025}.}
+\label{tab:summary}
+\end{table}
+
+\begin{remark}
+Corollary~\ref{cor:proj} proves $s_c(\R\mathrm{P}^2) = -1/2$ and $s_c(\R\mathrm{P}^3) = 0$, refuting the numerical suggestions $s_c(\R\mathrm{P}^2) \le -0.59$ and $s_c(\R\mathrm{P}^3) \le -0.125$ in \cite{BG2025,BMN2024}; negative coefficients appear just below $s_c$ only at high even degree.
+\end{remark}
+
+\section{Exact Power Coefficients and Orthogonality}
+
+Write $(a)_n = \prod_{j=0}^{n-1}(a + j)$ for the rising factorial and $\binom{x}{k} = \frac{1}{k!}\prod_{j=0}^{k-1}(x - j)$.
+
+\begin{proposition}\label{prop:beta-jacobi}
+Let $\alpha > -1$, $\beta > -1$, and $n \in \N$.
+\begin{enumerate}
+\item For every $\mu > -\alpha - 1$,
+\[
+\int_{-1}^{1} (1 - t)^\mu P_n^{(\alpha,\beta)}(t)\,(1 - t)^\alpha(1 + t)^\beta\,dt
+= 2^{\mu+\alpha+\beta+1} \frac{(-\mu)_n}{n!} \frac{\Gamma(\mu+\alpha+1)\Gamma(n+\beta+1)}{\Gamma(\mu+\alpha+\beta+n+2)}.
+\]
+\item For every $\mu > -\beta - 1$,
+\[
+\int_{-1}^{1} (1 + t)^\mu P_n^{(\alpha,\beta)}(t)\,(1 - t)^\alpha(1 + t)^\beta\,dt
+= (-1)^n 2^{\mu+\alpha+\beta+1} \frac{(-\mu)_n}{n!} \frac{\Gamma(\mu+\beta+1)\Gamma(n+\alpha+1)}{\Gamma(\mu+\alpha+\beta+n+2)}.
+\]
+\item For all $m \neq n$, $\int_{-1}^{1} P_m^{(\alpha,\beta)}(t) P_n^{(\alpha,\beta)}(t)\,(1 - t)^\alpha(1 + t)^\beta\,dt = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Substituting $t = 2x - 1$ gives $\int_{-1}^{1}(1-t)^u(1+t)^v\,dt = 2^{u+v+1}\Gamma(u+1)\Gamma(v+1)/\Gamma(u+v+2)$ for $u, v > -1$. Expanding \eqref{eq:jacobi-def} and integrating term-by-term, using $\binom{n+\beta}{k}\Gamma(\beta + n - k + 1) = \Gamma(n + \beta + 1)/k!$ and $(-1)^k\Gamma(\mu+\alpha+k+1)/k! = \binom{-\mu-\alpha-1}{k}\Gamma(\mu+\alpha+1)$, reduces the integral to
+\[
+2^{\mu+\alpha+\beta+1}\frac{\Gamma(\mu+\alpha+1)\Gamma(n+\beta+1)}{\Gamma(\mu+\alpha+\beta+n+2)}
+\sum_{k=0}^{n}\binom{n+\alpha}{n-k}\binom{-\mu-\alpha-1}{k}.
+\]
+By the Chu--Vandermonde identity, the sum equals $\binom{n-\mu-1}{n} = (-\mu)_n/n!$, proving (1). Part (2) follows from $P_n^{(\alpha,\beta)}(-t) = (-1)^n P_n^{(\beta,\alpha)}(t)$ under $t \mapsto -t$. Setting $\mu = k \in \N$ with $k < n$ in (1) gives $(-k)_n = 0$, which yields orthogonality (3) upon expanding any polynomial of degree $m < n$ in powers of $1 - t$.
+\end{proof}
+
+Define the chordal Riesz kernel $K_s^{\mathrm{ch}}(\theta) := \sgn(s)(\sin\theta)^{-s}$ ($s \neq 0$), $K_0^{\mathrm{ch}}(\theta) := -\log(\sin\theta)$, together with the positive coefficients
+\[
+\chi_\ell(s) :=
+\begin{cases}
+\dfrac{|(s/2)_\ell|}{\ell!}, & s \neq 0, \\[6pt]
+\dfrac{1}{2\ell}, & s = 0,
+\end{cases}
+\qquad
+b_\ell := \frac{(1/2)_\ell}{\ell!(2\ell - 1)} = \left|\binom{1/2}{\ell}\right|.
+\]
+Applying Proposition~\ref{prop:beta-jacobi} to $\sin^2\theta = (1-t)/2$ and $\cos^2\theta = (1+t)/2$ gives $c_n(\cos^{2\ell}\theta) = c_n(\sin^{2\ell}\theta) = 0$ for $\ell < n$, while for $\ell \ge n$,
+\begin{align*}
+c_n(\cos^{2\ell}\theta) &= 2^{\alpha+\beta+1}\frac{\ell!\,\Gamma(\alpha+n+1)\Gamma(\beta+\ell+1)}{n!(\ell-n)!\,\Gamma(\alpha+\beta+\ell+n+2)} > 0, \\
+c_n(\sin^{2\ell}\theta) &= (-1)^n 2^{\alpha+\beta+1}\frac{\ell!\,\Gamma(\alpha+\ell+1)\Gamma(\beta+n+1)}{n!(\ell-n)!\,\Gamma(\alpha+\beta+\ell+n+2)} = (-1)^n |c_n(\sin^{2\ell}\theta)|.
+\end{align*}
+Since $K_s^{\mathrm{ch}}(\theta) - c_0 = \sum_{\ell=1}^{\infty}\chi_\ell(s)\cos^{2\ell}\theta$ and $1 - \cos\theta = \sum_{\ell=1}^{\infty} b_\ell \sin^{2\ell}\theta$ have nonnegative terms, dominated convergence and $c_n(1) = 0$ ($n \ge 1$) yield, for all $\alpha \ge 0$, $\beta > -1$, $s \in (-1, 2\alpha+2)$, and $n \ge 1$,
+\begin{align}
+\sum_{\ell=n}^{\infty} \chi_\ell(s) c_n(\cos^{2\ell}\theta) &= c_n(K_s^{\mathrm{ch}})
+= \begin{cases}
+2^{\alpha+\beta+1}\dfrac{\Gamma(\alpha+1-s/2)\Gamma(\beta+n+1)\Gamma(n+s/2)}{n!\,|\Gamma(s/2)|\,\Gamma(\alpha+\beta+n+2-s/2)}, & s \neq 0, \\[8pt]
+2^{\alpha+\beta}\dfrac{\Gamma(\alpha+1)\Gamma(\beta+n+1)\Gamma(n)}{n!\,\Gamma(\alpha+\beta+n+2)}, & s = 0,
+\end{cases} \label{eq:chordal-closed}\\
+\sum_{\ell=n}^{\infty} b_\ell |c_n(\sin^{2\ell}\theta)| &= |c_n(\cos\theta)|
+= 2^{\alpha+\beta+1}\frac{\Gamma(\alpha+n+1)\Gamma(\beta+3/2)\Gamma(n-1/2)}{2\sqrt{\pi}\,n!\,\Gamma(\alpha+\beta+n+5/2)}. \label{eq:cos-closed}
+\end{align}
+The $s = 0$ case of \eqref{eq:chordal-closed} follows by applying dominated convergence to $((\sin\theta)^{-s} - 1)/s$ as $s \to 0^+$.
+
+\section{Master Trigonometric--Laplace Decomposition}
+
+\begin{lemma}[Master Trigonometric--Laplace Identity]\label{lem:master-exp}
+For every $r > 0$ and every $\theta \in (0, \pi/2)$,
+\[
+e^{-r\theta} = \frac{1 - e^{-\pi r/2}}{\sinh(\pi r/2)} + \sum_{\ell=1}^{\infty} \frac{r\,|\Gamma(\ell + ir/2)|^2}{2\pi (1/2)_\ell\,\ell!}\big(\cos^{2\ell}\theta - e^{-\pi r/2}\sin^{2\ell}\theta\big).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $a_\ell(r) := \frac{1}{(2\ell)!}\prod_{j=0}^{\ell-1}(4j^2 + r^2)$ with $a_0(r) = 1$. By Euler's reflection formula, $\Gamma(ir/2)\Gamma(1 - ir/2) = \pi/(i\sinh(\pi r/2))$, while $\Gamma(1 - ir/2) = (-ir/2)\overline{\Gamma(ir/2)}$, so $|\Gamma(ir/2)|^2 = \frac{2\pi}{r\sinh(\pi r/2)}$. Using $\Gamma(\ell+ir/2) = \Gamma(ir/2)\prod_{j=0}^{\ell-1}(j+ir/2)$ and $(2\ell)! = 4^\ell \ell! (1/2)_\ell$, we obtain $a_\ell(r)/\sinh(\pi r/2) = \frac{r|\Gamma(\ell+ir/2)|^2}{2\pi(1/2)_\ell\ell!}$.
+
+On $(-1, 1)$, $S(u) := \sum_{\ell=0}^{\infty} a_\ell(r) u^{2\ell}$ satisfies $(1-u^2)S''(u) - u S'(u) = r^2 S(u)$ by termwise differentiation and the recurrence $(2\ell+2)(2\ell+1)a_{\ell+1}(r) = (4\ell^2 + r^2)a_\ell(r)$. Hence $h(\phi) := S(\sin\phi)$ satisfies $h''(\phi) = r^2 h(\phi)$ on $(-\pi/2, \pi/2)$ with $h(0) = 1$, $h'(0) = 0$. Setting $w(\phi) = h(\phi) - \cosh(r\phi)$, both $e^{-r\phi}(w'(\phi) + rw(\phi))$ and $e^{r\phi}(w'(\phi) - rw(\phi))$ have identically zero derivative and vanish at $0$, so $w \equiv 0$. Substituting $\phi = \pi/2 - \theta$ and $\phi = \theta$ into $e^{-r\theta} = (\cosh(r(\pi/2-\theta)) - e^{-\pi r/2}\cosh(r\theta))/\sinh(\pi r/2)$ proves the claim.
+\end{proof}
+
+Next, Euler's limit formula $\Gamma(z) = \lim_{N\to\infty} N^z N!/\prod_{j=0}^{N}(z+j)$ yields, for all integers $\ell \ge 1$ and $y > 0$,
+\[
+\frac{|\Gamma(\ell + iy)|^2}{\Gamma(\ell)^2} = \lim_{N\to\infty} \prod_{j=0}^{N} \left(1 + \frac{y^2}{(\ell+j)^2}\right)^{-1}.
+\]
+Three bounds follow directly:
+\begin{enumerate}
+\item $|\Gamma(\ell + iy)|^2 \le \Gamma(\ell)^2$.
+\item Since $1 + u \le e^u$ and $(\ell+j)^{-2} < (\ell+j-1/2)^{-1} - (\ell+j+1/2)^{-1}$, telescoping gives $\sum_{j=0}^{N}(\ell+j)^{-2} \le (\ell - 1/2)^{-1}$, hence $|\Gamma(\ell + iy)|^2 \ge \Gamma(\ell)^2 e^{-y^2/(\ell-1/2)}$.
+\item Since $x \mapsto \log(1 + y^2/x^2)$ is decreasing, $\sum_{j=0}^{N}\log(1 + y^2/(\ell+j)^2) \ge \int_\ell^{\ell+N+1}\log(1 + y^2/x^2)\,dx$. Using the exact antiderivative $x\log(1 + y^2/x^2) + 2y\arctan(x/y)$ and letting $N \to \infty$ gives $|\Gamma(\ell + iy)|^2 \le \Gamma(\ell)^2 e^{-\ell\phi(y/\ell)}$, where $\phi(u) := 2u\arctan u - \log(1+u^2)$ satisfies $\phi(u) \ge u^2/2$ on $[0, 1]$ and $e^{-\ell\phi(y/\ell)} \le e^{\ell\log 2 - (\pi/2)y} \le e^{-y/2}$ for $y \ge \ell$.
+\end{enumerate}
+Moreover, log-convexity of $\Gamma$ implies Wendel's two-sided inequality: for all $w > 0$ and $\theta \in (0, 1)$,
+\begin{equation}\label{eq:wendel}
+\frac{w}{(w + \theta)^{1-\theta}} \le \frac{\Gamma(w + \theta)}{\Gamma(w)} \le w^\theta.
+\end{equation}
+
+For $s \in (-1, 2\alpha + 2)$ and $\ell \ge 1$, set $\gamma(s) := |\Gamma(s)|$ ($s \neq 0$), $\gamma(0) := 1$, $\kappa(s) := |s|(\pi/2)^{-s-1}$ ($s \neq 0$), $\kappa(0) := 2/\pi$,
+\begin{align*}
+A_\ell(s) &:= \frac{1}{2\pi(1/2)_\ell\ell!\,\gamma(s)}\int_0^\infty r^s |\Gamma(\ell+ir/2)|^2\,dr, \\
+B_\ell(s) &:= \frac{1}{2\pi(1/2)_\ell\ell!\,\gamma(s)}\int_0^\infty r^s e^{-\pi r/2} |\Gamma(\ell+ir/2)|^2\,dr,
+\end{align*}
+\[
+g_\ell(s) := \frac{\Gamma(\ell)^2(\ell - 1/2)^{(s+1)/2}}{\Gamma(\ell+1/2)\Gamma(\ell+s/2)},
+\qquad
+h_\ell(s) := 2\left(\frac{2}{\pi}\right)^s \frac{((s+1)/2)_\ell}{(1/2)_\ell}\left(\frac{4}{\pi^2}\right)^\ell \quad (s > 0).
+\]
+
+\begin{lemma}[Decomposition and Coefficient Bounds]\label{lem:decomp}
+Let $\alpha \ge 0$, $\beta > -1$, $s \in (-1, 2\alpha + 2)$, and $n \ge 1$.
+\begin{enumerate}
+\item For all $\ell \ge 1$: $A_\ell(s) \ge g_\ell(s)\chi_\ell(s)$; if $s > 0$, $A_\ell(s) \ge h_\ell(s)\chi_\ell(s)$; $B_\ell(s) \le \kappa(s)b_\ell$; and there exists $K(s) > 0$ such that $A_\ell(s) \le K(s)\chi_\ell(s)$.
+\item For all $\ell \ge \max(2, 2(s+1)(s+2)/\pi^2 + 1)$, $B_\ell(s) \ge \frac{1}{4}\kappa(s)b_\ell$.
+\item Both series converge and satisfy
+\begin{equation}\label{eq:master-decomp}
+c_n(\alpha, \beta, K_s) = \sum_{\ell=n}^{\infty} A_\ell(s) c_n(\cos^{2\ell}\theta) - (-1)^n \sum_{\ell=n}^{\infty} B_\ell(s) |c_n(\sin^{2\ell}\theta)|.
+\end{equation}
+In particular, $c_n(\alpha, \beta, K_s) > 0$ for every odd $n \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Integrating the Gaussian lower bound $|\Gamma(\ell+ir/2)|^2 \ge \Gamma(\ell)^2 e^{-r^2/(4(\ell-1/2))}$ against $r^s$ and applying Legendre's duplication formula $|\Gamma(s)| = \frac{2^{s-1}}{\sqrt{\pi}}|\Gamma(s/2)|\Gamma(\frac{s+1}{2})$ gives $A_\ell(s) \ge g_\ell(s)\chi_\ell(s)$. For $s > 0$, using $|\Gamma(\ell+iy)|^2 = \frac{\pi}{y\sinh(\pi y)}\prod_{j=0}^{\ell-1}(j^2+y^2) \ge 2\pi y^{2\ell-1}e^{-\pi y}$ and $\Gamma(s+2\ell)/\Gamma(s) = 4^\ell(s/2)_\ell((s+1)/2)_\ell$ yields $A_\ell(s) \ge h_\ell(s)\chi_\ell(s)$. Using $|\Gamma(\ell+ir/2)|^2 \le \Gamma(\ell)^2$ and log-convexity $\Gamma(\ell)^2 \le \Gamma(\ell-1/2)\Gamma(\ell+1/2) = \Gamma(\ell+1/2)^2/(\ell-1/2)$ gives $B_\ell(s) \le \kappa(s)b_\ell$. For the upper bound on $A_\ell(s)$, splitting the integral at $r = 2\ell$ using the $\phi$-bound gives $\int_0^\infty r^s |\Gamma(\ell+ir/2)|^2\,dr \le C_0(s)\Gamma(\ell)^2\ell^{(s+1)/2}$, while \eqref{eq:wendel} implies $\frac{\Gamma(\ell)^2\ell^{(s+1)/2}}{\Gamma(\ell+1/2)\Gamma(\ell+s/2)} \le 2\sqrt{2}$ uniformly for all $\ell \ge 1$ and $s > -1$, yielding $A_\ell(s) \le K(s)\chi_\ell(s)$.
+
+(2) Using $e^{-u} \ge 1 - u$ in the Gaussian lower bound and log-convexity $\Gamma(\ell+1/2)^2 \le \ell\Gamma(\ell)^2$ yields $B_\ell(s) \ge (1 - \frac{1}{2\ell})(1 - \frac{(s+1)(s+2)}{\pi^2(\ell-1/2)})\kappa(s)b_\ell \ge \frac{1}{4}\kappa(s)b_\ell$.
+
+(3) Representing $K_s(\theta)$ via $r^{s-1}e^{-r\theta}/\Gamma(s)$ ($s > 0$), $(e^{-r\theta} - e^{-r})/r$ ($s = 0$), and $r^{s-1}(e^{-r\theta} - 1)/|\Gamma(s)|$ ($s \in (-1, 0)$), each integrand has constant sign in $r$ for fixed $\theta$, so Fubini's theorem and $c_n(1) = 0$ yield $c_n(K_s) = \frac{1}{\gamma(s)}\int_0^\infty r^{s-1}c_n(e^{-r\theta})\,dr$. Expanding $c_n(e^{-r\theta})$ via Lemma~\ref{lem:master-exp} and dominated convergence (using $\sum_{\ell=1}^\infty b_\ell = 1$), Tonelli's theorem gives \eqref{eq:master-decomp} since both nonnegative series are bounded by $K(s)c_n(K_s^{\mathrm{ch}}) < \infty$ and $\kappa(s)|c_n(\cos\theta)| < \infty$. Odd positivity is immediate from $-(-1)^n = +1$.
+\end{proof}
+
+\section{Monotonicity and Universal Lower Bounds}
+
+Define the chordal-to-cut-locus ratios
+\[
+R(\alpha, \beta, n, s) := \frac{c_n(K_s^{\mathrm{ch}})}{\kappa(s)|c_n(\cos\theta)|},
+\qquad
+R_0(\alpha, \beta, n, s) := \left(\frac{2}{\pi}\right)^s R(\alpha, \beta, n, s).
+\]
+
+\begin{lemma}[Monotonicity of $g_\ell$ and $R$]\label{lem:mono}
+\begin{enumerate}
+\item For every $s \ge -1/2$, $\ell \mapsto g_\ell(s)$ is strictly increasing for $\ell \ge 1$.
+\item For all $\alpha \ge 0$, $\beta \ge -1/2$, $s \in (-1, 2\alpha+2)$, and $n \ge 1$,
+\[
+\frac{R(\alpha,\beta,n+1,s)}{R(\alpha,\beta,n,s)} = \frac{(n+\beta+1)(n+s/2)(n+\alpha+\beta+5/2)}{(n+\alpha+\beta+2-s/2)(n+\alpha+1)(n-1/2)}.
+\]
+In particular, $n \mapsto R(\alpha,\beta,n,s)$ is strictly increasing for all $s \in [s_c, 2\alpha+2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Setting $u = 1/(2\ell) \in (0, 1/2]$, we have
+\[
+\log\frac{g_{\ell+1}(s)}{g_\ell(s)} = \frac{s+1}{2}\log\frac{1+u}{1-u} - \log(1+u) - \log(1+su),
+\]
+which is positive for $s > 0$ (by $\log\frac{1+u}{1-u} > 2u$ and $\log(1+x) < x$), equals $-\frac{1}{2}\log(1-u^2) > 0$ for $s = 0$, and for $s = -\lambda \in [-1/2, 0)$ satisfies $> u^2(\frac{1+\lambda^2}{2} - \frac{\lambda(1-\lambda^2)}{3}u) > 0$.
+(2) The step ratio follows from \eqref{eq:chordal-closed}--\eqref{eq:cos-closed}. Writing $s = s_c + \delta$, numerator minus denominator equals
+\begin{multline*}
+\Delta(n, s) = \frac{(2\beta+3)(s_c+1)(2\beta+s_c+4)}{4} \\
++ \delta\left(n^2 + (\alpha+\beta+2)n + \frac{\alpha(2\beta+1) + (2\beta+1)(\beta+3) + 1}{4}\right),
+\end{multline*}
+which is strictly positive whenever $\delta \ge 0$.
+\end{proof}
+
+\begin{lemma}[Universal Lower Bound for $s \ge 1/2$]\label{lem:univ-s}
+For every $s \ge 1/2$ and every integer $\ell \ge 2$,
+\[
+\left(\frac{\pi}{2}\right)^s \max\big(g_\ell(s), h_\ell(s)\big) > \frac{1}{2}\sqrt{s + 2}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Bohr--Mollerup's limit formula, $z \mapsto \log\Gamma(z) - (z\log z - z)$ is the pointwise limit as $N \to \infty$ of
+\begin{multline*}
+g_N(z) = z\log N + \log N! - \sum_{k=0}^{N}\log(z+k) - (z\log z - z) \\
++ (z+N+1)\log\!\left(1 + \frac{z}{N+1}\right) - z,
+\end{multline*}
+which satisfies $g_N''(z) = \sum_{k=0}^{N}\big((z+k)^{-2} - ((z+k)(z+k+1))^{-1}\big) > 0$, hence is convex on $(0, \infty)$. Adding the elementary convex function $(K+s/2)\log(K+s/2) - (K+s/2) + \frac{1}{2}\log(s+2)$ (whose second derivative $\frac{1}{4(K+s/2)} - \frac{1}{2(s+2)^2}$ is positive on $[1/2, 4]$ for $K = 2$ and on $[2K-2, 2K]$ for all $K \ge 2$) shows that $f_K(s) := \log((\pi/2)^s g_K(s)/\sqrt{s+2})$ is concave on those intervals.
+
+\emph{Case 1 ($s \in [1/2, 4]$, $\ell \ge 2$):} By Lemma~\ref{lem:mono}(1), $g_\ell(s) \ge g_2(s)$. Concavity reduces to endpoints: at $s = 1/2$, Wendel's bound $\Gamma(9/4) \le 5/4$ gives $(\pi/2)^{1/2}g_2(1/2)/\sqrt{5/2} \ge \frac{16(3/2)^{3/4}}{15\sqrt{5}} > 1/2$; at $s = 4$, $(\pi/2)^4 g_2(4)/\sqrt{6} = \pi^{7/2}/64 > 1/2$.
+
+\emph{Case 2 ($s > 4$, $\ell \ge K := \lceil s/2 \rceil \ge 3$):} Here $s \in [2K-2, 2K]$ and $g_\ell(s) \ge g_K(s)$. With $v_K := (\pi/2)^{2K}g_K(2K)$ and $w_K := (\pi/2)^{2K-2}g_K(2K-2) = \frac{8}{\pi^2}v_K$, concavity yields $(\pi/2)^s g_K(s)/\sqrt{s+2} \ge \frac{8}{\pi^2}v_K/\sqrt{2K+2}$. Since $(1 + \frac{1}{K-1/2})^{K+1/2} > e$, the step ratio exceeds $\frac{\pi^2 e\sqrt{3}}{40} > 1$, so $\frac{8}{\pi^2}v_K/\sqrt{2K+2} \ge \frac{8}{\pi^2}v_2/\sqrt{6} = \pi^{3/2}/8 > 1/2$.
+
+\emph{Case 3 ($s > 4$, $2 \le \ell \le M := \lceil s/2 \rceil - 1$):} Here $M \ge 2$ and $2M < s \le 2M+2$. The ratio of consecutive terms of $\tilde{h}_\ell(s) := (\pi/2)^s h_\ell(s)$ decreases in $\ell$, so its minimum on $2 \le \ell \le M$ occurs at $\ell = 2$ or $\ell = M$. At $\ell = 2$, $\tilde{h}_2(s)/\sqrt{s+2} = \frac{32}{3\pi^4}\frac{(s+1)(s+3)}{\sqrt{s+2}} \ge \frac{1120}{3\pi^4\sqrt{6}} > 1/2$. At $\ell = M$, $\tilde{h}_M(s)/\sqrt{s+2} > u_M/\sqrt{2M+4}$ where $u_M := 2\frac{(M+1/2)_M}{(1/2)_M}(4/\pi^2)^M$ has step ratio exceeding $\frac{396}{25\pi^2}\sqrt{4/5} > 1$, giving $u_M/\sqrt{2M+4} \ge u_2/\sqrt{8} = \frac{1120}{3\pi^4\sqrt{8}} > 1/2$.
+\end{proof}
+
+\begin{lemma}[Universal Gamma Lower Bound for $s_c \ge 1/2$]\label{lem:univ-gamma}
+For all $\beta \ge -1/2$, $s_c = \alpha - \beta - 1 \ge 1/2$, and $s \in [s_c, 2\alpha + 2)$:
+\begin{enumerate}
+\item $s \mapsto R_0(\alpha, \beta, 2, s)$ is increasing on $[s_c, 2\alpha + 2)$.
+\item $R_0(\alpha, \beta, 2, s_c)\sqrt{s_c + 2} > \frac{85\pi}{96} > 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Evaluating \eqref{eq:chordal-closed}--\eqref{eq:cos-closed} at $n = 2$ gives
+\[
+R_0(\alpha, \beta, 2, s) = \frac{\pi(s+2)}{2}\frac{\Gamma(\beta+3)}{\Gamma(\beta+3/2)}\frac{\Gamma(\alpha+\beta+9/2)}{\Gamma(\alpha+3)}\frac{\Gamma(\alpha+1-s/2)}{\Gamma(\alpha+\beta+4-s/2)}.
+\]
+By log-convexity of $\Gamma$, $w \mapsto \Gamma(w+\beta+3)/\Gamma(w)$ is increasing on $(0, \infty)$, so $s \mapsto R_0(\alpha, \beta, 2, s)$ is increasing on $[s_c, 2\alpha+2)$.
+
+(2) Substitute $x = s_c + 2 \ge 5/2$ and $y = \beta + 3/2 \ge 1$, and set $F(x, y) := R_0(\alpha, \beta, 2, s_c)\sqrt{s_c+2}$. For each $N \in \N$, define
+\[
+H_N(x) := \frac{3}{2}\log x + \sum_{k=0}^{2N+1}\!\log\frac{x+y+\frac{1}{2}+k}{x+2y+\frac{1}{2}+k} + \sum_{k=0}^{N}\!\log\frac{\frac{x}{2}+2y+1+k}{\frac{x}{2}+y-\frac{1}{2}+k}.
+\]
+By Bohr--Mollerup, $H_N(x) - H_N(5/2) \to \log F(x, y) - \log F(5/2, y)$ as $N \to \infty$. Writing each reciprocal as $\int_0^\infty e^{-At}\,dt$, setting $q = e^{-t} \in (0, 1)$ and $u = q^y \in (0, q]$, and summing the finite geometric series yields
+\begin{multline*}
+H_N'(x) \ge \int_0^\infty e^{-xt}\frac{1-q^{2N+2}}{1-q^2}\bigg[\left(\frac{3}{2}(1-q^2) - \frac{u^2}{q}(1-q^3)\right) \\
++ \big((u\sqrt{q}-u^2q^2)+(uq^{3/2}-u^3q^2)\big)(1-u)\bigg]\,dt > 0,
+\end{multline*}
+since $\frac{3}{2}(1-q^2) - q(1-q^3) = \frac{1}{2}(1-q)^2(2q^2+4q+3) > 0$ and $u \le q < 1$. Hence $F(x, y) \ge F(5/2, y)$. At $x = 5/2$, applying \eqref{eq:wendel} to the three Gamma ratios yields
+\[
+F(5/2, y) \ge \mathrm{LB}(y) := \frac{\pi}{2}\left(\frac{5}{2}\right)^{3/2}\frac{y(2y+9/4)}{(y+2)(y+3/2)^{1/2}(2y+3)^{1/4}(y+3/4)^{1/4}}.
+\]
+Direct differentiation gives $\frac{d}{dy}\log\mathrm{LB}(y) = \frac{3}{4}(\frac{1}{y}-\frac{1}{y+2}) + \frac{1}{4}(\frac{1}{y}-\frac{1}{y+3/4}) + \frac{3}{4}(\frac{1}{y+9/8}-\frac{1}{y+3/2}) + \frac{1}{4}(\frac{1}{y+9/8}-\frac{1}{y+2}) > 0$, so $F(x, y) \ge \mathrm{LB}(1) = \frac{85\pi}{48(35/4)^{1/4}} > \frac{85\pi}{96} > 2$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part (1) is Lemma~\ref{lem:decomp}(3). For Part (2), let $n \ge 2$ be even and $s \in [s_c, D)$.
+
+\emph{Regime $s_c \ge 1/2$:} By Lemmas~\ref{lem:decomp}, \ref{lem:mono}, \ref{lem:univ-s}, and \ref{lem:univ-gamma}, for every $\ell \ge n \ge 2$,
+\[
+A_\ell(s) \ge \max(g_\ell(s), h_\ell(s))\chi_\ell(s) > \left(\frac{2}{\pi}\right)^s \frac{\sqrt{s+2}}{2}\chi_\ell(s),
+\]
+whence
+\begin{align*}
+\sum_{\ell=n}^{\infty} A_\ell(s) c_n(\cos^{2\ell}\theta)
+&> \frac{1}{2}\sqrt{s+2}\,R_0(\alpha,\beta,n,s)\kappa(s)|c_n(\cos\theta)| \\
+&\ge \frac{1}{2} F(s_c+2, \beta+3/2)\kappa(s)|c_n(\cos\theta)|
+> \kappa(s)|c_n(\cos\theta)|
+\ge \sum_{\ell=n}^{\infty} B_\ell(s)|c_n(\sin^{2\ell}\theta)|,
+\end{align*}
+so $c_n(\alpha, \beta, K_s) > 0$.
+
+\emph{Low-dimensional cases $(\alpha, \beta) \in \{(0, -1/2), (1/2, -1/2), (1, 0)\}$:} Here $s \in [s_c, D) \subset [-1/2, 4)$. By Lemma~\ref{lem:mono}, $g_\ell(s) \ge g_2(s)$ and $R(\alpha,\beta,n,s) \ge R(\alpha,\beta,2,s)$. Using $|s||\Gamma(s/2)| = 2\Gamma(1+s/2)$,
+\[
+g_2(s)R(\alpha,\beta,2,s) = \frac{8}{3\sqrt{\pi}}\left(\frac{3}{2}\right)^{(s+1)/2}\left(\frac{\pi}{2}\right)^{s+1}\frac{\Gamma(\alpha+1-s/2)\Gamma(\beta+3)\Gamma(\alpha+\beta+9/2)}{\Gamma(1+s/2)\Gamma(\alpha+\beta+4-s/2)\Gamma(\beta+3/2)\Gamma(\alpha+3)}.
+\]
+By log-convexity of $\Gamma$, on $(0, 3]$ every secant slope of $\log\Gamma$ is at most $\log(\Gamma(4)/\Gamma(3)) = \log 3 < \log(3\pi^2/8)$ (since $\pi > 3$), so $s \mapsto g_2(s)R(\alpha,\beta,2,s)$ is strictly increasing on $[-1/2, 4)$. At $s = s_c$ its value is $\frac{7\sqrt{6}\pi^{3/2}}{48} > 1$ for $(1/2, -1/2)$, $\frac{35\sqrt{6\pi}}{64} > 1$ for $(1, 0)$, and at least $\frac{27\cdot 24^{1/4}\pi^{3/2}}{308} > 1$ for $(0, -1/2)$ (via Wendel's bound $\Gamma(3/4) \le 4/3$ and $\Gamma(1/4)\Gamma(3/4) = \pi\sqrt{2}$). Hence $c_n(\alpha, \beta, K_s) > 0$.
+
+\emph{Necessity (Part 3):} Let $s \in (-1, s_c)$ and $\delta := s_c - s > 0$. By Lemma~\ref{lem:decomp}, for every even $n \ge n_0(s)$,
+\[
+c_n(\alpha, \beta, K_s) \le \kappa(s)|c_n(\cos\theta)|\left(K(s)R(\alpha,\beta,n,s) - \frac{1}{4}\right).
+\]
+By Lemma~\ref{lem:mono}(2), $R(\alpha,\beta,k+1,s)/R(\alpha,\beta,k,s) \le 1 - \frac{\delta}{2k} \le e^{-\delta/(2k)}$ for all $k \ge n_1(\alpha,\beta,s)$. Telescoping gives $R(\alpha,\beta,n,s) \le R(\alpha,\beta,n_1,s)\exp(-\frac{\delta}{2}\sum_{k=n_1}^{n-1}\frac{1}{k}) \to 0$ as $n \to \infty$, so $c_n(\alpha, \beta, K_s) < 0$ for all sufficiently large even $n$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BD2019}
+D.~Bilyk and F.~Dai, \emph{Geodesic distance Riesz energy on the sphere}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{372} (2019), 3141--3166.
+
+\bibitem{BG2025}
+D.~Bilyk and P.~J.~Grabner, \emph{Positive definite singular kernels on two-point homogeneous spaces}, Anal.\ Math.\ \textbf{51} (2025), arXiv:2410.22104.
+
+\bibitem{BMN2024}
+D.~Bilyk, R.~W.~Matzke, and O.~Nathe, \emph{Geodesic distance Riesz energy on projective spaces}, arXiv:2409.16508 (2024).
+
+\bibitem{UP24}
+J.~S.~Brauchart, P.~J.~Grabner, et al., \emph{Open problems in potential theory and discrepancy}, arXiv:2504.04845v1 (2025).
+\end{thebibliography}
+
+\end{document}

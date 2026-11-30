@@ -166,3 +166,7 @@ import Conjectures.ElizaldeFenceRowmotion
 import Conjectures.FerlandDirectedTorusToughness
 import Conjectures.SpahnZeilbergerRiverCrossing
 import Conjectures.TankosicLrLahRealRoots
+import Conjectures.ProjectiveGeodesicRieszPhaseTransition
+import Conjectures.GlabPrusWisniowskiAchievementSets
+import Conjectures.KolmogorovFiniteZeroOneLaw
+import Conjectures.GlabPrusWisniowskiAdjointCantorvals

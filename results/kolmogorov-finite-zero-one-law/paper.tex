@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathrm C}
+\newcommand{\I}{\mathrm I}
+\newcommand{\enc}{\mathrm{enc}}
+\newcommand{\prof}{\mathrm{prof}}
+\newcommand{\Bad}{\mathrm{Bad}}
+
+\title{A Finite Kolmogorov 0--1 Law for Complexity Profiles}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Question~5 of Romashchenko, Shen, and Zimand (\emph{27 Open Problems in Kolmogorov Complexity}, 2022) asks whether, for every fixed integer \(k \ge 1\) and every binary string \(x\), the set of Kolmogorov complexity profiles of \((k+1)\)-tuples \((x, y_1, \dots, y_k)\) depends, up to logarithmic precision, only on the complexity \(\C(x)\). We resolve this question affirmatively for all \(k \ge 1\). Because the cone of realizable profiles for \(k \ge 3\) is unknown and not finitely generated, our proof avoids explicit profile synthesis. Instead, it combines a \(\Sigma_1^0\) profile-tight enumeration incorporating Kolmogorov--Levin conditional upper bounds, a computable heavy-fiber snapshot independent of the lower-bound slack, a deterministic greedy XOR-shift cover on \(\F_2^n\), and exact \(P_I\)-cancellation inside a \(\Sigma_1^0\) bad-fiber elimination argument. The same framework yields an extension to mutually independent \(m\)-tuples, an \(m\)-copy profile-preserving independent sampling theorem, and a sharp cover-size lower bound illustrating why the product XOR-shift transport method requires mutual independence at the G\'acs--K\"orner boundary. All results are formalized unconditionally in Lean~4.
+\end{abstract}
+
+\section{Introduction and main results}
+
+Fix an optimal universal plain decompressor \(U : \{0,1\}^* \times \{0,1\}^* \rightharpoonup \{0,1\}^*\), and define plain conditional and unconditional Kolmogorov complexity by
+\[
+  \C(z \mid y) := \min \{ |p| : U(p, y) = z \}, \qquad \C(z) := \C(z \mid \varepsilon).
+\]
+Fix a canonical prefix-free encoding \(\enc_{\N} : \N \to \{0,1\}^*\) satisfying \(|\enc_{\N}(m)| \le 2 \lfloor \log_2(m+2) \rfloor + 1\) (for instance, the doubled encoding of the bijective base-2 representation of \(m\)), set \(\enc_{\mathrm{str}}(s) := \enc_{\N}(|s|) s\), and define the injective pairing \(\langle a, b \rangle := \enc_{\mathrm{str}}(a) b\). Extend this to lists of strings so that singletons are unboxed (\(\langle a \rangle = a\)) and \(\langle a, b, \dots \rangle = \langle a, \langle b, \dots \rangle \rangle\). For an \(r\)-tuple \(u = (u_0, \dots, u_{r-1})\) and a nonempty subset \(I = \{i_1 < \dots < i_s\} \subseteq \{0, \dots, r-1\}\), write \(u_I := \langle u_{i_1}, \dots, u_{i_s} \rangle\). The \emph{complexity profile} of \(u\) is the vector
+\[
+  \prof(u) := \bigl(\C(u_I)\bigr)_{\emptyset \neq I \subseteq \{0, \dots, r-1\}} \in \N^{2^r - 1}.
+\]
+
+Question~5 of Romashchenko, Shen, and Zimand \cite{rsz} asks whether, for fixed \(k \ge 1\), the set of complexity profiles of \((x, y_1, \dots, y_k)\) as \((y_1, \dots, y_k)\) ranges over \((\{0,1\}^*)^k\) depends (up to logarithmic precision) only on \(\C(x)\). For \(k = 1\) and \(k = 2\), realizable profiles are governed by Shannon-type inequalities and admit direct constructions. For \(k \ge 3\), non-Shannon information inequalities appear and the entropic cone is not finitely generated \cite{matus}, obstructing constructive approaches.
+
+\begin{theorem}[Finite Kolmogorov 0--1 law for complexity profiles]\label{thm:q5}
+Fix an integer \(k \ge 1\) and an optimal universal plain decompressor \(U\). There exists a constant \(C_k\) depending only on \(k\) and \(U\) such that for all strings \(x^*, x \in \{0,1\}^*\) with \(\C(x^*) = \C(x)\) and every \(k\)-tuple \((y_1^*, \dots, y_k^*) \in (\{0,1\}^*)^k\), there exists a \(k\)-tuple \((v_1, \dots, v_k) \in (\{0,1\}^*)^k\) satisfying
+\[
+  \Bigl| \C\bigl((x, v_1, \dots, v_k)_I\bigr) - \C\bigl((x^*, y_1^*, \dots, y_k^*)_I\bigr) \Bigr|
+  \le C_k \lfloor \log_2(\C(x^*, y_1^*, \dots, y_k^*) + 2) \rfloor
+\]
+for every nonempty subset \(I \subseteq \{0, 1, \dots, k\}\).
+\end{theorem}
+
+Writing \(\mathcal{P}_k(x; N) := \{ \prof(x, y_1, \dots, y_k) : \C(x, y_1, \dots, y_k) \le N \}\), Theorem~\ref{thm:q5} implies immediately that whenever \(\C(x^*) = \C(x)\), every profile in \(\mathcal{P}_k(x^*; N)\) lies within \(\ell_\infty\)-distance \(C_k \lfloor \log_2(N + 2) \rfloor\) of \(\mathcal{P}_k(x; N)\), and symmetrically with \(x^*\) and \(x\) exchanged. The same proof extends to mutually independent \(m\)-tuples and to near-equal complexities.
+
+\begin{theorem}[Mutually independent \(m\)-tuple extension]\label{thm:mtuples}
+Fix integers \(m, k \ge 1\), an independence slack \(\alpha \ge 0\), and an optimal universal decompressor \(U\). There exists a constant \(C_{m,k,\alpha}\) such that whenever \(x^* = (x_1^*, \dots, x_m^*)\) and \(x = (x_1, \dots, x_m)\) satisfy \(\C(x_i^*) = \C(x_i) = n_i\) for all \(i\), together with
+\[
+  \C(x_1^*, \dots, x_m^*) \ge \sum_{i=1}^m n_i - \alpha \lfloor \log_2(N + 2) \rfloor,
+  \qquad
+  \C(x_1, \dots, x_m) \ge \sum_{i=1}^m n_i - \alpha \lfloor \log_2(N + 2) \rfloor,
+\]
+where \(N := \C(x_1^*, \dots, x_m^*, y_1^*, \dots, y_k^*)\), there exists \((v_1, \dots, v_k)\) such that for every nonempty \(I \subseteq \{1, \dots, m+k\}\),
+\[
+  \Bigl| \C\bigl((x, v)_I\bigr) - \C\bigl((x^*, y^*)_I\bigr) \Bigr|
+  \le C_{m,k,\alpha} \lfloor \log_2(N + 2) \rfloor.
+\]
+\end{theorem}
+
+Using the profile-tight enumeration and \(P_I\)-cancellation alone, we also obtain arbitrarily many mutually independent copies realizing any given profile.
+
+\begin{theorem}[Independent profile-preserving copies]\label{thm:copies}
+Fix \(k \ge 1\) and an optimal universal decompressor \(U\). There exists a constant \(C_k\) such that for every \(k\)-tuple \(x = (x_1, \dots, x_k)\) with \(N = \C(x)\) and every integer \(m \ge 1\), there exist \(m\) tuples \(y^{(0)}, \dots, y^{(m-1)} \in (\{0,1\}^*)^k\) such that for every \(0 \le j < m\):
+\begin{enumerate}
+  \item \(\bigl|\C(y^{(j)}_I) - \C(x_I)\bigr| \le C_k \lfloor \log_2(N + 2) \rfloor\) for every nonempty \(I \subseteq \{1, \dots, k\}\);
+  \item \(\C\bigl(y^{(j)} \mid x, y^{(0)}, \dots, y^{(j-1)}\bigr) \ge \C(y^{(j)}) - C_k \lfloor \log_2(N + 2) \rfloor\);
+  \item \(\I(x : y^{(j)}) := \C(x) + \C(y^{(j)}) - \C(x, y^{(j)}) \le C_k \lfloor \log_2(N + 2) \rfloor\).
+\end{enumerate}
+\end{theorem}
+
+\section{Preliminaries and pure-integer combinatorial lemmas}
+
+Write \(L_N := \lfloor \log_2(N + 2) \rfloor \ge 1\) for every \(N \in \N\).
+
+\begin{lemma}[Kolmogorov--Levin symmetry in pure complexity scale]\label{lem:kl}
+There exists a constant \(c_{\mathrm{KL}}\) depending only on \(U\) such that for all strings \(a, b \in \{0,1\}^*\), with \(m := \C(a, b)\),
+\[
+  \C(b \mid a) + \C(a) \le m + c_{\mathrm{KL}} \lfloor \log_2(m + 2) \rfloor.
+\]
+\end{lemma}
+
+\begin{proof}
+Let \(r := \C(a)\). By projection, \(r \le m + c_{\mathrm{proj}}\). The set \(E_m := \{(a', b') : \C(a', b') \le m\}\) has cardinality \(|E_m| < 2^{m+1}\). For \(\Delta := 10 \lfloor \log_2(m + 2) \rfloor + c_\Delta\) (with \(c_\Delta \ge c_{\mathrm{proj}} + 1\)), define the computably enumerable set
+\[
+  H_{m,r,\Delta} := \Bigl\{ a' \in \{0,1\}^* : \bigl|\{b' : (a', b') \in E_m\}\bigr| \ge 2^{m + \Delta - r} \Bigr\}.
+\]
+By double counting, \(|H_{m,r,\Delta}| \cdot 2^{m + \Delta - r} \le |E_m| < 2^{m+1}\). If \(r + 1 < \Delta\), then \(2^{m + \Delta - r} \ge 2^{m+1}\), forcing \(H_{m,r,\Delta} = \emptyset\) and hence \(a \notin H_{m,r,\Delta}\). If \(\Delta \le r + 1\), then \(|H_{m,r,\Delta}| < 2^{r + 1 - \Delta}\), so indexing each \(a' \in H_{m,r,\Delta}\) given \(\enc_{\N}(m)\enc_{\N}(r)\enc_{\N}(\Delta)\) yields
+\[
+  \C(a') \le (r + 1 - \Delta) + 2 L_m + 2 L_r + 2 L_\Delta + c_H.
+\]
+Since \(4 \lfloor \log_2(c_\Delta + 2) \rfloor \le c_\Delta + 16\) and \(\lfloor \log_2(10 L_m + 2) \rfloor \le L_m + 4\), choosing \(c_\Delta\) sufficiently large (depending only on \(c_{\mathrm{proj}}\) and \(c_H\)) ensures \(\C(a') < r = \C(a)\) for every \(a' \in H_{m,r,\Delta}\) and all \(m \ge 0\). Thus \(a \notin H_{m,r,\Delta}\), so \(|\{b' : (a, b') \in E_m\}| < 2^{m + \Delta - r}\). Enumerating this fiber given \(a\) and \(m\) gives \(\C(b \mid a) \le m + \Delta - r + 2 L_m + c_{\mathrm{fib}}\).
+\end{proof}
+
+Applying Lemma~\ref{lem:kl} to complementary sub-tuples \((u_I, u_J)\) yields a constant \(c_0 = c_0(r, U) \ge c_{\mathrm{proj}}(r)\) such that every \(r\)-tuple \(u\) with \(N = \C(u)\) satisfies
+\begin{equation}\label{eq:cond-ub}
+  \C(u_J \mid u_I) \le N + c_0 L_N - \C(u_I)
+\end{equation}
+for every nonempty proper \(I \subsetneq \{0, \dots, r-1\}\) with complement \(J\).
+
+\begin{lemma}[Deterministic greedy XOR-shift covering on \(\F_2^n\)]\label{lem:xor-cover}
+Let \(n \ge 1\), \(D \ge 1\), and \(A \subseteq \F_2^n\) satisfy \(D \cdot |A| \ge 2^n\). Starting with \(U_0 := \F_2^n\), let \(r_t \in \F_2^n\) be the lexicographically first shift maximizing \(|\{w \in U_t : w \oplus r_t \in A\}|\), and set \(U_{t+1} := \{w \in U_t : w \oplus r_t \notin A\}\). Then after \(M := n D\) steps, \(U_M = \emptyset\); that is,
+\[
+  \bigcup_{t=0}^{M-1} (A \oplus r_t) = \F_2^n.
+\]
+\end{lemma}
+
+\begin{proof}
+For each step \(t\), double counting pairs \((w, r) \in U_t \times \F_2^n\) with \(w \oplus r \in A\) gives
+\[
+  \sum_{r \in \F_2^n} |\{w \in U_t : w \oplus r \in A\}| = |U_t| \cdot |A|,
+\]
+since for each fixed \(w\), \(r \mapsto w \oplus r\) is a bijection on \(\F_2^n\). Hence the greedy choice \(r_t\) covers at least \(|U_t| \cdot |A| / 2^n\) elements of \(U_t\), giving \(2^n |U_{t+1}| \le (2^n - |A|) |U_t|\). Multiplying by \(D\) and using \(D |A| \ge 2^n\) yields \(D |U_{t+1}| \le (D - 1) |U_t|\), so by induction
+\[
+  D^M |U_M| \le (D - 1)^M \cdot 2^n.
+\]
+For every \(D \ge 1\), we have \(2 (D - 1)^D < D^D\): for \(D = 1\) this reads \(0 < 1\), and for \(D \ge 2\) the first two terms of the binomial expansion of \(((D-1) + 1)^D\) give \(D^D \ge (D-1)^D + D (D-1)^{D-1} = (2D - 1)(D - 1)^{D-1} > 2(D - 1)^D\). Raising to the \(n\)-th power yields \(2^n (D - 1)^{n D} < D^{n D}\), so \(D^M |U_M| < D^M\), forcing \(|U_M| = 0\).
+\end{proof}
+
+\begin{lemma}[Pure-integer heavy-fiber double counting]\label{lem:heavy}
+Let \(S\) be a finite bipartite relation on \(X \times Y\) with \(|X| = 2^n\), \(|S| \ge 2^{N - c_1 L_N}\), and every fiber \(F(u_0) := \{v : (u_0, v) \in S\}\) bounded by \(|F(u_0)| \le U_{\mathrm{cap}}\). Set \(L := 2^{\max(0,\, N - (n + (c_1 + 2) L_N))}\) and \(H := \{u_0 \in X : |F(u_0)| \ge L\}\). Then
+\[
+  2 \cdot |H| \cdot U_{\mathrm{cap}} \ge 2^{N - c_1 L_N},
+  \qquad\text{and}\qquad
+  2^N \le 2^n \cdot 2^{(c_1 + 2) L_N} \cdot L.
+\]
+\end{lemma}
+
+\begin{proof}
+The second inequality holds identically because \(a \le b + \max(0, a - b)\) for all \(a, b \in \N\). For the first, if \(N \le n + (c_1 + 2) L_N\), then \(L = 1\), so non-heavy fibers are empty and \(|S| \le |H| U_{\mathrm{cap}} \le 2 |H| U_{\mathrm{cap}}\). If \(N > n + (c_1 + 2) L_N\), then \(2^n L = 2^{N - (c_1 + 2) L_N}\), and since \(L_N \ge 1\) we have \(2 \cdot 2^n L \le 2^{N - c_1 L_N} \le |S|\). Since \(|S| \le |H| U_{\mathrm{cap}} + 2^n L\), subtracting \(2^n L\) yields \(2 |H| U_{\mathrm{cap}} \ge |S| \ge 2^{N - c_1 L_N}\).
+\end{proof}
+
+\section{Proof of Theorems~\ref{thm:q5}, \ref{thm:mtuples}, and \ref{thm:copies}}
+
+We prove Theorem~\ref{thm:mtuples} directly; Theorem~\ref{thm:q5} is the special case \(m = 1, \alpha = 0\).
+
+\paragraph{Step 0: Reduction to incompressible fixed-length programs.}
+For each \(i \in \{1, \dots, m\}\), let \(p_i^*, p_i \in \{0,1\}^{n_i}\) be the first halting programs of length \(n_i = \C(x_i^*) = \C(x_i)\) outputting \(x_i^*\) and \(x_i\) in a canonical dovetailing of \(U(\cdot, \varepsilon)\). Then \(|p_i^*| = |p_i| = n_i\), \(n_i - c_u \le \C(p_i^*), \C(p_i) \le n_i + c_u\), and replacing \(x_i^*\) by \(p_i^*\) (or \(p_i\) by \(x_i\)) inside any sub-tuple changes its complexity by at most \(O_m(L_N)\). Set \(u^* := (p_1^*, \dots, p_m^*, y_1^*, \dots, y_k^*)\), \(P_I := \C(u^*_I)\) for nonempty \(I \subseteq \{1, \dots, m+k\}\), \(N := P_{\{1,\dots,m+k\}}\), and \(n_{\mathrm{tot}} := \sum_{i=1}^m n_i\). By hypothesis and Step~0,
+\[
+  \C(p_1^*, \dots, p_m^*) \ge n_{\mathrm{tot}} - \delta, \qquad \C(p_1, \dots, p_m) \ge n_{\mathrm{tot}} - \delta,
+\]
+with \(\delta := (\alpha + c_{\mathrm{red}}(m)) L_N\). Write \(\mathrm{cat}(u_1, \dots, u_m) \in \{0,1\}^{n_{\mathrm{tot}}}\) for concatenation of strings of lengths \((n_1, \dots, n_m)\).
+
+\paragraph{Step 1: \(\Sigma_1^0\) profile-tight enumeration \(S(P)\).}
+Let \(S(P)\) be the set of \((m+k)\)-tuples \(u = (u_1, \dots, u_{m+k})\) such that:
+\begin{enumerate}
+  \item \(|u_i| = n_i\) for \(1 \le i \le m\);
+  \item \(\C(u_I) \le P_I\) for every nonempty \(I \subseteq \{1, \dots, m+k\}\);
+  \item \(\C(u_J \mid u_I) \le N + c_0 L_N - P_I\) for every nonempty proper \(I\) with complement \(J\).
+\end{enumerate}
+By \eqref{eq:cond-ub}, \(u^* \in S(P)\). Moreover, \(S(P)\) is uniformly computably enumerable from the integer parameter list \((n_1, \dots, n_m, P)\), whose prefix-free encoding has length at most \(c_P L_N\) (where \(c_P = O(2^{m+k})\)). Indexing \(u^* \in S(P)\) gives \(N \le \lfloor \log_2(|S(P)| + 1) \rfloor + c_1 L_N\), hence \(|S(P)| \ge 2^{N - c_1 L_N}\). Applying condition~(3) to \(I_0 := \{1, \dots, m\}\) and \(J_0 := \{m+1, \dots, m+k\}\), every fiber \(F_{\mathrm{all}}(w)\) over \(w = \mathrm{cat}(u_1, \dots, u_m) \in \{0,1\}^{n_{\mathrm{tot}}}\) satisfies
+\[
+  |F_{\mathrm{all}}(w)| < 2^{N + c_0 L_N + \delta - n_{\mathrm{tot}} + 1} =: U_{\mathrm{cap}}.
+\]
+
+\paragraph{Step 2: Computable heavy-fiber snapshot \((A^*, F^*)\).}
+Set \(L := 2^{\max(0,\, N - (n_{\mathrm{tot}} + (c_1 + 2) L_N))}\) and \(c_3 := c_1 + c_0 + \alpha + c_{\mathrm{red}}(m) + c_{\mathrm{proj}} + 3\). By Lemma~\ref{lem:heavy}, the heavy set \(H := \{w \in \{0,1\}^{n_{\mathrm{tot}}} : |F_{\mathrm{all}}(w)| \ge L\}\) satisfies \(|H| \ge 2^{n_{\mathrm{tot}} - c_3 L_N} =: M_0\) whenever \(n_{\mathrm{tot}} \ge c_3 L_N\).
+
+If \(n_{\mathrm{tot}} \le c_3 L_N\) (or later if \(d > N\), which forces \(n_{\mathrm{tot}} \le N + O(L_N) \le O(L_N)\)), simply take \((v_1, \dots, v_k) := (y_1^*, \dots, y_k^*)\): each \(x_i\) and \(x_i^*\) has complexity at most \(n_{\mathrm{tot}} = O(L_N)\), so replacing \(x^*\) by \(x\) perturbs any sub-tuple complexity by at most \(O_{m,k,\alpha}(L_N)\).
+
+Assume therefore \(n_{\mathrm{tot}} > c_3 L_N\). Let \(S_t(P)\) be the stage-\(t\) finite prefix of \(S(P)\), \(F_t(w)\) its fiber at \(w\), and \(H_t := \{w \in \{0,1\}^{n_{\mathrm{tot}}} : |F_t(w)| \ge L\}\). Let \(t^*\) be the first stage with \(|H_{t^*}| \ge M_0\), and set \(A^* := H_{t^*}\) and \(F^*(w) := F_{t^*}(w)\) for \(w \in A^*\). Crucially, \((t^*, A^*, F^*)\) is computed solely from \((n_1, \dots, n_m, P)\), independent of the slack \(d\) chosen in Step~4.
+
+\paragraph{Step 3: Low-complexity greedy XOR-shift cover.}
+Set \(D := 2^{c_3 L_N}\) and \(M := n_{\mathrm{tot}} D\). Since \(D |A^*| \ge D M_0 = 2^{n_{\mathrm{tot}}}\), Lemma~\ref{lem:xor-cover} produces a deterministic greedy cover \((r_0^*, \dots, r_{M-1}^*)\) of \(\F_2^{n_{\mathrm{tot}}}\) by \(A^*\). Each shift \(r_j^*\) is computable from \((n_1, \dots, n_m, P, j)\), and since \(j < M \le (N + O(1)) 2^{c_3 L_N}\), we obtain \(\C(r_j^*) \le c_6 L_N\). Choose \(j < M\) so that \(w_0 := \mathrm{cat}(p_1, \dots, p_m) \oplus r_j^* \in A^*\). Splitting \(w_0\) into lengths \((n_1, \dots, n_m)\) gives \(u_0 = (u_{0,1}, \dots, u_{0,m})\) with
+\[
+  \C(w_0) \ge n_{\mathrm{tot}} - c_{\mathrm{shift}} L_N,
+\]
+and shifting any sub-tuple of \(u_0\) by the corresponding blocks of \(r_j^*\) alters complexity by at most \(O_{m,k,\alpha}(L_N)\).
+
+\paragraph{Step 4: \(P_I\)-cancellation and \(\Sigma_1^0\) bad-fiber elimination.}
+For any integer \(d \in [1, N]\) and nonempty \(I \subseteq \{1, \dots, m+k\}\), let \(B_I(d) := \{u \in S(P) : \C(u_I) < P_I - d\}\) and \(B(d) := \bigcup_{\emptyset \neq I} B_I(d)\). For \(I = \{1, \dots, m+k\}\), \(|B_I(d)| < 2^{N - d}\). For proper \(I\) with complement \(J\), if \(P_I \le d\) then \(B_I(d) = \emptyset\); otherwise there are fewer than \(2^{P_I - d}\) choices for \(u_I\) and, by condition~(3) of \(S(P)\), fewer than \(2^{N + c_0 L_N - P_I + 1}\) choices for \(u_J\) per \(u_I\). Multiplying cancels \(P_I\) identically:
+\[
+  |B_I(d)| \le 2^{P_I - d} \cdot 2^{N + c_0 L_N - P_I + 1} = 2^{N + c_0 L_N + 1 - d}.
+\]
+Summing over the \(2^{m+k} - 1\) nonempty subsets gives \(|B(d)| \le 2^{N + c_0 L_N + m + k + 1 - d}\).
+
+Define \(\Bad(A^*, d) := \{w \in A^* : \{w\} \times F^*(w) \subseteq B(d)\}\). Since the fibers \(\{w\} \times F^*(w)\) are pairwise disjoint subsets of \(S(P)\) of size at least \(L\), Lemma~\ref{lem:heavy} yields
+\[
+  |\Bad(A^*, d)| \cdot 2^N \le |\Bad(A^*, d)| \cdot 2^{n_{\mathrm{tot}}} \cdot 2^{(c_1 + 2) L_N} \cdot L
+  \le 2^{n_{\mathrm{tot}} + (c_1 + 2) L_N} |B(d)|,
+\]
+so either \(\Bad(A^*, d) = \emptyset\) or \(|\Bad(A^*, d)| \le 2^{n_{\mathrm{tot}} + (c_0 + c_1 + 2) L_N + m + k + 1 - d}\). Because \((A^*, F^*)\) is computed from \((n_1, \dots, n_m, P)\) before enumerating the \(\Sigma_1^0\) set \(B(d)\), and each fiber \(F^*(w)\) is finite and known, \(\Bad(A^*, d)\) is uniformly \(\Sigma_1^0\) given \((n_1, \dots, n_m, P, d)\) with fixed description constant \(c_4\) independent of \(c_d\). Thus every \(w' \in \Bad(A^*, d)\) satisfies
+\[
+  \C(w') \le n_{\mathrm{tot}} + (c_0 + c_1 + c_4 + m + k + 5) L_N - d.
+\]
+Choosing \(c_d := c_0 + c_1 + c_4 + c_{\mathrm{shift}} + m + k + 8\) and \(d := c_d L_N\) (the case \(d > N\) having been absorbed into the small-\(n_{\mathrm{tot}}\) branch above) forces \(\C(w') < \C(w_0)\) for all \(w' \in \Bad(A^*, d)\). Hence \(w_0 \notin \Bad(A^*, d)\), so there exists \((v_1, \dots, v_k) \in F^*(w_0)\) with \((u_0, v_1, \dots, v_k) \in S(P) \setminus B(d)\).
+
+\paragraph{Step 5: Final profile accounting and proof of Theorem~\ref{thm:copies}.}
+Since \((u_0, v) \in S(P) \setminus B(d)\), every nonempty \(I\) satisfies \(P_I - d \le \C((u_0, v)_I) \le P_I\). Applying the triangle inequality through the low-complexity shift \(u_0 \mapsto p\) and the Step~0 equivalence \(p \leftrightarrow x\), \(p^* \leftrightarrow x^*\) completes the proof of Theorems~\ref{thm:q5} and \ref{thm:mtuples}.
+
+For Theorem~\ref{thm:copies}, given any \(k\)-tuple \(x\) with profile \(P\) and \(N = \C(x)\), define \(S'(P)\) without the fixed-length constraint on coordinate~\(1\). Then \(|S'(P)| \ge 2^{N - c_1 L_N}\) and \(|B'(d)| \le 2^{N + c_0 L_N + k + 1 - d}\). Inductively for \(j = 0, \dots, m - 1\), let \(w_j := \langle x, y^{(0)}, \dots, y^{(j-1)} \rangle\). At most \(2^{N - d}\) tuples \(u\) satisfy \(\C(u \mid w_j) < N - d\). Choosing \(d := (c_0 + c_1 + k + 3) L_N\), if \(d > N\) we take \(y^{(j)} := x\); otherwise \(|B'(d)| + 2^{N - d} < 2^{N - c_1 L_N} \le |S'(P)|\), yielding \(y^{(j)} \in S'(P) \setminus B'(d)\) with \(\C(y^{(j)} \mid w_j) \ge N - d \ge \C(y^{(j)}) - d\). Claim~(3) then follows from Lemma~\ref{lem:kl}.
+
+\section{The G\'acs--K\"orner density boundary}
+
+Why does Theorem~\ref{thm:mtuples} require mutual independence of \((x_1, \dots, x_m)\) rather than holding for arbitrary correlated pairs?
+
+\begin{proposition}[Cover-size obstruction for correlated pairs]\label{prop:gk}
+Let \(n_1, n_2, I \in \N\) with \(I \le n_1 + n_2\), and let \(A \subseteq \F_2^{n_1} \times \F_2^{n_2}\) satisfy \(|A| \le 2^{n_1 + n_2 - I}\). Then any set \(R \subseteq \F_2^{n_1} \times \F_2^{n_2}\) whose translates \(\{A \oplus r : r \in R\}\) cover \(\F_2^{n_1} \times \F_2^{n_2}\) has cardinality \(|R| \ge 2^I\). Consequently, for any optimal decompressor \(U\), \(R\) contains a shift \(r = (r_1, r_2)\) with \(\C(r_1, r_2) \ge I\).
+\end{proposition}
+
+\begin{proof}
+By the union bound, \(2^{n_1 + n_2} = |\bigcup_{r \in R} (A \oplus r)| \le |R| \cdot |A| \le |R| \cdot 2^{n_1 + n_2 - I}\), so \(|R| \ge 2^I\). Since fewer than \(2^I\) strings have complexity strictly below \(I\), some element of \(R\) has complexity at least \(I\).
+\end{proof}
+
+For a correlated pair \((x_1, x_2)\) with mutual information \(I = \Omega(n)\), the density of pairs sharing its profile inside \(\F_2^{n_1} \times \F_2^{n_2}\) is at most \(2^{-I}\), forcing product XOR-shift covers to use shifts of complexity \(\Omega(n)\) rather than \(O(\log N)\), precisely where the product XOR-shift transport mechanism breaks down (mirroring the G\'acs--K\"orner non-extractability barrier).
+
+\begin{thebibliography}{9}
+\bibitem{rsz}
+A.~Romashchenko, A.~Shen, and M.~Zimand,
+\emph{27 Open Problems in Kolmogorov Complexity},
+arXiv:2203.15109v1 (2022).
+
+\bibitem{matus}
+F.~Mat\'u\v{s},
+\emph{Infinitely many information inequalities},
+in Proc.\ IEEE International Symposium on Information Theory (ISIT), 2007, pp.~41--44.
+\end{thebibliography}
+
+\end{document}
