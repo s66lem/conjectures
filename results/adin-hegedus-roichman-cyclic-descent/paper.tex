@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\cDes}{\mathrm{cDes}}
+\newcommand{\id}{\mathrm{id}}
+
+\title{Conjugacy Classes with Rotation-Invariant Cyclic Descent Images}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Adin, Hegedüs and Roichman (\emph{Algebraic Combinatorics} 6(6), 2023) conjectured that for $n > 1$ the image of Cellini's cyclic descent map on a conjugacy class of $S_n$ is invariant under cyclic rotation if and only if $n \in \{3,4\}$ and the class consists of $(n-1)$-cycles. We prove the conjecture. Every conjugacy class with $\ell$ nontrivial cycles contains a permutation that is increasing on two blocks of positions of sizes $\ell$ and $n-\ell$. A permutation whose cyclic descents lie in $\{d-1, n-2\}$ has at most $d$ nontrivial cycles, and two short fibre computations settle the classes of single cycles. The result is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+For $\pi \in S_n$, Cellini's cyclic descent set is $\cDes(\pi) = \{1 \le i \le n : \pi(i) > \pi(i+1)\}$ with $\pi(n+1) = \pi(1)$. Cyclic rotation acts on subsets of $[n]$ by $D \mapsto D + 1 \pmod n$.
+
+\begin{conjecture}[{\cite[Conjecture~7.12]{AHR}}]
+For $n > 1$, the image of Cellini's cyclic descent map on a conjugacy class $C$ is invariant under cyclic rotation if and only if $n \in \{3,4\}$ and $C$ is the conjugacy class of $(n-1)$-cycles.
+\end{conjecture}
+
+The classes $(r^s)$ and $(k, 1^{n-k})$ are treated in \cite[Propositions~7.10 and 7.11]{AHR}.
+
+\begin{theorem}\label{thm:main}
+Let $n \ge 2$ and let $C$ be a conjugacy class of $S_n$. The set $\{\cDes(\sigma) : \sigma \in C\}$ is closed under rotation if and only if $n = 3$ and $C$ is the class of transpositions, or $n = 4$ and $C$ is the class of $3$-cycles. In both cases the set consists of all $2$-subsets of $[n]$.
+\end{theorem}
+
+\paragraph{Conventions.} From now on positions and values are $0, \dots, n-1$, and $i \in \cDes(\sigma)$ iff $\sigma(i+1) < \sigma(i)$, indices modulo $n$. This shifts the set of the paper by $-1$, which commutes with rotation. Write $r(D) = D + 1 \pmod n$ and $S_C = \{\cDes(\sigma) : \sigma \in C\}$; the class $C$ is \emph{closed} if $r(S_C) \subseteq S_C$. A permutation is \emph{$b$-split} if it is increasing on the positions $[0,b)$ and on $[b,n)$.
+
+\section{Lemmas}
+
+\begin{lemma}\label{lem:back}
+If $C$ is closed and $D \in S_C$, then $D - 1 \in S_C$.
+\end{lemma}
+
+\begin{proof}
+$r$ is injective on subsets of $[0,n)$, so it maps the finite set $S_C$ onto itself.
+\end{proof}
+
+\begin{lemma}\label{lem:isl}
+Let $\sigma$ be increasing on the positions $[lo, hi)$, and suppose every value $u < v$ has $\sigma^{-1}(u) \in [lo, hi)$. Then $\sigma(lo + t) = t$ for all $t < v$.
+\end{lemma}
+
+\begin{proof}
+Strong induction on $t$. Let $m = \sigma^{-1}(t)$. If $m < lo + t$, then $\sigma(m) = m - lo < t$ by induction. If $m > lo + t$, then $s = \sigma(lo + t) < t$, and by induction $\sigma(lo + s) = s$, so $s = t$. Hence $m = lo + t$.
+\end{proof}
+
+In particular $\cDes(\sigma) \subseteq \{n-1\}$ implies $\sigma = \id$, and $\cDes(\id) = \{n-1\}$.
+
+\begin{lemma}\label{lem:split}
+Every conjugacy class whose elements have $\ell$ nontrivial cycles contains an $\ell$-split permutation.
+\end{lemma}
+
+\begin{proof}
+For $\sigma \in S_M$ and $x \in [0, M]$ let $e : [0, M) \to [0, M] \setminus \{x\}$ be the increasing bijection. Let $\mathrm{ext}_x(\sigma) \in S_{M+1}$ fix $x$ and send $e(q) \mapsto e(\sigma(q))$, and for $p \in [0, M)$ let $\mathrm{ins}_{x,p}(\sigma) = \mathrm{ext}_x(\sigma)\,(x\ e(p))$. Then $e(p) \mapsto x \mapsto e(\sigma(p))$, so $x$ is inserted into the cycle of $p$; a fixed point $p$ becomes the $2$-cycle $\{e(p), x\}$.
+
+\emph{Growth step.} Let $\sigma \in S_M$ be $b$-split, $1 \le b \le M$, with $\sigma(i) \ge \sigma(0) + b$ for $1 \le i < b$. The values below $\sigma(0)$ lie at positions $\ge b$, so by Lemma~\ref{lem:isl} they occupy the positions $b, \dots, b + \sigma(0) - 1$. Put $x = \sigma(0) + b$. For positions $q \ge b$ we get $q < x$ iff $\sigma(q) < \sigma(0)$, and checking the pairs of positions involving $x$, $e(0) = 0$ and the other $e(q)$ shows that $\sigma' = \mathrm{ins}_{x,0}(\sigma)$ is $b$-split, with $\sigma'(0) = x$ and $\sigma'(i) = \sigma(i) + 1$ for $1 \le i < b$.
+
+\emph{Adding a $k$-cycle.} Let $\tau \in S_m$ be $\ell$-split with $\tau(i) \ge (k-1)\ell$ for $i < \ell$, and $k \ge 2$. The permutation $\mathrm{ext}_0(\tau)$ is $(\ell+1)$-split. Apply the growth step with $b = \ell + 1$ for $j = 1, \dots, k-1$; before step $j$ the current permutation $\sigma_j$ has $\sigma_j(0) = (j-1)(\ell+1)$ and $\sigma_j(i) = \tau(i-1) + j$ for $1 \le i \le \ell$, so the step condition is $\tau(i-1) \ge j\ell$. Each step inserts into the cycle through $0$, so the result has the cycle type of $\tau$ with one more $k$-cycle, and its first $\ell + 1$ values are at least $(k-1)(\ell+1)$.
+
+Adding the nontrivial cycle lengths $k_1 \ge \dots \ge k_\ell$ in this order keeps the hypothesis on $\tau$. Appending fixed points at the last position keeps the permutation split.
+\end{proof}
+
+\begin{corollary}\label{cor:split}
+If $\sigma \ne \id$ is $\ell$-split with $1 \le \ell \le n-1$, then $\ell - 1 \in \cDes(\sigma) \subseteq \{\ell-1, n-1\}$.
+\end{corollary}
+
+\begin{lemma}\label{lem:H}
+Let $1 \le d \le n - 2$. If $\cDes(\sigma) \subseteq \{d-1, n-2\}$, then $\sigma$ has at most $d$ nontrivial cycles.
+\end{lemma}
+
+\begin{proof}
+The permutation is increasing on $[0,d)$ and on $[d, n-1)$, and $\sigma(n-1) < \sigma(0)$. Let $c$ be a nontrivial cycle disjoint from $[0,d)$, $m = \min c \ge d$ and $u = \sigma^{-1}(m)$; then $u > m$ and $\sigma(m) \ge m$. If $u < n-1$, then $\sigma(m) < \sigma(u) = m$. If $u = n-1$, then $m = \sigma(n-1) < \sigma(0)$; no value $w < m$ sits in $[0,d)$ or at $n-1$, so Lemma~\ref{lem:isl} gives $\sigma(d + t) = t$ for $t < m$, and $t = m - d$ gives $\sigma(m) = m - d < m$. Both cases are impossible, so every nontrivial cycle meets $[0, d)$.
+\end{proof}
+
+\begin{lemma}\label{lem:01}
+Let $n \ge 3$ and $0 \in \cDes(\sigma) \subseteq \{0,1\}$. Then $\sigma(i) \ne i$ for every $i \ne 1$.
+\end{lemma}
+
+\begin{proof}
+$\sigma(1) < \sigma(0)$ gives $\sigma(0) \ne 0$. Since $n-1 \notin \cDes(\sigma)$, $\sigma(n-1) < \sigma(0) \le n-1$, and $\sigma$ is increasing on $[2,n)$, so $\sigma(i) \le \sigma(n-1) - (n-1-i) \le i - 1$ for $2 \le i \le n-1$.
+\end{proof}
+
+\begin{lemma}\label{lem:3set}
+Let $n \ge 4$. No cycle $\sigma \in S_n$ has $\cDes(\sigma) = \{0, n-2, n-1\}$.
+\end{lemma}
+
+\begin{proof}
+Put $a = \sigma(0)$. Then $\sigma(1) < a < \sigma(n-1) < \sigma(n-2)$, $\sigma$ is increasing on $[1, n-1)$, and $1 \le a \le n-3$. By Lemma~\ref{lem:isl}, $\sigma(1+t) = t$ for $t < a$, so $T = [0, a]$ is $\sigma$-invariant and $0$ is moved. The position $y = \sigma^{-1}(n-1)$ is moved and $y \notin T$, since otherwise $n - 1 = \sigma(y) \le a$. So $\sigma$ has two nontrivial cycles.
+\end{proof}
+
+For $n \ge 5$ let $w = [n-2, 2, 0, 1, 3, 4, \dots, n-3, n-1]$ in one-line notation. Then $w = (1\ 2)\,\rho^{-1}\,(1\ 2)$ with $\rho = (0\ 1\ \cdots\ n-2)$, so $w$ is an $(n-1)$-cycle fixing $n-1$, and $\cDes(w) = \{0, 1, n-1\}$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+The identity class has $S_C = \{\{n-1\}\}$, and $r(\{n-1\}) = \{0\}$. Let $C \ne \{\id\}$ be closed with $\ell \ge 1$ nontrivial cycles, so $2\ell \le n$, and take an $\ell$-split $\sigma \in C$.
+
+\emph{Case $\cDes(\sigma) = \{\ell-1\}$.} Rotating $n - \ell$ times gives $\{n-1\} \in S_C$, so $\id \in C$, a contradiction.
+
+\emph{Case $\cDes(\sigma) = \{\ell-1, n-1\}$, $\ell \ge 2$.} By Lemma~\ref{lem:back}, $\{\ell-2, n-2\} \in S_C$, and Lemma~\ref{lem:H} with $d = \ell - 1$ gives at most $\ell - 1$ nontrivial cycles, a contradiction.
+
+\emph{Case $\cDes(\sigma) = \{0, n-1\}$, $\ell = 1$.} Then $C$ is the class of $k$-cycles, and $n \ge 3$ since for $n = 2$ the conditions $\sigma(1) < \sigma(0) < \sigma(1)$ are incompatible. The value $n-1$ is neither at position $0$ (as $\sigma(0) < \sigma(n-1)$) nor in $[1, n-1)$ (as $\sigma$ is increasing on $[1, n)$), so $\sigma(n-1) = n-1$ and $k \le n-1$. Rotation gives $\{0,1\} \in S_C$, and Lemma~\ref{lem:01} gives $k \ge n-1$. For $n = 3, 4$ these are the transpositions and the $3$-cycles. For $n \ge 5$ we have $w \in C$, and Lemma~\ref{lem:back} gives $\{n-2, n-1, 0\} \in S_C$, contradicting Lemma~\ref{lem:3set}.
+
+Conversely, the transpositions of $S_3$ have descent sets $\{0,1\}, \{0,2\}, \{1,2\}$, and the $3$-cycles of $S_4$ have all six $2$-subsets of $\{0,1,2,3\}$ as descent sets. Both families are closed under rotation. \qed
+
+\section{Formalization}
+
+The Lean file \texttt{AdinHegedusRoichmanCyclicDescent.lean} defines \texttt{cdes} on \texttt{Equiv.Perm (Fin n)} with positions read cyclically by \texttt{finRotate}, and the image \texttt{cdesImage} of the conjugacy class via \texttt{IsConj}. The main theorem \texttt{adin\_hegedus\_roichman\_conjecture\_7\_12} states that for $n \ge 2$ the image is rotation-closed iff $n = 3$ and $\pi$ is a swap, or $n = 4$ and $\pi$ is a $3$-cycle. The construction of Lemma~\ref{lem:split} is carried out with \texttt{Equiv.Perm.extendDomain} along \texttt{finSuccAboveEquiv}; the two small cases are checked by \texttt{decide}. A Python script checks the theorem for $n \le 8$ and the construction for all classes with $n \le 16$.
+
+\begin{thebibliography}{9}
+\bibitem{AHR} R.~M. Adin, P.~Heged\"us, Y.~Roichman, Higher Lie characters and cyclic descent extension on conjugacy classes, \emph{Algebraic Combinatorics} 6(6) (2023) 1557--1591, \href{https://doi.org/10.5802/alco.323}{doi:10.5802/alco.323}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Cox}{\mathrm{Cox}}
+\newcommand{\Sh}{\mathcal{S}}
+\newcommand{\Is}{\mathcal{I}}
+
+\title{The Type B Deleted Shi and Ish Arrangements Have the Same Characteristic Polynomial}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Tran and Tsujie (\emph{Algebraic Combinatorics} 8(1), 2025) attached to every digraph $G$ on $[\ell]$ a type B deleted Shi arrangement $\Sh(G)$ and a type B deleted Ish arrangement $\Is(G)$, and conjectured that the two always have the same characteristic polynomial. They proved this when the cones are free. We prove the conjecture for every digraph and show that the common characteristic polynomial is $\sum_{k} (-1)^k r_k(G) \prod_{s=k}^{\ell-1}(t - 1 - 2s)$, where $r_k(G)$ counts $k$-rook placements on a board read off from $G$. The proof counts points of the complements in $(\mathbb Z/q\mathbb Z)^\ell$ for every odd $q \ge 2\ell + 1$. The results, including the finite field method, are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+\begin{definition}[{\cite[Definition~1.15]{TT}}]
+Let $G = ([\ell], E_G, L_G)$ with $L_G \subseteq [\ell]$ and $E_G \subseteq \{(i,j) : 1 \le i < j \le \ell\}$. With $\Cox(B_\ell) = \{x_i = 0\} \cup \{x_i \pm x_j = 0 : i < j\}$, put
+\begin{align*}
+\Sh(G) &= \Cox(B_\ell) \cup \{x_i = 1 : i \in L_G\} \cup \{x_i - x_j = 1 : (i,j) \in E_G\},\\
+\Is(G) &= \Cox(B_\ell) \cup \{x_i = 1 : i \in L_G\} \cup \{x_i = \ell + 2 - j : (i,j) \in E_G\}.
+\end{align*}
+\end{definition}
+
+\begin{conjecture}[{\cite[Conjecture~1.17]{TT}}]
+$\Sh(G)$ and $\Is(G)$ have the same characteristic polynomial for every digraph $G$.
+\end{conjecture}
+
+Tran and Tsujie prove this when the cones over $\Sh(G)$ and $\Is(G)$ are free \cite[Theorem~1.16]{TT}. Let $B_G \subseteq [\ell] \times [\ell+1]$ be the board with a cell $(i,j)$ for each edge $(i,j) \in E_G$ and a cell $(i, \ell+1)$ for each loop $i \in L_G$. Let $r_k(G)$ be the number of $k$-subsets of $B_G$ with distinct rows and distinct columns.
+
+\begin{theorem}\label{thm:main}
+For every $\ell \ge 0$ and every digraph $G$,
+\[
+\chi_{\Sh(G)}(t) = \chi_{\Is(G)}(t) = F_G(t) := \sum_{k \ge 0} (-1)^k r_k(G) \prod_{s=k}^{\ell-1} (t - 1 - 2s).
+\]
+For every odd $q \ge 2\ell + 1$, both complements in $(\mathbb Z/q\mathbb Z)^\ell$ have $F_G(q)$ points.
+\end{theorem}
+
+For $G = \emptyset$ this is $\chi$ of $\Cox(B_\ell)$. For an out-star at one vertex with $n$ edges and loops, $F_G(t) = (t - 1 - n)\prod_{s=1}^{\ell-1}(t - 1 - 2s)$, in agreement with the exponents in \cite[Theorem~1.16]{TT}.
+
+\section{Counting over \texorpdfstring{$\mathbb Z/q\mathbb Z$}{Z/qZ}}
+
+Fix an odd $q = 2m + 1 \ge 2\ell + 1$. Every nonzero class of $\mathbb Z/q\mathbb Z$ is $\pm c$ for a unique $c \in [1, m]$. The complement $C$ of $\Cox(B_\ell)$ consists of the points whose coordinates are nonzero and lie in pairwise distinct classes $\{\pm c\}$. The other hyperplanes of $\Sh(G)$ and $\Is(G)$ are indexed by the cells of $B_G$. For $X \in \{\Sh, \Is\}$ and $T \subseteq B_G$ let $H^X_T$ be the intersection of the hyperplanes of the cells in $T$, so that
+\begin{equation}\label{eq:ie}
+|C \setminus \textstyle\bigcup X| = \displaystyle\sum_{T \subseteq B_G} (-1)^{|T|} |C \cap H^X_T|.
+\end{equation}
+
+\begin{lemma}\label{lem:cell}
+If $T$ is not a rook placement, then $C \cap H^X_T = \emptyset$. If $T$ is a rook placement of size $k$, then $|C \cap H^X_T| = \prod_{s=k}^{\ell-1} 2(m - s)$.
+\end{lemma}
+
+Substituting Lemma~\ref{lem:cell} into \eqref{eq:ie} gives $F_G(q)$ for both arrangements, since $2(m - s) = q - 1 - 2s$.
+
+\begin{proof}[Proof for $\Is(G)$]
+The cell $(i,j)$ fixes $x_i = \ell + 2 - j \in [1, \ell]$, and different columns give different values. Two cells in one row prescribe two values that differ modulo $q$ to one coordinate. Two cells in one column force two coordinates to be equal. In both cases $C \cap H^{\Is}_T = \emptyset$. A rook placement of size $k$ fixes $k$ coordinates to distinct values in $[1, \ell]$, which lie in distinct classes because $c + c' \le 2\ell < q$. Each of the other $\ell - k$ coordinates picks an unused class and a sign. This gives $2^{\ell - k}(m - k)\cdots(m - \ell + 1)$ points.
+\end{proof}
+
+\begin{proof}[Proof for $\Sh(G)$]
+The cell $(i,j)$ with $j \le \ell$ gives $x_i = x_j + 1$, and $(i, \ell+1)$ gives $x_i = 1$. Two edge cells in column $j$ give $x_i = x_{i'}$. Two edge cells in row $i$ give $x_j = x_{j'}$. An edge cell and the loop cell in row $i$ give $x_j = 0$. Two loop cells give $x_i = x_{i'} = 1$. So a non-rook set of cells misses $C$.
+
+Let $T$ be a rook placement of size $k$. Its edges have in- and out-degree at most one and no cycles, so $[\ell]$ splits into vertex-disjoint directed paths. On a path with $p$ vertices the coordinates take the values $t, t+1, \dots, t + p - 1$ for a free $t$. A loop cell, if present, sits at the end of its path, which then takes the values $1, \dots, a$. The remaining $r = \ell - k$ paths have $p_1 + \dots + p_r = \ell - a$ vertices. A point lies in $C$ iff the $\ell$ values are nonzero and lie in pairwise distinct classes.
+
+Let $B = \{t, \dots, t + p - 1\} \subseteq \mathbb Z/q\mathbb Z$ avoid $0$ and satisfy $B \cap (-B) = \emptyset$. Then $B$ is an integer interval in $[1, 2m]$, and it cannot contain both $m$ and $m + 1 = -m$. So $B \subseteq [1, m]$ or $B \subseteq -[1, m]$, and $B = \pm I$ for an interval of classes $I$. Hence the points of $C \cap H^{\Sh}_T$ correspond to a sign vector in $\{\pm\}^r$ together with $r$ labelled, pairwise disjoint intervals of lengths $p_1, \dots, p_r$ in $[a+1, m]$. With $f = m - \ell$ free cells there are $r!\binom{f + r}{r} = (m - \ell + r)\cdots(m - \ell + 1)$ such intervals. The total $2^r (m - \ell + r) \cdots (m - \ell + 1)$ equals $\prod_{s=k}^{\ell-1} 2(m-s)$.
+\end{proof}
+
+\section{Characteristic polynomials}
+
+For a finite set $\mathcal A$ of affine hyperplanes with integer coefficients, Whitney's theorem expresses $\chi_{\mathcal A}(t)$ as the sum of $(-1)^{|S|} t^{\dim \bigcap S}$ over the subsets $S \subseteq \mathcal A$ with $\bigcap S \ne \emptyset$ over $\mathbb Q$. By the finite field method \cite[Theorem~2.2]{A}, $\chi_{\mathcal A}(p)$ equals the number of points of $\mathbb F_p^\ell$ off $\bigcup \mathcal A$ for all sufficiently large primes $p$. The reason is that each system $A_S x = c_S$ keeps both its solvability and its rank modulo every prime outside a finite set. Write $A_S = B (X A_S)$ with $X B = I_r$, where $r = \mathrm{rank}\, A_S$. Clearing denominators gives integer identities $B' X' A_S = N A_S$ and $X' A_S Y' = N I_r$ with $N \ge 1$, and the same works for the augmented matrix.
+
+By Lemma~\ref{lem:cell}, $\chi_{\Sh(G)}(p) = F_G(p) = \chi_{\Is(G)}(p)$ for all large primes $p$. Hence $\chi_{\Sh(G)} = \chi_{\Is(G)} = F_G$, which proves Theorem~\ref{thm:main}.
+
+\begin{remark}
+Lemma~\ref{lem:cell} uses only that $q$ is odd and $q > 2\ell$. So the point counts agree for composite moduli as well, for example $q = 9$ and $q = 15$.
+\end{remark}
+
+\section{Verification}
+
+The Lean~4 file \texttt{lean/Conjectures/TranTsujieTypeBIsh.lean} defines the arrangements as explicit finite sets of integer hyperplanes and defines the characteristic polynomial by Whitney's formula. It proves the point counts of Lemma~\ref{lem:cell} for every odd $q \ge 2\ell + 1$, the finite field method, and the identity $\chi_{\Sh(G)} = \chi_{\Is(G)} = F_G$ for every $\ell$ and every $G$. There the Shi count contracts each path into an integer block and counts block placements by recursion on the largest class. The script \texttt{verify.py} computes $\chi$ exactly by Whitney's formula over $\mathbb Q$ for all digraphs with $\ell \le 3$. It also checks the point counts for every digraph with $\ell \le 5$ at several odd moduli up to $15$, including $9$ and $15$.
+
+\begin{thebibliography}{9}
+\bibitem{A} C.~A.~Athanasiadis, Characteristic polynomials of subspace arrangements and finite fields, \emph{Adv.\ Math.}\ \textbf{122} (1996), 193--233.
+\bibitem{TT} T.~N.~Tran and S.~Tsujie, A type B analog of the Ish arrangement, \emph{Algebraic Combinatorics} \textbf{8}(1) (2025), 267--294. \url{https://doi.org/10.5802/alco.405}
+\end{thebibliography}
+
+\end{document}

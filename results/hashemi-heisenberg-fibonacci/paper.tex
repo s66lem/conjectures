@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\LEN}{\mathrm{LEN}}
+\newcommand{\F}{\mathbb{F}}
+
+\title{Periods of $t$-Fibonacci Sequences in the Heisenberg Group of Order $p^3$}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Let $G_p$ be the Heisenberg group of order $p^3$ and $K(t,p)$ the period of the $t$-step Fibonacci numbers modulo $p$. Hashemi and Pirzadeh (J.\ Combin.\ Math.\ Combin.\ Comput.\ 120, 2024) conjectured that the $t$-Fibonacci sequence of $G_p$ with seed $(x,y)$ has period $K(t,p)$ for all $t \ge 3$ and odd primes $p$. Mehraban, Deveci and Hincal (Notes Number Theory Discrete Math.\ 29(4), 2023) asked whether the period for the seed $(c,a,b)$ is $pK(t,p)$ when $p \mid t-1$ and $K(t,p)$ otherwise. Mehraban, Gulliver and Hincal (Appl.\ Math.\ E-Notes 25, 2025) asked whether the period for the seed $(a,b,c)$ equals $K(t,p^2)$. We prove that for all three seeds, every odd prime $p$ and every admissible $t$, the period is $pK(t,p)$ if $p \mid t-1$ and $K(t,p)$ otherwise. So the first conjecture is false (the smallest case is $t = 4$, $p = 3$, period $78 = 3 \cdot 26$), the second question has a positive answer, and the third has a negative answer ($13 \ne 39$ for $t = p = 3$). The key input is the identity $\alpha^t(2-\alpha) = 1$ for the roots of $X^t - \sum_{k<t} X^k$, which shows that a product of two roots is a root only when one factor is $1$. The results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+Let $p$ be a prime and $G_p = \langle x, y \mid x^p = y^p = 1,\ [x,y]^x = [x,y]^y = [x,y] \rangle$. Then $|G_p| = p^3$, the commutator $z = [y,x] = y^{-1}x^{-1}yx$ is central of order $p$, and every element is uniquely $x^a y^b z^c$ with $a,b,c \in \F_p$~\cite[Corollary~2]{HP}. In these coordinates
+\[
+(a,b,c)(a',b',c') = (a+a',\ b+b',\ c+c'+ba').
+\]
+The map $(a,b,c) \mapsto \left(\begin{smallmatrix}1&b&c\\0&1&a\\0&0&1\end{smallmatrix}\right)$ is an isomorphism onto the upper unitriangular group over $\F_p$. The groups $G_2$ with $\alpha=\beta=\gamma=1$ of \cite{MDH} and $H(p,p,p)$ of \cite{MGH} are $G_p$, with $a = x$, $b = y$ and $c = [a,b]$.
+
+\begin{definition}
+Let $j \le t$ and let $(x_1, \dots, x_j)$ be a seed. The $t$-Fibonacci sequence is $x_n = x_1 \cdots x_{n-1}$ for $j < n \le t$ and $x_n = x_{n-t} \cdots x_{n-1}$ for $n > t$. Its period is denoted $\LEN_t$. The $t$-step Fibonacci numbers are $F_0 = \dots = F_{t-2} = 0$, $F_{t-1} = 1$, $F_{n+t} = \sum_{k<t} F_{n+k}$. The period of $F_n \bmod m$ is $K(t,m)$.
+\end{definition}
+
+\begin{conjecture}[{\cite[end of \S3]{HP}}]
+For every $t \ge 3$ and every prime $p > 2$, $\LEN_t(G_p) = K(t,p)$ for the seed $(x,y)$.
+\end{conjecture}
+
+\begin{question}[{\cite[end of \S3]{MDH}}]
+For the seed $(c,a,b)$, is $L_t = pK(t,p)$ if $p \mid t-1$ and $L_t = K(t,p)$ otherwise?
+\end{question}
+
+\begin{question}[{\cite[\S3]{MGH}}]
+For the seed $(a,b,c)$ and $p$ prime, is $L_k(H(p,p,p)) = K(k,p^2)$?
+\end{question}
+
+\begin{theorem}\label{thm:main}
+Let $p$ be an odd prime. For the seed $(x,y)$ and $t \ge 2$, and for the seeds $(c,a,b)$ and $(a,b,c)$ and $t \ge 3$,
+\[
+\LEN_t(G_p) = \begin{cases} p\,K(t,p) & \text{if } p \mid t - 1,\\ K(t,p) & \text{otherwise.}\end{cases}
+\]
+\end{theorem}
+
+\begin{corollary}
+The conjecture of \cite{HP} is false exactly for the pairs with $p \mid t-1$. In particular $K(4,3) = 26$ and $\LEN_4(G_3) = 78$, whereas \cite[Table~2]{HP} lists $26$. The question of \cite{MDH} has a positive answer for every odd prime. The question of \cite{MGH} has a negative answer: $L_3(H(3,3,3)) = K(3,3) = 13$, while $K(3,9) = 39$.
+\end{corollary}
+
+\section{Reduction to linear recurrences}
+
+Write $x_n = (a_n, b_n, c_n)$, indexing from $0$. Padding the seed with identities on the left turns the prefix-product initialisation into the plain recurrence. The window map $\Phi(g_0,\dots,g_{t-1}) = (g_1, \dots, g_{t-1}, g_0 \cdots g_{t-1})$ is a bijection of a finite set, so padding does not change the period. By the product rule,
+\[
+a_{n+t} = \sum_{k<t} a_{n+k},\quad b_{n+t} = \sum_{k<t} b_{n+k},\quad c_{n+t} = \sum_{k<t} c_{n+k} + H_n,\quad H_n = \sum_{j<t}\Big(\sum_{i<j} b_{n+i}\Big)a_{n+j}.
+\]
+Let $E$ be an algebraic closure of $\F_p$, $\sigma$ the shift on sequences $\mathbb{N} \to E$, and $f = X^t - \sum_{k<t} X^k$. Solutions of the recurrence form $\ker f(\sigma)$.
+
+\begin{lemma}\label{lem:annih}
+If $q(\sigma)F = 0$ for the Wall sequence $F$, then $f \mid q$. In particular $f \mid X^K - 1$ with $K = K(t,p)$, and every solution is $K$-periodic.
+\end{lemma}
+
+\begin{proof}
+Let $r = q \bmod f$. If $r \ne 0$ has degree $d < t$, then $(r(\sigma)F)_{t-1-d} = r_d \ne 0$, since $F_m = 0$ for $m < t-1$ and $F_{t-1} = 1$.
+\end{proof}
+
+\section{Products of roots}
+
+\begin{lemma}\label{lem:prod}
+In a field, every root $\alpha$ of $f$ satisfies $\alpha^t(2-\alpha) = 1$. If $2 \ne 0$ and $\alpha$, $\beta$, $\alpha\beta$ are roots, then $\alpha = 1$ or $\beta = 1$. Moreover $f(1) = 1 - t$, so in characteristic $p$, $1$ is a root iff $p \mid t-1$.
+\end{lemma}
+
+\begin{proof}
+$(X-1)f = X^{t+1} - 2X^t + 1$. Multiplying the identities for $\alpha$ and $\beta$ and subtracting the one for $\alpha\beta$ gives $\alpha^t\beta^t \cdot 2(1-\alpha)(1-\beta) = 0$. Roots are nonzero.
+\end{proof}
+
+\begin{lemma}\label{lem:good}
+Let $q_1(\sigma)a = 0$ and $q_2(\sigma)b = 0$ with $q_1,q_2 \ne 0$, and suppose $f(\alpha\beta) \ne 0$ for all roots $\alpha$ of $q_1$ and $\beta$ of $q_2$. Then $h(\sigma)(ab) = 0$ for some $h$ coprime to $f$. If moreover $ab$ is $K$-periodic, there is a $K$-periodic $w$ with $f(\sigma)w = ab$.
+\end{lemma}
+
+\begin{proof}
+Induct on the linear factors of $q_1$ and $q_2$, using $(\sigma - \alpha\beta)(ab) = ((\sigma-\alpha)a)(\sigma b) + \alpha a (\sigma - \beta)b$. For the second claim write $uf + vh = 1$ and take $w = u(\sigma)(ab)$.
+\end{proof}
+
+\section{Proof of the theorem}
+
+\paragraph{Period $pK$.} $H$ is $K$-periodic, so $\delta_n = c_{n+K} - c_n$ is a $K$-periodic solution. Hence $c_{n+jK} = c_n + j\delta_n$, and $pK$ is always a period.
+
+\paragraph{Case $p \nmid t-1$.} $H$ is a sum of products $(\sigma^i b)(\sigma^j a)$. By Lemma~\ref{lem:prod} no product of two roots of $f$ is a root, so Lemma~\ref{lem:good} gives a $K$-periodic $w$ with $f(\sigma)w = H$. Then $c - w$ is a solution, and $c$ is $K$-periodic.
+
+\paragraph{Case $p \mid t-1$.} Now $t = 1$ in $E$ and $f = (X-1)f_1$ with $f_1 = \sum_{k<t}(k+1)X^k$, $f_1(1) = 1$ and $f_1(0) = 1$. At a common root of $f$ and $f'$, $0 = ((X-1)f)'(\alpha) = 2\alpha^{t-1}(\alpha-1)$, which is impossible since $f(0) \ne 0$ and $f'(1) = f_1(1) = 1$. So $f$ is squarefree. If $K = pK'$, then $f \mid (X^{K'}-1)^p$, so $f \mid X^{K'}-1$, contradicting the minimality of $K$. Hence $p \nmid K$.
+
+For a solution $y$, $f_1(\sigma)y$ is the constant $\sum_{k<t}(k+1)y_k$. Put $a_1 = \sum(k+1)a_k$, $b_1 = \sum(k+1)b_k$, $a' = a - a_1$ and $b' = b - b_1$, so $f_1(\sigma)a' = f_1(\sigma)b' = 0$. Bilinearity, $\sum_{j<t} j = 0$ and $t-1-i = -i$ give
+\[
+H_n = H'_n - D_{n+t}, \qquad D = b_1 a - a_1 b,
+\]
+where $H'$ is formed from $(a',b')$. The roots of $f_1$ are roots of $f$ other than $1$, so Lemma~\ref{lem:good} gives a $K$-periodic $w$ with $f(\sigma)w = H'$. Put $Y = c - w$, so that $f(\sigma)Y = -\sigma^t D$. If $D = 0$, then $Y$, and hence $c$, is $K$-periodic. Conversely, if $c$ is $K$-periodic, then $Y$ is killed by the squarefree polynomial $X^K - 1$ and by $f_1 f$. Their gcd is squarefree and divides $f^2$, so it divides $f$. Hence $\sigma^t D = 0$, and $D = 0$ because $\gcd(X^t, f_1) = 1$. So $c$ is $K$-periodic iff $b_1 a_n = a_1 b_n$ for all $n$. If the seed generates $G_p$, this is equivalent to $(a_1,b_1) = 0$.
+
+\paragraph{The seeds.} After padding, the abelian windows of $(x,y)$ and $(c,a,b)$ are $a = e_{t-2}$, $b = e_{t-1}$, and that of $(a,b,c)$ is $a = e_{t-3}$, $b = e_{t-2}$. In the first case $b = F$, and in the second $\sigma b - a = F$, so the abelian part has exact period $K$ and $K \mid \LEN \mid pK$. The invariants are $(a_1,b_1) = (t-1, t) = (0,1)$ and $(t-2, t-1) = (-1, 0)$ in the resonant case. Both are nonzero, so $\LEN = pK$ when $p \mid t-1$. Otherwise $\LEN = K$. \qed
+
+\section{Formalization and computation}
+
+The Lean file \texttt{HashemiHeisenbergFibonacci.lean} defines the group in coordinates and proves its isomorphisms with the unitriangular matrix group and with the symmetric coordinates $(a, b, c - ab/2)$. It defines the sequences exactly as in the papers and proves Lemmas~\ref{lem:annih}--\ref{lem:good}, Theorem~\ref{thm:main} for every odd prime and every admissible $t$, and the window form for arbitrary seeds. It also proves the resolutions of the three published statements and the values $K(4,3) = 26$, $K(3,3) = 13$ and $K(3,9) = 39$ (by \texttt{decide}). The accompanying script \texttt{verify.py} checks the theorem numerically for 30 pairs $(t,p)$ and all three seeds, and it checks the window criterion on random windows.
+
+\begin{thebibliography}{9}
+\bibitem{HP} M.~Hashemi, M.~Pirzadeh, The $t$-Fibonacci sequences in some finite groups with center $Z(G) = G'$, \emph{J.\ Combin.\ Math.\ Combin.\ Comput.} \textbf{120} (2024) 91--100, doi:10.61091/jcmcc120-008.
+\bibitem{MDH} E.~Mehraban, \"O.~Deveci, E.~Hincal, The $t$-Fibonacci sequences in the 2-generator $p$-groups of nilpotency class 2, \emph{Notes Number Theory Discrete Math.} \textbf{29}(4) (2023) 827--841, doi:10.7546/nntdm.2023.29.4.827-841.
+\bibitem{MGH} E.~Mehraban, T.~A.~Gulliver, E.~Hincal, Codes based on the $k$-Fibonacci sequence of the Heisenberg group, \emph{Appl.\ Math.\ E-Notes} \textbf{25} (2025) 348--359.
+\end{thebibliography}
+
+\end{document}

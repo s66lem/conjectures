@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\val}{\mathrm{val}}
+
+\title{Toughness of Directed Tori and a Counterexample to Ferland's Conjecture~4.2}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+K.~K.~Ferland showed that the directed torus $C_n \square C_m$ has toughness at most $m/(n+m^2-2m)$ for $n \ge m \ge 2$ and
+conjectured equality. We prove the conjecture: every separating set $S$ satisfies
+$m\,\omega(C_n \square C_m - S) \le |S|(n + m^2 - 2m)$. We also show that Ferland's Conjecture~4.2, which compares the maximum
+toughness of digraphs with $2m$ arcs and of graphs with $m$ edges, fails for every $n \ge 4$ and
+$\lceil n/2 \rceil \le m \le n-2$. Both results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Ferland~\cite{Ferland2025} extends Chv\'atal's toughness to digraphs. Digraphs are simple (no loops or parallel arcs;
+2-cycles are allowed) and components are strong components. For $S \subseteq V(G)$ let $\omega(G - S)$ be the number of strong
+components of $G - S$. A set $S$ is \emph{separating} if $\omega(G - S) > 1$, and
+\[
+  \tau(G) = \min\{ |S|/\omega(G-S) : S \text{ separating} \},
+\]
+with $\tau(G) = \infty$ if no separating set exists. For ordinary graphs, components are connected components. Let $C_n$ be the
+directed cycle on $\mathbb{Z}_n$. The torus $C_n \square C_m$ has vertex set $\mathbb{Z}_n \times \mathbb{Z}_m$ and arcs
+$(i,j) \to (i+1,j)$ and $(i,j) \to (i,j+1)$.
+
+Ferland's Theorem~3.5 states $\tau(C_n \square C_m) \le m/(n + m^2 - 2m)$ for $n \ge m \ge 2$, with equality for $m = 2$, and
+the paper conjectures equality for all $m$. Conjecture~4.2 states that for $n \ge 4$ and $0 \le m \le n(n-1)/2$, the maximum
+toughness of digraphs with $n$ vertices and $2m$ arcs equals the maximum toughness of graphs with $n$ vertices and $m$ edges.
+
+\begin{theorem}\label{thm:A}
+For all $n \ge m \ge 2$, $\tau(C_n \square C_m) = m/(n + m^2 - 2m)$.
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+Let $n \ge 4$ and $\lceil n/2 \rceil \le m \le n-2$. Every graph with $n$ vertices and $m$ edges has toughness $0$, and there is
+a strongly connected simple digraph with $n$ vertices and $2m$ arcs whose toughness is at least $1/(n-1)$. In particular,
+Conjecture~4.2 is false.
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+Write $T = C_n \square C_m$ with $n \ge m \ge 2$ and $K = n + m^2 - 2m$. For $x \in \mathbb{Z}_k$ let $\val(x) \in \{0,\dots,k-1\}$
+be its representative. Fix $S \subseteq V(T)$ with $s = |S|$, let $I$ be the set of rows meeting $S$ and $J$ the set of columns
+meeting $S$. Then $|I|, |J| \le s$, $|J| \le m$ and $S \subseteq I \times J$.
+
+If a row avoids $S$, its $m$ vertices form a directed cycle in $T - S$ and lie in one strong component. The same holds for a
+column that avoids $S$.
+
+\begin{lemma}[winding]\label{lem:wind}
+A strong component of $T - S$ with at least two vertices meets every row or every column. In particular, it has at least $m$
+vertices.
+\end{lemma}
+
+\begin{proof}
+Suppose a component $C$ misses row $r_0$ and column $c_0$. Put $\Phi(i,j) = \val(i - r_0 - 1) + \val(j - c_0 - 1)$. Let
+$b \to c$ be an arc with $b, c \in C$. For a row step from $b = (i,j)$ we have $i \ne r_0$, so $i - r_0 \ne 0$ and
+$\val(i - r_0) = \val(i - r_0 - 1) + 1$. Hence $\Phi(c) = \Phi(b) + 1$, and column steps are the same. All vertices of a closed
+walk through a vertex of $C$ lie in $C$, so a nontrivial closed walk in $C$ would increase $\Phi$ strictly, which is impossible.
+So $|C| = 1$.
+\end{proof}
+
+\begin{lemma}[singletons]\label{lem:single}
+If $\{v\}$ is a strong component of $T - S$, then $v \in (I \times J) \setminus S$.
+\end{lemma}
+
+\begin{proof}
+If the row of $v$ avoids $S$, then $v$ and its row neighbour, which is distinct since $m \ge 2$, lie in one component. The
+column case uses $n \ge 2$.
+\end{proof}
+
+\begin{lemma}\label{lem:lower}
+If $S$ is separating, then $m\,\omega(T - S) \le |S| K$.
+\end{lemma}
+
+\begin{proof}
+\emph{Case $s < m$.} Then $|I| < n$ and $|J| < m$, so some row $r_0$ and some column $c_0$ avoid $S$. A vertex in an $S$-free row
+reaches $(r_0, c_0)$ and back along its row and column $c_0$; a vertex in an $S$-free column does the same along its column
+and row $r_0$. All other vertices lie in $(I \times J) \setminus S$. Hence
+$\omega \le 1 + |I||J| - s \le 1 + s^2 - s$, and $\omega \ge 2$ forces $s \ge 1$. Then
+\[
+  sK - m(s^2 - s + 1) = s(n-m) + m\bigl(s(m-s) - 1\bigr) \ge 0 .
+\]
+
+\emph{Case $s \ge m$.} Let $\sigma$ and $\beta$ count the singleton and the other components. Lemma~\ref{lem:single} gives
+$\sigma \le |I||J| - s \le sm - s$. Lemma~\ref{lem:wind} and the fact that components partition $V(T) \setminus S$ give
+$\sigma + m\beta \le nm - s$. So
+\[
+  m\omega \le (m-1)\sigma + nm - s \le (m-1)(sm - s) + nm - s = s(m^2 - 2m) + nm \le sK. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:upper}
+Let $S^* = \{(i,j) : \val(i) < m,\ \val(i) + \val(j) = m-1\}$. Then $|S^*| = m$ and $\omega(T - S^*) = K$.
+\end{lemma}
+
+\begin{proof}
+Write $i, j$ for $\val(i), \val(j)$ and define
+\[
+  \pi(i,j) = \begin{cases} m + i & \text{if } i \ge m,\\ i + j & \text{if } i < m \text{ and } i + j \ge m,\\
+  n + m + i + j & \text{otherwise.} \end{cases}
+\]
+A case check over row and column steps, with and without wrap-around, shows that every arc of $T - S^*$ strictly increases
+$\pi$, except column steps inside a row $i \ge m$, which keep both $\pi$ and the row. Therefore strongly connected vertices
+have the same $\pi$ and the same row. Within a row $i < m$, $\pi$ determines $j$. So the $m^2 - m$ vertices of
+$[0,m)^2 \setminus S^*$ and the vertices $(i, 0)$ with $m \le i < n$ lie in pairwise different components, giving
+$\omega(T - S^*) \ge K$. Lemma~\ref{lem:lower} with $|S^*| = m$ gives $\omega(T - S^*) \le K$.
+\end{proof}
+
+Lemmas~\ref{lem:lower} and~\ref{lem:upper} give $\tau(T) = m/K$, proving Theorem~\ref{thm:A}.
+
+\section{Proof of Theorem~\ref{thm:B}}
+
+A connected graph on $n$ vertices has at least $n - 1$ edges, so a graph with $m \le n-2$ edges is disconnected; then
+$S = \emptyset$ is separating and its toughness is $0$. The underlying simple graph of a multigraph with $m$ edges has at most
+$m$ edges, so the same holds for multigraphs.
+
+Let $D$ consist of the arcs $u \to u+1$ on $\mathbb{Z}_n$ and the chords $u \to u+2$ for $0 \le u < 2m - n$. Since
+$2m - n \le n - 4$, the chords do not wrap and are distinct from the cycle arcs, so $D$ is simple with $n + (2m - n) = 2m$ arcs.
+It is strongly connected, so every separating $S$ is nonempty, and $\omega(D - S) \le n - |S|$. Hence
+$|S|/\omega(D - S) \ge |S|/(n - |S|) \ge 1/(n-1)$. \qed
+
+\begin{remark}
+The conjecture holds for $m < n/2$, $m = n - 1$ and $m = n$; the case $m \ge n+1$ remains open. Exhaustive search over all
+digraphs with $n \le 5$ vertices finds failures only in the range of Theorem~\ref{thm:B}.
+\end{remark}
+
+\section{Verification}
+
+Both theorems are formalized in Lean~4 with Mathlib, using only the standard axioms, in the file
+\texttt{FerlandDirected\allowbreak TorusToughness.lean}. Strong components, $\omega$, toughness (valued in $\mathbb{Q} \cup \{\infty\}$) and the torus are defined from
+first principles. A standalone Python script checks the exact toughness of small tori by exhaustive search, the count of
+Lemma~\ref{lem:upper} for $2 \le m \le 10$ and $m \le n \le 12$, and Theorem~\ref{thm:B} for $4 \le n \le 6$ against all
+graphs.
+
+\begin{thebibliography}{9}
+\bibitem{Ferland2025}
+K.~K.~Ferland, Toughness of directed graphs, \emph{J. Combin. Math. Combin. Comput.} \textbf{125} (2025) 271--275,
+\href{https://doi.org/10.61091/jcmcc125-19}{doi:10.61091/jcmcc125-19}.
+\end{thebibliography}
+
+\end{document}

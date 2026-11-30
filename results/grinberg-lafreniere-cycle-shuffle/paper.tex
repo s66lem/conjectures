@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A lower bound for the strong stationary time\\ of the random-to-below shuffle}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Grinberg and Lafreni\`ere showed that the strong stationary time $\tau$ of the random-to-below
+shuffle on $n$ cards has $E(\tau)=\sum_{i=2}^n n/(i(H_n-H_{i-1}))$, proved
+$E(\tau)\le n\log n+n\log\log n+n\log2+1$, and conjectured $E(\tau)\ge n\log n+n\log\log n$ for all
+$n\ge2$. We prove this conjecture. The proof combines a second-order bound for the logarithm with Abel
+summation and elementary bounds on harmonic numbers. Cases $n\le24$ are checked with exact rational
+certificates. The proof is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Let $H_k=\sum_{j=1}^k 1/j$. Grinberg and Lafreni\`ere~\cite{GL} studied the one-sided cycle shuffles
+in the group algebra of the symmetric group. For the random-to-below shuffle on $n$ cards they
+constructed a strong stationary time $\tau$ and showed (Theorem~15.2 of~\cite{GL})
+\[
+  E(\tau)=\sum_{i=2}^n\frac{n}{i\,(H_n-H_{i-1})}\le n\log n+n\log\log n+n\log2+1 .
+\]
+
+\begin{conjecture}[{\cite[Conjecture~15.8]{GL}}]
+For $n\ge2$, $E(\tau)\ge n\log n+n\log\log n$, where $\log$ is the natural logarithm.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+The conjecture holds for every $n\ge2$. Consequently
+$n\log n+n\log\log n\le E(\tau)\le n\log n+n\log\log n+n\log2+1$.
+\end{theorem}
+
+Throughout, $L=\log n$, $m=n-1$, $x_i=H_n-H_{i-1}=\sum_{j=i}^n1/j$ for $2\le i\le n$, $a=x_2=H_n-1$
+and $u_i=1/x_i$. Then $x_i-x_{i+1}=1/i$ for $i<n$, $x_n=1/n$, and it suffices to show
+$S(n):=E(\tau)/n\ge L+\log L$.
+
+\section{Two lemmas}
+
+\begin{lemma}\label{lem:log}
+For $0\le t<1$, $-\log(1-t)\le t+\dfrac{t^2}{2(1-t)}$.
+\end{lemma}
+
+\begin{proof}
+We have $-\log(1-t)=\sum_{k\ge0}t^{k+1}/(k+1)$. The $k=0$ term equals $t=t/2+t/2$, and for $k\ge1$,
+$t^{k+1}/(k+1)\le t^{k+1}/2$. Summing, $-\log(1-t)\le t/2+\frac t2\sum_{k\ge0}t^k
+=t/2+t/(2(1-t))=t+t^2/(2(1-t))$.
+\end{proof}
+
+Applied with $t=(x-y)/x$ for $0<y<x$ with $x-y=1/i$, Lemma~\ref{lem:log} gives
+\begin{equation}\label{eq:step}
+  \frac{1}{ix}\ \ge\ \log x-\log y-\frac12\Bigl(\frac{1}{iy}-\frac{1}{ix}\Bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:abel}
+For $2\le k\le m$,
+\[
+  \sum_{i=2}^k\frac{1}{ix_i}\ \ge\ \log x_2-\log x_{k+1}
+  -\frac12\Bigl(\frac{u_{k+1}}{k}-\frac{u_2}{2}+\sum_{i=3}^k\frac{u_i}{i(i-1)}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For $k=2$ this is~\eqref{eq:step} with $i=2$. Passing from $k$ to $k+1$ adds~\eqref{eq:step} with
+$i=k+1$ on the left. On the right it adds $\log x_{k+1}-\log x_{k+2}-\frac12(u_{k+2}-u_{k+1})/(k+1)$,
+because $u_{k+1}/k=u_{k+1}/(k+1)+u_{k+1}/((k+1)k)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{Step 1.} Take $k=m$ in Lemma~\ref{lem:abel}. Since $x_n=1/n$, the term $i=n$ of $S(n)$ is $1$,
+$\log x_n=-L$ and $u_n/m=1+1/m$. With $T=\sum_{i=3}^m u_i/(i(i-1))$,
+\begin{equation}\label{eq:S}
+  S(n)\ \ge\ 1+\log a+L-\frac12\Bigl(1+\frac1m-\frac1{2a}+T\Bigr).
+\end{equation}
+
+\paragraph{Step 2.} Every term of $x_i$ is at least $1/n$, so $x_i\ge(n+1-i)/n$. For $3\le i\le m$ put
+$p=i-1$ and $q=n+1-i$, so $p+q=n$. Then
+\[
+  \frac{u_i}{i(i-1)}\le\frac{n}{ipq}=\frac1{ip}+\frac1n\Bigl(\frac1p+\frac1q\Bigr)-\frac1{ipq}
+  \le\frac1{i(i-1)}+\frac1n\cdot\frac1{i-1}+\frac1n\cdot\frac1{n+1-i}.
+\]
+Now $\sum_{i=3}^m\frac1{i(i-1)}=\frac12-\frac1m$, and the substitution $i\mapsto m+3-i$ shows
+$\sum_{i=3}^m\frac1{n+1-i}=\sum_{i=3}^m\frac1{i-1}=H_m-1-\frac1m\le a$. Therefore
+\begin{equation}\label{eq:T}
+  T\le\frac12-\frac1m+\frac{2a}n .
+\end{equation}
+
+\paragraph{Step 3.} We have $a\le L$ since $H_n\le1+\log n$, and $a>L-\frac12$ since
+$H_n-\log n>\gamma>\frac12$, where $\gamma$ is the Euler--Mascheroni constant.
+
+\paragraph{Step 4 ($n\ge25$).} Combining~\eqref{eq:S} and~\eqref{eq:T} (the terms in $1/m$ cancel) with
+$\log(a/L)\ge1-L/a$, and writing $\delta=a/n$,
+\[
+  S(n)-L-\log L\ \ge\ \log\frac aL+\frac14+\frac1{4a}-\delta\ \ge\ \frac1a\Bigl(\Bigl(\frac54-\delta\Bigr)a-L+\frac14\Bigr).
+\]
+Here $L\ge\log25>3$ because $e^3<2.7182818286^3<25$. Since $\log x/x$ decreases on $[e,\infty)$ and
+$25\le(1+\frac{13/4}{256})^{256}\le e^{13/4}$, we get $\delta\le L/n\le\log25/25\le13/100$. Using $a\ge L-\frac12$,
+\[
+  \Bigl(\frac54-\delta\Bigr)a-L+\frac14\ \ge\ \frac L4-\frac38-\delta\Bigl(L-\frac12\Bigr)
+  \ \ge\ \frac{3L}{25}-\frac{31}{100}\ \ge\ \frac1{20}>0 .
+\]
+
+\paragraph{Step 5 ($2\le n\le24$).} For $n=2$, $S(2)=1>2\log2-1\ge\log2+\log\log2$, using
+$\log y\le y-1$. For $3\le n\le24$, $S(n)$ is an explicit rational. For each such $n$ there are rationals
+$q_1,q_2\ge0$ with denominators dividing $100$ such that $n\le(1+q_1/256)^{256}$,
+$q_1\le(1+q_2/256)^{256}$ and $q_1+q_2<S(n)$. Since $(1+q/256)^{256}\le e^q$ for $q\ge0$, these
+certify $\log n\le q_1$ and $\log\log n\le\log q_1\le q_2$. The smallest margin $S(n)-q_1-q_2$ is
+$0.239$, at $n=7$. This completes the proof. \qed
+
+\begin{remark}
+The proof gives $E(\tau)/n-\log n-\log\log n\ge1/20$ for $n\ge25$. Numerically the difference approaches
+$\gamma\approx0.5772$; it equals $0.524$ at $n=10^4$.
+\end{remark}
+
+\section{Formal verification}
+
+The theorem is formalized in Lean~4 with Mathlib in the file
+\[\texttt{GrinbergLafreniereCycleShuffle.lean}.\]
+Its theorem \texttt{grinberg\_lafreniere\_conjecture\_15\_8} states that for all $n\in\mathbb N$ with $n\ge2$,
+$n\log n+n\log\log n\le\texttt{E\_tau}\,n$, where \texttt{E\_tau}\,$n$ is the sum $\sum_{i=2}^n n/(i(H_n-H_{i-1}))$ with $H_k=\sum_{j=1}^k1/j$. The finite
+range is checked by kernel evaluation of rational arithmetic, and the proof uses only the standard
+axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{GL} D.~Grinberg and N.~Lafreni\`ere, The one-sided cycle shuffles in the symmetric group
+algebra, \emph{Algebraic Combinatorics} \textbf{7}(2) (2024), 275--326,
+\href{https://doi.org/10.5802/alco.346}{doi:10.5802/alco.346}; arXiv:2212.06274.
+\end{thebibliography}
+
+\end{document}
