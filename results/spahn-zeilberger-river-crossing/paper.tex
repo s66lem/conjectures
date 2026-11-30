@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+\hypersetup{pdftitle={Shortest missionaries-and-cannibals solutions: two conjectures of Spahn and Zeilberger},pdfauthor={Salem Levinstein}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Shortest missionaries-and-cannibals solutions:\\ two conjectures of Spahn and Zeilberger}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Spahn and Zeilberger counted shortest solutions of a generalized missionaries-and-cannibals puzzle and conjectured two formulas. We prove that with $i+5$ missionaries, $i$ cannibals, boat capacity $3$ and safety margin $1$ the number of shortest solutions is the Fibonacci number $F_{i+4}$ for every $i\ge3$. For $n+9$ missionaries, $n$ cannibals, capacity $2$ and margin $0$ we show that the printed generating function is false and prove the corrected one. The proofs rest on a general transfer theorem and are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+In the puzzle of~\cite{SZ}, $M$ missionaries and $C$ cannibals cross a river in a boat holding at most $B$ people. A group of $a$ missionaries and $b$ cannibals is \emph{safe with margin $d$} if $a=0$, $b=0$ or $a-b\ge d$. Both banks and every boat load must be safe, and a load has between $1$ and $B$ people. A \emph{solution} is a shortest walk in the graph of legal states from everybody on the starting bank (with the boat) to everybody on the far bank. Let $a(r,B,d;i)$ be the number of solutions for $M=r+i$, $C=i$. Spahn and Zeilberger state the following conjectures~\cite[Conj.~3.1, Conj.~4.1]{SZ}.
+
+\begin{itemize}
+\item[(3.1)] $a(5,3,1;i)=F_{i+4}$ for $i\ge3$.
+\item[(4.1)] $\sum_{n\ge0}a(9,2,0;n)x^n=N_{\mathrm p}(x)/D(x)$, where $D(x)=4x^4-384x^3+337x^2-39x+1$ and
+\begin{multline*}
+N_{\mathrm p}(x)=-1774224x^7-63279616x^6-54735368x^5\\+31754164x^4-2667061x^3-736742x^2-6726x-1.
+\end{multline*}
+\end{itemize}
+
+They remark that a finite-automaton argument should give rigorous proofs. We give such an argument.
+
+\begin{theorem}\label{thm:31}
+$a(5,3,1;i)=F_{i+4}$ for all $i\ge3$, and $a(5,3,1;1)=a(5,3,1;2)=4$.
+\end{theorem}
+
+\begin{theorem}\label{thm:41}
+The formula (4.1) is false: its constant term is $-1$, while $a(9,2,0;0)=1$. Changing its overall sign still fails, at the coefficient of $x^7$. The correct identity is $\sum_{n\ge0}a(9,2,0;n)x^n=N(x)/D(x)$ with
+\begin{multline*}
+N(x)=-\bigl(1774224x^7-63279616x^6-54735368x^5\\+31754164x^4-2667061x^3-736742x^2-6726x-1\bigr).
+\end{multline*}
+\end{theorem}
+
+The corrected identity is the authors' Maple output; the printed version drops the leading minus sign and flips the sign of $x^7$.
+
+\section{General lemmas}
+
+Write $s=m+c$ and $u=m-c$ for the starting bank, $T=M+C=2i+r$ and $q=B-1\ge1$.
+
+\begin{lemma}[Rigidity]\label{lem:rig}
+If a walk from state $x$ reaches the goal in $n$ crossings, then $2s(x)\le nq+\varepsilon$, where $\varepsilon=B+1$ if the boat is at the starting bank and $\varepsilon=0$ otherwise. The boat side is determined by the parity of $n$.
+\end{lemma}
+
+\begin{proof}
+A forward crossing lowers $s$ by at most $B$ and a return raises it by at least $1$; induct on $n$.
+\end{proof}
+
+Assume $T=Kq+B$. Then every solution has length at least $2K+1$, and a walk of that length is \emph{tight}: each forward crossing carries $B$ people and each return carries one. At round $j$, with $2j+1$ crossings left, the starting bank holds $s_j=jq+B$ people. If some tight walk exists, the solutions are exactly the tight walks.
+
+\begin{lemma}[Locality]\label{lem:loc}
+Suppose two legality tests agree on all states with $2s\le N$. Then the numbers of walks with $n$ crossings left agree whenever $nq+2\le N$. On states with $m<M$ and $c<C$, the legality test of the instance agrees with the \emph{window test} $\mathrm{safe}(m,c)\wedge m+d\le r+c$, which does not depend on $i$.
+\end{lemma}
+
+\begin{lemma}[Dead end]\label{lem:dead}
+Let $d\le B$. A tight walk from a state with $m=M$ cannot reach the goal if the far bank holds $c_2$ cannibals with $c_2+d\ge B+1$ (boat at the start) or $c_2+d\ge2B+1$ (boat across).
+\end{lemma}
+
+\begin{proof}
+The far bank has no missionaries and more than $B-d$ cannibals, so a forward load contains no missionary. Thus $m=M$ persists.
+\end{proof}
+
+If $1\le m<M$ and $1\le c<C$, a state is legal if and only if $d\le u\le r-d$; we call this range the \emph{band}. Far from both ends, one tight round trip from a band state therefore stays in the band, and its effect on functions of $u$ is an operator $T_{r,B,d}$ that does not depend on $i$. The map $(m,c,\beta)\mapsto(M-m,C-c,1-\beta)$ is an automorphism of the state graph exchanging start and goal, and the adjacency matrix $A$ is symmetric. Hence
+\[
+(A^{a+b})_{\mathrm{start},\mathrm{goal}}=\sum_y (A^a)_{\bar y,\mathrm{goal}}(A^b)_{y,\mathrm{goal}}.
+\]
+
+\begin{theorem}[Transfer]\label{thm:transfer}
+Let $B\ge2$, $d\le B$, $d\le r$ and $B\le r+2$, and let $k,j_0$ satisfy $r+4\le kq+d$ and $2B+2+r\le s_{j_0+1}+d$. Suppose $2i+r=(K'+k)q+B$, $j_0\le K'$, $2kq+2\le2i-2$ and $(2j_0+1)q+2\le2i-2$. Then the number of tight walks equals
+\[
+\sum_{u=d}^{r-d}V(u)\,\bigl(T_{r,B,d}^{\,K'-j_0}E\bigr)(u).
+\]
+Here $V$ and $E$ are walk counts in the window model and do not depend on $i$.
+\end{theorem}
+
+\begin{proof}
+Cut after $2k$ crossings. Rigidity applied to both factors fixes the cut state at $s=s_{K'}$ with the boat at the start. By the margins such a state is one of three kinds. If $m=M$, or $m=0$ after the swap, Lemma~\ref{lem:dead} makes its term vanish. If $c=0$ or $c=C$, it is illegal. Otherwise it is interior, hence in the band. Lemma~\ref{lem:loc} turns the first factor into $V(u)$. The band step carries the second factor from round $K'$ down to round $j_0$, and at round $j_0$ Lemma~\ref{lem:loc} turns it into $E$.
+\end{proof}
+
+\begin{remark}
+Ekhad's companion output lists $139$ conjectured families. A version of Theorem~\ref{thm:transfer} that also tracks the deficiency for $T\not\equiv B\pmod q$ proves $103$ of them by computer: $73$ by transfer and $30$ finite families by an unsolvability argument. The remaining $36$ agree with breadth-first search for $i\le13$. This part is not formalized.
+\end{remark}
+
+\section{Proofs of the main results}
+
+\begin{proof}[Proof of Theorem~\ref{thm:31}]
+Here the forward loads are $(3,0),(2,1),(0,3)$, the returns are $(1,0),(0,1)$, and the band is $1\le u\le4$. Take $k=j_0=4$, so Theorem~\ref{thm:transfer} applies for $i\ge11$ with $K'=i-3$. One finds $(Tg)(1)=g(3)$ and $(Tg)(3)=g(1)+g(3)$, with $T$ preserving functions that vanish at $2$ and $4$. The window vectors are $E=(5,0,8,0)$ and $V(1)=5$, $V(3)=8$. Hence $(T^tE)(1)=F_{t+5}$ and $(T^tE)(3)=F_{t+6}$, so
+\[
+a(i)=5F_{i-2}+8F_{i-1}=F_{i+4}\qquad(i\ge11).
+\]
+For $1\le i\le10$, exact counts give $4,4,13,21,34,55,89,144,233,377$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:41}]
+A series $b$ with $b(x)D(x)$ equal to the printed numerator has $b(0)=-1$, while $a(0)=1$. For the corrected identity take $k=13$ and $j_0=12$. Then $a(n)=\sum_{u=0}^9V(u)(T^{2n-18}E)(u)$ for $n\ge15$. With $p(z)=z^4-39z^3+337z^2-384z+4$ one checks $p(T^2)E=0$ on the band, so by linearity
+\[
+a(n+4)-39a(n+3)+337a(n+2)-384a(n+1)+4a(n)=0\qquad(n\ge15).
+\]
+The values $a(0),\dots,a(18)$ match the corrected numerator through $x^{18}$, which proves the identity. Its $x^7$ coefficient is $-1774224$, so the sign-restored printed formula is also false.
+\end{proof}
+
+\section{Formalization}
+
+The Lean module \texttt{Spahn\-Zeilberger\-River\-Crossing} defines the state graph as a Mathlib \texttt{SimpleGraph}. The number of shortest solutions is the number of walks of length \texttt{SimpleGraph.dist} from the start to the goal. The module proves all the lemmas above for general parameters, along with the theorems
+\begin{center}
+\texttt{conjecture\_3\_1}, \quad \texttt{conjecture\_4\_1\_corrected},\\
+\texttt{conjecture\_4\_1\_printed\_false}, \quad \texttt{conjecture\_4\_1\_sign\_restored\_ne}.
+\end{center} Finite computations use a memoized table whose correctness is proved, checked by the Lean kernel. The axioms used are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{SZ} G.~Spahn and D.~Zeilberger, Variations on the missionaries and cannibals problem, \emph{Discrete Math. Lett.} \textbf{11} (2023) 84--90, doi:10.47443/dml.2022.186.
+\end{thebibliography}
+
+\end{document}

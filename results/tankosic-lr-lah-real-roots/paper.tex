@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The $(\ell,r)$-Lah polynomials have only real roots}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\v{Z}igon Tankosi\v{c} introduced the $(\ell,r)$-Lah numbers $\langle n,k\rangle_r^{(\ell)}$ and
+conjectured that the polynomials $P_n^{\ell,r}(x)=\sum_k\langle n,k\rangle_r^{(\ell)}x^k$ have only
+real, non-positive roots. We prove this for all $\ell\ge1$ and $n\ge r\ge0$. After a diagonal change
+of basis, the defining recurrence becomes a product of operators that preserve real-rootedness. The
+proof is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+For integers $\ell\ge1$ and $n\ge k\ge r\ge0$, the $(\ell,r)$-Lah number
+$\langle n,k\rangle_r^{(\ell)}$ counts ordered $\ell$-tuples of partitions of $\{1,\dots,n\}$ into
+$k$ nonempty linearly ordered blocks such that $1,\dots,r$ lie in distinct blocks and all $\ell$
+partitions have the same set of block leaders~\cite{Tankosic}. They satisfy
+\begin{equation}\label{eq:rec}
+\langle n,k\rangle=(n+k-1)^{\ell}\langle n-1,k\rangle+\langle n-1,k-1\rangle\qquad(n>r),
+\end{equation}
+with $\langle r,r\rangle=1$ and $\langle n,k\rangle=0$ unless $r\le k\le n$
+\cite[Theorem~4]{Tankosic}. For $\ell=1$ they are the $r$-Lah numbers. Tankosi\v{c} made two
+conjectures about the rows.
+
+\begin{conjecture}[{\cite[Conjecture~9]{Tankosic}}]
+For $n\ge k\ge r\ge1$, the sequence $(\langle n,k\rangle_r^{(\ell)})_{k=0}^n$ is strictly
+log-concave.
+\end{conjecture}
+
+\begin{conjecture}[{\cite[Conjecture~10]{Tankosic}}]
+All roots of $P_n^{\ell,r}(x)=\sum_{k=0}^n\langle n,k\rangle_r^{(\ell)}x^k$ are real and
+non-positive.
+\end{conjecture}
+
+Conjecture~9 was proved in~\cite{EJC} by a different method. We prove Conjecture~10.
+
+\begin{theorem}\label{thm:main}
+For $\ell\ge1$ and $n\ge r\ge0$, the polynomial $P_n^{\ell,r}$ is nonzero, and all its roots are
+real and non-positive.
+\end{theorem}
+
+By Newton's inequalities, Theorem~\ref{thm:main} implies Conjecture~9 again
+(Corollary~\ref{cor:lc}).
+
+\section{Operators that preserve real-rootedness}
+
+A real polynomial is \emph{real-rooted} if it is zero or all of its complex roots are real. Write
+$D=d/dx$ and $\theta=xD$.
+
+\begin{lemma}\label{lem:almost}
+If $g\ne0$ has at least $\deg g-1$ real roots counted with multiplicity, then $g$ is real-rooted.
+\end{lemma}
+
+\begin{proof}
+Write $g=k\prod_i(x-a_i)$ over its real roots $a_i$. Then $\deg k\le1$, and a real polynomial of
+degree at most one is real-rooted.
+\end{proof}
+
+\begin{lemma}\label{lem:shift}
+Let $\beta\in\mathbb{R}$. If $p$ is real-rooted, then $\beta p+p'$ is real-rooted.
+\end{lemma}
+
+\begin{proof}
+Let $g=\beta p+p'$, and assume $p\ne0$ and $g\ne0$. If $a$ is a root of $p$ of multiplicity $m$,
+then $(x-a)^{m-1}$ divides both $p$ and $p'$, hence $g$. The function $f(t)=e^{\beta t}p(t)$ has
+$f'(t)=e^{\beta t}g(t)$. If $a<b$ are consecutive distinct roots of $p$, Rolle's theorem gives a root
+of $g$ in $(a,b)$, and it is not a root of $p$. If $p$ has $s$ distinct roots, $g$ therefore has at
+least $(\deg p-s)+(s-1)=\deg p-1\ge\deg g-1$ real roots. Apply Lemma~\ref{lem:almost}.
+\end{proof}
+
+With $\beta=0$ and $\beta=1$, the maps $p\mapsto p'$, $p\mapsto\theta p$, $p\mapsto xp$ and
+$p\mapsto p+p'$ preserve real-rootedness.
+
+\begin{lemma}\label{lem:E1}
+Let $E_1$ be the linear map $x^m\mapsto x^m/m!$. If $p$ is real-rooted, then so is $E_1p$.
+\end{lemma}
+
+\begin{proof}
+We may assume $p\ne0$. Let $N=\deg p$ and $\tilde p(x)=x^Np(1/x)$. If
+$p=c\prod_i(x-a_i)$, then $\tilde p=c\prod_i(1-a_ix)$, so $\tilde p$ is real-rooted and
+$\tilde p(D)=c\prod_i(1-a_iD)$. Each factor $1-a_iD$ is a scalar multiple of $D-1/a_i$ or equals
+$1$, so Lemma~\ref{lem:shift} shows that $\tilde p(D)x^N$ is real-rooted. Since
+$D^jx^N=\frac{N!}{(N-j)!}x^{N-j}$ and $\tilde p$ has coefficient $p_{N-j}$ at $x^j$,
+\[
+\tilde p(D)\,x^N=\sum_{k=0}^Np_k\frac{N!}{k!}x^k=N!\,E_1p.\qedhere
+\]
+\end{proof}
+
+Lemma~\ref{lem:E1} is a case of Laguerre's theorem that $(1/k!)_{k\ge0}$ is a multiplier sequence.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Fix $\ell\ge1$ and $r\ge0$, let $e=\ell-1$, and write $L(n,k)=\langle n,k\rangle_r^{(\ell)}$.
+
+\emph{Operator form.} Let $R_n=x^nP_n^{\ell,r}=\sum_kL(n,k)x^{n+k}$. Since
+$\theta^{\ell}x^m=m^{\ell}x^m$, the recurrence~\eqref{eq:rec} reads
+\[
+R_{n+1}=x\,(x+\theta^{\ell})\,R_n\quad(n\ge r),\qquad R_r=x^{2r}.
+\]
+
+\emph{Conjugation.} Let $E$ be the linear map $x^m\mapsto x^m/(m!)^{e}$, so $E=E_1^{e}$. For
+every $m\ge0$,
+\[
+(\theta^{e}x)^2(1+D)\,x^m=(m+1)^e(m+2)^ex^{m+2}+m^{\ell}(m+1)^ex^{m+1},
+\]
+and applying $E$ gives $x^{m+2}/(m!)^e+m^{\ell}x^{m+1}/(m!)^e=x(x+\theta^{\ell})Ex^m$. Hence
+$E(\theta^ex)^2(1+D)=x(x+\theta^{\ell})E$. Define $H_r=((2r)!)^ex^{2r}$ and
+$H_{n+1}=(\theta^ex)^2(1+D)H_n$. By induction, $R_n=EH_n$ for all $n\ge r$.
+
+\emph{Real-rootedness.} $H_r$ is real-rooted, and each $H_{n+1}$ is obtained from $H_n$ by the maps
+$p\mapsto p+p'$, $p\mapsto xp$ and $\theta$, so every $H_n$ is real-rooted. By
+Lemma~\ref{lem:E1}, applied $e$ times, $R_n=E_1^eH_n$ is real-rooted. Since $R_n=x^nP_n^{\ell,r}$,
+$P_n^{\ell,r}$ is real-rooted.
+
+\emph{Signs.} An induction on~\eqref{eq:rec} gives $L(n,n)=1$, so $P_n^{\ell,r}\ne0$. Its
+coefficients are nonnegative, so $P_n^{\ell,r}(x)>0$ for $x>0$, and every root is non-positive.
+\qed
+
+\begin{corollary}\label{cor:lc}
+For $n\ge k\ge r\ge1$, $\langle n,k\rangle^2>\langle n,k-1\rangle\langle n,k+1\rangle$.
+\end{corollary}
+
+\begin{proof}
+Write $P_n^{\ell,r}=x^rQ$. The coefficients $q_j=L(n,r+j)$, $0\le j\le d=n-r$, are positive, and
+$Q$ is real-rooted. Newton's inequalities give
+$q_j^2\ge q_{j-1}q_{j+1}(1+1/j)(1+1/(d-j))>q_{j-1}q_{j+1}$ for $0<j<d$. At $k=r$ and $k=n$ the
+right-hand side is $0$.
+\end{proof}
+
+\begin{remark}
+For $\ell=1$, $E$ is the identity and the argument shows directly that the $r$-Lah polynomials are
+real-rooted.
+\end{remark}
+
+\section{Formal verification}
+
+The file \texttt{TankosicLrLahRealRoots.lean} defines $\langle n,k\rangle_r^{(\ell)}$ by the
+recurrence~\eqref{eq:rec}, checks Example~3 of~\cite{Tankosic} ($\langle4,3\rangle_2^{(2)}=52$),
+and proves Theorem~\ref{thm:main} in Lean~4 with Mathlib. Real-rootedness is Mathlib's
+\texttt{Polynomial.Splits} over $\mathbb{R}$. The main theorem \texttt{tankosic\_conjecture\_10}
+also states that every complex root $z$ has $\operatorname{Im}z=0$ and
+$\operatorname{Re}z\le0$. The only analytic input is Rolle's theorem. The proof uses only the
+standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Corollary~\ref{cor:lc} is not formalized.
+
+\begin{thebibliography}{9}
+\bibitem{Tankosic}
+A.~\v{Z}igon Tankosi\v{c}, The $(\ell,r)$-Lah numbers, \emph{J. Integer Seq.} \textbf{26} (2023),
+Article 23.2.6.
+
+\bibitem{EJC}
+U.~Shankar, Log-concavity of rows of triangular arrays satisfying a certain super-recurrence,
+arXiv:2508.12467; \emph{Electron. J. Combin.} \textbf{33}(3) (2026), \#P3.43.
+\end{thebibliography}
+
+\end{document}

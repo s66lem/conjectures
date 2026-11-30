@@ -167,6 +167,17 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **155.** [Maximum strong diameter of products of cycles exceeds $mn$](results/zhou-li-strong-diameter-torus/) | The smallest counterexamples are $C_3\,\square\,C_4$ and $C_3\boxtimes C_4$, each with $\mathrm{SDIAM}=13>12$. | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **156.** [Geometric multi-chains of t-filters (Krattenthaler–Mühle, ALCO 5(3), Conjecture 5.2)](results/krattenthaler-muhle-multi-chains/) | Proved for all $m \ge 0$, $n \ge 1$ and $1 \le t \le n$, by an explicit bijection with $m$-Dyck paths that begin with at least $t$ north steps. | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **157.** [Odd Facial Total-Coloring of Connected Outerplane Graphs: Czap's Problem 2.1 Has a Negative Answer](results/czap-odd-facial-total-coloring/) |  Answered (no). Every connected outerplane graph with only triangular internal faces | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **158.** [Membership in the Floyd–Knuth addition-matrix monoid (Floyd–Knuth 1990 Question 6 / ARXC-30111)](results/floyd-knuth-addition-monoid/) | Strongly NP-complete in variable dimension (with or without doubling, even for $\det=1$ unary matrices); NP batched-certificate theorem + $r=2$ Euclidean characterization + $r\ge 3$ greedy counterexamples | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **159.** [Type B deleted Shi and Ish arrangements (Tran–Tsujie, ALCO 8(1), Conjecture 1.17)](results/tran-tsujie-type-b-ish/) | Proved unconditionally for every $\ell$ and digraph $G$ (full in-Lean Athanasiadis finite-field method & Whitney characteristic polynomial) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **160.** [SYT adjacency variance on squares and shifted staircases (Linusson–Potka–Sulzgruber, ALCO 3(6), Conjecture 6.8)](results/linusson-syt-adjacency-variance/) | Proved in full: $\mathrm{Var}(H)=\mathrm{Var}(V)=n-1$ on $n\times n$ squares ($n\ge 1$) and $n-3$ on shifted staircases $\Delta_n$ ($n\ge 3$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **161.** [Prime-power binomial coefficient gcd (Ferdinands–Ferdinands, JIS 28, §6)](results/ferdinands-prime-power-gcd/) | Proved in all four valuation regimes + exceptional period-$3N$ identity $D_{n+3N}=2^6 D_n$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **162.** [$t$-Fibonacci periods in the Heisenberg group of order $p^3$ (Hashemi–Pirzadeh / Mehraban et al.)](results/hashemi-heisenberg-fibonacci/) | Proved exact $p\mid(t-1)$ dichotomy, simultaneously settling Hashemi–Pirzadeh JCMCC 120, Mehraban–Deveci–Hincal NNTDM 29(4), and Mehraban–Gulliver–Hincal AMEN 25 | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **163.** [Rotation-invariant cyclic descent images of conjugacy classes (Adin–Hegedüs–Roichman, ALCO 6(6), Conjecture 7.12)](results/adin-hegedus-roichman-cyclic-descent/) | Proved full iff classification of rotation-closed Cellini cyclic-descent classes | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **164.** [Lower bound for random-to-below strong stationary time (Grinberg–Lafrenière, ALCO 7(2), Conjecture 15.8)](results/grinberg-lafreniere-cycle-shuffle/) | Proved tight lower bound $\mathbb{E}(\tau)\ge n\log n + n\log\log n$ for all $n$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **165.** [Antichain rowmotion on constant fences (Elizalde–Plante–Roby–Sagan, ALCO 6(1), Conjecture 5.4(a))](results/elizalde-fence-rowmotion/) | Disproved via period-90 counterexample in $\breve{F}(3^{14})$ ($792\ne 798$) + bonus period-180 counterexample in $\breve{F}(4^{12})$ ($1564\ne 1598$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **166.** [Toughness of directed tori and Ferland's Conjecture 4.2 (Ferland, JCMCC 125)](results/ferland-directed-torus-toughness/) | Exact $\tau(\vec{C}_n\square\vec{C}_m)=m/(n+m^2-2m)$ proved for all $n\ge m\ge 2$; Conjecture 4.2 disproved for all $n\ge 4$, $\lceil n/2\rceil\le m\le n-2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **167.** [Shortest missionaries-and-cannibals solutions (Spahn–Zeilberger, DML 11, Conjectures 3.1 & 4.1)](results/spahn-zeilberger-river-crossing/) | Conj. 3.1 proved for all $i\ge 3$ (boundary failures at $i=1,2$); printed Conj. 4.1 disproved at $x^0$ and $x^7$, corrected Maple generating function proved for all $n$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **168.** [Real-rootedness of $(\ell, r)$-Lah polynomials (Žigon Tankosič, JIS 26, Conjecture 10)](results/tankosic-lr-lah-real-roots/) | Proved all $(\ell, r)$-Lah polynomials are real non-positive rooted | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -330,6 +341,17 @@ python3 results/mays-zhang-irregular-domination/verify.py
 python3 results/zhou-li-strong-diameter-torus/verify.py
 python3 results/krattenthaler-muhle-multi-chains/verify.py
 python3 results/czap-odd-facial-total-coloring/verify.py
+python3 results/floyd-knuth-addition-monoid/verify.py
+python3 results/tran-tsujie-type-b-ish/verify.py
+python3 results/linusson-syt-adjacency-variance/verify.py
+python3 results/ferdinands-prime-power-gcd/verify.py
+python3 results/hashemi-heisenberg-fibonacci/verify.py
+python3 results/adin-hegedus-roichman-cyclic-descent/verify.py
+python3 results/grinberg-lafreniere-cycle-shuffle/verify.py
+python3 results/elizalde-fence-rowmotion/verify.py
+python3 results/ferland-directed-torus-toughness/verify.py
+python3 results/spahn-zeilberger-river-crossing/verify.py
+python3 results/tankosic-lr-lah-real-roots/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):
