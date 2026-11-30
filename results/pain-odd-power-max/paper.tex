@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Maxima of odd-power displacement sums over the symmetric group}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For odd $q$ and every $n\ge2$, the maximum of $\sum_{k=1}^n(k-\sigma(k))^q$ over $\sigma\in S_n$ is attained by one of the permutations $(1+s,\dots,n,s,s-1,\dots,1)$ with $1\le s\le\lfloor n/2\rfloor$. This proves the conjecture of Pain on odd powers. We subtract a suitable linear term from $x^q$. A convexity bound then controls the nonpositive displacements. A weak-majorization inequality against $p_i=\max(n-2i+1,0)$ controls the positive ones. The proof has been formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Statement}
+For $\sigma\in S_n$ and an integer $q\ge1$ let $F_{q,n}(\sigma)=\sum_{k=1}^n(k-\sigma(k))^q$. Pain~\cite{P} computed $\max_\sigma F_{q,n}(\sigma)$ for even $q$. For odd $q$ he studied the family $\sigma_{n,s}=(1+s,2+s,\dots,n,s,s-1,\dots,1)$, for which
+\[
+F(n,s):=F_{q,n}(\sigma_{n,s})=\sum_{i=1}^{s}(n-2i+1)^q-(n-s)s^q .
+\]
+Indeed, the first $n-s$ positions have difference $-s$, and $q$ is odd. The last $s$ positions have differences $n-2i+1$ for $1\le i\le s$. For odd $q$, Pain conjectured that the global maximum is attained in this family, and he checked this for $n\le12$.
+
+\begin{theorem}\label{main}
+Let $q\ge1$ be odd and $n\ge2$. Then $\max_{\sigma\in S_n}F_{q,n}(\sigma)=\max_{1\le s\le\lfloor n/2\rfloor}F(n,s)$.
+\end{theorem}
+
+\begin{corollary}
+Put $u=n-2s+1$, $A(s)=s^q-(s-1)^q$ and $\Delta(s)=F(n,s)-F(n,s-1)=u^q+s^q-(u+s)A(s)$. Let $s\in[1,\lfloor n/2\rfloor]$ satisfy $\Delta(s)\ge0$, and also $\Delta(s+1)\le0$ in case $s+1\le\lfloor n/2\rfloor$. Then $F(n,s)=\max_{\sigma}F_{q,n}(\sigma)$.
+\end{corollary}
+
+The identity for $\Delta(s)$ follows by expanding and using $n-s=u+s-1$. Similarly, $\Delta(s+1)=(u-2)^q+(s+1)^q-(u+s-1)A(s+1)$. We write $F(n,0)=0$.
+
+\section{Lemmas}
+\begin{lemma}\label{l1}
+Let $k_1,\dots,k_j$ be distinct positions and $p_i=\max(n-2i+1,0)$. Then $\sum_{i}(k_i-\sigma(k_i))\le j(n-j)\le\sum_{i\le j}p_i$.
+\end{lemma}
+\begin{proof}
+The sum of $j$ distinct elements of $\{1,\dots,n\}$ lies between $1+\dots+j$ and $n+\dots+(n-j+1)$. The difference of these two bounds is $\sum_{i\le j}(n-2i+1)=j(n-j)$. Finally, $p_i\ge n-2i+1$.
+\end{proof}
+
+\begin{lemma}\label{l3}
+If $1\le s$, $0\le t\le s$ and $c\ge A(s)$, then $t^q+s^q\le c(t+s)$.
+\end{lemma}
+\begin{proof}
+First, $A(s)-s^{q-1}=(s-1)(s^{q-1}-(s-1)^{q-1})\ge0$. Hence $c(t+s)\ge s^{q-1}t+s^q\ge t^q+s^q$.
+\end{proof}
+
+\begin{lemma}\label{l4}
+Let $\psi(t)=(t^q+s^q)/(t+s)$. For $0\le s\le t_1\le t_2$ we have $\psi(t_1)\le\psi(t_2)$.
+\end{lemma}
+\begin{proof}
+Write $q=r+1$. Then
+\[
+(t_2^q+s^q)(t_1+s)-(t_1^q+s^q)(t_2+s)=t_1t_2(t_2^r-t_1^r)+st_2(t_2^r-t_1^r)+s(t_2-t_1)(t_1^r-s^r),
+\]
+and each term on the right is nonnegative.
+\end{proof}
+
+\begin{lemma}[weak majorization]\label{l5}
+Let $\varphi$ be convex and nondecreasing on $[0,\infty)$. Let $a_k\ge0$ for $k\in S$, and let $p_0\ge\dots\ge p_{|S|-1}\ge0$. Assume $\sum_{k\in S'}a_k\le\sum_{i<|S'|}p_i$ for every $S'\subseteq S$. Then $\sum_{k\in S}\varphi(a_k)\le\sum_{i<|S|}\varphi(p_i)$.
+\end{lemma}
+\begin{proof}
+Write $D(x,y)=(\varphi(y)-\varphi(x))/(y-x)$ for $x\ne y$. Monotonicity of $\varphi$ gives $D\ge0$. Chord slopes of a convex function increase in each endpoint. Hence $D(x,y)\le D(x',y')$ whenever $x\le x'$, $y\le y'$, $x\ne y$ and $x'\ne y'$: pass through $(x',y)$, or through $(x,y')$ when $x'=y$. Both routes fail only if $x=y$.
+
+We prove by induction on $|S|$ a stronger statement. Assume $T,L\ge0$, that $D(a_k,p_i)\le L$ whenever $a_k\ne p_i$, and that the subfamily bounds hold with an additional slack $T$. Then $\sum_S\varphi(a_k)\le\sum_{i<|S|}\varphi(p_i)+LT$.
+
+Pick $k_0$ with $a_{k_0}$ maximal and remove it, shifting $p$ to $(p_{i+1})_i$. Inserting $k_0$ into subfamilies of the remainder shows that the remainder satisfies the hypothesis with slack $T'=T+p_0-a_{k_0}$. The singleton $\{k_0\}$ shows $T'\ge0$.
+
+If $a_{k_0}=p_0$, apply the induction hypothesis with $T$ and $L$. Otherwise put $c=D(a_{k_0},p_0)\in[0,L]$. The remaining slopes $D(a_k,p_{i+1})$ are at most $c$, because $a_k\le a_{k_0}$ and $p_{i+1}\le p_0$. Since $\varphi(a_{k_0})=\varphi(p_0)-c(p_0-a_{k_0})$, the induction hypothesis with slope bound $c$ gives the claim with error $cT\le LT$.
+
+Taking $T=0$ and $L=\sum_{k,i}|D(a_k,p_i)|$ proves the lemma.
+\end{proof}
+
+For sorted $a$, a subfamily of $\{0,\dots,m-1\}$ has sum at most the prefix of the same size. So Lemma~\ref{l5} contains the classical Tomi\'c--Weyl inequality~\cite{MOA}: if $a_0\ge\dots\ge a_{m-1}\ge0$ and $p_0\ge\dots\ge p_{m-1}\ge0$ satisfy $\sum_{i<j}a_i\le\sum_{i<j}p_i$ for all $j\le m$, then $\sum_{i<m}\varphi(a_i)\le\sum_{i<m}\varphi(p_i)$.
+
+\section{Proof of Theorem~\ref{main}}
+Since $\sigma_{n,s}$ realizes $F(n,s)$, it suffices to bound every $\sigma$ by $F(n,s)$ for a suitable $s$. Let $s\in[1,\lfloor n/2\rfloor]$ maximize $F(n,\cdot)$. Then $\Delta(s)\ge0$; for $s=1$ this is $(n-1)^q\ge n-1$. Moreover $\Delta(s+1)\le0$ if $s+1\le\lfloor n/2\rfloor$. Only these two properties are used below, which also proves the corollary.
+
+Put $u=n-2s+1\ge1$, $t=\max(u-2,0)=p_{s+1}$ and $c=\max(A(s),\psi(t))$. We claim:
+\begin{itemize}
+\item[(a)] $A(s)\le c\le A(s+1)$. By convexity of $x^q$ on $[s-1,s+1]$, $A(s)\le A(s+1)$. If $t\le s$, Lemma~\ref{l3} gives $\psi(t)\le A(s)$. If $t>s$, then $t=u-2$ and $s+1\le\lfloor n/2\rfloor$. In that case $\Delta(s+1)\le0$ is equivalent to $\psi(u-2)\le A(s+1)$.
+\item[(b)] $t^q+s^q\le c(t+s)$, since $c\ge\psi(t)$.
+\item[(c)] $c(u+s)\le u^q+s^q$. For $A(s)$ this is $\Delta(s)\ge0$. For $\psi(t)$, use $\psi(t)\le A(s)$ when $t\le s$, and Lemma~\ref{l4} on $s\le t\le u$ otherwise.
+\end{itemize}
+
+Let $h(x)=x^q-cx$ and $M=cs-s^q$. Then $M\ge A(s)s-s^q\ge0$ by Lemma~\ref{l3}. Inequality (c) says $h(u)\ge M$, and (b) says $h(t)\le M$.
+
+Fix $\sigma$ and put $d_k=k-\sigma(k)$. Since $\sum_kd_k=0$, we have $F_{q,n}(\sigma)=\sum_kh(d_k)$.
+
+\emph{Nonpositive displacements.} For an integer $j\ge0$, the inequality $h(-j)\le M$ is equivalent to $c(j-s)\le j^q-s^q$. For $j\ge s+1$, the chord slope of $x^q$ on $[s,j]$ is at least $A(s+1)\ge c$. For $j\le s-1$, the slope on $[j,s]$ is at most $A(s)\le c$.
+
+\emph{Positive displacements.} Let $\Phi(x)=\max(h(x)-M,0)$. This function is convex on $[0,\infty)$. It is also nondecreasing there: if $h(x)>M\ge0$ and $x>0$, then $c\le x^{q-1}$, so $h(y)-h(x)\ge(y-x)(x^{q-1}-c)\ge0$ for $y\ge x$. Thus
+\[
+F_{q,n}(\sigma)\le nM+\sum_k\Phi(\max(d_k,0)).
+\]
+For any set $S'$ of positions, $\sum_{k\in S'}\max(d_k,0)$ is a sum of at most $|S'|$ positive displacements. By Lemma~\ref{l1} it is therefore at most $\sum_{i\le|S'|}p_i$. Lemma~\ref{l5} gives $\sum_k\Phi(\max(d_k,0))\le\sum_{i=1}^n\Phi(p_i)$.
+
+For $i>s$ we have $p_i\le t$, so $\Phi(p_i)\le\Phi(t)=0$. For $i\le s$ we have $p_i=n-2i+1\ge u$. From (c) and $M\ge0$ we get $cu\le u^q$, so $h(p_i)\ge h(u)\ge M$ and $\Phi(p_i)=h(p_i)-M$. With $\sum_{i\le s}p_i=s(n-s)$,
+\[
+F_{q,n}(\sigma)\le nM+\sum_{i\le s}(p_i^q-cp_i-M)=(n-s)(cs-s^q)+\sum_{i\le s}p_i^q-cs(n-s)=F(n,s).
+\]
+This proves Theorem~\ref{main}. Together with the Riemann-sum computation of~\cite{P}, it makes the asymptotics there rigorous; for example $\max_\sigma F_{3,n}(\sigma)\sim27n^4/256$.
+
+\section{Verification}
+The Lean~4 file \texttt{lean/Conjectures/PainOddPowerMax.lean} formalizes the complete argument for all odd $q$ and all $n\ge2$. It uses Mathlib and only the standard axioms. The main statement is \texttt{pain\_odd\_power\_conjecture}. Lemma~\ref{l5} is \texttt{weak\_majorization\_finset}, and the Tomi\'c--Weyl inequality is \texttt{tomic\_weyl\_weak\_majorization}.
+
+A standard-library Python script, \texttt{verify.py}, checks:
+\begin{itemize}
+\item the tables of~\cite{P};
+\item brute force over $S_n$ for $n\le8$ and $q\le9$;
+\item the inequalities (a)--(c) and the final evaluation, in exact arithmetic, for $n\le120$ and $q\in\{3,5,7,9,11,13,21\}$.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{P} J.-C. Pain, Maxima of partial sums over the symmetric group, \emph{INTEGERS} \textbf{26} (2026), \#A125. \href{https://doi.org/10.5281/zenodo.24472869}{doi:10.5281/zenodo.24472869}.
+\bibitem{MOA} A.~W. Marshall, I. Olkin and B.~C. Arnold, \emph{Inequalities: Theory of Majorization and Its Applications}, 2nd ed., Springer, 2011.
+\end{thebibliography}
+\end{document}

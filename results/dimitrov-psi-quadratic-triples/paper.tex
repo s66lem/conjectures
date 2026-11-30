@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{question}[theorem]{Question}
+
+\title{Complete Classification of Dedekind $\psi$-Quadratic Triples}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\psi(n) = n \prod_{p \mid n}(1 + 1/p)$ be the Dedekind psi function. Stoyan Dimitrov (\emph{Notes on Number Theory and Discrete Mathematics} \textbf{32}(1), 2026, pp.\ 162--172) defined a $\psi$-quadratic triple to be positive integers $a \le b$ and $c$ satisfying $\psi(a)^2 = \psi(b)^2 = a^2 + b^2 + c^2$, classified the symmetric solutions $a = b$ as $(2^k, 2^k, 2^{k-1})$ ($k \ge 1$), and asked whether any other $\psi$-quadratic triples exist (Question~1). We answer this question in the negative: via an elementary $2$-adic descent on $a^2 + b^2 + c^2 = V^2$ combined with the $2$-adic valuation of $\psi(2^k m)$, we prove that the triples $(2^k, 2^k, 2^{k-1})$ ($k \ge 1$) are the only positive integer solutions to $\psi(a)^2 = \psi(b)^2 = a^2 + b^2 + c^2$, even without assuming $a \le b$. The complete proof is formally machine-checked in Lean~4 (\texttt{v4.33.1} + Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+The Dedekind psi function is the multiplicative arithmetic function given on positive integers by $\psi(1) = 1$ and
+\[
+\psi(n) = n \prod_{p \mid n}\left(1 + \frac{1}{p}\right) = \prod_{p \mid n} p^{\nu_p(n) - 1}(p + 1).
+\]
+In Section~4 of \cite{Dimitrov2026}, Stoyan Dimitrov introduced $\psi$-quadratic triples: positive integers $a \le b$ and $c$ satisfying
+\begin{equation}\label{eq:psi}
+\psi(a)^2 = \psi(b)^2 = a^2 + b^2 + c^2.
+\end{equation}
+Dimitrov proved (Theorem~4.1 of \cite{Dimitrov2026}) that every triple $(2^k, 2^k, 2^{k-1})$ with $k \ge 1$ satisfies \eqref{eq:psi} and that these are the only solutions with $a = b$, and posed the following open question.
+
+\begin{question}[Dimitrov \cite{Dimitrov2026}, Question~1]\label{q:dimitrov}
+Are there any $\psi$-quadratic triples other than those of the form $(2^k, 2^k, 2^{k-1})$, $k \ge 1$?
+\end{question}
+
+We prove that the answer is \emph{no}, settling Question~\ref{q:dimitrov} completely and yielding a short, uniform proof of the entire classification (including the $a = b$ case).
+
+\section{Complete Classification}
+
+\begin{lemma}\label{lem:descent}
+Let $a, b, c, u \in \mathbb{N}$ and $e \ge 0$ with $u$ odd and $a^2 + b^2 + c^2 = (2^e u)^2$. Then $2^e \mid a$, $2^e \mid b$, $2^e \mid c$, and either $2^{e+1} \mid a$ or $2^{e+1} \mid b$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $e$. For $e = 0$, $a^2 + b^2 + c^2 = u^2 \equiv 1 \pmod{8}$. If $a$ and $b$ were both odd, then $a^2 \equiv b^2 \equiv 1 \pmod{8}$ and $c^2 \in \{0, 1, 4\} \pmod{8}$, so $a^2 + b^2 + c^2 \in \{2, 3, 6\} \pmod{8}$, a contradiction. Thus $2 \mid a$ or $2 \mid b$.
+
+For the inductive step $e \to e + 1$, we have $a^2 + b^2 + c^2 = 4(2^e u)^2 \equiv 0 \pmod{4}$. Because every square modulo $4$ is $0$ or $1$, all three of $a, b, c$ must be even: write $a = 2a'$, $b = 2b'$, $c = 2c'$. Cancelling $4$ gives $(a')^2 + (b')^2 + (c')^2 = (2^e u)^2$, and the induction hypothesis on $(a', b', c')$ implies the claim for $(a, b, c)$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Positive integers $a, b, c$ satisfy $\psi(a)^2 = \psi(b)^2 = a^2 + b^2 + c^2$ if and only if there exists an integer $k \ge 1$ such that $(a, b, c) = (2^k, 2^k, 2^{k-1})$. In particular, the answer to Question~\ref{q:dimitrov} is \emph{No}.
+\end{theorem}
+
+\begin{proof}
+For $k \ge 1$, $\psi(2^k) = 3 \cdot 2^{k-1}$ and $(2^k)^2 + (2^k)^2 + (2^{k-1})^2 = 9 \cdot 2^{2(k-1)} = \psi(2^k)^2$, establishing sufficiency.
+
+Conversely, suppose positive integers $a, b, c$ satisfy \eqref{eq:psi}. Since $\psi(a), \psi(b) > 0$, we have $\psi(a) = \psi(b) =: V > 0$ and $a^2 + b^2 + c^2 = V^2$. Write $V = 2^e u$ with $e \ge 0$ and $u$ odd. By Lemma~\ref{lem:descent}, $2^e \mid a, b, c$ and at least one of $a, b$ is divisible by $2^{e+1}$. By symmetry between $a$ and $b$, assume without loss of generality that $2^{e+1} \mid a$.
+
+Write $a = 2^k m$ with $m$ odd. Since $2^{e+1} \mid 2^k m$ and $\gcd(2^{e+1}, m) = 1$, we have $k \ge e + 1 \ge 1$. By multiplicativity of $\psi$,
+\[
+2^e u = \psi(a) = \psi(2^k)\,\psi(m) = 3 \cdot 2^{k-1}\,\psi(m),
+\]
+and dividing by $2^e$ yields
+\[
+u = 3 \cdot 2^{k - 1 - e}\,\psi(m).
+\]
+Because $u$ is odd, we must have $k - 1 - e = 0$ (hence $k = e + 1$) and $2 \nmid \psi(m)$. If $m > 1$ were odd, then $m$ would have an odd prime divisor $p \ge 3$, giving $2 \mid (p + 1) \mid \psi(m)$, a contradiction. Therefore $m = 1$, $\psi(m) = 1$, $a = 2^{e+1}$, and $u = 3$ (so $V = 3 \cdot 2^e$).
+
+Now write $b = 2^e B$ and $c = 2^e C$ with positive integers $B, C \ge 1$. Substituting $a = 2^e \cdot 2$, $b = 2^e B$, $c = 2^e C$, and $V = 2^e \cdot 3$ into $a^2 + b^2 + c^2 = V^2$ and dividing by $2^{2e}$ yields
+\[
+4 + B^2 + C^2 = 9, \qquad\text{so}\qquad B^2 + C^2 = 5.
+\]
+The only positive integer solutions are $(B, C) = (2, 1)$ and $(B, C) = (1, 2)$. If $(B, C) = (1, 2)$, then $b = 2^e$ and hence $3 \cdot 2^e = V = \psi(2^e)$, which is impossible for $e = 0$ ($\psi(1) = 1 \neq 3$) and for $e \ge 1$ ($\psi(2^e) = 3 \cdot 2^{e-1} < 3 \cdot 2^e$). Thus $(B, C) = (2, 1)$, so $a = b = 2^{e+1}$ and $c = 2^e$. Putting $k = e + 1 \ge 1$ gives $(a, b, c) = (2^k, 2^k, 2^{k-1})$.
+\end{proof}
+
+\section{Formal Verification in Lean~4}
+
+Theorem~\ref{thm:main} is formally machine-checked in Lean~4 (\texttt{v4.33.1} + Mathlib) in\\
+\texttt{DimitrovPsiQuadraticTriples.lean}. All public theorems depend only on the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}:
+\begin{itemize}
+\item \texttt{psi\_quadratic\_triple\_classification},
+\item \texttt{isPsiQuadraticTriple\_iff}, and
+\item \texttt{dimitrov\_question\_1\_answer\_no}.
+\end{itemize}
+
+\begin{thebibliography}{1}
+\bibitem{Dimitrov2026}
+S. Dimitrov,
+\emph{On $\psi$-quadratic $k$-tuples and their generalizations},
+\emph{Notes on Number Theory and Discrete Mathematics} \textbf{32}(1) (2026), 162--172,
+doi:10.7546/nntdm.2026.32.1.162-172.
+\end{thebibliography}
+
+\end{document}

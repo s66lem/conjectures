@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Sur}{\mathrm{Sur}}
+
+\title{Homomesy of fibre sizes under whirling of $m$-surjections}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\begin{abstract}
+Joseph, Propp and Roby studied the whirling action on the set $\Sur_m(n,k)$ of functions $[n]\to[k]$ taking every value at least $m$ times. They conjectured that every fibre size $\eta_j$ is $n/k$-mesic, and proved this for $m=1$. We prove the conjecture for all $m$, and for whirling in any order. Consequently every orbit size is a multiple of $k/\gcd(n,k)$. The proof uses a potential function on a sliding window of the sequence of values read during whirling. The argument is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+For positive integers $m,n,k$ let $F=\Sur_m(n,k)$ be the set of functions $f:[n]\to[k]$ with $\#f^{-1}(j)\ge m$ for every $j\in[k]$. We read values in $\mathbb Z_k$. Following \cite{JPR}, for $i\in[n]$ the \emph{whirl} $w_i(f)$ is obtained by repeatedly adding $1$ (mod $k$) to $f(i)$ until the resulting function lies in $F$. For an ordering $\sigma$ of $[n]$ put $w_\sigma=w_{\sigma(n)}\circ\cdots\circ w_{\sigma(1)}$; the paper's map is $w=w_n\circ\cdots\circ w_1$. Let $\eta_j(f)=\#f^{-1}(\{j\})$. A statistic is \emph{$c$-mesic} if its average over every orbit equals $c$.
+
+\begin{conjecture}[{\cite[Conj.~2.11]{JPR}}]
+Let $F=\Sur_m(n,k)$ for positive integers $m,n,k$. Then under the action of $w$ on $F$, $\eta_j$ is $n/k$-mesic for any $j\in[k]$.
+\end{conjecture}
+
+The case $m=1$ is \cite[Thm.~2.10]{JPR}. The authors also report computer verification for $n\le10$.
+
+\begin{theorem}\label{thm:main}
+Let $m,n,k\ge1$ and let $\sigma$ be any ordering of $[n]$. Every $w_\sigma$-orbit $O$ of $\Sur_m(n,k)$ satisfies
+\[
+k\sum_{f\in O}\eta_j(f)=n\,|O|\qquad\text{for every } j\in[k].
+\]
+In particular $\eta_j$ is $n/k$-mesic under $w_\sigma$, and $k/\gcd(n,k)$ divides $|O|$.
+\end{theorem}
+
+For $k=1$ we have $\eta_1\equiv n$, so we assume $k\ge2$ from now on.
+
+\section{One whirl}
+
+\begin{lemma}\label{lem:one}
+Let $f\in F$, $p\in[n]$ and $x=f(p)$. If $\eta_x(f)=m$ then $w_p(f)=f$. Otherwise $w_p(f)$ is $f$ with $f(p)$ replaced by $x+1$. Each $w_p$, and hence each $w_\sigma$, is a bijection of $F$.
+\end{lemma}
+
+\begin{proof}
+Replacing $f(p)$ by $y\ne x$ lowers $\eta_x$ by one, raises $\eta_y$ by one, and leaves the other fibres unchanged. If $\eta_x(f)>m$, the first try $y=x+1$ lies in $F$. If $\eta_x(f)=m$, each try $x+s$ with $1\le s<k$ has $\eta_x=m-1$, so the process returns to $f$ after $k$ steps.
+
+For injectivity, suppose $w_p(f)=w_p(g)$ with $f,g\in F$. Then $f$ and $g$ agree off $p$. If both whirls move or both stay, then $f=g$. Otherwise we may assume $f=w_p(g)$ and that $g$ moves, so $f(p)=g(p)+1$. Then $\eta_{f(p)}(g)=\eta_{f(p)}(f)-1=m-1$, which contradicts $g\in F$. Since $F$ is finite, $w_p$ is a bijection.
+\end{proof}
+
+\section{The reading sequence}
+
+Fix $\sigma$ and a $w_\sigma$-orbit $f_0,f_1,\dots,f_{L-1}$, with $f_r=w_\sigma^r(f_0)$. Let $T=nL$ and $p_t=\sigma((t\bmod n)+1)$. Define $g_0=f_0$ and $g_{t+1}=w_{p_t}(g_t)$. Then $g_{rn}=f_r$ and $(g_t)$ is $T$-periodic. Put $a_t=g_t(p_t)$.
+
+Position $p_t$ is whirled only at the times $t'\equiv t\pmod n$. Hence $g_{t+s}(p_{t+s})=g_t(p_{t+s})$ for $0\le s<n$. So the window $W_t=(a_t,\dots,a_{t+n-1})$ lists the values of $g_t$, and its letter counts $c_t(v)$ are the fibre sizes $\eta_v(g_t)$. Moreover $a_{t+n}=g_{t+1}(p_t)$. Lemma~\ref{lem:one} therefore gives:
+
+\begin{itemize}
+\item[(R)] $c_t(v)\ge m$ for all $t$ and $v$; and $a_{t+n}=a_t$ if $c_t(a_t)=m$, while $a_{t+n}=a_t+1$ otherwise.
+\end{itemize}
+
+Call $t$ a \emph{$v$-stop} if $a_t=a_{t+n}=v$. Let $S_v$ be the number of $v$-stops in $[0,T)$ and $O_v=\#\{t\in[0,T):a_t=v\}=\sum_{r<L}\eta_v(f_r)$.
+
+\begin{lemma}[Counting]\label{lem:count}
+$O_{v+1}-O_v=S_{v+1}-S_v$ for every $v$.
+\end{lemma}
+
+\begin{proof}
+By (R), $a_{t+n}=v+1$ exactly when $t$ is a $(v+1)$-stop, or $a_t=v$ and $t$ is not a $v$-stop. Since $t\mapsto t+n$ permutes $\mathbb Z_T$, it follows that $O_{v+1}=S_{v+1}+(O_v-S_v)$.
+\end{proof}
+
+\section{The potential}
+
+Fix $i\in\mathbb Z_k$ and write $a=i$ and $b=i+1$; these differ since $k\ge2$. For a word $u$ over $\mathbb Z_k$, consider only its letters $a$ and $b$, and let
+\[
+\mu(u)=\min_{u=u_1u_2}\bigl(\#a(u_1)+\#b(u_2)\bigr),\qquad\Psi(u)=\max\bigl(0,m-\mu(u)\bigr).
+\]
+Thus $\mu(u)$ is the least number of these letters to delete so that every remaining $b$ precedes every remaining $a$. Splitting off the first letter gives $\mu(av)=\min(\#b(v),1+\mu(v))$ and $\mu(cv)=\mu(v)$ for $c\ne a$. Also $\mu(v)\le\#a(v)$ and $\mu(v)\le\#b(v)$. By induction on $v$,
+\begin{equation}\label{eq:F}
+\mu(vc)=\mu(v)\ (c\ne b),\qquad \mu(vb)=\min\bigl(\#a(v),1+\mu(v)\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:psi}
+For every $t$,
+\[
+\Psi(W_{t+1})-\Psi(W_t)=[t\text{ is an $i$-stop}]-[t\text{ is an $(i+1)$-stop}].
+\]
+\end{lemma}
+
+\begin{proof}
+Write $W_t=xv$ and $W_{t+1}=vy$ with $x=a_t$ and $y=a_{t+n}$. By (R), $\#a(xv)\ge m$ and $\#b(xv)\ge m$, and $y$ is given by (R). There are five cases.
+
+\emph{$i$-stop} ($x=y=a$, $\#a(xv)=m$). Then $\mu(v)\le\#a(v)=m-1<\#b(v)$, so $\mu(av)=1+\mu(v)$. By \eqref{eq:F}, $\mu(va)=\mu(v)$. The change is $+1$.
+
+\emph{$i$ moves} ($x=a$, $y=b$, $\#a(xv)>m$). Now $\#a(v)\ge m$ and $\#b(v)\ge m$. Both $\Psi(av)$ and $\Psi(vb)$ equal $\max(0,m-1-\mu(v))$. The change is $0$.
+
+\emph{$(i+1)$-stop} ($x=y=b$, $\#b(xv)=m$). Then $\Psi(bv)=m-\mu(v)$ because $\mu(v)\le\#b(v)=m-1$. Also $\#a(v)\ge m$, so $\Psi(vb)=m-1-\mu(v)$ by \eqref{eq:F}. The change is $-1$.
+
+\emph{$i+1$ moves} ($x=b$, $y=b+1\ne b$). Then $\mu(vy)=\mu(v)=\mu(bv)$. The change is $0$.
+
+\emph{$x\notin\{a,b\}$}. Then $y\in\{x,x+1\}$ and $y\ne b$, so $\mu(vy)=\mu(v)=\mu(xv)$. The change is $0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Summing Lemma~\ref{lem:psi} over $t\in[0,T)$, the left side telescopes to $0$ by periodicity. So $S_i=S_{i+1}$, and Lemma~\ref{lem:count} gives $O_{i+1}=O_i$. As $i$ is arbitrary, all $O_v$ are equal. Since $\sum_vO_v=T=nL$, we get $k\,O_j=nL$, which is the homomesy. Let $g=\gcd(n,k)$. Then $(k/g)\,O_j=(n/g)\,L$ with $\gcd(k/g,n/g)=1$, so $k/g$ divides $L$.
+\end{proof}
+
+\begin{remark}
+Since $0\le\Psi\le m$, on any time interval the numbers of $i$-stops and $(i+1)$-stops differ by at most $m$. For $m=1$, $\Psi(W_t)=1$ exactly when every $i$ in the window comes after every $i+1$. This gives another proof of \cite[Thm.~2.10]{JPR}.
+\end{remark}
+
+\section{Verification}
+
+The argument is formalized in Lean~4 with Mathlib, using only the standard axioms. The single whirl is formalized literally as in Definition~2.3, with at most $k$ increments, and is shown to equal the closed form of Lemma~\ref{lem:one} on $\Sur_m(n,k)$. The formal statement covers every ordering $\sigma$ and every $L$ with $w_\sigma^L(f)=f$. A standalone Python script checks the five-case lemma on all relevant words with $m\le3$. It also checks every orbit for $m\le3$, $k\le4$ and $mk\le n\le mk+3$ with $k^n\le2\cdot10^4$.
+
+\begin{thebibliography}{1}
+\bibitem{JPR}
+M.~Joseph, J.~Propp, T.~Roby, Whirling injections, surjections, and other functions between finite sets, \emph{Discrete Math.\ Theor.\ Comput.\ Sci.} \textbf{27}:3 (2025); arXiv:1711.02411.
+\end{thebibliography}
+
+\end{document}

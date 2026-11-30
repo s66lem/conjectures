@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\last}{last}
+
+\title{The Last Letter of 123-Avoiding Jacobi Permutations}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+A permutation is Jacobi if, for every letter $x$, the maximal run of letters larger than $x$ immediately to its right has even length. Henke, Hoffman, Stephens, Yuan and Zhuang (\emph{Enumer.\ Combin.\ Appl.}~7:1, 2027, \#S2R2) asked for the distribution of the last letter over the set $J_n(123)$ of $123$-avoiding Jacobi permutations (Problem~9.1). Let $F(x) = \sum_n |J_n(123)|\,x^n$, so that $(1 - x^2F^2)(F - 1) = xF$. We prove that the number of $\sigma \in J_n(123)$ ending in $1$ is $|J_{n-1}(123)|$ and that, for $\ell \ge 2$, the generating function of those ending in $\ell$ is $x^2F^{3-\ell}(F - 1)^{\ell - 1}$. Lagrange inversion then gives an explicit binomial sum. The generating function statements are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+For a word $w = u\,x\,v$ with distinct letters, let $\rho(x)$ be the maximal prefix of $v$ all of whose letters exceed $x$. The word is \emph{Jacobi} if $|\rho(x)|$ is even for every letter $x$~\cite{HHSYZ}. Let $J_n(123)$ be the set of $123$-avoiding Jacobi permutations of $[n]$, $j_n = |J_n(123)|$, $\last(\sigma) = \sigma_n$,
+\[
+a(n, \ell) = \#\{\sigma \in J_n(123) : \last(\sigma) = \ell\}, \qquad F(x) = \sum_{n \ge 0} j_n x^n, \qquad A_\ell(x) = \sum_{n \ge 0} a(n, \ell)\, x^n .
+\]
+The numbers $j_n$ are OEIS A101785, and Proposition~6.1 of~\cite{HHSYZ} counts them through a bijection with Dyck paths whose descent runs are odd. Problem~9.1 of~\cite{HHSYZ} asks for the distribution of $\last$ over $J_n(123)$; Section~6.2 there notes that the methods used for the other classes did not apply. Lin, Wen and Yan~\cite{LWY} proved Conjectures~9.1--9.3 of~\cite{HHSYZ} and solved Problem~9.3; they did not treat Problem~9.1.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item $(1 - x^2F^2)(F - 1) = xF$.
+\item $a(n, 1) = j_{n-1}$ for $n \ge 1$.
+\item For $\ell \ge 2$, $A_\ell = x^2F^{3-\ell}(F - 1)^{\ell - 1}$.
+\item For $2 \le \ell \le n - 1$ and $M = n - \ell + 1$,
+\[
+a(n, \ell) = \frac{2}{M}\,[u^{M-2}]\,\bigl(1 + (\ell - 2)u^2\bigr)(1 + u - u^2)^M(1 - u^2)^{-(n+1)},
+\]
+and $a(n, n) = 0$ for $n \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+Equivalently, $\sum_{n,\ell} a(n,\ell)\,x^nt^\ell = xtF + x^2t^2F^2(F - 1)/(F - t(F - 1))$. For $n = 12$ the distribution is $4600, 3982, 2354, 1230, 580, 248, 96, 34, 11, 2, 1, 0$.
+
+\section{Appending letters}
+
+For $\tau \in S_n$ and $v \in [n+1]$ let $\tau \oplus v \in S_{n+1}$ be obtained by adding $1$ to the letters $\ge v$ and appending $v$. Each $\sigma \in S_{n+1}$ equals $\tau \oplus v$ for exactly one pair. An \emph{ascent top} is a letter with a smaller letter to its left. Let $\kappa(\tau)$ be the least ascent top of $\tau$ minus $1$, or $n$ if $\tau$ is decreasing. For $0 \le c \le n$, all ascent tops exceed $c$ if and only if $c \le \kappa(\tau)$.
+
+\begin{lemma}\label{lem:basic}
+Let $l$ be a word and $z$ a new letter.
+\begin{enumerate}
+\item $l\,z$ avoids $123$ iff $l$ avoids $123$ and no ascent top of $l$ is below $z$.
+\item Let $w = l\,m$. If $m$ is Jacobi and, for every right-to-left minimum $x$ of $l$, the maximal prefix of $m$ with letters $> x$ has even length, then $w$ is Jacobi iff $l$ is.
+\item If $\sigma$ is Jacobi of length $n \ge 2$, then $\sigma_{n-1} > \sigma_n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) is clear. For (2), $\rho_w(x) = \rho_l(x)$ unless $x$ is a right-to-left minimum of $l$, in which case $\rho_w(x)$ is the suffix of $l$ after $x$ followed by that prefix of $m$; letters of $m$ have the same $\rho$ in $w$ and $m$. For (3), otherwise $\rho(\sigma_{n-1}) = \sigma_n$.
+\end{proof}
+
+\begin{lemma}\label{lem:one}
+For $\tau \in S_n$, $\tau \oplus 1 \in J_{n+1}(123)$ iff $\tau \in J_n(123)$, and $\kappa(\tau \oplus 1) = \kappa(\tau) + 1$.
+\end{lemma}
+
+\begin{proof}
+No letter is below $1$, so Lemma~\ref{lem:basic}(1)--(2) apply with empty prefixes, and the ascent tops are shifted by $1$.
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+Let $\tau \in S_n$, $2 \le \ell < m \le n + 2$ and $\sigma = (\tau \oplus (m - 1)) \oplus \ell$. Then $\sigma \in J_{n+2}(123)$ iff $\tau \in J_n(123)$ and $m \le \kappa(\tau) + 2$, and then $\kappa(\sigma) = \ell - 1$. Every $\sigma \in J_{n+2}(123)$ with $\last(\sigma) \ge 2$ arises in this way from a unique pair $(\tau, m)$.
+\end{lemma}
+
+\begin{proof}
+Write $\sigma = l\,m\,\ell$, where $l$ is $\tau$ relabelled onto $[n+2] \setminus \{\ell, m\}$. A letter $b$ of $\tau$ has image at least $m$ iff $b \ge m - 1$. So the condition (NA) that all ascent tops of $l$ are at least $m$ is equivalent to $m \le \kappa(\tau) + 2$. By Lemma~\ref{lem:basic}(1) applied twice and $\ell < m$, $\sigma$ avoids $123$ iff $\tau$ does and (NA) holds.
+
+Assume (NA). The word $m\,\ell$ is Jacobi, and for a letter $x$ of $l$ the prefix of $m\,\ell$ with letters $> x$ has length $2$, $1$ or $0$ according as $x < \ell$, $\ell < x < m$ or $x > m$. A right-to-left minimum $x$ of $l$ with $\ell < x < m$ would have the letter $1$ to its left (note $1 \in l$ since $n \ge m - 2 \ge 1$), making it an ascent top below $m$. So Lemma~\ref{lem:basic}(2) shows that $\sigma$ is Jacobi iff $\tau$ is. Under (NA) the ascent tops of $\sigma$ are those of $l$, together with $m$ and $\ell$, so the least is $\ell$.
+
+Conversely, let $\sigma \in J_{n+2}(123)$ end in $\ell \ge 2$ and write $\sigma = (\sigma' \oplus v') \oplus \ell$. The second-to-last letter is $v'$ or $v' + 1$ and exceeds $\ell$ by Lemma~\ref{lem:basic}(3). Hence it equals $m = v' + 1 > \ell$, and the first part applies with $\tau = \sigma'$.
+\end{proof}
+
+\section{Generating functions}
+
+Let $N(n, c) = \#\{\sigma \in J_n(123) : \kappa(\sigma) = c\}$, $T(n, e) = \sum_{L = e}^{n} N(n, L)$ and $V(n, d) = \sum_{e = d}^{n} T(n, e)$. Splitting by whether the last letter is $1$, Lemmas~\ref{lem:one} and~\ref{lem:two} give $N(0, c) = [c = 0]$, $N(n+1, 0) = 0$, $N(1, c+1) = N(0, c)$,
+\begin{gather*}
+N(n+2, c+1) = N(n+1, c) + V(n, c+1), \\
+a(n+1, 1) = j_n, \qquad a(n+2, \ell) = V(n, \ell - 1) \quad (\ell \ge 2),
+\end{gather*}
+and $a(0, \ell) = a(1, \ell) = 0$ for $\ell \ge 2$. For the third identity, the pairs $(\tau, m)$ with $\ell < m \le \kappa(\tau) + 2$ are counted by $e = m - 2 \in [\ell - 1, \kappa(\tau)]$.
+
+Since $j_0 = 1$, $F$ is invertible in $\mathbb{Z}[[x]]$. Put $q = 1 - F^{-1}$, so $x \mid q$ and $qF = F - 1$. From $q^eSF = q^eS + q^{e+1}SF$ we get, for every series $S$,
+\begin{equation}\label{eq:trunc}
+[x^n]\,q^dSF = \sum_{e = d}^{n} [x^n]\,q^eS .
+\end{equation}
+
+\begin{lemma}\label{lem:induct}
+For all $n$ and $c$, $N(n, c) = [x^n]\,q^c$. Moreover $q = x + x^2qF^2$.
+\end{lemma}
+
+\begin{proof}
+Let $E = q - x - x^2qF^2$. We show by strong induction on $n$ that $N(n, c) = [x^n]q^c$ for all $c$ and $[x^n]E = 0$. If the first statement holds at degree $k$, then~\eqref{eq:trunc} gives $T(k, e) = [x^k]\,q^eF$ and $V(k, d) = [x^k]\,q^dF^2$. The case $n = 0$ is immediate. Let $n \ge 1$. For $c = 0$ both sides vanish. For $c \ge 2$ and $n = 1$, $N(1, c) = 0 = [x]\,q^c$. For $c = c' + 2$ and $n = k + 2$, the induction hypothesis gives $x^{k+2} \mid E$, and $q^{c'+2} = q^{c'+1}(x + x^2qF^2 + E)$ with $x \mid q^{c'+1}$, so
+\begin{align*}
+[x^{k+2}]\,q^{c'+2} &= [x^{k+1}]\,q^{c'+1} + [x^k]\,q^{c'+2}F^2 \\
+&= N(k+1, c'+1) + V(k, c'+2) = N(k+2, c'+2).
+\end{align*}
+For $c = 1$, use $\sum_{c=0}^{n} N(n, c) = j_n = [x^n]F = \sum_{c=0}^{n}[x^n]q^c$, the last equality being~\eqref{eq:trunc} with $S = 1$. Finally $[x]E = N(1,1) - 1 = 0$, and $[x^{k+2}]E = N(k+2, 1) - V(k, 1) = N(k+1, 0) = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Multiplying $q = x + x^2qF^2$ by $F$ and using $qF = F - 1$ gives (1). Part (2) is $a(n+1, 1) = j_n$. For $\ell \ge 2$, $a(n+2, \ell) = V(n, \ell - 1) = [x^n]\,q^{\ell - 1}F^2$, so $A_\ell = x^2q^{\ell-1}F^2 = x^2F^{3-\ell}(F-1)^{\ell-1}$. For (4), put $u = xF$. By (1), $F - 1 = u/(1 - u^2)$ and $u = x\varphi(u)$ with $\varphi(u) = (1 + u - u^2)/(1 - u^2)$. Then $A_\ell = x^{\ell-1}H(u)$ with $H(u) = u^2(1 - u^2)^{1-\ell}$, and Lagrange inversion gives $a(n, \ell) = [x^M]H(u) = \frac{1}{M}[u^{M-1}]H'(u)\varphi(u)^M$ with $H'(u) = 2u(1 - u^2)^{-\ell}(1 + (\ell - 2)u^2)$. For $\ell = n$ we have $M = 1$ and the coefficient of $u^{-1}$ vanishes.
+\end{proof}
+
+\begin{remark}
+Expanding the coefficient gives
+\[
+a(n, \ell) = \frac{2}{M}\bigl(S(M-2) + (\ell - 2)S(M-4)\bigr), \qquad S(r) = \sum_{i + 2j + 2k = r}(-1)^j\binom{M}{j}\binom{M-j}{i}\binom{n+k}{k}.
+\]
+In terms of the Dyck paths of~\cite[Section~6]{HHSYZ}, $\last(\sigma) = 1$ iff the last descent run has length $1$; otherwise $\last(\sigma) - 2$ is the number of trailing ascent runs of length $1$ among the ascent runs other than the first.
+\end{remark}
+
+\section{Verification}
+
+The Lean file \texttt{lean/Conjectures/Jacobi123LastLetter.lean} defines Jacobi permutations and $123$-avoidance on the words of \texttt{Equiv.Perm (Fin n)}, and proves Lemmas~\ref{lem:one}--\ref{lem:induct} and parts (1)--(3) of Theorem~\ref{thm:main} as identities in $\mathbb{Z}[[x]]$. Part (4) uses Lagrange inversion, which is not formalized. The script \texttt{verify.py} checks the definitions against brute force for $n \le 9$, the decomposition lemmas and Lemma~\ref{lem:induct} for $n \le 11$, and parts (1)--(4) against exhaustive counts for $n \le 13$.
+
+\begin{thebibliography}{9}
+\bibitem{HHSYZ} A.~G.~Henke, K.~R.~Hoffman, D.~H.~Stephens, Y.~Yuan, Y.~Zhuang, Restricted Jacobi permutations, \emph{Enumer.\ Combin.\ Appl.} \textbf{7}:1 (2027), Article \#S2R2; arXiv:2509.11494.
+\bibitem{LWY} Z.~Lin, Y.~Wen, S.~H.~F.~Yan, Bijective proofs of several conjectures on Jacobi permutations, arXiv:2608.11771.
+\end{thebibliography}
+
+\end{document}

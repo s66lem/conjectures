@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{Proof of the Bickel--Hong Contact Order Conjecture for Colored Graphs}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Bickel and Hong (\emph{Electron.\ J.\ Linear Algebra}~42, 2026, pp.\ 213--238; \texttt{arXiv:2506.12624}) conjectured that for an $n$-vertex simple graph $G_A$ whose vertices $v_1$ and $v_n$ lie at graph distance $\ell \ge 1$, the associated stable polynomial $p_A^t$ has contact order $2\ell$ at $(-1, 1)$ when $t = 0$ and contact order $2\ell + 2$ at $(-1, -1)$ when $t \in (0, 1)$ (Conjecture~1.4). While the $t = 0$ half was resolved by Adlin, Thai, Tiscareno, and Tully-Doyle (\emph{Linear Algebra Appl.}~731, 2026), the $t \in (0, 1)$ half remained open. We prove the $t \in (0, 1)$ case in full generality via an explicit Schur-complement Wronskian identity $a_1 b_2 - a_2 b_1 = (1 - t)\, w_1^4 \delta^2 P_{1c}^2$ coupled with walk-counting on $G_A - v_n$, and obtain a short independent proof of the $t = 0$ case as well. The complete algebraic core is formally machine-checked in Lean~4 (\texttt{v4.33.1} + Mathlib, standard axioms only), citing Remark~3.1 of Bickel--Hong for the bridge from bidisk contact order to the Wronskian vanishing order.
+\end{abstract}
+
+\section{Main Result}
+
+Let $G_A$ be a simple graph on $v_1, \dots, v_n$ ($n \ge 2$) with adjacency matrix $A = \begin{pmatrix} A_0 & c \\ c^T & 0 \end{pmatrix}$, where $A_0$ is the adjacency matrix of $G_A - v_n$ and $c \in \{0, 1\}^{n-1}$ marks the neighbors of $v_n$. Following \cite{BH2026}, set $Y_t = \mathrm{diag}(1, \dots, 1, t)$, $zY = z_1 Y_t + z_2(I - Y_t)$, $f_A^t(z) = ((A - zY)^{-1})_{11}$, and let $p_A^t$ be the reduced denominator of $\Phi_A^t = \beta \circ f_A^t \circ \beta^{-1}$, where $\beta(z) = (1 + iz)/(1 - iz)$.
+
+\begin{theorem}[Bickel--Hong Conjecture~1.4]\label{thm:main}
+Let $G_A$ be a simple graph on $v_1, \dots, v_n$ ($n \ge 2$) in which $v_1$ and $v_n$ are connected at distance $\ell = d(v_1, v_n) \ge 1$. Then:
+\begin{enumerate}
+\item For every $t \in (0, 1)$, $p_A^t$ has contact order $2\ell + 2$ at $(-1, -1)$.
+\item For $t = 0$, $p_A$ has contact order $2\ell$ at $(-1, 1)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Walk Expansion and Block-Inverse Wronskian}
+
+Set $X(w) = I + w A_0$, $\delta(w) = \det X(w) \in \mathbb{Z}[w]$ (so $\delta(0) = 1$), and define the polynomials
+\[
+P_{11}(w) = (\mathrm{adj}\, X)_{11}, \qquad P_{1c}(w) = e_1^T (\mathrm{adj}\, X)\, c, \qquad P_{cc}(w) = c^T (\mathrm{adj}\, X)\, c.
+\]
+
+\begin{lemma}\label{lem:walk}
+$P_{1c}(w)$ is nonzero and has vanishing order $\mathrm{ord}_0(P_{1c}) = \ell - 1$ at $w = 0$.
+\end{lemma}
+
+\begin{proof}
+Multiplying $X(w)\,\mathrm{adj}(X(w)) = \delta(w) I$ on the right by $c$ shows that the coefficient vectors $u_k = [w^k](\mathrm{adj}(X) c)$ satisfy $u_0 = c$ and $u_{k+1} + A_0 u_k = \delta_{k+1} c$. By induction on $k$,
+\[
+u_k = \sum_{r=0}^k (-1)^r \delta_{k-r}\, A_0^r c.
+\]
+Here $(A_0^r c)_1$ counts walks of length $r + 1$ from $v_1$ to $v_n$ in $G_A$ that visit $v_n$ only at their endpoint. For $r < \ell - 1$, no such walk exists, so $(A_0^r c)_1 = 0$ and $[w^k] P_{1c} = (u_k)_1 = 0$ for all $k < \ell - 1$. At $k = \ell - 1$, all earlier terms vanish and $\delta_0 = 1$, leaving $[w^{\ell - 1}] P_{1c} = (-1)^{\ell - 1} (A_0^{\ell - 1} c)_1$. Any shortest $v_1$--$v_n$ walk is a simple path of length $\ell$ and avoids $v_n$ until the final step, so $(A_0^{\ell - 1} c)_1 \ge 1$ and $\mathrm{ord}_0(P_{1c}) = \ell - 1$.
+\end{proof}
+
+\begin{lemma}\label{lem:block}
+If $M = \begin{pmatrix} P & c \\ c^T & \mu \end{pmatrix}$ with $P$ symmetric invertible and $S = \mu - c^T P^{-1} c \ne 0$, then $(M^{-1})_{11} = (P^{-1})_{11} + (e_1^T P^{-1} c)^2 / S$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $\rho_{11} = P_{11}/\delta$, $\rho_{1c} = P_{1c}/\delta$, and $\rho_{cc} = P_{cc}/\delta$.
+
+\emph{Case $t \in (0, 1)$ at $(-1, -1)$.} Setting $z_1 = -1/w_1$ and $z_2 = -1/w_2$ (since $\beta^{-1}(-z) = -1/\beta^{-1}(z)$), we have $A - zY = \begin{pmatrix} w_1^{-1} X(w_1) & c \\ c^T & \mu \end{pmatrix}$ with $\mu = t/w_1 + (1 - t)/w_2$. Lemma~\ref{lem:block} gives
+\[
+g(w_1, w_2) = f_A^t(-1/w_1, -1/w_2) = w_1 \rho_{11} + \frac{w_1^2 \rho_{1c}^2}{\mu - w_1 \rho_{cc}} = \frac{b_1(w_1) + w_2 b_2(w_1)}{a_1(w_1) + w_2 a_2(w_1)},
+\]
+where clearing denominators by $w_1 w_2 \delta^2$ produces real polynomials
+\begin{align*}
+a_1 &= (1 - t) w_1 \delta^2, & a_2 &= t \delta^2 - w_1^2 \delta P_{cc}, \\
+b_1 &= (1 - t) w_1^2 \delta P_{11}, & b_2 &= w_1 P_{11}(t \delta - w_1^2 P_{cc}) + w_1^3 P_{1c}^2.
+\end{align*}
+Expanding the Wronskian yields the exact polynomial identity
+\[
+W(w_1) = a_1 b_2 - a_2 b_1 = (1 - t)\, w_1^4 \delta^2 P_{1c}^2.
+\]
+We check the hypotheses of Remark~3.1 of \cite{BH2026}: $a_1(0) = b_1(0) = 0$; $a_2(0) = t \ne 0$ (so $r_2(0) \ne 0$ and $q_1, q_2$ share no factor $w_1$); and $W \not\equiv 0$ since $1 - t \ne 0$, $\delta \not\equiv 0$, and $P_{1c} \not\equiv 0$ (so $q_1, q_2$ share no factor depending on $w_2$, while any common factor $m(w_1)$ satisfies $m(0) \ne 0$ and multiplies $W$ by $m(w_1)^2$). By Lemma~\ref{lem:walk} and $\delta(0) = 1$,
+\[
+K = \mathrm{ord}_0(W) = 4 + 2\,\mathrm{ord}_0(\delta) + 2\,\mathrm{ord}_0(P_{1c}) = 4 + 2(\ell - 1) = 2\ell + 2.
+\]
+
+\emph{Case $t = 0$ at $(-1, 1)$.} Taking $g(w_1, w_2) = f_A^0(-1/w_1, w_2)$ gives $\mu = -w_2$, $a_1 = w_1 \delta P_{cc}$, $a_2 = \delta^2$ ($a_2(0) = 1 \ne 0$), $b_1 = w_1^2(P_{11} P_{cc} - P_{1c}^2)$, $b_2 = w_1 \delta P_{11}$, and $W_0(w_1) = a_1 b_2 - a_2 b_1 = w_1^2 \delta^2 P_{1c}^2$, so $K = 2 + 2(\ell - 1) = 2\ell$.
+\end{proof}
+
+\section{Formal and Computational Verification}
+
+The Lean~4 module \texttt{Conjectures.BickelHongContactOrder} (Lean \texttt{v4.33.1} + Mathlib, standard axioms only) formally proves the complete algebraic core:
+\begin{itemize}
+\item \texttt{block\_inverse\_topLeft} (Lemma~\ref{lem:block}) and \texttt{delta\_coeff\_zero};
+\item \texttt{wronskianPos\_eq} and \texttt{wronskianZero\_eq};
+\item \texttt{remark\_hypotheses\_pos} and \texttt{remark\_hypotheses\_zero};
+\item \texttt{P1c\_natTrailingDegree} (Lemma~\ref{lem:walk});
+\item \texttt{contact\_order\_pos} ($2\ell + 2$ for $t \in (0, 1)$) and \texttt{contact\_order\_zero} ($2\ell$ for $t = 0$).
+\end{itemize}
+The analytic bridge from the bidisk contact-order definition to the Wronskian vanishing order cites Remark~3.1 of \cite{BH2026}. The standalone verifier \texttt{verify.py} checks Remark~3.1 in exact arithmetic across $1{,}106$ connected graphs $\times 4$ values of $t \in \{0, 1/2, 1/3, 9/10\}$, verifies the closed-form Wronskian series, and directly applies the bidisk definition to the printed Figure~1 polynomials of \cite{BH2026}.
+
+\begin{thebibliography}{2}
+\bibitem{BH2026}
+K.~Bickel and Y.~Hong,
+\emph{Stable polynomials via undirected colored graphs},
+Electron.\ J.\ Linear Algebra \textbf{42} (2026), 213--238,
+doi:10.13001/ela.2026.9645, \texttt{arXiv:2506.12624}.
+
+\bibitem{ATTD2026}
+D.~Adlin, M.~Thai, G.~Tiscareno, and R.~Tully-Doyle,
+\emph{Contact order of graph-based stable polynomials},
+Linear Algebra Appl.\ \textbf{731} (2026), 1--21, \texttt{arXiv:2410.10695v2}.
+\end{thebibliography}
+
+\end{document}

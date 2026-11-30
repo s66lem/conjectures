@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\height}{ht}
+
+\title{A Bijection for Dyck Paths with First Sojourn Highest}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Blecher and Knopfmacher (\emph{Contrib.\ Discrete Math.}\ 20(2), 2025) conjectured that the number of Dyck paths of semilength $n$ with $r$ sojourns whose first sojourn is strictly the highest equals the number of Dyck paths of semilength $n$ with at least $r + 1$ sojourns whose first sojourn is weakly the highest. We give a bijection proving this for all $n, r \ge 1$ except the trivial case $(n, r) = (1, 1)$, where the counts are $1$ and $0$. The bijection lowers the height of the first sojourn by exactly one, which gives a height-refined identity. The results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+A Dyck path of semilength $n$ is a word over $\{u, d\}$ with $n$ letters of each kind in which every prefix contains at least as many $u$ as $d$. Its height $\height(p)$ is the maximal value of $\#u - \#d$ over its prefixes. A \emph{sojourn} is a nonempty Dyck path that returns to level $0$ only at its end; equivalently it has the form $uQd$ with $Q$ a Dyck path, and $\height(uQd) = \height(Q) + 1$. Every Dyck path is uniquely a concatenation of sojourns, obtained by cutting after each return to level $0$, and every concatenation of sojourns is a Dyck path with exactly those sojourns. For Dyck paths $P$ and $R$, $\height(PR) = \max(\height(P), \height(R))$.
+
+Let $V(n, r)$ be the set of Dyck paths of semilength $n$ with exactly $r$ sojourns, the first strictly higher than all others, and $W(n, r)$ the set of Dyck paths of semilength $n$ with at least $r + 1$ sojourns, the first at least as high as all others. Write $V_H(n, r)$ and $W_H(n, r)$ for the subsets whose first sojourn has height $H$.
+
+\begin{conjecture}[{\cite[p.~106]{BK}}]
+$|V(n, r)| = |W(n, r)|$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item For $n \ge 0$, $r \ge 1$ and $h \ge 1$, $|V_{h+1}(n, r)| = |W_h(n, r)|$.
+\item For $n, r \ge 1$ with $(n, r) \ne (1, 1)$, $|V(n, r)| = |W(n, r)|$.
+\item $|V(1, 1)| = 1$ and $|W(1, 1)| = 0$.
+\end{enumerate}
+\end{theorem}
+
+\section{The bijection}
+
+Let $p \in V_{h+1}(n, r)$ with $h \ge 1$ and sojourns $D, E_1, \dots, E_{r-1}$. Then $D = uQd$ where $Q$ is a Dyck path of height $h$, and $\height(E_i) \le h$. Some sojourn of $Q$ has height $h$; let $D'$ be the first one and write $Q = AD'B$, where $A$ collects the earlier sojourns of $Q$ (each of height $< h$) and $B$ the later ones (each of height $\le h$). Define
+\[
+\varphi(p) = D'\,(uAd)\,E_1 \cdots E_{r-1}\,B .
+\]
+Its sojourns are $D'$, $uAd$, $E_1, \dots, E_{r-1}$ and those of $B$, so there are at least $r + 1$ of them; the first has height $h$ and the others have height at most $h$, since $\height(uAd) = \height(A) + 1 \le h$. Thus $\varphi(p) \in W_h(n, r)$.
+
+Conversely, let $w \in W_h(n, r)$. Write its sojourns as $D', S, E_1, \dots, E_{r-1}$ followed by the sojourns of a Dyck path $B$, and $S = uAd$. Then $\height(D') = h$, $\height(A) \le h - 1$ and all sojourns of $B$ and all $E_i$ have height $\le h$. Define
+\[
+\psi(w) = u\,(AD'B)\,d\;E_1 \cdots E_{r-1} .
+\]
+The path $AD'B$ has height $h$, so $\psi(w)$ has exactly $r$ sojourns and its first sojourn has height $h + 1$, strictly above the others: $\psi(w) \in V_{h+1}(n, r)$.
+
+By uniqueness of the sojourn decomposition, $\psi(\varphi(p)) = p$. For $\varphi(\psi(w))$, the sojourns of $AD'B$ are those of $A$, then $D'$, then those of $B$; since those of $A$ have height $< h$, $D'$ is the first sojourn of maximal height, so $\varphi(\psi(w)) = w$. This proves part~1.
+
+For part~2, if the first sojourn of $p \in V(n, r)$ has height $1$, it equals $ud$ and no other sojourn can be lower, so $p = ud$ and $(n, r) = (1, 1)$. Otherwise the first sojourn has height $h + 1$ with $h \ge 1$, while every path in $W(n, r)$ has a first sojourn of height $h \ge 1$. Summing part~1 over $h$ gives part~2. Part~3 holds because $ud$ is the only Dyck path of semilength $1$ and has a single sojourn.
+
+\begin{remark}
+For $r = 1$ the theorem gives $|W(n, 1)| = |V(n, 1)| = C_{n-1}$ for $n \ge 2$. The decomposition $D = u(AD'B)d$ corresponds to the identity $S_{h+1} = z^2 A_{h-1} S_h A_h$, where $S_h$ is the generating function of sojourns of height $h$ and $A_h$ that of Dyck paths of height at most $h$.
+\end{remark}
+
+\section{Verification}
+
+The definitions follow the Lean file \texttt{BlecherKnopfmacherDyckSojourns.lean}. Paths are lists of Booleans and sojourns are computed by cutting at returns to level~$0$. The file proves the following statements.
+\begin{itemize}
+\item \texttt{sojourns\_bijection}: cutting at returns is a bijection between Dyck paths and lists of primitive Dyck paths.
+\item \texttt{blecher\_knopfmacher\_refined}: part~1 of Theorem~\ref{thm:main}.
+\item \texttt{blecher\_knopfmacher\_conjecture}: part~2.
+\item \texttt{blecher\_knopfmacher\_one\_one}: part~3.
+\end{itemize}
+The proofs use the maps $\varphi$ and $\psi$ above. A standalone Python script checks $|V(n, r)| = |W(n, r)|$ for $n \le 11$, the refined identity for $n \le 10$, the values $1, 2, 6, 19, 61, 200, 671$ of $|V(n, 2)|$ for $3 \le n \le 9$ printed in~\cite{BK}, and that $\varphi$ is a bijection with inverse $\psi$ for $n \le 9$.
+
+\begin{thebibliography}{9}
+\bibitem{BK} A.~Blecher and A.~Knopfmacher, Dyck paths with first sojourn highest, \emph{Contrib.\ Discrete Math.}\ \textbf{20}(2) (2025), 98--108. \url{https://cdm.ucalgary.ca/article/view/74008}
+\end{thebibliography}
+
+\end{document}

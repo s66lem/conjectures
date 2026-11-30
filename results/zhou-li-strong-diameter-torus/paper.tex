@@ -1,0 +1,89 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The maximum strong diameter of products of cycles exceeds mn},pdfauthor={Salem Levinstein}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\SDIAM}{SDIAM}
+\DeclareMathOperator{\sd}{sd}
+\title{The maximum strong diameter of products of cycles exceeds $mn$}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Zhou and Li conjectured that the maximum strong diameter of $C_n\,\square\,C_m$ equals $mn$ when $m\ge n\ge3$ and $m$ is even, and that the maximum strong diameter of $C_n\boxtimes C_m$ equals $mn$ for all $m,n\ge3$. We show that $\SDIAM(C_n\,\square\,C_m)\ge mn+1$ for all $n,m\ge3$, and that $\SDIAM(C_n\boxtimes C_m)\ge mn+1$ whenever $n\ne m$ or $n$ is even. Both conjectures are therefore false, the first in every case. The proof is a general lemma: a Hamiltonian path with non-adjacent ends and a mild cut condition gives a strong orientation with strong distance at least $|V|+1$ between the ends. The results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Definitions and the conjectures}
+For a strong digraph $D$ and vertices $u,v$, the strong distance $\sd_D(u,v)$ is the least number of arcs in a strongly connected subdigraph of $D$ containing $u$ and $v$~\cite{CREZ}. The strong diameter of $D$ is the largest strong distance, and $\SDIAM(G)$ is the largest strong diameter over all strong orientations of a graph $G$~\cite{Lai}. Let $C_n\,\square\,C_m$ and $C_n\boxtimes C_m$ be the Cartesian and strong products. Their vertices are pairs $(r,c)$ with $r\in\mathbb Z_n$ and $c\in\mathbb Z_m$.
+
+Zhou and Li~\cite{ZL} prove the lower bounds $\SDIAM(C_n\,\square\,C_m)\ge mn$ for $m$ even and $\ge mn+1$ for $m$ odd. They construct an orientation of $C_m\boxtimes C_n$ with strong diameter $mn$. They conjecture:
+\begin{itemize}
+\item \textbf{Conjecture 4.1.} $\SDIAM(C_n\,\square\,C_m)=mn$ for $m\ge n\ge3$ with $m$ even.
+\item \textbf{Conjecture 4.2.} $\SDIAM(C_n\,\square\,C_m)=mn+1$ for $m\ge n\ge3$ with $m$ odd.
+\item \textbf{Conjecture 4.3.} $\SDIAM(C_n\boxtimes C_m)=mn$ for $m,n\ge3$.
+\end{itemize}
+
+\section{The general lemma}
+\begin{lemma}[Cut lemma]
+If $a$ reaches $b$ in a digraph, $a\in S$ and $b\notin S$, then some arc goes from $S$ to its complement.
+\end{lemma}
+\begin{proof}
+Take the first vertex outside $S$ on a walk from $a$ to $b$, together with its predecessor.
+\end{proof}
+
+\begin{lemma}\label{lem:main}
+Let $p_0,\dots,p_{N-1}$ be a Hamiltonian path of a graph $G$ with $N\ge2$, where $p_0$ and $p_{N-1}$ are not adjacent. Suppose that for each $1\le k\le N-1$ there is an edge $p_ip_j$ with $i<k\le j$ and $j\ge i+2$. Orient each path edge as $p_i\to p_{i+1}$ and every other edge from its higher-index end to its lower-index end. Then the result $D$ is a strong orientation of $G$ and $\sd_D(p_0,p_{N-1})\ge N+1$. In particular $\SDIAM(G)\ge N+1$.
+\end{lemma}
+\begin{proof}
+Each edge receives one direction, and $p_i$ reaches every $p_j$ with $j\ge i$ along the path. We show by strong induction on $k$ that $p_k$ reaches $p_0$. For $k\ge1$, take the edge $p_ip_j$ given by the hypothesis. It is oriented $p_j\to p_i$, so $p_k$ reaches $p_j$, then $p_i$, and $p_i$ reaches $p_0$ by induction. Hence $D$ is strong.
+
+Let $H$ be a set of arcs of $D$ in which $u=p_0$ and $v=p_{N-1}$ reach each other. Every strongly connected subdigraph containing $u$ and $v$ is such a set. For $k<N-1$, the cut lemma applied to $\{p_0,\dots,p_k\}$ gives an arc of $H$ leaving this prefix. Every non-path arc points to a lower index, so this arc is $p_k\to p_{k+1}$. Thus $H$ contains all $N-1$ path arcs. The cut lemma applied to $\{v\}$ and to the complement of $\{u\}$ gives arcs $v\to y$ and $x\to u$ in $H$. Neither is a path arc, and they differ because $u$ and $v$ are not adjacent. Hence $|H|\ge N+1$.
+\end{proof}
+
+The cut condition holds whenever $G$ is 2-edge-connected. It also follows from two edges $p_0p_a$ with $a\ge2$ and $p_{N-1}p_b$ with $b\le a$ and $b+2\le N-1$. Use the first edge for $k\le a$ and the second for $k>a$. All the constructions below use this second form.
+
+\section{Cartesian products}
+\begin{theorem}\label{thm:A}
+$\SDIAM(C_n\,\square\,C_m)\ge nm+1$ for all $n,m\ge3$. Hence Conjecture 4.1 fails for every admissible pair $(n,m)$.
+\end{theorem}
+\begin{proof}
+Give the vertex $(r,c)$ the index $rm+s(r,c)$, where $s(r,c)$ is defined by rows. In row $0$, $s(0,c)=c-1$ for $c\ne0$ and $s(0,0)=m-1$. In odd rows $s(r,c)=c$, and in even rows $r\ge2$, $s(r,c)=m-1-c$. The path reads row $0$ cyclically from column $1$ to column $0$, steps down to $(1,0)$, and continues as a boustrophedon. Consecutive indices are adjacent.
+
+The ends are $(0,1)$ and $(n-1,c)$, where $c=m-1$ if $n-1$ is odd and $c=0$ otherwise. They differ in both coordinates, so they are not adjacent. The edges $(0,1)(1,1)$ and $(n-1,c)(0,c)$ satisfy the two-edge form of the cut condition, with indices $m+1$ and at most $m-1$. Lemma~\ref{lem:main} applies.
+\end{proof}
+
+\section{Strong products}
+\begin{theorem}\label{thm:B}
+$\SDIAM(C_n\boxtimes C_m)\ge nm+1$ for all $n,m\ge3$ with $n\ne m$ or $n$ even. Hence Conjecture 4.3 is false.
+\end{theorem}
+\begin{proof}
+The Cartesian product is a spanning subgraph of the strong product. A Hamiltonian path of $C_n\,\square\,C_m$ satisfying the cut condition therefore keeps both properties in $C_n\boxtimes C_m$. Only non-adjacency of the ends must be checked again.
+
+\emph{Snake, for $n$ even and $m\ge4$.} The path of Theorem~\ref{thm:A} ends at $(0,1)$ and $(n-1,m-1)$. Their columns differ by $2\not\equiv0,\pm1\pmod m$.
+
+\emph{Spiral, for $n+2\le m$.} Give $(r,c)$ the index $rm+((c+r)\bmod m)$, so that row $r$ is read cyclically from column $-r$. Row $r$ ends at column $m-1-r$, which is where row $r+1$ begins, so every step is an edge. The ends $(0,0)$ and $(n-1,m-n)$ are not adjacent because $2\le m-n\le m-3$. The edges $(0,0)(1,0)$ and $(n-1,m-n)(0,m-n)$, with indices $m+1$ and $m-n$, give the cut condition.
+
+\emph{Transposition.} Swapping coordinates is an isomorphism $C_m\boxtimes C_n\cong C_n\boxtimes C_m$. It covers $m$ even with $n\ge4$, and $m+2\le n$.
+
+\emph{The pairs $(3,4)$ and $(4,3)$.} Use the path
+\[(0,0),(0,1),(1,0),(1,1),(2,0),(2,1),(0,2),(0,3),(1,2),(1,3),(2,3),(2,2)\]
+and its transpose. The ends $(0,0)$ and $(2,2)$ are not adjacent, and the edges $(0,0)(2,3)$ and $(2,2)(1,2)$ give the cut condition.
+
+These cases are exhaustive. If none of the first four applies, then $|n-m|\le1$. If $n=m$, then $n$ is even, so $n\ge4$ and the snake applies. If $m=n+1$, either $n$ is even and the snake applies, or $m$ is even and the transposed snake applies unless $n=3$. The case $n=m+1$ is symmetric.
+\end{proof}
+
+\section{Remarks}
+In both products the smallest counterexample is $3\times4$, where Lemma~\ref{lem:main} gives $\SDIAM\ge13>12$. A SAT-based search, with exact strong distances used to refute candidate orientations, gives $\SDIAM=13$ for both $C_3\,\square\,C_4$ and $C_3\boxtimes C_4$. It also gives $\SDIAM(C_3\,\square\,C_5)=16$, in agreement with Conjecture 4.2. Theorem~\ref{thm:A} gives the lower bound of Conjecture 4.2, but its upper bound remains open. For $C_n\boxtimes C_n$ with $n$ odd no general construction is given. Paths satisfying Lemma~\ref{lem:main} were found by search for $n=5$ and $n=7$. For $n=3$ the graph is $K_9$, and the lemma does not apply.
+
+The definitions, Lemma~\ref{lem:main} and Theorems~\ref{thm:A} and~\ref{thm:B} are formalized in Lean~4 with Mathlib. The file \texttt{ZhouLiStrongDiameterTorus.lean} uses only the standard axioms.
+
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{CREZ} G.~Chartrand, D.~Erwin, M.~Raines, P.~Zhang, Strong distance in strong digraphs, \emph{J. Combin. Math. Combin. Comput.} 31 (1999) 33--44.
+\bibitem{Lai} Y.-L.~Lai, F.-H.~Chiang, C.-H.~Lin, T.-C.~Yu, Strong distance of complete bipartite graphs, in: \emph{Proc. 19th Workshop on Combinatorial Mathematics and Computation Theory}, 2002, 12--16.
+\bibitem{ZL} S.~Zhou, F.~Li, Minimum and maximum strong diameters of the Cartesian and strong products of cycles, \emph{J. Combin. Math. Combin. Comput.} 125 (2025) 165--184, \href{https://doi.org/10.61091/jcmcc125-12}{doi:10.61091/jcmcc125-12}.
+\end{thebibliography}
+\end{document}

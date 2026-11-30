@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Almost-Regular Hypergraphs Do Not Maximise\\ the Sum of the Randi\'c and Reciprocal Randi\'c Indices}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+For a $k$-uniform hypergraph $H$ let $(R+RR)(H)=\sum_{e}\bigl(\sqrt{P_e}+1/\sqrt{P_e}\bigr)$, where $P_e$ is the product of the degrees of the vertices of the edge $e$. Gao (\emph{Discrete Math.\ Lett.}~17 (2026) 7--14) conjectured that when $\binom nk<m<\binom{n+1}k$, a connected maximiser with $m$ edges has $n+1$ vertices and degrees differing by at most one. We show that this part of the conjecture fails for every $k\ge2$ and every $n\ge k+1$ with $m=\binom nk+1$. The complete $k$-uniform hypergraph $K_n^{(k)}$ with one extra edge through a new vertex beats every almost-regular $k$-uniform hypergraph on $n+1$ vertices with $m$ edges. The smallest instance is the paw ($k=2$, $m=4$). The results are formalised in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{The conjecture}
+
+Let $H$ be a $k$-uniform hypergraph with vertex degrees $d_v$, and let $P_e=\prod_{v\in e}d_v$. Gao~\cite{Gao} studies
+\[
+  (R+RR)(H)=\sum_{e\in E(H)}\Bigl(\frac1{\sqrt{P_e}}+\sqrt{P_e}\Bigr).
+\]
+Call $H$ \emph{almost regular} if $|d(v_1)-d(v_2)|\le1$ for all vertices $v_1,v_2$.
+
+\medskip\noindent\textbf{Conjecture 5.1 of \cite{Gao}.} Let $H$ be a connected $k$-uniform hypergraph with $m\ge3$ edges that maximises $R+RR$ among $k$-uniform hypergraphs with $m$ edges. (1) If $m=\binom nk$, then $H=K_n^{(k)}$. (2) If $\binom nk<m<\binom{n+1}k$, then $H$ has $n+1$ vertices and is almost regular.
+
+\medskip
+We disprove Part~(2). Part~(1) is not addressed here.
+
+\section{Result}
+
+Fix $k\ge2$ and $n\ge k+1$. Put $M=\binom nk$, $m=M+1$, $D=\binom{n-1}{k-1}$, $N=n+1$ and $S=km$. Then $kM=nD$ and $S=nD+k$. Since $\binom{n+1}k=\binom nk+\binom n{k-1}$ and $\binom n{k-1}\ge2$, we have $\binom nk<m<\binom{n+1}k$.
+
+Let $G^*$ be the hypergraph on $\{0,\dots,n\}$ whose edges are all $k$-subsets of $\{0,\dots,n-1\}$ together with $f=\{0,\dots,k-2,n\}$. Put $X=\{0,\dots,k-2\}$. The degrees in $G^*$ are $D+1$ on $X$, $D$ on $\{k-1,\dots,n-1\}$, and $1$ at $n$. Hence $G^*$ is connected and not almost regular, because $D\ge2$.
+
+\begin{theorem}\label{thm:main}
+Every almost-regular $k$-uniform hypergraph $H$ on $n+1$ vertices with $m$ edges satisfies $(R+RR)(H)<(R+RR)(G^*)$.
+\end{theorem}
+
+\begin{corollary}
+No maximiser satisfies the conclusion of Part~(2). Since a connected hypergraph with $m$ edges has at most $1+(k-1)m$ vertices, a maximiser exists. Hence Part~(2) is false for all $k\ge2$ and $n\ge k+1$.
+\end{corollary}
+
+For $k=2$, $n=3$, the hypergraph $G^*$ is the paw. Its value is $\frac52+\frac{14}{\sqrt6}+\frac4{\sqrt3}\approx10.525$. The only almost-regular graph on four vertices with four edges is $C_4$, with value $10$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{Degree window.} Let $H$ be almost regular. For each vertex $v$, every $d_w\ge d_v-1$, so $Nd_v<S+N$, and every $d_w\le d_v+1$, so $S<N(d_v+1)$.
+
+\begin{lemma}[upper bounds]\label{lem:ub}
+(a) If $1\le a\le d_v\le b$ for all $v$, then $(R+RR)(H)\le m\bigl(b^{k/2}+a^{-k/2}\bigr)$.
+(b) If $k=2$ and all $d_v\ge1$, then $(R+RR)(H)\le\frac12\sum_v(d_v^2+1)$.
+\end{lemma}
+\begin{proof}
+(a) holds edge by edge. For (b), use $\sqrt{xy}\le(x+y)/2$ and $1/\sqrt{xy}\le(1/x+1/y)/2$, and the identity $\sum_e\sum_{v\in e}g(v)=\sum_vd_vg(v)$.
+\end{proof}
+
+\begin{lemma}[lower bound for $G^*$]\label{lem:lb}
+Let $s=\sqrt D$ and $t=\sqrt{D+1}$. Then
+\[
+  s\,(R+RR)(G^*)\ge L:=Ms^{k+1}+(k-1)Ds^k(t-s)+s\bigl(t^{k-1}+Mt^{-k}+t^{1-k}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For an edge $e$ of $K_n^{(k)}$, $\sqrt{P_e}=\prod_{v\in e}(s+\delta_v)$ with $\delta_v=t-s$ on $X$ and $\delta_v=0$ otherwise. By induction, $s\prod_{v\in e}(s+\delta_v)\ge s^{k+1}+s^k\sum_{v\in e}\delta_v$. Each vertex of $X$ lies in $D$ edges of $K_n^{(k)}$, so the inner sums add up to $(k-1)D(t-s)$. Each such $P_e\le(D+1)^k$, and $\sqrt{P_f}=t^{k-1}$.
+\end{proof}
+
+\paragraph{Case $k=2$.} Here $D=n-1\ge2$ and $2M=(D+1)D$. The window gives $d_v\in\{D-1,D\}$, hence $d_v^2+1=(2D-1)d_v-D(D-1)+1$. Lemma~\ref{lem:ub}(b) gives $(R+RR)(H)\le(D^3+6D)/2$. Let $p=st$. From $p^2=D^2+D$ we get $D-\frac12\le p\le D+\frac12$, and then $Dp\ge D(D+\frac12)-\frac18$. So
+\[
+  \frac Ls-\frac{D^3+6D}2\ \ge\ \frac{(D-2)^2}2-\frac{17}8+t+\frac1t>0.
+\]
+The last inequality uses $t+1/t=4/\sqrt3>2.3$ if $D=2$, and $t\ge2$ if $D\ge3$.
+
+\paragraph{Case $n=k+1$.} Now $D=k$ and $S=Nk$, so $H$ is $k$-regular and $(R+RR)(H)=(k+2)(X+X^{-1})$, where $X=s^k$ and $X^2=k^k$. For $k=3$ we have $t=2$ and $L=\frac{163}4\sqrt3-18>52>45+\frac53=s\,(R+RR)(H)$. Let $k\ge4$. Since $(4k+1)^2(k+1)-(4k+3)^2k=1$, we get $2s\le(4k+1)(t-s)$. Put $c=2k^2-6k-1\ge1$. Then $X^2\ge k^4\ge(4k+1)(k+2)$, so $(4k+1)(k+2)X^{-1}\le cX$. Hence
+\[
+  (4k+1)\bigl(sX+(k+2)sX^{-1}\bigr)\le sX(4k+1+c)=2sXk(k-1)\le(4k+1)(t-s)Xk(k-1),
+\]
+and $s(k+2)(X+X^{-1})<L$ because $st^{k-1}>0$.
+
+\paragraph{Cases $(3,5)$ and $(4,6)$.} For $(3,5)$: $D=6$, $M=10$, $5\le d_v\le6$, $L\ge72\sqrt{42}+7\sqrt6-72>411.7$, and $s\,(R+RR)(H)\le11(36+\sqrt6/5^{3/2})<398.5$. For $(4,6)$: $D=10$, $M=15$, $9\le d_v\le10$, $L\ge3000\sqrt{11}-1500\sqrt{10}+11\sqrt{110}>5321$, and $s\,(R+RR)(H)\le16\sqrt{10}(100+\frac1{81})<5061$.
+
+\paragraph{Remaining cases.} Let $k\ge3$, $n\ge k+2$ and $(k,n)\notin\{(3,5),(4,6)\}$. Then $D\ge n+k+1$. This follows from the base cases $\binom{k+1}2\ge2k+3$ for $k\ge5$, $\binom52=10$ and $\binom63=20$, and from $\binom{n}{k-1}\ge\binom{n-1}{k-1}+1$. The window gives $1\le d_v\le D-1$, so $(R+RR)(H)\le(M+1)(a^k+1)$ with $a=\sqrt{D-1}$. Write $k=j+2$ and $Y=s^j\ge1$. Then $a^k\le(D-1)Y$ and $s^k=DY$. We claim $M\le Y(M-D+1)$. If $j\ge2$, then $Y\ge D$ and $D(M-D+1)-M=(D-1)(M-D)\ge0$. If $j=1$, then $n\ge6$, and $D(n-3)^2\ge(n+4)(n-3)^2\ge n^2$ gives $s(n-3)\ge n$; with $3M=nD$ this yields $3s(M-D+1)\ge sD(n-3)\ge3M$. The claim gives $(M+1)(a^k+1)\le MDY+1$, while $L>Ms^{k+1}+s=s(MDY+1)$. \qed
+
+\section{Formalisation}
+
+{\raggedright
+The file \texttt{lean/Conjectures/GaoHypergraphRandicReciprocal.lean} defines $k$-uniform hypergraphs, the index of~\cite{Gao}, connectivity through the primal graph, and almost regularity. It identifies simple graphs with $2$-uniform hypergraphs. It proves Theorem~\ref{thm:main} for all $k\ge2$, $n\ge k+1$ (\texttt{gao\_conjecture\_5\_1\_part2\_false\_all\_k\_n}), the paw instance (\texttt{gao\_conjecture\_5\_1\_part2\_false\_paw}), and the statement that no maximiser satisfies Part~(2) (\texttt{no\_maximizer\_satisfies\_part2}). The existence of a maximiser is not formalised. The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.\par}
+
+\begin{thebibliography}{9}
+\bibitem{Gao} W.~Gao, On the sum of the Randi\'c index and the reciprocal Randi\'c index of uniform hypergraphs, \emph{Discrete Math.\ Lett.} \textbf{17} (2026) 7--14, \href{https://doi.org/10.47443/dml.2025.164}{doi:10.47443/dml.2025.164}.
+\end{thebibliography}
+
+\end{document}

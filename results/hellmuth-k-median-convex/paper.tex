@@ -1,0 +1,171 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}{Problem}
+\renewcommand{\theproblem}{3}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\med}{med}
+\title{Convex Subgraphs of $k$-Median Graphs\\ Are $1$-Median Graphs}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A vertex $\mu$ of a connected graph is a medico vertex if every triple
+$\mu,v,w$ has a unique median, and a $k$-median graph is a graph with $k\ge1$
+medico vertices. Hellmuth and Thekkumpadan Puthiyaveedu asked whether every
+convex subgraph of a $k$-median graph is a $1$-median graph, and proved this
+for modular $k$-median graphs. We answer the question affirmatively in
+general: the vertex of a nonempty convex set closest to a medico vertex is a
+gate for that vertex and is a medico vertex of the convex subgraph. The proof
+uses neither modularity nor finiteness. All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+All graphs are simple and connected, with distance $d$. For vertices $x,y$
+the \emph{interval} $I(x,y)=\{z : d(x,z)+d(z,y)=d(x,y)\}$ is the set of
+vertices on shortest $(x,y)$-paths, and
+$I(u,v,w)=I(u,v)\cap I(u,w)\cap I(v,w)$. If $I(u,v,w)=\{x\}$, then
+$\med(u,v,w)=x$ is \emph{well-defined}. A subgraph $H$ of $G$ is
+\emph{convex} if all shortest $(u,v)$-paths of $G$ lie in $H$ for
+$u,v\in V(H)$. A convex subgraph contains every edge between its vertices,
+so it is the induced subgraph $G[S]$ of a vertex set $S$ with
+$I(u,v)\subseteq S$ for all $u,v\in S$.
+
+\begin{definition}[{\cite[Definition~3.1]{HTP}}]
+A vertex $\mu$ of $G$ is \emph{median-consistent} (\emph{medico}) if
+$\med(\mu,v,w)$ is well-defined for all distinct
+$v,w\in V(G)\setminus\{\mu\}$. A graph is a \emph{$k$-median graph} if it
+has $k\ge1$ medico vertices.
+\end{definition}
+
+Median graphs are exactly the graphs in which every vertex is medico. If
+$v=\mu$, $w=\mu$ or $v=w$, then $I(\mu,v,w)$ is a singleton anyway, since
+$I(a,a)=\{a\}$ and $a,b\in I(a,b)$. So $\mu$ is medico if and only if
+$|I(\mu,v,w)|=1$ for all $v,w$.
+
+\begin{problem}[{\cite[Section~5.1]{HTP}}]
+Is every convex subgraph of a $k$-median graph a $1$-median graph?
+\end{problem}
+
+Here a $1$-median graph is a graph with at least one medico vertex. A median
+graph is a convex subgraph of itself, so ``exactly one'' cannot be meant.
+Hellmuth and Thekkumpadan Puthiyaveedu prove the case of modular $k$-median
+graphs \cite[Proposition~5.19]{HTP} and list Problem~3 as open in their
+concluding section. We settle it.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a connected graph, $\mu$ a medico vertex of $G$, and $S$ a
+nonempty convex vertex set. Let $v\in S$ minimise $d(\mu,\cdot)$ on $S$.
+Then
+\begin{enumerate}
+\item $v\in I(\mu,w)$ for every $w\in S$, and $v$ is the only vertex of $S$
+  closest to $\mu$;
+\item $v$ is a medico vertex of $G[S]$; for $x,y\in S$,
+  $\med_{G[S]}(v,x,y)=\med_G(\mu,x,y)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}
+Every nonempty convex subgraph of a $k$-median graph is a $1$-median graph.
+\end{corollary}
+
+\begin{proof}
+Take any medico vertex $\mu$. A vertex of $S$ closest to $\mu$ exists
+because distances are natural numbers. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+The conclusion cannot be strengthened to ``$k$-median'': $K_2$ is a
+$2$-median graph, since both vertices are vacuously medico, and the convex
+set consisting of one vertex induces $K_1$. Moreover, the medico vertices of
+a convex subgraph need not be medico in $G$ \cite[Section~5.1]{HTP}.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{lemma}\label{lem:iso}
+If $S$ is convex, then $d_{G[S]}(x,y)=d(x,y)$ for $x,y\in S$. In particular
+$G[S]$ is connected when $S\ne\emptyset$, and intervals and median sets of
+vertices of $S$ are the same in $G[S]$ and in $G$.
+\end{lemma}
+
+\begin{proof}
+Let $P$ be a shortest $(x,y)$-path in $G$ and $z$ a vertex of $P$. Splitting
+$P$ at $z$ gives $d(x,z)+d(z,y)\le|P|=d(x,y)$, and the triangle inequality
+gives equality, so $z\in I(x,y)\subseteq S$. Hence $P$ is a path of $G[S]$
+and $d_{G[S]}(x,y)\le d(x,y)$. The reverse inequality holds because every
+path of $G[S]$ is a path of $G$.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~2.2]{HTP}}]\label{lem:trans}
+If $v\in I(\mu,x)$ and $t\in I(v,x)$, then $t\in I(\mu,x)$.
+\end{lemma}
+
+\begin{proof}
+$d(\mu,t)+d(t,x)\le d(\mu,v)+d(v,t)+d(t,x)=d(\mu,v)+d(v,x)=d(\mu,x)$, and
+the reverse inequality is the triangle inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Gate.} Let $w\in S$ and $m=\med(\mu,v,w)$. Since
+$m\in I(v,w)\subseteq S$, we have $d(\mu,m)\ge d(\mu,v)$. Since
+$m\in I(\mu,v)$, we have $d(\mu,m)+d(m,v)=d(\mu,v)$. Hence $d(m,v)=0$, so
+$m=v$ and $v\in I(\mu,w)$. If $v'\in S$ is also closest to $\mu$, then
+$v\in I(\mu,v')$ gives $d(\mu,v)+d(v,v')=d(\mu,v')=d(\mu,v)$, so $v'=v$.
+
+\emph{Medico.} By Lemma~\ref{lem:iso} it suffices to show
+$|I(v,x,y)|=1$ for $x,y\in S$. Let $z=\med(\mu,x,y)$. By the gate property
+$v\in I(\mu,x)\cap I(\mu,y)$, so Lemma~\ref{lem:trans} gives
+$I(v,x)\subseteq I(\mu,x)$ and $I(v,y)\subseteq I(\mu,y)$. Therefore
+\[
+I(v,x,y)\subseteq I(\mu,x)\cap I(\mu,y)\cap I(x,y)=I(\mu,x,y)=\{z\}.
+\]
+Conversely, $z\in I(x,y)\subseteq S$, so $v\in I(\mu,z)$ by the gate
+property, and
+\[
+d(\mu,v)+d(v,x)=d(\mu,x)=d(\mu,z)+d(z,x)=d(\mu,v)+d(v,z)+d(z,x).
+\]
+Thus $d(v,z)+d(z,x)=d(v,x)$, that is, $z\in I(v,x)$. Symmetrically
+$z\in I(v,y)$, so $z\in I(v,x,y)$ and $I(v,x,y)=\{z\}$.
+\end{proof}
+
+\begin{remark}
+In the proof of \cite[Proposition~5.19]{HTP}, modularity is used only to
+ensure $I(v,x,y)\ne\emptyset$. The second half of the medico step obtains
+this from the gate property.
+\end{remark}
+
+\section{Formalization and computation}
+The results are formalized in Lean~4 with Mathlib in
+\texttt{HellmuthKMedianConvex.lean}, for an arbitrary vertex type and
+Mathlib's graph distance. The formal statements include the equivalence of
+Definition~3.1 with the all-pairs condition, the characterization of
+intervals by shortest walks, the isometry of convex induced subgraphs
+(Lemma~\ref{lem:iso}), Theorem~\ref{thm:main}, the corollary, and the $K_2$
+example. They depend only on the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+A standard-library Python script checks the theorem on all labelled graphs
+with at most $6$ vertices, on $1500$ random graphs with $7$ to $10$
+vertices, and on $K_{2,3}$ and $Q_3^-$: for every medico vertex $\mu$ and
+every convex set $S$ it confirms the gate property, the uniqueness of the
+closest vertex, the medico property in $G[S]$ and the isometry of $G[S]$.
+
+\begin{thebibliography}{9}
+\bibitem{HTP}
+M.~Hellmuth and S.~Thekkumpadan Puthiyaveedu,
+\emph{On a generalization of median graphs: $k$-median graphs},
+Ars Math.\ Contemp.\ \textbf{25} (2025) \#P3.06,
+\href{https://doi.org/10.26493/1855-3974.3134.87b}{doi:10.26493/1855-3974.3134.87b};
+arXiv:2304.06453.
+\end{thebibliography}
+
+\end{document}

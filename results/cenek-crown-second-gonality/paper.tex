@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\DeclareMathOperator{\gon}{gon}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\outdeg}{outdeg}
+\DeclareMathOperator{\Cr}{Cr}
+
+\title{The Second Gonality of Crown Graphs}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cenek, Ferguson, Gebre, Marcussen, Meintjes, Morrison, Ostermeyer and Ramakrishna (\emph{Australas.\ J.\ Combin.}\ 96(3), 2026, 395--411) proved the upper bound $\gon_r(G) \le |V(G)| - \alpha_r(G)$ for graphs of minimum degree at least $r$ and girth greater than $r+1$, and conjectured that the second gonality of every crown graph $\Cr_{2n}$ attains this bound. We show that $\alpha_2(\Cr_{2n}) = 2$ and $\gon_2(\Cr_{2n}) = 2n-2$ for all $n \ge 4$, while $\gon_2(\Cr_6) = 3 < 4$. The lower bound combines a multi-source Dhar certificate, a normalization of divisors by minimizing $\sum_v D(v)^2$, and a count of edges leaving a legal set. The case $n = 4$ is a finite check after reduction by automorphisms. All results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+Divisor theory on graphs, introduced by Baker and Norine~\cite{BN2007}, defines the \emph{$r$-th gonality} $\gon_r(G)$ as the minimum degree of a divisor of rank at least $r$. Cenek et al.~\cite{CFG2026} proved that if $\delta(G) \ge r$ and $G$ has girth greater than $r+1$, then $\gon_r(G) \le |V(G)| - \alpha_r(G)$, where $\alpha_r(G)$ is the largest size of a vertex set with pairwise distances greater than $r$. The \emph{crown graph} $\Cr_{2n}$ is $K_{n,n}$ minus a perfect matching: its vertices are $u_1,\dots,u_n,w_1,\dots,w_n$ with $u_i \sim w_j$ if and only if $i \ne j$. It is $(n-1)$-regular. Cenek et al.\ proved $\gon_2(\Cr_{10}) = 8 = |V| - \alpha_2$ and stated:
+
+\begin{conjecture}[{\cite[p.~403]{CFG2026}}]
+The second gonality of an arbitrary crown graph equals $|V(\Cr_{2n})| - \alpha_2(\Cr_{2n})$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+$\alpha_2(\Cr_{2n}) = 2$ for $n \ge 3$. Moreover $\gon_2(\Cr_{2n}) = 2n - 2$ for every $n \ge 4$, and $\gon_2(\Cr_6) = 3$.
+\end{theorem}
+
+So the conjecture holds for all $n \ge 4$ and fails for $n = 3$, where $\Cr_6$ is the $6$-cycle. For $n \le 2$ the graph is disconnected and the bound does not apply.
+
+\section{Preliminaries}
+
+A divisor is a function $D : V \to \mathbb{Z}$, effective if $D \ge 0$, with degree $\deg D = \sum_v D(v)$. The Laplacian is $(Lf)(v) = \sum_{u \sim v}(f(v) - f(u))$, and $D \sim D'$ if $D' = D - Lf$ for some $f : V \to \mathbb{Z}$. We write $\rank(D) \ge r$ if $D - E$ is equivalent to an effective divisor for every effective $E$ of degree $r$. Rank is invariant under equivalence and under graph automorphisms, and it is monotone: if $\rank(D) \ge r$ and $P \ge 0$ then $\rank(D + P) \ge r$. For $S \subseteq V$ and $v \in S$, let $\outdeg_S(v)$ be the number of neighbours of $v$ outside $S$.
+
+\begin{lemma}[Multi-source Dhar certificate]\label{lem:cert}
+If $F \sim F' \ge 0$, then there is a nonempty set $S$ with $\outdeg_S(v) \le F(v)$ for all $v \in S$.
+\end{lemma}
+
+\begin{proof}
+Write $F' = F - Lf$ and let $S$ be the set where $f$ is maximal. For $v \in S$ each term $f(v) - f(u)$ is nonnegative and at least $1$ when $u \notin S$, so $F(v) = F'(v) + (Lf)(v) \ge \outdeg_S(v)$.
+\end{proof}
+
+Such a set is called \emph{legal}. Since $\outdeg_W(v) \le \outdeg_S(v)$ whenever $S \subseteq W$, every legal set survives the pruning step $W \mapsto \{v \in W : \outdeg_W(v) \le F(v)\}$. If iterated pruning from $V$ reaches $\emptyset$, then $F$ is not equivalent to an effective divisor.
+
+\section{The 2-independence number and the upper bound}
+
+Two vertices on the same side of $\Cr_{2n}$ have a common neighbour when $n \ge 3$, while $u_1$ and $w_1$ are at distance $3$. Hence $\alpha_2(\Cr_{2n}) = 2$.
+
+Let $A = (n-1)u_1 + (n-1)w_1$ and $\delta_v$ be one chip at $v$. Using $L\delta_a = (n-1)\delta_a - \sum_{b \sim a}\delta_b$, firing $\delta_{u_1} + \delta_{w_1}$, $\delta_{w_1}$ and $\delta_{u_1} - \delta_{u_k}$ ($k \ge 2$) from $A$ gives
+\[
+B = \sum_{k \ge 2}(u_k + w_k), \qquad C = (n-1)u_1 + \sum_{k\ge2}u_k, \qquad F_k = (n-1)u_k + (n-2)w_1 + w_k,
+\]
+and the side swap gives $C'$ and $F'_k$. Every two-chip debt $x + y$ is dominated by one of $A, B, C, C', F_k, F'_k$: by $A$ if $x, y \in \{u_1, w_1\}$; by $C$ or $C'$ if $x \in \{u_1,w_1\}$ and $y$ is a different vertex on the same side; by $F'_k$ or $F_k$ if $x = u_1$, $y = w_k$ or the mirror case; by $B$ if $x \ne y$ both have index at least $2$; by $F_k$ or $F'_k$ if $x = y$ has index $k \ge 2$. Hence $\rank(A) \ge 2$ and $\gon_2(\Cr_{2n}) \le 2n - 2$ for $n \ge 3$.
+
+\section{The lower bound}
+
+By monotonicity it suffices to show $\rank(D) \le 1$ for every effective $D$ of degree $2n-3$.
+
+\begin{lemma}[Normalization]\label{lem:norm}
+Let $n \ge 4$. Every effective divisor of degree at most $2n-3$ is equivalent to an effective divisor $D$ with $D \le n-2$ everywhere and no edge whose two ends both carry at least $n-2$ chips.
+\end{lemma}
+
+\begin{proof}
+Choose an equivalent effective $D$ minimizing $\Phi(D) = \sum_v D(v)^2$. If a set $S$ is fired, $D$ changes by $h = -L\mathbf{1}_S$. When $h = -c$ on $S$ and $h \in \{0,1\}$ off $S$, the identity $\sum_v h(v) = 0$ gives
+\[
+\Phi(D+h) \le \Phi(D) - 2(c+1)\sum_{v\in S} D(v) + |S|(c^2+c) + 2\deg D.
+\]
+For a vertex with $D(v) \ge n-1$ we have $c = n-1$ and the change is at most $-(n-2)(n-3) < 0$. For an edge $\{u_i,w_j\}$ with both values at least $n-2$, every outside vertex is adjacent to at most one end, $c = n-2$, and the change is at most $-2n^2+10n-10 < 0$. Both firings keep $D$ effective, contradicting minimality.
+\end{proof}
+
+\begin{theorem}
+For $n \ge 5$, no effective divisor of degree $2n-3$ on $\Cr_{2n}$ has rank at least $2$.
+\end{theorem}
+
+\begin{proof}
+Normalize $D$ by Lemma~\ref{lem:norm}. With $2n-3$ chips on $2n$ vertices there are at least three zeros, so two zeros $x, y$ lie on one side, say $U$. Suppose $S$ is legal for $D - x - y$. Then $x, y \notin S$. Let $a = |S \cap U|$, $b = |S \cap W|$ and $m$ the number of pairs $\{u_i, w_i\} \subseteq S$. For $u_i \in S$ we have $\outdeg_S(u_i) = n-1-b+[w_i \in S]$, and symmetrically on $W$. If $b = 0$ then some $u_i \in S$ has $\outdeg_S(u_i) = n-1 > D(u_i)$, and similarly if $a = 0$; so $a, b \ge 1$. Also $a \le n-2$ and $\max(0, a+b-n) \le m \le \min(a,b)$. Summing legality over $S$,
+\[
+a(n-1-b) + b(n-1-a) + 2m \le \sum_{v \in S} D(v) \le 2n-3.
+\]
+For $n \ge 5$ an integer case analysis (using $(t-2)(t-3) \ge 0$ for $t \in \mathbb{Z}$ and the substitution $a \mapsto n-a$, $b \mapsto n-b$ when $a+b > n$) shows that this forces $a = b = 1$ and $m = 0$. Then $S = \{u_i, w_j\}$ with $i \ne j$, both vertices have $\outdeg_S = n-2$, and legality gives $D(u_i), D(w_j) \ge n-2$ on an edge, which normalization excludes. By Lemma~\ref{lem:cert}, $D - x - y$ is not equivalent to an effective divisor.
+\end{proof}
+
+\paragraph{The cube.} For $n = 4$, $\Cr_8$ is the cube $Q_3$ and a normalized divisor takes values in $\{0,1,2\}$. Permutations of the index set are automorphisms, so we may sort the columns $(D(u_i), D(w_i))$ by $3D(u_i) + D(w_i)$. This leaves $34$ sorted normalized divisors of degree $5$ (the $432$ normalized divisors form $17$ orbits under $\mathrm{Aut}(\Cr_8)$). For each, pruning reaches $\emptyset$ for the debt $u_1+u_3$ or $u_1+w_3$. Hence $\gon_2(\Cr_8) = 6$.
+
+\paragraph{The $6$-cycle.} For $n = 3$, the divisor $u_1 + u_2 + u_3$ has rank $2$ (an explicit firing vector exists for each of the $36$ ordered debts). A divisor $D$ of degree $2$ and rank $2$ would satisfy $D \sim 2u_1$ and $D \sim u_1 + w_2$, so $w_2 - u_1 \sim 0$, which pruning excludes. Hence $\gon_2(\Cr_6) = 3$.
+
+\section{Formalization}
+
+The Lean~4 file \texttt{CenekCrownSecondGonality.lean} defines divisors, the Laplacian, linear equivalence, rank, $\gon_2$ and $\alpha_2$ directly, and proves \texttt{gon2\_crown\_eq} ($\gon_2(\Cr_{2n}) = 2n-2$ for $n \ge 4$), \texttt{gon2\_crown\_eq\_bound}, \texttt{alpha2\_crown\_eq\_two} and \texttt{gon2\_crown\_three}. The case $n=4$ is a single kernel computation (\texttt{decide +kernel}) over sorted column codes. All theorems depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{BN2007} M.~Baker and S.~Norine, Riemann--Roch and Abel--Jacobi theory on a finite graph, \emph{Adv.\ Math.}\ 215 (2007), 766--788.
+\bibitem{CFG2026} L.~Cenek, L.~Ferguson, E.~Gebre, C.~Marcussen, J.~Meintjes, R.~Morrison, L.~Ostermeyer and S.~Ramakrishna, Bounds on higher graph gonality, \emph{Australas.\ J.\ Combin.}\ 96(3) (2026), 395--411; arXiv:2206.06907.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,205 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\title{Marcello's Completion of Graphs:\\ Resolution of Kok's Conjecture}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Marcello's completion of a graph $G$ of order $n$, each vertex $v$ with
+$0<\deg v<n-1$ in turn adds at most $\deg v$ edges to its current
+non-neighbours; the Marcello number $\mu(G)$ is the least number of such
+global iterations that produce $K_n$. Kok conjectured that a non-complete
+connected graph with at most one pendant vertex has $\mu(G)=1$ when
+$S(G)=\sum_{0<\deg v<n-1}\deg v+|E(G)|$ exceeds $\binom n2$, and
+$\mu(G)\in\{1,2\}$ when $S(G)=\binom n2$. We show that one iteration
+suffices exactly when every vertex set $A$ spans at most
+$\sum_{v\in A}\deg v$ edges of the complement. This is Hakimi's orientation
+theorem. Using it we give a $7$-vertex counterexample to the first part and
+a pendant-free counterexample for every $n\ge10$. We prove the second part
+in a stronger form: every non-complete graph with $S(G)\ge\binom n2$ has
+$\mu(G)\le2$. All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Graphs are finite and simple. Let $G$ have order $n$ and put
+$N=\binom n2$. A vertex is \emph{full} if it has degree $n-1$, and
+\emph{pendant} if it has degree $1$.
+
+\begin{definition}[Kok~\cite{Kok}]
+In one \emph{global iteration} on $G$, let
+$X=\{v:0<\deg_G v<n-1\}$. The vertices of $X$ are processed one at a time,
+in any order. When $v$ is processed it adds at most $\deg_G v$ edges from
+$v$ to vertices not adjacent to $v$ in the current graph. The iteration
+stops early when the current graph is complete or no remaining vertex of
+$X$ can add an edge. The \emph{Marcello number} $\mu(G)$ is the least
+number of global iterations that turn $G$ into $K_n$.
+\end{definition}
+
+Kok writes $\varpi(G)$ for $\mu(G)$ and studies the quantity
+\[
+S(G)=\sum_{0<\deg v<n-1}\deg v+|E(G)|.
+\]
+He shows that $\mu(G)=1$ implies $S(G)\ge N$, and proposes the following
+conjecture~\cite[Conjecture~1]{Kok}.
+
+\begin{conjecture}[Kok]
+Let $G$ be a non-complete connected graph with at most one pendant vertex.
+\begin{enumerate}
+\item[(a)] If $S(G)>N$, then $\mu(G)=1$.
+\item[(b)] If $S(G)=N$, then $\mu(G)\in\{1,2\}$.
+\end{enumerate}
+\end{conjecture}
+
+We show that (a) is false and that (b) holds without the connectivity
+and pendant hypotheses.
+
+\section{The assignment model}
+Write $\overline G$ for the complement of $G$ and $M=|E(\overline G)|$.
+The \emph{capacity} of $v$ is $c(v)=\deg v$ if $0<\deg v<n-1$ and $c(v)=0$
+otherwise. For $A\subseteq V$ put $c(A)=\sum_{v\in A}c(v)$, and let
+$e_{\overline G}(A)$ count the edges of $\overline G$ inside $A$. Then
+$S(G)=c(V)+|E(G)|$, so $S(G)\ge N$ if and only if $c(V)\ge M$.
+
+\begin{lemma}\label{lem:model}
+One global iteration can produce exactly the graphs $G+F$ in which
+$F\subseteq E(\overline G)$ has an owner map $\varphi:F\to V$ with
+$\varphi(e)\in e$ and $|\varphi^{-1}(v)|\le c(v)$ for all $v$.
+\end{lemma}
+
+\begin{proof}
+Given a run, let $\varphi(e)$ be the vertex whose turn added $e$; each
+vertex of $X$ takes at most one turn and adds at most $c(v)$ edges.
+Conversely, process $X$ in any order and let $v$ add $\varphi^{-1}(v)$.
+These edges are still missing at that time because each edge has one owner,
+and vertices outside $X$ own nothing.
+\end{proof}
+
+\begin{theorem}[Hakimi~\cite{Hakimi}]\label{thm:hakimi}
+Let $\delta(G)=\max_{A\subseteq V}\bigl(e_{\overline G}(A)-c(A)\bigr)$. A
+largest set $F$ as in Lemma~\ref{lem:model} has $|F|=M-\delta(G)$. In
+particular, $\mu(G)=1$ if and only if
+$e_{\overline G}(A)\le\sum_{v\in A}\deg v$ for every $A\subseteq V$.
+\end{theorem}
+
+\begin{proof}
+At most $c(A)$ edges of $F$ lie inside $A$, so
+$|F|\le M-e_{\overline G}(A)+c(A)$. Conversely, give each $v$ exactly
+$c(v)$ slots and add $\delta(G)$ dummy slots, and let an edge $uv$ of
+$\overline G$ use a slot of $u$, a slot of $v$ or a dummy slot. A nonempty
+family of edges spanning $A$ has at most $e_{\overline G}(A)\le
+c(A)+\delta(G)$ members, which is the number of slots it can use. Hall's
+theorem matches all edges to distinct slots, and at most $\delta(G)$ edges
+use dummy slots. Full vertices are isolated in $\overline G$, and
+$c(v)=\deg v$ for the other vertices, which gives the last equivalence.
+\end{proof}
+
+\section{Part (a) is false}
+\begin{theorem}\label{thm:a}
+Let $G_7$ have vertex set $\{0,\dots,6\}$ and edges
+$04,06,15,16,25,26,36,46$. Then $G_7$ is connected, vertex $3$ is its only
+pendant vertex, $S(G_7)=24>21$, and $\mu(G_7)=2$.
+\end{theorem}
+
+\begin{proof}
+The degrees are $2,2,2,1,2,2,5$ and no vertex is full, so $S=16+8=24$. The
+set $U=\{0,\dots,5\}$ spans the edges $04,15,25$ of $G_7$, hence
+$e_{\overline G}(U)=12>11=c(U)$ and $\mu(G_7)\ne1$ by
+Theorem~\ref{thm:hakimi}. Theorem~\ref{thm:b} gives $\mu(G_7)\le2$.
+\end{proof}
+
+A computer search finds no counterexample with $n\le6$, four with $n=7$ and
+$121$ with $n=8$. Pendant-free counterexamples exist for every $n\ge10$.
+
+\begin{theorem}\label{thm:family}
+For $n\ge10$ let $H_n$ have an independent set $I=\{0,\dots,5\}$, a clique
+on $Q=\{6,\dots,n-1\}$, and the edges $i6,i7$ for $i\le2$ and $i8,i9$ for
+$3\le i\le5$. Then $H_n$ is connected, has minimum degree $2$ and no full
+vertex, $S(H_n)>N$, and $\mu(H_n)=2$.
+\end{theorem}
+
+\begin{proof}
+Vertices of $I$ have degree $2$, the vertices $6,7,8,9$ have degree $n-4$,
+and the other vertices of $Q$ have degree $n-7\ge3$. Each vertex misses some
+vertex, so $c(V)=2|E|$ and $S=3|E|$. With $a=n-6$ we get
+$|E|=\binom a2+12$ and $S-N=a^2-7a+21>0$. The set $I$ spans $15$ edges of
+$\overline{H_n}$ and $c(I)=12$, so $\mu\ne1$, and Theorem~\ref{thm:b} gives
+$\mu\le2$.
+\end{proof}
+
+\section{Part (b) holds}
+\begin{theorem}\label{thm:b}
+If $G$ is non-complete and $S(G)\ge N$, then $\mu(G)\le2$.
+\end{theorem}
+
+\begin{proof}
+Assume $\delta=\delta(G)>0$ and choose $W$ without full vertices with
+$e_{\overline G}(W)-c(W)=\delta$. Let $w=|W|$, $k=n-w$ and
+$z=e_{\overline G}(W,V\setminus W)$. Take $F$ with $|F|=M-\delta$ and let
+$R=E(\overline G)\setminus F$. At most $c(W)$ edges of $F$ lie inside $W$,
+so $R$ lies inside $W$ and $|R|=\delta$.
+
+For $v\in W$ we have $c(v)=n-1-\deg_{\overline G}v$, and for all $v$ we have
+$c(v)\le n-1-\deg_{\overline G}v$. Together with $c(V)\ge M$ this gives
+\[
+\delta\le3\tbinom w2+z-w(n-1),\qquad \delta\le k(n-1)-2z,
+\]
+hence $3\delta\le D_3:=\min\bigl(3k(n-1),\,w^2-wk+k^2-w-k\bigr)$.
+
+In $G+F$ the missing edges are $R$. By Theorem~\ref{thm:hakimi} it is
+enough that every $Y\subseteq W$ whose vertices all meet $R$ satisfies
+$f(Y):=3e_R(Y)+e_R(Y,V\setminus Y)\le y(n-1)$, where $y=|Y|$. We have
+(A) $f\le3\binom y2+y(w-y)$, which suffices when $y\le2k+1$;
+(B) $f\le3|R|\le D_3$; and (C) $f\le y(y-1)+\delta$, which suffices when
+$\delta\le y(n-y)$. It remains to show that $D_3\le y(n-1)$ or
+$D_3\le3y(n-y)$ when $2k+2\le y\le w$. If $y\ge3k$ the first bound holds.
+Otherwise $2k+2\le y\le3k-1$. If $n\ge5k$,
+\[
+y(n-y)-k(n-1)=(y-2k)(3k-y)+(y-2k)(n-5k)+k(n-4k+1)\ge0 .
+\]
+If $n<5k$, then with $\ell_0=y-2k-2$, $\ell_1=3k-1-y$, $\ell_2=w-y$,
+$\ell_3=4k-1-w$ and $\ell_4=k-3$, all nonnegative,
+\[
+3y(n-y)-(w^2-wk+k^2-w-k)=7+3\ell_0+15\ell_2+\tfrac{15}{2}\ell_3
++4\ell_0\ell_2+\tfrac32\ell_0\ell_3+\ell_1\ell_4+\ell_2^2
++\tfrac52\ell_2\ell_3+\tfrac12\ell_3^2\ge0 .
+\]
+So $G+F$ is completed by one more iteration.
+\end{proof}
+
+\begin{corollary}
+Conjecture~(b) holds. Both values occur: the cycle $C_7$ has $S=21$ and
+$\mu=1$, and the graph $G_9$ with edges $06,08$ and $i7,i8$
+($1\le i\le5$) is connected with one pendant vertex, has $S=36$, and has
+$\mu=2$ because $\{0,\dots,6\}$ spans $20$ missing edges against capacity
+$13$.
+\end{corollary}
+
+Together with Kok's result that $S(G)<N$ implies $\mu(G)\ge2$,
+Theorem~\ref{thm:b} shows that $S(G)=N$ separates $\mu\le2$ from $\mu\ge2$.
+
+\section{Verification}
+The Lean~4 file \texttt{KokMarcelloCompletion.lean} formalizes
+Definition~1 step by step, proves that it agrees with the model of
+Lemma~\ref{lem:model}, and proves Theorems~\ref{thm:hakimi}--\ref{thm:b}
+and the corollary, using only the standard axioms. A standard-library Python
+script checks the same statements on all small graphs and on random graphs.
+
+\begin{thebibliography}{9}
+\bibitem{Hakimi} S.~L. Hakimi, On the degrees of the vertices of a directed
+graph, \emph{J. Franklin Inst.} \textbf{279} (1965) 290--308.
+\bibitem{Kok} J.~Kok, Marcello's completion of graphs, \emph{Open J.
+Discrete Appl. Math.} \textbf{8}(3) (2025) 48--58,
+doi:10.30538/psrp-odam2025.0122; arXiv:2507.02015.
+\end{thebibliography}
+\end{document}

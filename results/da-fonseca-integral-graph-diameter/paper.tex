@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Integral Graphs of Diameter $D$ with Fewer than $D(D+3)/4$ Vertices}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+da Fonseca and Saraiva (\emph{Discrete Math.\ Lett.}\ 16 (2025) 116--120) asked whether there is an integral graph of diameter $D$ with fewer than $D(D+3)/4$ vertices. We answer this affirmatively. For even $p$, the generalized composition $G_p = P_{2p+1}[K_2, S_{b_1}, K_2, \dots, S_{b_p}, K_2]$ with $b_i = i(p+1-i)/2$ is integral, has diameter $2p$, and has $2(p+1) + p(p+1)(p+2)/12$ vertices. For $p = 4$ this gives an integral graph with $D = 8$ and $20 < 22$ vertices. For $p = 6$ it gives one with $D = 12$ and $42 < 45$ vertices. The spectral computation reduces to a weighted path Laplacian with weights $i(p+1-i)$, whose eigenvalues are $t(t+1)$. The case $D = 8$ is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+A graph is \emph{integral} if all eigenvalues of its adjacency matrix are integers~\cite{HS1974}. da Fonseca and Saraiva~\cite{dFS2025} constructed integral graphs of diameter $D$ with fewer than $(D+1)(D+3)/4$ vertices. Their examples, such as $P_5[P_1,P_2,P_1,P_2,P_1]$ with $D = 4$ and $n = 7$, meet the smaller bound $D(D+3)/4$ with equality. They asked:
+
+\begin{problem}[{\cite[Problem 2.1]{dFS2025}}]
+Does there exist an integral graph of diameter $D$ with fewer than $D(D+3)/4$ vertices?
+\end{problem}
+
+\begin{theorem}\label{thm:main}
+There is a connected integral graph with diameter $8$ and $20$ vertices, and one with diameter $12$ and $42$ vertices. Hence the answer to Problem~2.1 is yes.
+\end{theorem}
+
+Both graphs belong to a single family. We use Schwenk's generalized composition~\cite{Sch1974}. For a graph $H$ on $\{1,\dots,k\}$ and graphs $H_1,\dots,H_k$, the graph $H[H_1,\dots,H_k]$ is formed from disjoint copies of the $H_i$ by joining every vertex of $H_i$ to every vertex of $H_j$ whenever $ij \in E(H)$. Let $S_b$ denote the edgeless graph on $b$ vertices.
+
+\section{The family}
+
+Let $p \ge 2$ be even and $b_i = i(p+1-i)/2$ for $1 \le i \le p$. These are integers, since $i$ and $p+1-i$ have different parity. Define
+\[
+G_p = P_{2p+1}[K_2, S_{b_1}, K_2, S_{b_2}, \dots, K_2, S_{b_p}, K_2],
+\]
+with blocks $V_0, \dots, V_{2p}$ and sizes $s_{2j} = 2$, $s_{2i-1} = b_i$. Then $n_p = |V(G_p)| = 2(p+1) + p(p+1)(p+2)/12$.
+
+\begin{theorem}\label{thm:family}
+For even $p \ge 2$, $G_p$ is connected with $\diam G_p = 2p$ and
+\[
+\Spec G_p = \{p+1, p, \dots, 1\} \cup \{-2, \dots, -p\} \cup \{(-1)^{p+2}\} \cup \{0^{\sum b_i - p}\}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main} is the cases $p = 4$ ($n = 20 < 22$) and $p = 6$ ($n = 42 < 45$). For $p = 2$ we get $n = 8 > 7$. For $p \ge 8$ the order is cubic in $D$ and exceeds $D(D+3)/4$; for example $n_8 = 78 > 76$.
+
+\paragraph{Diameter.} The block index changes by at most one along each edge. So the distance from $V_0$ to $V_{2p}$ is at least $2p$. Conversely, let $c \in V_p$; this is a $K_2$ block because $p$ is even. Every vertex of $V_a$ with $a \neq p$ is reached from $c$ by a path of length $|a-p|$ through one vertex of each intermediate block. The other vertex of $V_p$ is adjacent to $c$. Hence every vertex is within distance $p$ of $c$, and every distance is at most $2p$.
+
+\section{The spectrum}
+
+Two vertices in the same block have the same neighbours outside it. Hence, for $V_{2j} = \{x,y\}$, the vector $e_x - e_y$ is an eigenvector with eigenvalue $-1$. Every vector with zero sum supported on an independent block is an eigenvector with eigenvalue $0$. Together these give $p+1$ eigenvalues $-1$ and $\sum b_i - p$ eigenvalues $0$. They are orthogonal to the $A$-invariant space of block-constant vectors. On that space $A$ acts by the quotient matrix $B$, with $B_{aa} = \delta_a$ ($1$ for even $a$, $0$ for odd $a$) and $B_{a,a\pm 1} = s_{a\pm1}$.
+
+The matrix $B$ is similar to the symmetric tridiagonal matrix $T = \Delta + X$. Here $\Delta = \mathrm{diag}(\delta_a)$, and $X$ is off-diagonal with $X_{a,a+1}^2 = s_a s_{a+1}$. Both edges at the block $V_{2i-1}$ have squared entry $w_i = 2b_i = i(p+1-i)$. Since $X$ joins only indices of opposite parity, we have $\delta_a + \delta_{a+1} = 1$ on its support, so $\Delta X + X\Delta = X$. Together with $\Delta^2 = \Delta$ this gives
+\[
+T^2 - T = X^2 = NN^{\mathsf T} \oplus N^{\mathsf T} N,
+\]
+with respect to the splitting into even and odd indices. The matrix $NN^{\mathsf T}$ is the signless Laplacian of the path $0,\dots,p$ whose edge $\{j-1,j\}$ has weight $w_j$. Because the path is bipartite, it is similar to the ordinary weighted Laplacian $L_w$.
+
+\begin{lemma}\label{lem:moran}
+With $w_x = x(p+1-x)$, the Laplacian $L_w$ of the path on $\{0,\dots,p\}$ has spectrum $\{t(t+1) : 0 \le t \le p\}$.
+\end{lemma}
+
+\begin{proof}
+For $f : \{0,\dots,p\} \to \mathbb{R}$ we have
+\[
+(L_w f)(x) = x(p+1-x)\bigl(f(x) - f(x-1)\bigr) - (x+1)(p-x)\bigl(f(x+1) - f(x)\bigr).
+\]
+The boundary weights vanish at $x = 0$ and $x = p$, so $L_w$ maps restrictions of polynomials to restrictions of the polynomials given by this formula. For $f = x^t$, the terms in $x^{t+1}$ cancel. The coefficient of $x^t$ is
+\[
+\bigl[\tbinom t2 + (p+1)t\bigr] - \bigl[-\tbinom t2 + (p-1)t\bigr] = t(t+1).
+\]
+In the basis $1, x, \dots, x^p$ of functions on $p+1$ points, $L_w$ is therefore upper triangular with diagonal entries $t(t+1)$.
+\end{proof}
+
+Thus $NN^{\mathsf T}$ has the simple eigenvalues $t(t+1)$ for $0 \le t \le p$. The matrix $N^{\mathsf T}N$ has the simple eigenvalues $t(t+1)$ for $1 \le t \le p$. Let $E_\mu$ be the $\mu$-eigenspace of $X^2$, where $\mu = t(t+1)$. It is invariant under $T$, and also under $\Delta$, because it is spanned by vectors supported on one parity class each. On $E_\mu$, every eigenvalue $\lambda$ of $T$ satisfies $\lambda^2 - \lambda = \mu$, that is, $\lambda \in \{t+1, -t\}$.
+
+For $t \ge 1$, $E_\mu$ has a basis $(e, o)$ with $e$ supported on even indices and $o$ on odd ones. In this basis $\Delta = \mathrm{diag}(1,0)$ and $X$ is off-diagonal, so $\tr T|_{E_\mu} = 1$. This forces the eigenvalues $t+1$ and $-t$. For $t = 0$, $E_0$ is spanned by an even vector $e_0$. Then $Xe_0 \in E_0$ is odd-supported, hence zero, and $Te_0 = e_0$. Therefore
+\[
+\Spec B = \{1\} \cup \{t+1, -t : 1 \le t \le p\},
+\]
+which proves Theorem~\ref{thm:family}.
+
+For $p = 4$ the blocks are $K_2, S_2, K_2, S_3, K_2, S_3, K_2, S_2, K_2$ and the spectrum is
+\[
+\{5, 4, 3, 2, 1, (-1)^6, -2, -3, -4, 0^6\}.
+\]
+
+\begin{remark}
+Theorem~\ref{thm:main} answers Problem~2.1 for $D = 8$ and $D = 12$ only. Whether there are integral graphs with fewer than $D(D+3)/4$ vertices for infinitely many $D$ remains open. An exhaustive search over connected graphs on at most $9$ vertices finds no such graph, so there is none with $D \le 5$.
+\end{remark}
+
+\section{Formalization}
+
+The Lean~4 file \url{lean/Conjectures/DaFonsecaIntegralGraphDiameter.lean} defines the diameter as the maximum of \url{SimpleGraph.dist} over all pairs. A graph is defined to be integral when the characteristic polynomial of its integer adjacency matrix is $\prod_i (X - \lambda_i)$ with $\lambda_i \in \mathbb{Z}$. The file proves that every complex eigenvalue of an integral graph is an integer. For $G_4$ it proves connectivity, the exact diameter and integrality.
+
+Integrality is certified by an integer matrix $P$ with pairwise orthogonal eigenvector columns. The identities $AP = P\,\mathrm{diag}(\lambda)$ and $P^{\mathsf T}P = \mathrm{diag}(d)$ with $d_i \ne 0$ are checked entrywise by the kernel. The equality of characteristic polynomials then follows over $\mathbb{Q}$ from $\chi(UV) = \chi(VU)$. The radius bound is a kernel-checked breadth-first search. The lower bound on the diameter uses the 1-Lipschitz block index. The main theorem is \url{da_fonseca_saraiva_problem_2_1}. All results depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{dFS2025} C.~M.~da Fonseca and P.~Saraiva, On a lower bound for the number of vertices of an integral graph with a given diameter, \emph{Discrete Math.\ Lett.}\ 16 (2025) 116--120, doi:10.47443/dml.2025.170.
+\bibitem{HS1974} F.~Harary and A.~J.~Schwenk, Which graphs have integral spectra?, in: \emph{Graphs and Combinatorics}, Lecture Notes in Math.\ 406, Springer, 1974, 45--51.
+\bibitem{Sch1974} A.~J.~Schwenk, Computing the characteristic polynomial of a graph, in: \emph{Graphs and Combinatorics}, Lecture Notes in Math.\ 406, Springer, 1974, 153--172.
+\end{thebibliography}
+
+\end{document}

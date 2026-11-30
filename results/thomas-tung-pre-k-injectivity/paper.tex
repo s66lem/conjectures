@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\pre}{\mathrm{pre}}
+\title{Non-injectivity of $k$-subset product multisets on partitions for $k\ge4$}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a partition $\lambda$ let $\pre_k(\lambda)$ be the multiset of products of its parts over all $k$-element sets of indices. Thomas and Tung conjectured that for each $k\ge3$ the map $\pre_k$ fails to be injective on partitions of $n$ with more than $k$ parts once $n$ is large. We prove this for every $k\ge4$ with an explicit threshold; for $k=4$ the threshold is $22373$. The collisions come from a complement duality between two partitions of length $2k$ built from the multisets $\{18,28,28,45\}$ and $\{20,21,36,42\}$. The proof is formalized in Lean~4. The case $k=3$ remains open.
+\end{abstract}
+
+\section{Statement}
+For a partition $\lambda=(\lambda_1,\dots,\lambda_\ell)$ put
+\[
+\pre_k(\lambda)=\Bigl\{\prod_{i\in A}\lambda_i : A\subseteq\{1,\dots,\ell\},\ |A|=k\Bigr\},
+\]
+a multiset, and let $P_{>k}(n)$ be the set of partitions of $n$ with more than $k$ parts. Conjecture~6.1 of Thomas and Tung~\cite{TT} states that for each $k\ge3$ there is $M_k$ such that $\pre_k$ is not injective on $P_{>k}(n)$ for all $n\ge M_k$.
+
+\begin{theorem}\label{thm:main}
+Let $k\ge4$. For every $n\ge M_k$ there are distinct $\lambda,\mu\in P_{>k}(n)$ of length $2k$ with $\pre_k(\lambda)=\pre_k(\mu)$. Here $M_4=22373$ and, for $k=j+5$,
+\begin{gather*}
+M_k=S_jT_j+1,\qquad w_j=1260j^2+150127j+20994,\\
+S_j=119+j+w_j,\qquad T_j=188w_j+1260w_jj+1260.
+\end{gather*}
+\end{theorem}
+For instance $M_5=83356910917$.
+
+\section{Complement duality}
+\begin{lemma}\label{lem:flip}
+Let $s$ be a multiset of $2k$ positive integers dividing $c$ with $\prod s=c^k$, and let $s'=\{c/x:x\in s\}$. Then $\pre_k(s')=\pre_k(s)$.
+\end{lemma}
+\begin{proof}
+Index $s$ as $x_1,\dots,x_{2k}$. For $|A|=k$ both $\prod_{i\in A}(c/x_i)$ and $\prod_{i\notin A}x_i$ equal $c^k/\prod_{i\in A}x_i$. Complementation is a bijection on the $k$-subsets of a $2k$-set.
+\end{proof}
+
+For multisets $\alpha,\gamma$ of positive divisors of $\kappa$ and $u,v\ge1$ write
+\[
+\lambda(\alpha,\gamma;u,v)=\{au:a\in\alpha\}\cup\{(\kappa/g)v:g\in\gamma\}.
+\]
+\begin{lemma}\label{lem:dual}
+If $|\alpha|=|\gamma|=k$, $\prod\alpha=\prod\gamma$ and all parts divide $\kappa$, then $\pre_k(\lambda(\alpha,\gamma;u,v))=\pre_k(\lambda(\gamma,\alpha;u,v))$.
+\end{lemma}
+\begin{proof}
+With $c=\kappa uv$ we have $c/(au)=(\kappa/a)v$ and $c/((\kappa/g)v)=gu$, so $x\mapsto c/x$ maps $\lambda(\alpha,\gamma;u,v)$ onto $\lambda(\gamma,\alpha;u,v)$. All parts divide $c$, and $\prod\lambda(\alpha,\gamma;u,v)\cdot\prod\gamma=\prod\alpha\cdot(\kappa uv)^k$, so the product is $c^k$. Apply Lemma~\ref{lem:flip}.
+\end{proof}
+
+Let $S=\sum\alpha$ and $T=\sum_{a\in\alpha}\kappa/a$. If also $\sum\gamma=S$ and $\sum_{g\in\gamma}\kappa/g=T$, both partitions in Lemma~\ref{lem:dual} have size $Su+Tv$. When $\gcd(S,T)=1$ and $S,T>1$, every $n>ST$ has the form $Su+Tv$ with $u,v\ge1$: the number $n-S-T$ exceeds the Frobenius number $ST-S-T$ of $\{S,T\}$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+Let $\alpha_0=\{18,28,28,45\}$ and $\gamma_0=\{20,21,36,42\}$. Both have sum $119$ and product $635040$. For $\kappa=1260w$,
+\begin{align*}
+\lambda(\alpha_0,\gamma_0;u,v)&=\{18u,28u,28u,45u,63wv,60wv,35wv,30wv\},\\
+\lambda(\gamma_0,\alpha_0;u,v)&=\{20u,21u,36u,42u,70wv,45wv,45wv,28wv\},
+\end{align*}
+and $\sum_{x\in\alpha_0}\kappa/x=\sum_{x\in\gamma_0}\kappa/x=188w$.
+
+\begin{lemma}\label{lem:dist}
+For $u\ge1$ the two multisets above are different.
+\end{lemma}
+\begin{proof}
+The sums of squares are $3917u^2+9694(wv)^2$ and $3901u^2+9734(wv)^2$. Equality would give $2u^2=5(wv)^2$ with $u,wv\ge1$, impossible since the power of $2$ dividing the left side is odd and the one dividing the right side is even.
+\end{proof}
+
+\paragraph{The case $k=4$.} Take $\kappa=1260$, so $S=119$, $T=188$, $\gcd(S,T)=1$. For $n\ge119\cdot188+1=22373$ choose $u,v\ge1$ with $119u+188v=n$; Lemmas~\ref{lem:dual} and~\ref{lem:dist} give the required pair of length $8$.
+
+\paragraph{The case $k=j+5$.} Let $\pi=\{w_j,1^j\}$, $\alpha=\alpha_0\cup\pi$, $\gamma=\gamma_0\cup\pi$ and $\kappa=1260w_j$. These have $k$ parts, equal products, and all parts divide $\kappa$. Their sums equal $S_j$, and
+\[
+\sum_{x\in\alpha}\kappa/x=188w_j+1260+1260w_jj=T_j=\sum_{x\in\gamma}\kappa/x.
+\]
+Since $(119+j)(187+1260j)=w_j+1259$, expansion gives $T_j=1+(187+1260j)S_j$, hence $\gcd(S_j,T_j)=1$. The padding contributes the same parts to both partitions, so Lemma~\ref{lem:dist} with $w=w_j$ shows they differ. The Frobenius bound gives $M_k=S_jT_j+1$. \qed
+
+\section{The case $k=3$}
+The construction needs two different $k$-element multisets with equal sum, product and reciprocal sum. For $k=3$ these quantities determine $e_1$, $e_3$ and $e_2=e_3\sum 1/x$, so the multisets coincide. A computer search finds length-$6$ collisions of flip type for every $n\in[1696,5000]$, but we have no argument covering all large $n$.
+
+\section{Verification}
+The Lean~4 file \texttt{ThomasTungPreKInjectivity.lean} (Mathlib, partitions as \texttt{Nat.Partition}) proves Lemmas~\ref{lem:flip}--\ref{lem:dist} and Theorem~\ref{thm:main}, using only the standard axioms. A standalone Python script checks the constants, the coprimality identity, and $\pre_k(\lambda)=\pre_k(\mu)$ by brute force for $k\le7$.
+
+\begin{thebibliography}{9}
+\bibitem{TT} R.~Thomas and K.~Tung, Injectivity of symmetric polynomial maps on partitions, \emph{Enumer.\ Combin.\ Appl.} \textbf{7}:1 (2027), Article \#S2R4. arXiv:2606.19796.
+\end{thebibliography}
+\end{document}

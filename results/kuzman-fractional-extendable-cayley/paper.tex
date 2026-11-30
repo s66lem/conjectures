@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Circ}{Circ}
+\DeclareMathOperator{\Cay}{Cay}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{A fractional 2-extendable Abelian Cayley graph of odd order that is not $2\frac12$-extendable}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kuzman and \v{S}parl (Electron.\ J.\ Combin.\ 32(3) (2025) \#P3.9) asked whether there is a $t \ge 2$
+and a connected Cayley graph of an Abelian group of odd order that is fractional $t$-extendable but
+not $t\frac12$-extendable, and if so, what the smallest such $t$ is. We show that
+$\Gamma_n = \Circ(n; \{\pm 2, \pm 3\})$ is not $2\frac12$-extendable for every $n \ge 8$, and that
+$\Gamma_{13}$ is fractional 2-extendable. Hence the answer is yes, with smallest $t = 2$. Using the
+classification in Theorem~19 of the source paper, $\Gamma_n$ is an example for every odd $n \ge 13$,
+$n \ne 15$, and $13$ is the least order of an example. The answer for $\Gamma_{13}$ is formalized in
+Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{$t$-matching} is a set of $t$ pairwise disjoint edges. A \emph{fractional perfect matching}
+(FPM) of a graph $\Gamma$ is a map $f : E(\Gamma) \to [0,1]$ with $\sum_{e \ni v} f(e) = 1$ for every
+vertex $v$. Following~\cite{KS}, $\Gamma$ is \emph{fractional $t$-extendable} if $|V(\Gamma)| \ge 2t+1$,
+$\Gamma$ has a $t$-matching, and every $t$-matching $M$ extends to an FPM $f$ with $f(e)=1$ for
+$e \in M$. A graph is \emph{$t$-extendable} if it is connected, of even order at least $2t+2$, has a
+$t$-matching, and every $t$-matching lies in a perfect matching. Following Yu~\cite{Yu}, a graph of
+odd order at least $2t+3$ is \emph{$t\frac12$-extendable} if $\Gamma - v$ is $t$-extendable for every
+vertex $v$.
+
+\begin{quote}
+\textbf{Question 21} (\cite{KS}). Does there exist a positive integer $t \geq 2$ and a connected Cayley
+graph $\Gamma$ of an Abelian group of odd order, such that $\Gamma$ is fractional $t$-extendable, but
+is not $t\frac12$-extendable? If so, what is the smallest $t$ for which such a graph exists?
+\end{quote}
+
+For $D \subseteq \Z_n$ let $\Circ(n; \pm D) = \Cay(\Z_n; D \cup (-D))$, in which $a \sim b$ iff $a \ne b$
+and $b - a \in D \cup (-D)$. Put $\Gamma_n = \Circ(n; \{\pm2, \pm3\})$.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item For every $n \ge 8$, $\Gamma_n$ is not $2\frac12$-extendable.
+\item $\Gamma_{13}$ is connected and fractional $2$-extendable.
+\item For odd $n \ge 7$, $\Gamma_n$ is fractional $2$-extendable if and only if $n \ge 13$ and
+  $n \ne 15$.
+\end{enumerate}
+Consequently the answer to Question~21 is yes, and the smallest $t$ is $2$.
+\end{theorem}
+
+Parts 1 and 2 and the consequence are formalized in Lean~4. Part 3 uses Theorem~19 of~\cite{KS}.
+
+\section{Two lemmas on fractional perfect matchings}
+
+\begin{lemma}\label{lem:perm}
+Let $\sigma$ be a permutation of $V(H)$ with $w \sim \sigma(w)$ for all $w$. Then
+$f(\{v,u\}) = \frac12\bigl([\sigma(v) = u] + [\sigma(u) = v]\bigr)$ is an FPM of $H$. If $\sigma$
+swaps $a$ and $b$, then $f(\{a,b\}) = 1$.
+\end{lemma}
+
+\begin{proof}
+Clearly $f \ge 0$. If $f(\{v,u\}) \neq 0$, then $u = \sigma(v)$ or $v = \sigma(u)$, so $vu \in E(H)$. At
+a vertex $v$, the first indicator is $1$ only for $u = \sigma(v)$, and the second only for
+$u = \sigma^{-1}(v)$. So the sum is $\frac12(1+1) = 1$. If $\sigma$ swaps $a$ and $b$, both indicators
+equal $1$ at $\{a,b\}$.
+\end{proof}
+
+\begin{lemma}\label{lem:ext}
+Let $M$ be a matching of $\Gamma$ and $U = V(\Gamma) \setminus V(M)$. If $\Gamma[U]$ has an FPM $g$,
+then $\mathbf{1}_M + g$, with $g$ extended by zero, is an FPM of $\Gamma$ equal to $1$ on $M$.
+\end{lemma}
+
+\begin{proof}
+At $v \in U$ no edge of $M$ is incident, and the sum is that of $g$. A vertex $v \notin U$ lies on
+exactly one edge of $M$, since $M$ is a matching, and $g$ vanishes at $v$. An edge of $M$ has no
+endpoint in $U$, so $g$ vanishes on it.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{Part 1.} Delete $0$ and let $M = \{\{-1,1\},\{4,6\}\}$. Both pairs differ by $2$. Since
+$n \ge 8$, the residues $0,\pm1,2,3,4,5,6$ are distinct, so $M$ is a $2$-matching of $\Gamma_n - 0$.
+Let $P$ be a perfect matching of $\Gamma_n - 0$ containing $M$. We have $N(2) = \{4,5,0,-1\}$ and
+$N(3) = \{5,6,1,0\}$. The vertex $0$ is deleted, and $4, 6, -1, 1$ are matched by $M$. So both $2$ and
+$3$ are matched to $5$ in $P$, which is impossible. Hence $\Gamma_n - 0$ is not $2$-extendable.
+
+\paragraph{Part 2.} Since $n = 13$ is odd, $2$ is invertible modulo $13$, and the steps $+2$ connect
+$\Gamma_{13}$. The graph has order $13 \ge 5$, and $\{\{0,2\},\{3,5\}\}$ is a $2$-matching.
+
+Let $M = \{\{a,b\},\{c,d\}\}$ be a $2$-matching. The translation by $-a$ maps $M$ to a $2$-matching
+$\{\{0,x\},\{c',d'\}\}$ with $x \in \{\pm2,\pm3\}$. Each of the four edges at $0$ is disjoint from $19$
+of the $26$ edges, so there are $76$ such $2$-matchings.
+
+For each one we exhibit a permutation $\tau$ of $\Z_{13}$ with $\tau(0)=x$, $\tau(x)=0$,
+$\tau(c')=d'$, $\tau(d')=c'$, and $w \sim \tau(w)$ for all $w$. It is obtained from a perfect matching of
+the bipartite double cover of $\Gamma_{13} - \{0,x,c',d'\}$. Then $\sigma(v) = \tau(v-a)+a$ has the same
+properties for $M$, and Lemma~\ref{lem:perm} gives an FPM equal to $1$ on $M$.
+
+\paragraph{Part 3.} By \cite[Theorem~19]{KS}, a connected Cayley graph of an Abelian group of order at
+least $5$ is fractional $2$-extendable iff it is not isomorphic to one of the graphs (i)--(x) listed
+there. For odd $n$ the valencies of (i) and (ix) are $2$ and $6$, and (ii), (iii), (vi) have even
+order. We compare $\Gamma_n$ with the remaining cases.
+
+\begin{itemize}
+\item Case (iv), $\Circ(n;\{\pm1,\pm2\})$, contains a triangle. $\Gamma_n$ is triangle-free for
+  $n \ge 10$: a sum of three elements of $\{\pm2,\pm3\}$ is a nonzero integer of absolute value at
+  most $9$.
+\item Case (v), $\Circ(n;\{\pm1,\pm3\})$. For $n \ge 13$, a vanishing sum of four steps of $\Gamma_n$
+  vanishes over $\Z$, so the $4$-cycles of $\Gamma_n$ are exactly the $n$ squares $x,x+2,x+5,x+3$.
+  $\Circ(n;\{\pm1,\pm3\})$ has $n$ such squares and also the $4$-cycle $0,1,2,3$.
+\item Cases (vii), (viii), (x) need $n = 3m$ with $m$ odd. $\Gamma_n$ has the $5$-cycle $0,2,4,6,3$.
+  For $m \ge 7$, none of $\Circ(3m;\{\pm1,\pm(m\mp1)\})$ or $\Cay(\Z_m\times\Z_3;\{\pm(1,0),\pm(1,1)\})$
+  has a $5$-cycle, because a relation $a + bg \equiv 0$ with $|a|+|b| \le 5$ and $a+b$ odd has no
+  solution there.
+\end{itemize}
+
+So $\Gamma_n$ is fractional $2$-extendable for odd $n \ge 13$, $n \ne 15$. Conversely, multiplication
+by a unit gives the isomorphisms below, so $\Gamma_n$ is not fractional $2$-extendable for these $n$:
+\begin{itemize}
+\item $\Gamma_7 \cong$ (iv), via $x \mapsto 4x$;
+\item $\Gamma_9 \cong$ (v), via $x \mapsto 5x$;
+\item $\Gamma_{11} \cong$ (v), via $x \mapsto 4x$;
+\item $\Gamma_{15} \cong \Circ(15;\{\pm1,\pm6\})$, which is (viii) with $m = 5$, via $x \mapsto 2x$.
+\end{itemize}
+\qed
+
+\begin{remark}
+A direct computation confirms Part 3 for all odd $13 \le n \le 61$ without Theorem~19, using bipartite
+double covers \cite[Proposition~1]{KS}. An exhaustive check of the $63$ connected Cayley graphs of
+Abelian groups of order $7$, $9$ and $11$ shows that none is fractional $2$-extendable but not
+$2\frac12$-extendable. So $13$ is the least order of an example.
+\end{remark}
+
+\begin{remark}
+The companion Question~20 of~\cite{KS} asks for an Abelian Cayley graph of even order that is
+fractional $t$-extendable but not $t$-extendable. It remains open. The source excludes $t \le 2$, and
+a search over orders at most $14$ and valency at most $7$ found no example for $t = 3$.
+\end{remark}
+
+\section{Formalization}
+
+The Lean~4 file \texttt{KuzmanFractionalExtendableCayley.lean} (directory
+\texttt{lean/Conjectures}) states the definitions above for \texttt{SimpleGraph}, with FPMs given by
+rational edge weights. The main declarations are:
+\begin{itemize}
+\item Part~1: \texttt{circ23\_not\_twoHalfExtendable};
+\item Part~2: \texttt{circ13\_fracTwoExtendable};
+\item Question~21: \texttt{kuzman\_sparl\_question\_21};
+\item Lemma~\ref{lem:perm}: \texttt{isFPM\_permWeight};
+\item Lemma~\ref{lem:ext}: \texttt{extend\_of\_hasFPM\_induce}.
+\end{itemize}
+The $76$ certificates are checked by the kernel (\texttt{decide +kernel}). The proofs use only the
+axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{KS} B.~Kuzman and P.~\v{S}parl, On the fractional matching extendability of Cayley graphs of
+  Abelian groups, \emph{Electron.\ J.\ Combin.} 32(3) (2025) \#P3.9,
+  \href{https://doi.org/10.37236/13360}{doi:10.37236/13360}.
+\bibitem{Yu} Q.~Yu, Characterizations of various matching extensions in graphs,
+  \emph{Australas.\ J.\ Combin.} 7 (1993) 55--64.
+\end{thebibliography}
+
+\end{document}

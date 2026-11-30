@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Cactus graphs attaining $\gamma_{oiR}=11n/12$ other than $H_4$}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jafari Rad, Khodkar and Kamarulhaili (Australas.\ J.\ Combin.\ 88(3) (2024) 385--397) conjectured
+that every cactus graph $G\ne K_3$ of order $n$ satisfies $\gamma_{oiR}(G)\le 11n/12$, with equality
+if and only if $G=H_4$, a particular graph on $12$ vertices. We show that the equality
+characterization is false: for every $k\ge 2$ there is a connected cactus of order $12k$ with
+outer-independent Roman domination number $11k$. The inequality itself is not addressed. The result
+is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+A function $f:V(G)\to\{0,1,2\}$ is a \emph{Roman dominating function} if every vertex with
+$f(v)=0$ has a neighbour $u$ with $f(u)=2$; it is \emph{outer-independent} (an OIRDF) if
+$V_0=f^{-1}(0)$ is independent. The \emph{outer-independent Roman domination number}
+$\gamma_{oiR}(G)$ is the minimum weight $w(f)=\sum_v f(v)$ of an OIRDF. A \emph{cactus} is a graph
+in which no two distinct cycles have a common edge. Jafari Rad, Khodkar and
+Kamarulhaili~\cite{JKK} proved $\gamma_{oiR}(G)\le 8n/9$ for unicyclic and $\le 9n/10$ for bicyclic
+graphs and proposed:
+
+\begin{conjecture}[{\cite[Conjecture~6.1]{JKK}}]
+If $G\ne K_3$ is a cactus graph of order $n$, then $\gamma_{oiR}(G)\le 11n/12$, with equality if and
+only if $G=H_4$, where $H_4$ is the graph depicted in Figure~2 of~\cite{JKK}.
+\end{conjecture}
+
+$H_4$ consists of a central triangle $a_1a_2a_3$, bridges $a_ib_i$, and pendant triangles
+$b_ic_ic_i'$ for $i=1,2,3$; it has $12$ vertices and $\gamma_{oiR}(H_4)=11$. Our argument uses only
+$|V(H_4)|=12$.
+
+\section{The construction}
+
+For $k\ge 1$ let $G_k$ consist of $k$ copies $C_1,\dots,C_k$ of $H_4$ together with a bridge from
+$a_3$ of $C_j$ to $a_1$ of $C_{j+1}$ for $1\le j<k$. Then $|V(G_k)|=12k$.
+
+\begin{theorem}\label{thm:main}
+For every $k\ge 1$, $G_k$ is a connected cactus and $\gamma_{oiR}(G_k)=11k=\tfrac{11}{12}|V(G_k)|$.
+For $k\ge 2$, $G_k$ is isomorphic to neither $K_3$ nor $H_4$. In particular $G_2$ ($n=24$,
+$\gamma_{oiR}=22$) attains equality in Conjecture~6.1, so the equality characterization is false.
+\end{theorem}
+
+\begin{lemma}\label{lem:cactus}
+$G_k$ is a connected cactus.
+\end{lemma}
+
+\begin{proof}
+Connectivity is clear. Every vertex lies in exactly one of the $4k$ triangles, and every other edge
+is a bridge: the set $\{b_i,c_i,c_i'\}$ of a copy is left only by the edge $a_ib_i$, and
+$C_{j+1}\cup\dots\cup C_k$ is left only by the bridge between $C_j$ and $C_{j+1}$. A cycle contains
+no bridge, so all its edges are triangle edges; as the triangles are vertex-disjoint, all its
+vertices lie in one triangle $T$. A cycle has at least three distinct edges, all in $E(T)$, so its
+edge set is $E(T)$. Hence two cycles with a common edge have the same edge set.
+\end{proof}
+
+\begin{lemma}[Port lemma]\label{lem:port}
+Let $g:V(H_4)\to\{0,1,2\}$ be such that $g^{-1}(0)$ is independent and every vertex $x\notin
+\{a_1,a_2,a_3\}$ with $g(x)=0$ has a neighbour $y$ with $g(y)=2$. Then $\sum_x g(x)\ge 11$.
+\end{lemma}
+
+\begin{proof}
+Let $Q_i=\{a_i,b_i,c_i,c_i'\}$. We claim $g(Q_i)\ge 4$, or $g(a_i)=0$ and $g(Q_i)\ge 3$. At most
+one of $b_i,c_i,c_i'$ is $0$. If none is, then $g(b_i)+g(c_i)+g(c_i')\ge 3$, and $g(a_i)\ge 1$
+unless $g(a_i)=0$. If $g(c_i)=0$ (the case $c_i'$ is symmetric), then $b_i,c_i'$ are nonzero and one
+of them is $2$, since these are the only neighbours of $c_i$; so $g(b_i)+g(c_i')\ge 3$. If
+$g(b_i)=0$, then $a_i,c_i,c_i'$ are nonzero and one of them is $2$, so
+$g(a_i)+g(c_i)+g(c_i')\ge 4$. Since $a_1a_2a_3$ is a triangle, at most one $a_i$ has $g(a_i)=0$,
+so $\sum_x g(x)\ge 3+4+4=11$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Upper bound.} In each copy put $f(b_2)=2$, $f(a_2)=f(c_2)=0$ and $f=1$ elsewhere. Both
+$0$-vertices are adjacent to $b_2$ and not to each other, and $a_2$ is incident with no bridge
+between copies, so $V_0$ is independent. The weight is $11k$.
+
+\emph{Lower bound.} Let $f$ be an OIRDF of $G_k$ and $C$ a copy. Bridges between copies end at
+central vertices, so a non-central vertex of $C$ with value $0$ has all its neighbours, and hence a
+neighbour of value $2$, in $C$. Lemma~\ref{lem:port} applied to $f|_C$ gives $f(C)\ge 11$, and
+summing over the copies gives $w(f)\ge 11k$.
+
+Finally $|V(G_k)|=12k\notin\{3,12\}$ for $k\ge 2$, and Lemma~\ref{lem:cactus} applies.
+\end{proof}
+
+\begin{remark}
+Only the ``only if'' half of the equality clause is refuted. Exhaustive enumeration shows that
+connected cacti with $\gamma_{oiR}=n-1$ have at most $12$ vertices, $H_4$ being the only one of
+order $12$; so a counterexample to the inequality $\gamma_{oiR}(G)\le 11n/12$ would need
+$\gamma_{oiR}\le n-2$ and $n\ge 25$. The literal statement also fails for $K_1$ and $K_2$, where
+$\gamma_{oiR}=n$; this is presumably excluded by the authors and is not used here.
+\end{remark}
+
+\section*{Formalization}
+
+The results are proved in Lean~4 with Mathlib in
+\begin{center}
+\texttt{lean/Conjectures/JafariRadCactusOIRoman.lean},
+\end{center}
+using only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The main theorems are:
+\begin{itemize}
+\item \texttt{port\_lemma} (Lemma~\ref{lem:port});
+\item \texttt{chain\_isCactus} and \texttt{chain\_connected} (Lemma~\ref{lem:cactus});
+\item \texttt{oirNumber\_chain} and \texttt{chain\_counterexample} (Theorem~\ref{thm:main});
+\item \texttt{smallest\_counterexample}, \texttt{not\_equalityClause} and
+  \texttt{not\_conjecture61}.
+\end{itemize}
+
+\begin{thebibliography}{1}
+\bibitem{JKK}
+N.~Jafari Rad, A.~Khodkar and H.~Kamarulhaili, Bounds on the outer-independent Roman domination
+number of unicyclic and bicyclic graphs, \emph{Australas.\ J.\ Combin.} \textbf{88}(3) (2024)
+385--397.
+\end{thebibliography}
+
+\end{document}

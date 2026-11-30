@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\DeclareMathOperator{\des}{des}
+
+\title{The Linear Coefficient of the Logarithmic Eulerian Generating Function}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Zhang (\emph{Contrib.\ Discrete Math.}\ 21(1), 2026) defined polynomials $E_n^A(y)$ by
+\[
+  \sum_{n \ge 0} E_n^A(y)\frac{x^n}{n!} = \exp\Big(\sum_{n \ge 1} A_n(y)\frac{x^n}{n!}\Big),
+\]
+where $A_n(y)$ is the Eulerian polynomial, and conjectured that the coefficient $E_n^{A,1}$ of $y$ equals $u_1(n+1)$, the number of permutations of length $n+1$ with exactly one occurrence of the pattern $12\text{-}3$. We prove the conjecture by showing that both sides equal $B_{n+2} - 2B_{n+1} - nB_n$, where $B_n$ is the $n$th Bell number. The proof uses a first-order linear differential equation for exponential generating functions and the recurrence of Claesson and Mansour for $u_1$. It is formalized in Lean~4 with Mathlib, using only the standard axioms.
+\end{abstract}
+
+\section{Statement}
+
+For a permutation $\sigma = \sigma_1 \cdots \sigma_n$ of $[n]$, $\des(\sigma)$ is the number of $i$ with $\sigma_i > \sigma_{i+1}$, and $A_n(y) = \sum_{\sigma \in S_n} y^{\des(\sigma)}$ is the Eulerian polynomial ($A_0 = 1$). Following Zhang~\cite{Z}, define $E_n^A(y) = \sum_k E_n^{A,k} y^k$ by
+\[
+  \sum_{n \ge 0} E_n^A(y) \frac{x^n}{n!} = \exp\Big(\sum_{n \ge 1} A_n(y) \frac{x^n}{n!}\Big).
+\]
+An occurrence of the dashed pattern $12\text{-}3$ in $\sigma$ is a pair $(i, j)$ with $i + 1 < j$ and $\sigma_i < \sigma_{i+1} < \sigma_j$. Let $u_1(n)$ be the number of $\sigma \in S_n$ with exactly one occurrence, and let $B_n$ be the $n$th Bell number.
+
+\begin{conjecture}[{\cite[Conjecture~3.1]{Z}}]
+For all $n \ge 0$, $E_n^{A,1} = u_1(n+1)$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+For all $n \ge 0$,
+\[
+  E_n^{A,1} = u_1(n+1) = B_{n+2} - 2B_{n+1} - nB_n .
+\]
+\end{theorem}
+
+The first values are $0, 0, 1, 7, 39, 211, 1168$ for $n = 0, \ldots, 6$.
+
+\begin{corollary}
+$u_1(n) = B_{n+1} - 2B_n - (n-1)B_{n-1}$ for $n \ge 1$.
+\end{corollary}
+
+Claesson and Mansour~\cite{CM} gave a recurrence and an ordinary generating function for $u_1$, but not this closed form.
+
+\section{Proof}
+
+Write $\Phi = \sum_n B_n x^n/n! = \exp(e^x - 1)$, so that $\Phi' = e^x\Phi$, and
+\[
+  h = \sum_{n \ge 0} (2^n - n - 1)\frac{x^n}{n!} = e^{2x} - e^x - xe^x, \qquad W = \Phi h .
+\]
+
+\begin{lemma}\label{lem:eul}
+For all $n \ge 0$, $[y^0]A_n = 1$ and $[y^1]A_n = 2^n - n - 1$.
+\end{lemma}
+
+\begin{proof}
+A permutation without descents is the identity. For $T \subseteq [n]$ let $w(T)$ list $T$ increasingly and then $[n] \setminus T$ increasingly. Then $\des(w(T)) \le 1$, with equality unless $T = \{1, \ldots, k\}$ for some $0 \le k \le n$. A permutation with exactly one descent, at position $i$, is $w(\{\sigma_1, \ldots, \sigma_i\})$. This set is unique. Suppose $\sigma = uv = u'v'$ with all four factors increasing and $u' = ua$, $v = av'$ with $a$ nonempty. Then each letter of $u$ is below each letter of $a$, which is below each letter of $v'$, so $\sigma$ would be increasing. Hence $w$ is a bijection from the $2^n - n - 1$ subsets that are not initial segments onto the permutations with one descent.
+\end{proof}
+
+\begin{lemma}\label{lem:ode}
+Let $P, Q, Y, Z$ be formal power series over $\mathbb{Q}$ with $Y' = PY + Q$, $Z' = PZ + Q$ and $Y(0) = Z(0)$. Then $Y = Z$.
+\end{lemma}
+
+\begin{proof}
+$D = Y - Z$ satisfies $D' = PD$ and $D(0) = 0$. The coefficient of $x^m$ gives $(m+1)[x^{m+1}]D = \sum_{i + j = m} [x^i]P \, [x^j]D$, so all coefficients vanish by induction.
+\end{proof}
+
+\paragraph{The Eulerian side.} Let $G = \sum_{n \ge 1} A_n x^n/n!$ and $F = e^G$. From $F' = G'F$,
+\[
+  E_{n+1}^A = \sum_{k=0}^{n}\binom{n}{k} E_k^A A_{n-k+1}, \qquad E_0^A = 1 .
+\]
+By Lemma~\ref{lem:eul}, the coefficient of $y^0$ gives the Bell recurrence, so $E_n^{A,0} = B_n$, and the coefficient of $y^1$ gives
+\[
+  E_{n+1}^{A,1} = \sum_{k=0}^{n}\binom{n}{k}\big(E_k^{A,1} + (2^{n-k+1} - (n - k + 1) - 1)B_k\big).
+\]
+So $Y = \sum_n E_n^{A,1}x^n/n!$ satisfies $Y' = e^xY + \Phi h'$ and $Y(0) = 0$. The series $W$ satisfies $W' = e^x\Phi h + \Phi h' = e^x W + \Phi h'$ and $W(0) = 0$. By Lemma~\ref{lem:ode}, $Y = W$.
+
+\paragraph{Closed form.} Since $\Phi'' = e^x\Phi + e^{2x}\Phi$,
+\[
+  W = e^{2x}\Phi - e^x\Phi - xe^x\Phi = \Phi'' - 2\Phi' - x\Phi',
+\]
+whose coefficient of $x^n/n!$ is $B_{n+2} - 2B_{n+1} - nB_n$.
+
+\paragraph{The pattern side.} By \cite[Theorem~4]{CM},
+\[
+  u_1(n+2) = 2u_1(n+1) + \sum_{k=0}^{n-1}\binom{n}{k}\big(u_1(k+1) + B_{k+1}\big) \quad (n \ge -1), \qquad u_1(0) = 0,
+\]
+and in particular $u_1(1) = 0$. Let $U = \sum_n u_1(n+1)x^n/n!$. The exponential generating function of $c_k = u_1(k+1) + B_{k+1}$ is $U + \Phi'$, and $\sum_{k<n}\binom{n}{k}c_k = \sum_{k \le n}\binom{n}{k}c_k - c_n$. Hence
+\[
+  U' = 2U + (e^x - 1)(U + \Phi') = (1 + e^x)U + (e^x - 1)e^x\Phi, \qquad U(0) = 0 .
+\]
+Since $h' - h = e^{2x} - e^x$, we have $W' = e^xW + \Phi h + \Phi(e^{2x} - e^x) = (1 + e^x)W + (e^x - 1)e^x\Phi$, and $W(0) = 0$. By Lemma~\ref{lem:ode}, $U = W$. This proves Theorem~\ref{thm:main}. \qed
+
+\section{Verification}
+
+The Lean~4 file \texttt{ZhangEulerianLogEGF.lean} defines $A_n(y)$ as a sum over the one-line words of the permutations of $\{0, \ldots, n-1\}$, defines $E_n^A(y)$ through Mathlib's \texttt{PowerSeries.exp} and \texttt{PowerSeries.subst}, uses Mathlib's \texttt{Nat.bell}, and defines $u_1$ by the Claesson--Mansour recurrence. It proves Lemma~\ref{lem:eul}, Lemma~\ref{lem:ode} and Theorem~\ref{thm:main} with the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only. The agreement of the recurrence with the pattern count, which is \cite[Theorem~4]{CM}, is checked in Lean for $n \le 5$. A standalone Python script checks the identities for $n \le 60$ in exact arithmetic, the Eulerian coefficients by brute force for $n \le 8$, and $u_1$ by brute force for $n \le 9$.
+
+\begin{thebibliography}{9}
+\bibitem{CM} A.~Claesson and T.~Mansour, Counting occurrences of a pattern of type $(1,2)$ or $(2,1)$ in permutations, \emph{Adv.\ Appl.\ Math.}\ 29 (2002), 293--310; arXiv:math/0110036.
+\bibitem{Z} R.~Zhang, The logarithm of the exponential generating function of Eulerian polynomials, \emph{Contrib.\ Discrete Math.}\ 21(1) (2026), 49--59.
+\end{thebibliography}
+
+\end{document}

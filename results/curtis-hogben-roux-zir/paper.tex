@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ZIR}{\mathrm{ZIR}}
+\title{Dominating zero forcing irredundant sets}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Curtis, Hogben and Roux asked whether the domination number of a graph is at most its upper zero forcing irredundance number. We prove that every finite simple graph has a dominating zero forcing irredundant set. The proof constructs a private fort for each selected vertex by deleting specified leaves from the complement of the set. Equality holds for the graph on two vertices joined by an edge.
+\end{abstract}
+
+\section{The domination bound}
+Let $G=(V,E)$ be a finite simple graph. A set $S\subseteq V$ \emph{dominates} if every vertex outside $S$ has a neighbour in $S$. The domination number $\gamma(G)$ is the minimum cardinality of a dominating set. A \emph{fort} is a nonempty vertex set $F$ such that no vertex outside $F$ has exactly one neighbour in $F$. A fort is \emph{private} to $v$ relative to $S$ if $F\cap S=\{v\}$. A \emph{zero forcing irredundant set} (ZIr-set) is a set in which each vertex has a private fort. The upper zero forcing irredundance number $\ZIR(G)$ is the maximum size of an inclusion-maximal ZIr-set~\cite{CHR}.
+
+Curtis, Hogben and Roux observed that $\gamma(G)\leq\ZIR(G)$ when $G$ has minimum degree at least three and asked whether the bound holds for every graph~\cite[Question~7.9]{CHR}. We prove the following stronger statement.
+
+\begin{theorem}\label{thm}
+Every finite simple graph has a dominating ZIr-set. Consequently $\gamma(G)\leq\ZIR(G)$.
+\end{theorem}
+
+Call a vertex set $S$ \emph{suitable} if every $w\in S$ satisfies at least one of the following conditions.
+\begin{enumerate}
+\item $w$ is isolated.
+\item $w$ has at least two neighbours outside $S$.
+\item $w$ has a leaf outside $S$ whose only neighbour is $w$.
+\end{enumerate}
+
+\begin{lemma}\label{fort} Every suitable set is a ZIr-set. \end{lemma}
+\begin{proof}
+Write $T=V\setminus S$. Let $B$ consist of the vertices $w\in S$ with exactly one neighbour in $T$ for which this neighbour, denoted by $l_w$, is a leaf. Distinct members of $B$ have distinct leaves. For $v\in S$, set
+\[
+ F_v=(T\cup\{v\})\setminus
+ \{l_w : w\in B,\ w\ne v,\ w\text{ is nonadjacent to }v\}.
+\]
+Then $F_v\cap S=\{v\}$. A removed leaf has its only neighbour in $S\setminus\{v\}$, so has no neighbour in $F_v$. Consider next a vertex $z$ in $S\setminus\{v\}$. If $z$ is isolated, its count is zero. If $z$ has two neighbours in $T$, it retains both, since every removed leaf is adjacent only to a vertex in $B$. Suitability implies that every remaining $z$ belongs to $B$. Its only possible neighbours in $F_v$ are $l_z$ and $v$. If $z$ is adjacent to $v$, both are neighbours in $F_v$. Otherwise $l_z$ is removed, and the count is zero. Thus $F_v$ is a private fort.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Choose a set $A$ of maximum cardinality subject to each of its vertices having a leaf outside $A$ as a neighbour. The empty set satisfies this condition. If $l$ is a leaf with neighbour $w$, then $l\in A$ or $w\in A$. Indeed, if both were outside, we could add $w$ to $A$ with leaf $l$. No old vertex loses its witness, since $w$ could only witness a vertex of $A$ if its unique neighbour belonged to $A$, whereas it is adjacent to $l\notin A$. This contradicts maximality.
+
+Since $A$ is suitable, we can choose a suitable superset $S$ of $A$ of maximum size. Suppose that $v$ is undominated. Then $v$ and every neighbour of $v$ lie outside $S$. The property of $A$ excludes degree one. If $v$ is isolated, adding it to $S$ satisfies the first condition. Otherwise at least two neighbours of $v$ remain outside $S\cup\{v\}$, satisfying the second. The outside neighbourhoods of all old members of $S$ are preserved because none is adjacent to $v$. This gives a larger suitable superset, a contradiction.
+
+The set $S$ dominates and is a ZIr-set by Lemma~\ref{fort}. A largest ZIr-set is inclusion-maximal, so $\gamma(G)\leq |S|\leq\ZIR(G)$.
+\end{proof}
+
+The graph $K_2$ attains equality. Either vertex dominates, and the only fort is the whole vertex set. Hence the maximal ZIr-sets are exactly the singletons, giving $\gamma(K_2)=\ZIR(K_2)=1$.
+
+\begin{thebibliography}{1}
+\bibitem{CHR} B.~A. Curtis, L.~Hogben and A.~Roux,
+Zero forcing irredundant sets, \emph{Australas. J. Combin.} \textbf{95}(1)
+(2026), 1--32. \href{https://arxiv.org/abs/2403.03921v3}{arXiv:2403.03921v3}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{A Counterexample to Conjecture 2.2 of Generalized OOOOOOB}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We disprove Danai--Ellis--Thanatipanonda Conjecture~2.2 for Version~B of Generalized OOOOOOB. At $n = 6$, the positions $(0,1,0,0,0,8)$ and $(0,1,0,0,6,8)$ have the same parities below the largest pile and opposite outcomes: the first is a P-position, while the second moves to the P-position $(0,1,0,0,7,7)$. Both have top count $a_6 = 8 = 2 \cdot 6 - 4$, and an infinite family shows that no threshold repairs $n = 6$. We prove a general $\kappa_c$-periodicity transfer lemma, formalize the $n = 6$ disproof, transfer lemma, and positive cases $n = 3, 4$ in Lean~4 (standard axioms only), and verify via standalone Python certificates the positive case $n = 5$, sharpness of the threshold $2n - 4$ for $n = 3, 4, 5$, the $n = 6$ infinite family, and further counterexamples at $n = 7$ and $n = 8$.
+\end{abstract}
+
+\section{The game and the counterexample}
+
+A position is a vector $a=(a_1,\ldots,a_n)$ of nonnegative integers, where $a_i$ counts piles of size $i$. A move either removes one token from one nonempty pile, sending $a_i$ to $a_i-1$ and $a_{i-1}$ to $a_{i-1}+1$ (with the first pile disappearing), or removes one token from every nonempty pile, sending $(a_1,\ldots,a_n)$ to $(a_2,\ldots,a_n,0)$. Empty positions are P-positions. A position is P precisely when every legal option is N.
+
+The token measure $\tau(a)=\sum_{i=1}^n i a_i$ strictly decreases under every move. Direct recursion gives
+\[
+A=(0,1,0,0,0,8)\text{ is P},\qquad
+Q=(0,1,0,0,7,7)\text{ is P},
+\]
+and $A'=(0,1,0,0,6,8)$ is N because its move changing one six-pile to a five-pile is $Q$. The lower parity vectors of $A$ and $A'$ are both $(0,1,0,0,0)$, and both have top count $8$. This disproves Conjecture~2.2 of \cite{DET,arxiv}.
+
+\section{Periodicity transfer}
+
+For $c\ge0$, define
+\[
+\kappa_c(v)=\begin{cases}v,&v\le c,\\ c+1+((v-c-1)\bmod2),&v>c.\end{cases}
+\]
+
+\begin{lemma}
+Suppose $f$ depends only on the coordinatewise $\kappa_c$-image. If the normal-play recurrence for $f$ holds for every vector in $[0,c+3]^n$, then $f$ is the true outcome function on all vectors.
+\end{lemma}
+
+\begin{proof}
+Replace each coordinate greater than $c+3$ by the member of $\{c+2,c+3\}$ with the same parity. The resulting vector has the same $\kappa_c$-image. Positive coordinates agree, and after changing a coordinate by one the images still agree because both representatives remain at least $c+1$. The all-piles move also preserves the correspondence. Induction on $\tau$ now transfers the recurrence from the bounded vector to the original vector.
+\end{proof}
+
+\section{Finite certificates}
+
+For each representative vector in $[0,c+2]^n$, storing its outcome and verifying the normal-play recurrence across $[0,c+3]^n$ certifies the full outcome function on $\mathbb{N}^n$ by the transfer lemma. The checked boxes are:
+\[
+\begin{array}{c|c|c|l}
+n & c & \text{positions checked} & \text{verified by}\\\hline
+3 & 1 & 125 & \text{Lean~4 and Python}\\
+4 & 3 & 2{,}401 & \text{Lean~4 and Python}\\
+5 & 5 & 59{,}049 & \text{Python (\texttt{verify.py})}\\
+6 & 7 & 1{,}771{,}561 & \text{Python (\texttt{verify.py})}\\
+7 & 7 & 19{,}487{,}171 & \text{Python (\texttt{verify.py})}
+\end{array}
+\]
+For the $n = 6$ refutation in Lean~4, a compact $2{,}994$-state certificate ($923$ P-positions and $2{,}071$ N-positions) proves $A$ and $Q$ are P-positions by induction on $\tau$, using kernel reduction with no \texttt{native\_decide} and only standard axioms.
+
+For $n=3,4,5$, the checked tables depend only on the lower parities once $a_n\ge2n-4$. Their P parity classes are respectively $\{2\}$, $\{0,2,7\}$, and $\{2,6,8,12\}$. In Python, the positions
+\[
+(0,1,2),\ (0,1,0,3),\ (0,1,0,0,5)
+\]
+are verified to be P, while
+\[
+(0,1,1),\ (0,1,2,3),\ (0,1,0,4,5)
+\]
+are verified to be N with the same lower parities, showing that $2n-4$ is sharp for $n = 3, 4, 5$.
+
+For $n = 6$, the Python-checked $\kappa_7$ table gives $(0,1,0,0,0,t)$ P and $(0,1,0,0,6,t)$ N for $t = 3,\dots,9$; since every $t \ge 8$ has image $8$ or $9$ under $\kappa_7$, this extends to all $t \ge 3$, and $16$ of the $32$ lower parity classes contain both outcomes for $a_6 \ge 8$. For $n = 7$, the Python-checked $\kappa_7$ table gives P at $(0,1,0,0,0,0,10)$ and N at $(0,1,0,0,0,4,10)$ (extending to every even $a_7 \ge 8$). For $n = 8$, direct recursion in Python gives $(1,0,1,0,0,0,0,12)$ N and $(1,0,1,0,0,0,4,12)$ P.
+
+\section{Verification scope}
+
+The Lean~4 module \texttt{Conjectures.OooooobVersionB} (Lean \texttt{v4.33.1} + Mathlib, standard axioms only) formally proves:
+\begin{itemize}\raggedright
+\item the game recurrence (\texttt{isP\_iff}) and general transfer lemma (\texttt{kappa\_periodicity\_transfer});
+\item the $n = 6$ disproof (\texttt{A\_isP}, \texttt{Q\_isP}, \texttt{Aprime\_moves\_to\_Q}, \texttt{Aprime\_isN}, \texttt{conjecture\_2\_2\_false});
+\item the positive cases $n = 3, 4$ (\texttt{parity\_above\_3}, \texttt{parity\_above\_4}).
+\end{itemize}
+The standalone standard-library script \texttt{verify.py} independently verifies the direct witnesses for $n = 6, 7, 8$, the $\kappa_c$ certificates for $n = 3,\dots,7$, the positive case $n = 5$, sharpness of $2n - 4$ for $n = 3, 4, 5$, and the infinite families at $n = 6$ and $n = 7$.
+
+\begingroup\raggedright
+\begin{thebibliography}{2}
+\bibitem{DET}
+A. Danai, P. Ellis, and T. A. Thanatipanonda, \emph{Generalizing OOOOOOB}, Discrete Mathematics Letters 18 (2026), 129--136, doi:10.47443/dml.2026.142.
+\bibitem{arxiv}
+A. Danai, P. Ellis, and T. A. Thanatipanonda, \emph{Generalizing OOOOOOB}, \texttt{arXiv:2605.23213v1} (2026).
+\end{thebibliography}
+\endgroup
+
+\end{document}

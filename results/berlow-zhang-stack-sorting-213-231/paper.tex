@@ -1,0 +1,96 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\ext}{ext}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\rev}{\mathrm{rev}}
+
+\title{Periodic Points of the $\{213,231\}$-Avoiding Stack-Sorting Map}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Berlow (\emph{Discrete Math.}\ 344 (2021)) conjectured that the only periodic points of the restricted-stack maps $s_{132,213}$ and $s_{231,213}$ are the identity permutation and its reverse; Zhang (\emph{Enumer.\ Combin.\ Appl.}\ 5:3 (2025)) restated this as Conjecture~4.2. We prove the conjecture for $s_{213,231}$ and every $n \ge 1$, using a monovariant that counts the entries extremal in their suffix. The map $s_{132,213}$ is not treated. The proof is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+Let $T$ be a set of permutation patterns. The machine $s_T$ \cite{CCF,Berlow} reads a permutation $\pi = \pi_1 \cdots \pi_n$ from left to right. When an entry $x$ arrives at a stack whose entries are $a_1 a_2 \cdots a_k$ from top to bottom, $x$ is pushed if the word $x a_1 \cdots a_k$ avoids every pattern of $T$; otherwise $a_1$ is popped to the output and the test is repeated (an entry arriving at an empty stack is pushed). At the end the stack is popped to the output.
+
+\begin{conjecture}[{\cite[Conj.~5.1]{Berlow}, \cite[Conj.~4.2]{Zhang}}]
+The only periodic points of $s_{132,213}$ and $s_{231,213}$ on $S_n$ are the identity $\id_n = 12\cdots n$ and its reverse $\rev_n = n \cdots 21$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+For every $n \ge 1$, the periodic points of $s = s_{213,231}$ on $S_n$ are exactly $\id_n$ and $\rev_n$; for $n \ge 2$, $s(\id_n) = \rev_n$ and $s(\rev_n) = \id_n$.
+\end{theorem}
+
+\section{The push rule and two stack facts}
+
+A word $x a_1 \cdots a_k$ avoids $213$ and $231$ if and only if $a_1 \cdots a_k$ does and no $a_i < x < a_j$: an occurrence either lies in $a_1 \cdots a_k$ or starts with $x$, and then $x$ is strictly between the other two letters. Every stack that occurs is legal, so the push rule is
+\[
+\text{push } x \iff k \le 1 \text{ or } x \notin (\min\{a_i\}, \max\{a_i\}).
+\]
+Consequently $s$ permutes the entries, so $s(S_n) \subseteq S_n$, and since the rule is invariant under reversing the order of values, $s$ commutes with the complement $c(x) = n + 1 - x$.
+
+Write $\pi = b w$ with $b = \pi_1$.
+
+\begin{enumerate}
+\item[(F1)] Pushing onto the one-entry stack $b$ is always allowed, so $b$ is never popped before the end. The stack always has the form $X b$, and $s(\pi)$ ends with $b$.
+\item[(F2)] In a legal stack $X b$ the entries above $b$ increase going up and the entries below $b$ decrease going up; for instance $b < x < y$ with $x$ above $y$ is an illegal stack.
+\end{enumerate}
+
+\section{The monovariant}
+
+For a sequence $u$ let $\ext(u)$ be the number of positions $i$ such that $u_i$ is the minimum or the maximum of $u_i u_{i+1} \cdots$.
+
+\begin{lemma}\label{lem:A}
+$\ext(s(\pi)) \ge \ext(\pi) + [\pi_1 \notin \{1, n\}]$.
+\end{lemma}
+
+\begin{proof}
+Let $\pi = b w$ and $\sigma = s(\pi)$. If $b \notin \{1, n\}$ then $1, n \in w$, so $b$ is not extremal in $\pi$ and $\ext(\pi) = \ext(w)$; otherwise $\ext(\pi) \le \ext(w) + 1$. It therefore suffices to find $\ext(w) + 1$ extremal positions in $\sigma$. The last position of $\sigma$ holds $b$ by (F1) and is extremal. We show that each $z$ extremal in its suffix $zq$ of $w$ is extremal in its suffix of $\sigma$; as $b \notin w$ this gives the required count.
+
+By complement symmetry let $z$ be the maximum of $zq$. Right after $z$ is pushed, the stack $z A b$ is legal.
+
+If $z > b$, legality gives $u \le z$ for all $u$ in $A b$, and all of $q$ is below $z$. Every entry output after $z$ was in the stack below $z$ or arrives later, so all of them are below $z$, and $z$ is the maximum of its suffix in $\sigma$.
+
+If $z < b$, legality gives $u \ge z$ for all $u$ in $A b$. Every later entry $y$ satisfies $y < z$, and $z$ is the minimum of $z A b$; hence whenever $z$ becomes the top of the stack, $y$ is a new minimum and is pushed. So $z$ is never popped before the end, every entry output after $z$ lies in $A b$, and $z$ is the minimum of its suffix in $\sigma$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+On $\id_n$ each arriving entry is a new maximum and on $\rev_n$ a new minimum, so nothing is popped and $s(\id_n) = \rev_n$, $s(\rev_n) = \id_n$. For $n = 1$ there is nothing else to prove.
+
+Let $n \ge 2$ and $s^k(\pi) = \pi$ with $k > 0$. By Lemma~\ref{lem:A}, $\ext$ is non-decreasing along the orbit and returns to its initial value, so it is constant and every element of the orbit starts with $1$ or $n$. By (F1) every element of the orbit also ends with the first entry of its predecessor, hence with $1$ or $n$.
+
+Suppose $\pi_1 = 1$. Then $\pi = 1 w n$, and $\sigma = s(\pi)$ ends with $1$, so $\sigma_1 = n$. The entry $n$ arrives last; if anything were popped while reading $\pi$, the first popped entry would precede $n$ in $\sigma$. Hence nothing is popped and the final stack is $\pi$ reversed, a legal stack with bottom $1$. By (F2) its entries increase going up, so $\pi$ is increasing and $\pi = \id_n$. If $\pi_1 = n$, the same argument applied to $c\pi$ gives $c\pi = \id_n$, that is, $\pi = \rev_n$.
+
+\begin{remark}
+The method does not apply to $s_{132,213}$, where a stack is a sequence of decreasing blocks of increasing value and $\ext$ is not monotone. An exhaustive search finds no periodic points other than $\id_n$ and $\rev_n$ for $n \le 10$.
+\end{remark}
+
+\section{Formalization}
+
+The Lean~4 file \texttt{BerlowZhangStackSorting213231.lean} defines pattern avoidance through \texttt{List.Sublist}, the literal machine for an arbitrary decidable stack condition, and permutations as lists $\pi$ with $\pi \sim [0, \dots, n-1]$. It proves the push rule, (F1), (F2), complement symmetry, Lemma~\ref{lem:A} and Theorem~\ref{thm:main} (\texttt{berlow\_conjecture\_5\_1\_213\_231}), depending only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{Berlow} K.~Berlow, Restricted stacks as functions, \emph{Discrete Math.} \textbf{344}(11) (2021) 112571. arXiv:2008.01164.
+\bibitem{CCF} G.~Cerbai, A.~Claesson, L.~Ferrari, Stack sorting with restricted stacks, \emph{J. Combin. Theory Ser. A} \textbf{173} (2020) 105230.
+\bibitem{Zhang} O.~Zhang, The order of the (123,132)-avoiding stack sort, \emph{Enumer. Combin. Appl.} \textbf{5}:3 (2025) \#S2R18. doi:10.54550/ECA2025V5S3R18. arXiv:2405.01854.
+\end{thebibliography}
+
+\end{document}

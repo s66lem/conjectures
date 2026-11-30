@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\title{Homomesy of Piecewise-Linear Toggling on $P_r(n)$:\\ Proof of a Conjecture of Joseph, Propp and Roby}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Joseph, Propp and Roby conjectured that piecewise-linear toggling on the
+polytope $P_r(n)=\{v\in[0,1]^n : r\le\sum v_i\le n-r\}$, with toggles applied
+in any fixed order, makes the coordinate sum asymptotically homomesic with
+average $n/2$, for every real $0\le r\le n/2$. We prove this with an explicit
+rate: for every starting point and every $K$, the first $K$ deviations
+$s(T^kv)-n/2$ sum to at most $(n-r)/2$ in absolute value. The proof unfolds
+the orbit into one sequence and proves a fractional Hall inequality by a joint
+induction. All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Fix an integer $n\ge1$ and a real number $0\le r\le n/2$.
+
+\begin{definition}[{\cite[Definitions 2.24, 2.25]{JPR}}]
+$P_r(n)=\{v\in[0,1]^n : r\le v_1+\dots+v_n\le n-r\}$. For $v\in P_r(n)$ and
+$i\in[n]$ put $E=\sum_{j\ne i}v_j$, $L=\max(0,r-E)$ and $R=\min(1,n-r-E)$. The
+toggle $t_i$ replaces $v_i$ by $L+R-v_i$ and fixes the other coordinates.
+\end{definition}
+
+For a permutation $\pi$ of $[n]$ let $T_\pi=t_{\pi(n)}\circ\dots\circ t_{\pi(1)}$
+and $s(v)=v_1+\dots+v_n$. A statistic $f$ is \emph{homomesic} with average
+$c$ under a map $w$ if $\frac1N\sum_{i<N}f(w^i(x))\to c$ for every $x$
+\cite[Definition 2.27]{JPR}.
+
+\begin{conjecture}[{\cite[Conjecture 2.28]{JPR}}]
+Under $T_\pi$ on $P_r(n)$, the statistic $s$ is homomesic with average $n/2$.
+\end{conjecture}
+
+The combinatorial case $v\in\{0,1\}^n$ with integer $r$ is
+\cite[Corollary 2.23]{JPR}. We prove the conjecture.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge1$, real $0\le r\le n/2$, permutation $\pi$, $v\in P_r(n)$ and
+$K\ge1$,
+\[
+\Bigl|\sum_{k=1}^{K-1}\bigl(s(T_\pi^kv)-\tfrac n2\bigr)\Bigr|\le\frac{n-r}2
+\quad\text{and}\quad
+\Bigl|\sum_{k=0}^{K-1}\bigl(s(T_\pi^kv)-\tfrac n2\bigr)\Bigr|\le\frac{n-r}2 .
+\]
+Consequently $\frac1K\sum_{k<K}s(T_\pi^kv)\to n/2$, and if $T_\pi^Lv=v$ with
+$L>0$ then $\frac1L\sum_{k<L}s(T_\pi^kv)=n/2$.
+\end{theorem}
+
+The bound is uniform in $v$, so irrational data need no separate argument.
+It is attained for $r=0$, $v=0$, $K=1$ in the second form.
+
+\section{Toggles and unfolding}
+Since $v\in P_r(n)$ we have $v_i\in[L,R]$. Hence $L+R-v_i\in[L,R]\subseteq[0,1]$
+and $E+[L,R]\subseteq[r,n-r]$, so $t_i$ preserves $P_r(n)$. The toggle does
+not change $E$, so it is an involution.
+
+Put $a=r$ and $b=n-r$; then $a+b=n$ and $a\le b$. Apply the toggles one at a
+time, the toggle at time $t\ge0$ acting on coordinate $\pi(t\bmod n)$, and let
+$y_t$ be the value of that coordinate just before time $t$. By induction on
+$t$, just before time $t$ the current point has coordinates
+$y_t,\dots,y_{t+n-1}$. With $S_u=\sum_{u<j<u+n}y_j$ this gives:
+\begin{enumerate}
+\item $0\le y_t\le1$ and $W_t:=\sum_{t\le j<t+n}y_j\in[a,b]$ for all $t$;
+\item $y_{u+n}+y_u=L_u+R_u$, where $L_u=\max(0,a-S_u)$ and $R_u=\min(1,b-S_u)$;
+\item $s(T_\pi^kv)=W_{nk}$.
+\end{enumerate}
+We call a sequence satisfying (1) and (2) \emph{valid}.
+
+\begin{lemma}\label{lem:comp}
+If $y$ is valid then so is $1-y$.
+\end{lemma}
+\begin{proof}
+Windows of $1-y$ equal $n-W_t\in[a,b]$. With $\bar S_u=n-1-S_u$ and $a+b=n$
+we have $\max(0,a-\bar S_u)=1-R_u$ and $\min(1,b-\bar S_u)=1-L_u$.
+\end{proof}
+
+\section{A Hall inequality}
+\begin{lemma}\label{lem:hall}
+If $y$ is valid and $0\le s\le e$, then
+$\sum_{j=s}^{e}(1-y_j)\le\sum_{j=s+1}^{e+n}y_j$.
+\end{lemma}
+\begin{proof}
+If $n=1$ then $S_u=0$ and $y_{u+1}=1-y_u$, and equality holds. Let $n\ge2$, so
+$b\ge1$. Write $h(s,e)=\sum_{j=s}^e(1-y_j)$,
+\[
+F(s,e)=\sum_{j=s+1}^{e+n}y_j-h(s,e),\qquad
+H(s,e)=b+\sum_{s<j<e}y_j-h(s,e).
+\]
+Direct computation gives
+\begin{align*}
+&\text{(R1)}\quad F(s,e+1)=F(s,e)+L_{e+1}+R_{e+1}-1,\\
+&\text{(R2)}\quad F(s,e)=H(s,e)+L_e+R_e+S_e-b,\\
+&\text{(R4)}\quad H(s,d+n)=F(s,d)+S_d-a.
+\end{align*}
+(R4) uses $a+b=n$. Moreover (R3): if $e<s+n$ then $[s,e]\subseteq[s,s+n)$, so
+$h(s,e)\le n-W_s\le b$ and $H(s,e)\ge0$.
+
+We show $H(s,e)\ge0$ and then $F(s,e)\ge0$ by strong induction on $e$.
+
+\emph{$H$.} If $e<s+n$ use (R3). Otherwise $e=d+n$ with $s\le d$. If $S_d\ge a$
+then $H(s,e)\ge F(s,d)\ge0$ by (R4). If $S_d<a$ then $L_d=a-S_d$. For $d=s$,
+$H(s,e)=S_s+R_s-1$, which is $S_s\ge0$ or $b-1\ge0$. For $d>s$ and $R_d=1$,
+(R1) gives $H(s,e)=F(s,d-1)\ge0$. For $d>s$ and $R_d=b-S_d$, (R2) gives
+$H(s,e)=H(s,d)\ge0$.
+
+\emph{$F$.} For $e=s$, $F(s,s)=S_s+L_s+R_s-1$, which is $S_s+L_s\ge0$ or
+$L_s+b-1\ge0$. For $e>s$, if $R_e=1$ then (R1) gives $F(s,e)=F(s,e-1)+L_e\ge0$,
+and otherwise (R2) gives $F(s,e)=H(s,e)+L_e\ge0$.
+\end{proof}
+
+The lemma is the fractional Hall condition for matching each hole mass
+$1-y_j$ to ball mass in $(j,j+n]$.
+
+\section{Proof of Theorem \ref{thm:main}}
+Let $0\le s\le e$, $X=\sum_{j=s}^e y_j$ and $\ell=e-s+1$. Since
+$\sum_{j=s+1}^{e+n}y_j=X-y_s+W_{e+1}\le X+b$, Lemma~\ref{lem:hall} gives
+$\ell-X\le X+b$. Lemma~\ref{lem:hall} for $1-y$ (valid by
+Lemma~\ref{lem:comp}) gives $X\le\ell-X-(1-y_s)+(n-W_{e+1})\le\ell-X+b$. Hence
+\[
+\Bigl|\sum_{j=s}^{e}\bigl(y_j-\tfrac12\bigr)\Bigr|\le\frac b2 .
+\]
+By (3), $\sum_{k=k_0}^{K-1}(s(T_\pi^kv)-n/2)=\sum_{j=nk_0}^{nK-1}(y_j-1/2)$, and
+$k_0\in\{0,1\}$ gives both bounds. Dividing by $K$ gives the limit. If
+$T_\pi^Lv=v$ and $D=\sum_{k<L}(s(T_\pi^kv)-n/2)$, then the sum over $k<mL$ equals
+$mD$ and is at most $(n-r)/2$ in absolute value for every $m$, so $D=0$.
+\qed
+
+\section{Verification}
+All statements are formalized in Lean~4 with Mathlib, using the literal
+toggles of \cite{JPR}, arbitrary real $r$ and arbitrary orders $\pi$; the
+proofs depend only on the standard axioms. A standalone Python script checks
+in exact arithmetic the orbit averages of $70{,}447$ complete orbits, the
+unfolding, the complement symmetry, the identities of Lemma~\ref{lem:hall} and
+the bounds of Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{1}
+\raggedright
+\bibitem{JPR} M.~Joseph, J.~Propp and T.~Roby, Whirling injections,
+surjections, and other functions between finite sets, \emph{Discrete Math.
+Theor. Comput. Sci.} \textbf{27}:3 (2025), doi:10.46298/dmtcs.14126;
+arXiv:1711.02411v6.
+\end{thebibliography}
+\end{document}

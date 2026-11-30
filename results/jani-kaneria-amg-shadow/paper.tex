@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\sloppy
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{question}[theorem]{Question}
+\newcommand{\Spl}{\mathrm{Spl}}
+\newcommand{\lab}{\mathrm{lab}}
+\title{The 4-shadow graph of the triangle has no absolute mean graceful labeling}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Jani and Kaneria asked whether the $m$-shadow graphs $D_m(C_{2k+1})$ and the $m$-splitting graphs $\Spl_m(C_{2k+1})$ of odd cycles admit absolute mean graceful labelings. We show that $D_4(C_3)=K_{4,4,4}$ does not, so the answer for the shadow graphs is negative. In contrast, $D_2(C_3)$, $D_3(C_3)$, $D_2(C_5)$, $D_3(C_5)$ and $D_2(C_7)$ do admit such labelings. The proof is an exhaustive search whose completeness and evaluation are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+Let $G$ be a graph with $q$ edges. Following Kaneria and Chudasama, an injective map $f\colon V(G)\to\{0,\pm1,\dots,\pm q\}$ is an \emph{absolute mean graceful} (AMG) labeling if the induced edge labels
+\[
+f^*(uv)=\left\lceil\frac{|f(u)-f(v)|}{2}\right\rceil
+\]
+are exactly $1,2,\dots,q$. The \emph{$m$-shadow graph} $D_m(G)$ consists of $m$ copies $G_1,\dots,G_m$ of $G$, where each vertex $u$ of $G_i$ is joined to the neighbours of the corresponding vertex in every $G_j$. Equivalently, $D_m(G)$ has vertex set $\{1,\dots,m\}\times V(G)$, and $(i,u)\sim(j,v)$ iff $uv\in E(G)$. In particular, $D_m(C_3)=K_{m,m,m}$.
+
+Jani and Kaneria~\cite{JK} constructed AMG labelings of $\Spl_m(C_{2k})$ and $D_m(C_{2k})$. They then asked the following.
+
+\begin{question}[{\cite[Section~3]{JK}}]
+Does there exist an absolute mean graceful labeling for the graphs $\Spl_m(C_{2k+1})$ and $D_m(C_{2k+1})$?
+\end{question}
+
+\begin{theorem}\label{main}
+$D_4(C_3)=K_{4,4,4}$ has no AMG labeling. The graphs $D_2(C_3)$, $D_3(C_3)$, $D_2(C_5)$, $D_3(C_5)$ and $D_2(C_7)$ have AMG labelings.
+\end{theorem}
+
+Thus the answer for the shadow graphs is negative, and $D_4(C_3)$ is the smallest counterexample among the graphs $D_m(C_3)$.
+
+\section{Positive cases}
+Write the labels of $D_m(C_n)$ as rows indexed by the copy, listing the cycle positions $0,\dots,n-1$ in cyclic order. The following labelings are AMG, as is checked directly:
+\begin{align*}
+D_2(C_3)&:\ (-12,5,9),\ (-4,7,12);\\
+D_3(C_3)&:\ (-27,-25,-2),\ (7,-23,19),\ (13,-20,27);\\
+D_2(C_5)&:\ (-20,-19,4,13,-15),\ (20,17,-12,19,1).
+\end{align*}
+The accompanying script also checks labelings of $D_3(C_5)$ and $D_2(C_7)$.
+
+\section{The search for $K_{4,4,4}$}
+Let $V=\{0,1,2,3\}\times\{0,1,2\}$, where the second coordinate is the part, and let $q=48$. For an AMG labeling $f$ put $g=f+48$, so that $g\colon V\to[0,96]$, and write $\lab(a,b)=\lfloor(|a-b|+1)/2\rfloor$. Then $g$ is injective, and the $48$ cross pairs have distinct labels $\lab(g(x),g(y))$ covering $\{1,\dots,48\}$. Call such a $g$ \emph{valid}.
+
+\begin{lemma}\label{norm}
+If a valid $g$ exists, then a valid $g$ exists with $g(x_0)=0$ for some $x_0$ in part $0$ and $g(y_0)\in\{95,96\}$ for some $y_0$ in part $1$.
+\end{lemma}
+\begin{proof}
+Label $48$ requires $|g(x)-g(y)|\ge95$, so the pair has values $\{0,96\}$, $\{0,95\}$ or $\{1,96\}$. The map $g\mapsto96-g$ preserves validity and exchanges the last two cases. Renaming the parts preserves validity as well.
+\end{proof}
+
+\begin{lemma}\label{norm2}
+If $g(y_0)=96$ in Lemma~\ref{norm}, we may further assume that label $47$ joins $y_0$ to a vertex $z$ outside part $1$ with $g(z)\in\{2,3\}$.
+\end{lemma}
+\begin{proof}
+Label $47$ needs a pair with values $u<v$ and $v-u\in\{93,94\}$. Suppose neither value is $0$ or $96$. Then $u\in\{1,2\}$ and $v\in\{94,95\}$, and three cases arise.
+\begin{itemize}
+\item If $u$ lies in part~$0$, then $\lab(u,96)\in\{47,48\}$ repeats a used label.
+\item If $v$ lies in part~$1$, then $\lab(0,v)\in\{47,48\}$ repeats a used label.
+\item Otherwise $\lab(0,u)=\lab(v,96)=1$.
+\end{itemize}
+Each case contradicts uniqueness, so the pair contains the vertex valued $0$ or the vertex valued $96$. In the first case, apply $g\mapsto96-g$ and swap parts $0$ and $1$. This keeps the normalisation and moves the pair to the vertex valued $96$.
+\end{proof}
+
+A \emph{state} lists the values placed in each part, together with the set $S$ of used labels. The set $S$ always contains $0$, which blocks equal values. A value $v$ may enter a part $p$ if the part has fewer than four values and the labels $\lab(v,w)$, for the placed $w$ outside $p$, are pairwise distinct and not in $S$. The search processes $L=47,46,\dots,1$. If $L\in S$, it moves on. Otherwise it branches over the children of the state, which are of two kinds:
+\begin{itemize}
+\item[(a)] states that add one value $v$ to a part $p$ with $\lab(v,w)=L$ for some placed $w$ outside $p$;
+\item[(b)] states that add $v$ to a part $p$ and $v+d$ to a part $p'\ne p$, where $d\in\{2L-1,2L\}$.
+\end{itemize}
+For $b=95$ the search starts at $L=47$ from the state with parts $\{0\}$, $\{95\}$, $\emptyset$ and $S=\{0,48\}$. For $b=96$ it starts at $L=46$ from the four states given by Lemma~\ref{norm2}, with $S=\{0,47,48\}$. It succeeds if it reaches $L=0$.
+
+\begin{lemma}\label{compl}
+If $g$ is valid and normalized as in Lemmas~\ref{norm} and~\ref{norm2}, the search from the corresponding starting state succeeds.
+\end{lemma}
+\begin{proof}
+Let $Q$ be the set of placed vertices. We maintain three invariants at level $L$:
+\begin{itemize}
+\item the state lists exactly the values $g(Q)$, part by part;
+\item $S$ consists of $0$ and the labels of the cross pairs inside $Q$;
+\item every cross pair with label greater than $L$ lies inside $Q$.
+\end{itemize}
+They hold initially, because label $48$ belongs only to $\{x_0,y_0\}$, and label $47$ only to $\{y_0,z\}$.
+
+At level $L$, suppose first that $L\in S$. Then the unique pair with label $L$ lies inside $Q$, and the invariants hold at level $L-1$. Otherwise let $\{x,y\}$ be the pair with label $L$. It is not inside $Q$. If $x\in Q$ and $y\notin Q$, adding $g(y)$ to the part of $y$ is a child of kind~(a). If $x,y\notin Q$ and $g(x)<g(y)$, adding $g(x)$ and then $g(y)=g(x)+d$ is a child of kind~(b).
+
+These additions are allowed. The new labels are distinct and not in $S$, because labels are unique and the new vertex lies outside $Q$. Each part has room, because it has at most four vertices. After the addition, every pair with label at least $L$ lies inside $Q$. By induction, the search reaches $L=0$.
+\end{proof}
+
+Since every label above $L$ is used, a value $v$ that may enter part $p$ satisfies $|v-w|\le2L$ for every placed $w$ outside $p$. The implementation stores all sets as bitmasks over $[0,96]$, with used differences $D$ and their mirror image $R$, so that each candidate set is a bitwise expression.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The positive cases are the labelings above. For $K_{4,4,4}$, the search from the five starting states visits $79{,}571$ states and fails. By Lemmas~\ref{norm}, \ref{norm2} and~\ref{compl}, no valid $g$ exists, so $K_{4,4,4}$ has no AMG labeling.
+\end{proof}
+
+\section{Formalization}
+The Lean~4 module \texttt{Conjectures.JaniKaneriaAMGShadow} defines \texttt{cycleGraph}, \texttt{shadowGraph}, \texttt{IsAMG} and \texttt{HasAMG} on Mathlib's \texttt{SimpleGraph} and proves the following:
+\begin{itemize}
+\item \texttt{D4\_C3\_not\_AMG}: $D_4(C_3)$ has no AMG labeling;
+\item \texttt{jani\_kaneria\_open\_problem\_negative}: $D_m(C_{2k+1})$ is not AMG for all $m,k\ge1$;
+\item \texttt{D2\_C3\_hasAMG}, \texttt{D3\_C3\_hasAMG}, \texttt{D2\_C5\_hasAMG}: the positive cases.
+\end{itemize}
+Lemma~\ref{norm2} is \texttt{sym96}, and completeness of the search (Lemma~\ref{compl}) is \texttt{search\_complete} and \texttt{search\_complete96}. The search tree is split into $138$ lemmas over literal states. Each is checked by \texttt{decide +kernel}, with no \texttt{native\_decide}. The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. An independent Python implementation agrees with brute force on small complete multipartite graphs and also finds no labeling of $K_{4,4,4}$.
+
+\section{Open cases}
+The following remain open:
+\begin{itemize}
+\item which $D_m(C_3)$ with $m\ge6$ are AMG ($D_5(C_3)$ also fails by the same search, which is not formalized);
+\item $D_4(C_5)$, and more generally $D_m(C_{2k+1})$ for $m\ge4$ and $k\ge2$;
+\item the splitting graphs $\Spl_m(C_{2k+1})$, which were AMG in every case we tested.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{JK} J.~H. Jani and V.~J. Kaneria, Absolute mean graceful labeling of various $m$-shadow and $m$-splitting related graphs, \emph{Utilitas Mathematica} \textbf{127} (2026), 93--104. \href{https://doi.org/10.61091/um127-06}{doi:10.61091/um127-06}.
+\end{thebibliography}
+\end{document}

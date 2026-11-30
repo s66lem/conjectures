@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Dominator Colourings of Iterated Mycielskians:\\ A Negative Answer to a Problem of Lyu, Wang and Wang}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\mu^k$ denote the iterated Mycielskian and $\chi_d$ the dominator
+chromatic number. Lyu, Wang and Wang asked whether every graph $G$ satisfies
+\[
+\chi_d(G)+2k-1\le\chi_d(\mu^k(G))\le\chi(G)+2k .
+\]
+We show that
+$\chi_d(\mu^k(K_m))=m+k$ for all $m\ge3$ and $k\ge0$, so the lower bound fails
+for every $k\ge2$. A projection lemma shows that a $2$-packing of size $r$ in
+$G$ forces $\chi_d(\mu^k(G))\ge r$. For paths this gives
+\[
+\chi_d(\mu^k(P_{6k+9}))\ge2k+3>\chi(P_{6k+9})+2k,
+\]
+so the upper bound fails for every $k\ge1$, even for connected bipartite graphs. These results are
+formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Graphs are finite and simple. A \emph{dominator colouring} of $G$ is a proper
+colouring in which every vertex $v$ dominates some colour class $C$, meaning
+$C\subseteq N[v]$. Colour classes are nonempty by definition. The least number
+of colours in a dominator colouring is the dominator chromatic number
+$\chi_d(G)$. Every dominator colouring is proper, so $\chi_d(G)\ge\chi(G)$.
+
+The Mycielskian $\mu(G)$ has vertex set $V\cup V'\cup\{u\}$ with
+$V'=\{x':x\in V\}$. Its edges are those of $G$, the edges $xy'$ for
+$xy\in E(G)$, and the edges $x'u$ for $x\in V$. Set $\mu^0(G)=G$ and
+$\mu^k(G)=\mu(\mu^{k-1}(G))$. Arumugam, Bagga and Chandrasekar~\cite{ABC} proved
+$\chi_d(G)+1\le\chi_d(\mu(G))\le\chi_d(G)+2$. Lyu, Wang and
+Wang~\cite[Problem~6.2]{LWW} asked whether
+\begin{equation}\label{eq:problem}
+\chi_d(G)+2k-1\le\chi_d(\mu^k(G))\le\chi(G)+2k .
+\end{equation}
+We show that both inequalities fail. Theorem~\ref{thm:A} refutes the lower
+inequality for every $k\ge2$. Theorem~\ref{thm:B} refutes the upper inequality
+for every $k\ge1$.
+
+\section{The lower bound}
+A proper colouring with classes $V_1,\ldots,V_c$ and a designated colour $a$
+has \emph{property $P2(a)$} if every vertex $x$ dominates some class $V_i$ with
+$i\ne a$ and $x\notin V_i$. In that case $V_i\subseteq N(x)$, so such a
+colouring is a dominator colouring.
+
+\begin{lemma}\label{lem:lift}
+Suppose $H$ has a vertex and a $c$-colouring with property $P2(a)$. The
+colouring of $\mu(H)$ with classes $V_i$ \textup{(}$i\ne a$\textup{)},
+$V_a\cup\{u\}$ and $V'$ has property $P2(a)$ and uses $c+1$ colours.
+\end{lemma}
+\begin{proof}
+The set $V'$ is independent and $u$ has neighbours only in $V'$, so the
+colouring is proper. Fix $x\in V$ and take $i\ne a$ with
+$x\notin V_i\subseteq N_H(x)$. Then $x$ dominates $V_i$. Since
+$N(x')=N_H(x)\cup\{u\}$ and $x'\notin V_i$, the vertex $x'$ also dominates
+$V_i$. Since $N(u)=V'$, which is a nonempty class different from class $a$, the
+vertex $u$ dominates $V'$.
+\end{proof}
+
+\begin{lemma}[Mycielski]\label{lem:myc}
+If $H$ has a vertex, then $\chi(\mu(H))\ge\chi(H)+1$.
+\end{lemma}
+\begin{proof}
+Let $f$ be a proper $c$-colouring of $\mu(H)$ and put $b=f(u)$. Define $g$ on
+$V$ by $g(v)=f(v')$ if $f(v)=b$ and $g(v)=f(v)$ otherwise. Since $v'u$ is an
+edge, $g$ avoids $b$. Let $vw\in E(H)$. If $g(v)=g(w)$, then one of $f(v)=f(w)$
+or $f(v')=f(w)$ holds, and each contradicts an edge of $\mu(H)$. Hence $g$ is a
+proper colouring of $H$ with $c-1$ colours.
+\end{proof}
+
+\begin{theorem}\label{thm:A}
+For all $m\ge3$ and $k\ge0$, $\chi_d(\mu^k(K_m))=m+k$. Consequently, for
+every $k\ge2$, $\chi_d(\mu^k(K_m))<\chi_d(K_m)+2k-1$. In particular,
+$\chi_d(\mu^2(K_3))=5<6$.
+\end{theorem}
+\begin{proof}
+Colour $K_m$ by singletons and let $a$ be the colour of $v_1$. Each $v_j$
+dominates $\{v_i\}$ for some $i\notin\{1,j\}$, so the colouring has property
+$P2(a)$. Applying Lemma~\ref{lem:lift} $k$ times gives
+$\chi_d(\mu^k(K_m))\le m+k$. Conversely, a proper colouring of $K_m$ is
+injective. Lemma~\ref{lem:myc} therefore gives
+$\chi_d(\mu^k(K_m))\ge\chi(\mu^k(K_m))\ge m+k$. The case $k=0$ gives
+$\chi_d(K_m)=m$, and $m+k<m+2k-1$ for $k\ge2$.
+\end{proof}
+
+\section{The upper bound}
+Regard $V(G)$ as the bottom level of $\mu^k(G)$. Define
+$\pi:V(\mu^k(G))\to V(G)\cup\{\bot\}$ recursively. In
+$\mu^{j+1}(G)=\mu(\mu^j(G))$, a vertex $y$ and its copy $y'$ both map to
+$\pi(y)$, and the new vertex $u$ maps to $\bot$.
+
+\begin{lemma}\label{lem:proj}
+If $x\in V(G)$ and $y\in N_{\mu^k(G)}[x]$, then $\pi(y)\in N_G[x]$.
+\end{lemma}
+\begin{proof}
+Induct on $k$. In $\mu(H)$, an original vertex $x$ has neighbours $y$ and $y'$
+for $y\in N_H(x)$, but it is not adjacent to $u$. Both $y$ and $y'$ project to
+$\pi(y)$.
+\end{proof}
+
+\begin{corollary}\label{cor:pack}
+If $G$ has a $2$-packing $x_1,\ldots,x_r$, so that the sets $N_G[x_j]$ are
+pairwise disjoint, then $\chi_d(\mu^k(G))\ge r$ for every $k$.
+\end{corollary}
+\begin{proof}
+In a dominator colouring of $\mu^k(G)$, let $x_j$ dominate a class $C_j$. If
+$C_i=C_j$ with $i\ne j$, then a vertex $y\in C_i$ has
+$\pi(y)\in N_G[x_i]\cap N_G[x_j]$ by Lemma~\ref{lem:proj}, which is impossible.
+\end{proof}
+
+\begin{theorem}\label{thm:B}
+The upper inequality in \eqref{eq:problem} fails in each of the following
+cases.
+\begin{enumerate}
+\item For every $k\ge1$, the path $P_{6k+9}$ is connected with $\chi=2$, and
+$\chi_d(\mu^k(P_{6k+9}))\ge2k+3$.
+\item For every $k\ge1$, $\chi(\overline{K_{2k+1}})=1$ and
+$\chi_d(\mu^k(\overline{K_{2k+1}}))\ge2k+2$.
+\item $\chi(P_5)=2$ and $\chi_d(\mu(P_5))=5$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first case, the vertices $0,3,\ldots,6k+6$ form a $2$-packing of size
+$2k+3$, so Corollary~\ref{cor:pack} applies.
+
+For the second case, an isolated vertex of $H$ stays isolated in $\mu(H)$, so
+the $2k+1$ original vertices $x_j$ are isolated in $\mu^k(G)$. Each $x_j$
+dominates a class inside $\{x_j\}$, so its colour is used by $x_j$ alone. The
+top vertex $u$ dominates a class whose members are $u$ or neighbours of $u$, so
+that class contains no $x_j$. This gives $2k+2$ colours.
+
+For the third case, write $a_1,\ldots,a_5$ for the path and $b_i=a_i'$. The
+classes $\{a_1\}$, $\{a_2,u\}$, $\{a_3,a_5\}$, $\{a_4\}$ and
+$\{b_1,\ldots,b_5\}$ form a dominator colouring.
+
+Suppose there is one with four colours. Let $\alpha\subseteq\{a_1,a_2,b_2\}$ and
+$\beta\subseteq\{a_4,a_5,b_4\}$ be classes dominated by $a_1$ and $a_5$. Let
+$\gamma$ be the class of $u$ and $\delta$ the class of $b_1$. These four classes
+are distinct, so $b_1,b_3,b_5\in\delta$ and $a_3\in\gamma\cup\delta$. The vertex
+$b_1$ dominates either $\gamma\subseteq\{a_2,u\}$ or $\alpha=\{a_2\}$.
+Symmetrically, $b_5$ dominates either $\gamma\subseteq\{a_4,u\}$ or
+$\beta=\{a_4\}$. There are four cases.
+
+\begin{itemize}
+\item If $\gamma=\{u\}$, then $a_3\in\delta$. This forces $a_2\in\alpha$,
+$a_4\in\beta$, $a_1,a_5\in\delta$, $b_2\in\alpha$ and $b_4\in\beta$. Then $a_2$
+dominates no class.
+\item If $\gamma=\{a_2,u\}$, then $\beta=\{a_4\}$ and $a_3\in\delta$. The vertex
+$u$ must dominate some class, which forces $\alpha=\{b_2\}$. Then
+$a_1,a_5\in\delta$, and $b_4$ has no colour.
+\item The case $\gamma=\{a_4,u\}$ is symmetric.
+\item Otherwise $\alpha=\{a_2\}$ and $\beta=\{a_4\}$. This forces
+$b_2,b_4\in\delta$ and $a_1,a_3,a_5\in\gamma$. Then $b_2$ dominates no class.
+\end{itemize}
+\end{proof}
+
+Iterating the theorem of~\cite{ABC} gives
+$\chi_d(G)+k\le\chi_d(\mu^k(G))\le\chi_d(G)+2k$. Theorem~\ref{thm:A} shows that
+the lower end is attained for every $k$.
+
+\section*{Verification}
+A Lean~4 formalization proves Theorem~\ref{thm:A},
+Lemma~\ref{lem:proj}, Corollary~\ref{cor:pack}, and the first two cases of
+Theorem~\ref{thm:B} for every $k$. Its theorems use only the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A Python
+script checks the following:
+\begin{itemize}
+\item the $\mu^2(K_3)$ certificate;
+\item the lifting lemma on small graphs;
+\item $\chi_d(\mu(P_5))=5$, exhaustively;
+\item the packing bound for $\mu^k(P_{6k+9})$ with $k\le3$.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{ABC}
+S.~Arumugam, J.~S.~Bagga and K.~R.~Chandrasekar,
+On dominator colorings in graphs,
+\emph{Proc. Indian Acad. Sci. Math. Sci.} \textbf{122} (2012), 561--571.
+\bibitem{LWW}
+Y.~Lyu, C.~Wang and C.~Wang,
+On dominator coloring in Mycielskian graphs,
+\emph{Australas. J. Combin.} \textbf{95}(1) (2026), 172--189.
+\end{thebibliography}
+\end{document}

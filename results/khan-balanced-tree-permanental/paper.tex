@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\per}{\mathrm{per}}
+\newcommand{\mult}{\mathrm{mult}}
+
+\title{Balanced trees and the signless Laplacian permanental polynomial}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Khan, Panigrahi and Panda asked whether the balanced tree $T(h,d)$ is determined by
+$\phi(G;x)=\per(xI-Q(G))$, where $Q=D+A$ is the signless Laplacian. We prove this among
+connected graphs for all $h\ge 2$ and $d\ge 3$. We show that their Theorem~4.9 on star degrees
+of disconnected graphs fails for $T(3,3)$. We also answer their Problem~5.2 negatively for every
+$d\ge 3$, with two non-isomorphic trees on $13d-11$ vertices whose non-leaf vertices all have
+degree $d$. All three results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Setting}
+
+For $d\ge3$, $T(h,d)$ is the tree of height $h$ in which every non-leaf vertex has degree $d$ and
+every leaf has depth $h$. The star degree $SD(G)$ is the multiplicity of $1$ as a root of
+$\phi(G;x)$. Problem~5.1 of~\cite{KPP} asks whether $T(h,d)$ is determined by $\phi$ for $h>2$
+(the case $h=2$ is their Theorem~4.10). Problem~5.2 asks the same question for
+$T(n_1,\dots,n_h,d)$, a tree with $n_i$ vertices of degree $d$ at depth $i$ whose other vertices
+are leaves. Problem~5.3, whether all trees are determined, is answered negatively by Botti and
+Merris~\cite{BM}.
+
+For a vertex set $S$ and weights $a,b$, let $Z(S;a,b)$ be the permanent of the $S\times S$ matrix
+with diagonal $a(v)$ and with entry $b(v)$ in column $v$ for every edge. Then
+$\phi(G)=Z(V;x-\deg,-1)$.
+
+\begin{lemma}[leaf elimination]
+If $\ell\in S$ has exactly one neighbour $u$ in $S$, then $Z(S;a,b)=Z(S-\ell;a',b')$, where
+$a'(u)=a(u)a(\ell)+b(u)b(\ell)$ and $b'(u)=b(u)a(\ell)$, and $a',b'$ agree with $a,b$ elsewhere.
+If $b(v)=0$ or $v$ is isolated in $S$, then $Z(S)=a(v)Z(S-v)$.
+\end{lemma}
+
+\begin{lemma}\label{lem:nonzero}
+If $S$ induces a forest, $b\equiv-1$, and the real parts of $a(v)$, $v\in S$, are nonzero with a
+common sign, then $Z(S;a,b)\neq0$.
+\end{lemma}
+
+\begin{proof}
+Eliminate a leaf $v$ into its neighbour $u$. The pair at $u$ becomes
+$a(v)\bigl(a(u)+1/a(v),-1\bigr)$, and $\operatorname{Re}(1/z)=\operatorname{Re}z/|z|^2$ preserves
+the sign. Induct on $|S|$.
+\end{proof}
+
+\section{Problem 5.1 among connected graphs}
+
+\begin{lemma}\label{lem:deg}
+If $G$ is connected and $\phi(G)=\phi(T(h,d))$, then $G$ is a tree, every degree lies in $\{1,d\}$,
+and $G$ and $T(h,d)$ have the same number of leaves.
+\end{lemma}
+
+\begin{proof}
+Let $\psi(x)=x^n\phi(1/x)=Z(V;1-\deg\cdot x,-x)$. The coefficient of $x$ is $-S_1$ with
+$S_k=\sum_v d_v^k$, so the edge counts agree and $G$ is a tree. For forests, induction with leaf
+elimination gives
+$2\psi\equiv 2\prod_v(1-d_vx)+x^2\sum_{(u,w)}\prod_{v\ne u,w}(1-d_vx)\pmod{x^4}$, where the sum
+runs over ordered edges. Hence $S_2$ and $S_3$ agree. The sum $\sum_v(d_v-1)(d_v-d)^2$ is a fixed
+combination of $S_3,S_2,S_1,n$ that vanishes for $T(h,d)$, and each term is nonnegative for $G$.
+\end{proof}
+
+Let $s_{-1}=1$, $s_0=x-1$, $s_j=(x-d)s_{j-1}+(d-1)s_{j-2}$. Let $(A_0,B_0)=(x-1,-1)$ and
+$(A_{j+1},B_{j+1})=\bigl((x-d)A_j^{d-1}-(d-1)B_jA_j^{d-2},\,-A_j^{d-1}\bigr)$. Then
+$A_js_{j-1}=-B_js_j$. Consecutive $s_j$ have no common root. On the line
+$\operatorname{Re}x=d$ the ratios $s_j/s_{j-1}$ have positive real part, so no root of $s_j$ lies on
+it.
+
+For a tree $G$ with degrees in $\{1,d\}$, let $S_0=V$ and let $S_{j+1}$ consist of the vertices
+with at least two neighbours in $S_j$. Let $L_j=S_j\setminus S_{j+1}$, and let $q_j$ be the number
+of vertices of $S_{j+1}$ adjacent to $L_j$.
+
+\begin{lemma}\label{lem:stage}
+Suppose every vertex of $S_i$ has $1$ or $d$ neighbours in $S_i$ for all $i\le j$, and
+$|S_{j+1}|\ge2$. Then for every root $\rho$ of $s_j$,
+\[
+\mult_\rho\phi(G)=|L_j|\,\mult_\rho B_j+(|L_j|-q_j)\,\mult_\rho s_j .
+\]
+Moreover $q_j\le|L_j|\le(d-1)q_j$, and equality on the right holds exactly when $S_{j+1}$ has the
+same property.
+\end{lemma}
+
+\begin{proof}
+Eliminating $L_0,\dots,L_{j-1}$ gives $\phi(G)=Z(S_j)$, with data $(A_j,B_j)$ on $L_j$ and
+$(x-d,-1)$ elsewhere. Eliminate $L_j$ and rescale by $s_{j-1}^{|L_j|}$. This extracts the factor
+$\pm B_j^{|L_j|}s_j^{|L_j|-q_j}$. At $\rho$, the remaining permanent reduces to a nonzero constant
+times $Z(K;\rho-d,-1)$ on a forest $K$, which is nonzero by Lemma~\ref{lem:nonzero}. The
+inequalities hold because each vertex of $S_{j+1}$ keeps a neighbour in $S_{j+1}$.
+\end{proof}
+
+\begin{theorem}\label{thm:A}
+If $h\ge2$, $d\ge3$, $G$ is connected and $\phi(G)=\phi(T(h,d))$, then $G\cong T(h,d)$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:deg}, then Lemma~\ref{lem:stage} for $j=0,\dots,h-2$ to $G$ and to $T(h,d)$
+at a common root of $s_j$. For $T(h,d)$ one has $|L_j|=(d-1)q_j$, so the multiplicities force
+$q_j(G)=q_j(T)$ and the layer structure of $G$ matches. Then $|S_h(G)|=1$, and an isomorphism is
+built outward one layer at a time.
+\end{proof}
+
+\begin{remark}
+The argument uses connectivity. Problem~5.1 remains open for disconnected competitors, except for
+$T(3,3)$, where an exhaustive computer search shows that $T(3,3)$ is determined.
+\end{remark}
+
+\section{Theorem 4.9 fails}
+
+Let $G_{49}=K_{1,3}\cup H$ on $22$ vertices, with edges
+0--1, 0--2, 0--3, 4--5, 5--6, 6--7, 7--4, 5--9, 6--10, 7--8, 8--11, 8--12, 4--13, 9--14, 9--15, 10--16, 10--17, 11--18, 11--19, 12--20, 12--21.
+It is disconnected and has degree sequence $3^{10}1^{12}$, like $T(3,3)$. The stage lemma at
+$\rho=1$ (with $s=x-1$, $s'=1$) applies: the $12$ leaves have $6$ neighbours, and the remaining
+vertices $5,6,7,8$ induce a path. So $SD(G_{49})=12-6=6=SD(T(3,3))$, contradicting
+Theorem~4.9 of~\cite{KPP}.
+
+\section{Problem 5.2: a negative answer for every $d\ge3$}
+
+For a graph $F$ with maximum degree at most $d$, let $L_d(F)$ attach $d-\deg v$ leaves to each
+vertex $v$. Leaf elimination gives $\phi(L_d(F))=Z(F;\alpha(\deg),\beta(\deg))$ with
+$\alpha(k)=(x-d)(x-1)^{d-k}+(d-k)(x-1)^{d-k-1}$ and $\beta(k)=-(x-1)^{d-k}$. Let $A_{13}$ and $B_{13}$ be
+\begin{align*}
+A_{13}&:\ 01,08,12,16,23,25,34,67,89,8\,12,9\,10,10\,11,\\
+B_{13}&:\ 01,06,0\,12,12,23,25,34,67,6\,10,78,89,10\,11.
+\end{align*}
+For these two trees, $Z(F;\alpha(\deg),\beta(\deg))$ is the same polynomial in the six
+independent values $\alpha(1),\alpha(2),\alpha(3),\beta(1),\beta(2),\beta(3)$.
+
+\begin{theorem}
+For every $d\ge3$, $L_d(A_{13})$ and $L_d(B_{13})$ are non-isomorphic trees on $13d-11$ vertices.
+Every non-leaf vertex has degree $d$, and $\phi(L_d(A_{13}))=\phi(L_d(B_{13}))$.
+\end{theorem}
+
+\begin{proof}
+An isomorphism would map the cores onto each other and induce $A_{13}\cong B_{13}$. But vertex $8$
+of $A_{13}$ has degree $3$ and carries both a pendant leaf and a pendant path with three vertices,
+and no vertex of $B_{13}$ has this property.
+\end{proof}
+
+\section{Formalization}
+
+The Lean file \texttt{Conjectures/KhanBalancedTreePermanental.lean} defines
+$\phi$ as \texttt{permPoly G = (X $\bullet$ 1 - (signlessLaplacian G).map C).permanent}. It defines
+$T(h,d)$ in breadth-first numbering and proves \texttt{problem\_5\_1\_connected},
+\texttt{theorem\_4\_9\_false} and \texttt{problem\_5\_2\_false}, using only the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{KPP} A.~Khan, P.~Panigrahi, S.~K.~Panda, Some results on the signless Laplacian
+permanental polynomial and star degree of balanced trees, \emph{Bull. Inst. Combin. Appl.}
+\textbf{106} (2026), 95--112.
+\bibitem{BM} P.~Botti, R.~Merris, Almost all trees share a complete set of immanantal
+polynomials, \emph{J. Graph Theory} \textbf{17} (1993), 467--476.
+\end{thebibliography}
+
+\end{document}

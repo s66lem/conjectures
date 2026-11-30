@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\per}{per}
+\newcommand{\G}{P_m \,\square\, P_n}
+
+\title{The maximum polluted 2-percolation number of grids exceeds $m(G,2)+k$}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bre\v{s}ar, Hed\v{z}et and Henning (Australas.\ J.\ Combin.\ 96(1) (2026) 27--37) proved
+that the maximum polluted 2-percolation number satisfies
+\[
+  m_k^{\max}(\G,2) \ge m(\G,2) + k \quad \text{for } k \le \lceil (m-2)(n-2)/2 \rceil,
+\]
+and asked whether equality holds. We show that it does not. For the $7 \times 7$ grid and $k = 8$ there is a polluted set
+$A$ with $m(G-A,2) = 16 > 15$, for the $8 \times 6$ grid and $k = 7$ one with $m(G-A,2) = 15 > 14$, and
+for every $p \ge 1$ the $7 \times (6p+1)$ grid has a polluted set of size $k = 8p$ with
+$m(G-A,2) \ge m(G,2) + k + p$. The lower bounds come from a refinement of the perimeter argument in
+which a vertex with several leaf neighbours costs extra. All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+In 2-neighbour bootstrap percolation on a graph $H$, a set $S$ of initially infected vertices grows by
+repeatedly infecting any vertex with at least two infected neighbours. $S$ \emph{percolates} if every
+vertex becomes infected, and $m(H,2)$ is the least size of a percolating set. In the polluted model
+of~\cite{BHH}, a set $A$ of $k$ vertices is never infected, so the relevant quantity is $m(G-A,2)$, and
+\[
+  m_k^{\max}(G,2) = \max\{ m(G-A,2) : A \subseteq V(G),\ |A| = k \}.
+\]
+For grids, $m(\G,2) = \lceil (m+n)/2 \rceil$. Theorem~3.7 of~\cite{BHH} states that
+$m_k^{\max}(\G,2) \ge m(\G,2)+k$ for $k \le \lceil (m-2)(n-2)/2 \rceil$, and Section~4 asks whether this
+is the exact value.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item For $G = P_7 \square P_7$ and $k = 8$ there is $A$ with $|A| = 8$ and $m(G-A,2) = 16 > m(G,2) + k = 15$.
+\item For $G = P_8 \square P_6$ and $k = 7$ there is $A$ with $|A| = 7$ and $m(G-A,2) = 15 > m(G,2)+k = 14$.
+\item For every $p \ge 1$, $G = P_7 \square P_{6p+1}$ has a set $A$ with $|A| = k = 8p \le \lceil (m-2)(n-2)/2\rceil$
+  and $m(G-A,2) \ge m(G,2) + k + p$.
+\end{enumerate}
+In particular $m_k^{\max}(\G,2) - (m(\G,2) + k)$ is unbounded.
+\end{theorem}
+
+We use $0$-indexed coordinates $V(\G) = \{0,\dots,m-1\} \times \{0,\dots,n-1\}$.
+
+\section{Perimeter}
+
+For a graph $H$ and $X \subseteq V(H)$ let $d_X(v)$ be the number of neighbours of $v$ in $X$ and
+$\per(X) = \sum_{v \in X} (4 - d_X(v)) = 4|X| - 2e(X)$; write $\per(H) = \per(V(H))$.
+
+\begin{lemma}\label{lem:step}
+If $v \notin X$ then $\per(X \cup \{v\}) = \per(X) + 4 - 2d_X(v)$.
+\end{lemma}
+
+\begin{proof}
+The new vertex contributes $4 - d_X(v)$, and each of its $d_X(v)$ neighbours in $X$ loses one.
+\end{proof}
+
+If $S$ percolates $H$, the remaining vertices can be infected one at a time, each with $d_t \ge 2$
+infected neighbours: a maximal set reachable in this way contains every vertex produced by the
+bootstrap rule. Lemma~\ref{lem:step} then gives
+\[
+  4|S| = \per(H) + 2e(S) + 2\textstyle\sum_t (d_t - 2),
+\]
+so $|S| \ge \per(H)/4$. A vertex with at most one neighbour is never infected, so it lies in $S$.
+
+\begin{lemma}\label{lem:gadget}
+Let $0 \le \ell \le 4$ and let every vertex of $W \subseteq V(H)$ be adjacent to at least $\ell$ vertices
+whose only neighbour is that vertex. Every percolating set $S$ satisfies
+$4|S| \ge \per(H) + (2\ell - 4)|W|$.
+\end{lemma}
+
+\begin{proof}
+The leaves lie in $S$. Put $\psi(X) = \per(X) + (2\ell - 4)|W \cap X|$. Infecting $v \notin W$ changes $\psi$
+by $4 - 2d \le 0$; infecting $v \in W$ happens with $d \ge \ell$ and changes $\psi$ by
+$2(\ell - d) \le 0$. Hence $\per(H) + (2\ell-4)|W| \le \psi(S)$. Each $w \in W \cap S$ has at least $\ell$
+neighbours in $S$, so $\per(S) \le 4|S| - \ell|W \cap S|$ and $\psi(S) \le 4|S| - (4 - \ell)|W\cap S| \le 4|S|$.
+\end{proof}
+
+\begin{proposition}\label{prop:grid}
+$m(\G,2) = \lceil (m+n)/2 \rceil$ for $m,n \ge 1$.
+\end{proposition}
+
+\begin{proof}
+$\per(\G) = 2(m+n)$, which gives the lower bound. For $m \le n$, the diagonal cells $(t,t)$, $t < m$,
+infect the left $m \times m$ square, and the cells $(0, m+2r+1)$ infect two further columns each; when
+$n - m$ is odd the last one is moved to $(0, n-1)$. This uses $m + \lceil (n-m)/2 \rceil$ cells. The case
+$m > n$ follows by symmetry.
+\end{proof}
+
+\begin{lemma}\label{lem:indep}
+If $A$ is an independent set of interior vertices of $\G$ then $\per(\G - A) = 2(m+n) + 4|A|$.
+\end{lemma}
+
+\begin{proof}
+$\per(G-A) = \sum_{v \notin A}(4 - \deg_G v) + \sum_{v \notin A}|N(v) \cap A|$. The first sum equals
+$2(m+n)$ because interior vertices have degree~4, and the second equals $\sum_{a \in A} \deg_G a = 4|A|$
+because $A$ is independent.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{$7 \times 7$.} Let $w = (3,3)$ and let $A$ consist of $w \pm (2,0)$, $w \pm (0,2)$ and
+$w + (\pm 1, \pm 1)$. Then $|A| = 8 \le 13$, $A$ is interior and independent, and the four neighbours of
+$w$ are leaves of $G - A$. By Lemmas~\ref{lem:gadget} and~\ref{lem:indep} with $\ell = 4$,
+$4|S| \ge 28 + 32 + 4$, so $m(G-A,2) \ge 16$. The set
+\[
+\begin{gathered}
+\{(0,0),(0,4),(0,6),(1,2),(2,0),(2,3),(2,5),(3,2),\\
+(3,4),(4,1),(4,3),(4,5),(5,2),(5,6),(6,0),(6,4)\}
+\end{gathered}
+\]
+percolates $G - A$, so $m(G-A,2) = 16$, while $m(G,2) + k = 7 + 8$.
+
+\paragraph{$8 \times 6$.} Let $w = (3,2)$ and $A = \{(5,2),(4,3),(4,1),(1,2),(2,3),(2,1),(3,4)\}$, so
+$|A| = 7 \le 12$. The cells $(4,2)$, $(2,2)$, $(3,3)$ are leaves at $w$. With $\ell = 3$,
+$4|S| \ge 28 + 28 + 2 = 58$, so $|S| \ge 15$. The set
+\[
+\begin{gathered}
+\{(0,0),(0,4),(1,1),(1,3),(2,2),(2,4),(3,0),(3,3),\\
+(3,5),(4,2),(5,0),(5,3),(5,5),(6,2),(7,1)\}
+\end{gathered}
+\]
+percolates $G - A$, so $m(G-A,2) = 15 > 7 + 7$.
+
+\paragraph{Family.} For $m = 7$, $n = 6p+1$, put the centres at $(3, 6s+3)$, $0 \le s < p$, and let $A$ be
+the union of their rings. Then $|A| = 8p \le 15p - 2 = \lceil 5(6p-1)/2 \rceil$, every cell of $A$ has
+$i+j$ even, $A$ is interior, and every arm is a leaf. Lemmas~\ref{lem:gadget} and~\ref{lem:indep} give
+$4|S| \ge 2(6p+8) + 32p + 4p$, so $m(G-A,2) \ge 12p + 4 = (3p+4) + 8p + p$. \qed
+
+\begin{remark}
+The paper's lower bound is the case $W = \emptyset$ of Lemma~\ref{lem:gadget}. The gadgets work because a
+vertex all of whose neighbours are forced into $S$ is either itself in $S$ or infected with more than two
+infected neighbours; either way the identity of Section~2 gains at least $2\ell - 4$.
+\end{remark}
+
+\section{Open cases}
+
+The construction leaves the following open.
+\begin{itemize}
+\item $k = \lceil (m-2)(n-2)/2 \rceil$ exactly: the plus gadget keeps its centre outside $A$, so from
+  one colour class it reaches only $k \le \lceil (m-2)(n-2)/2 \rceil - 1$.
+\item $k \le 6$ on large grids: no gadget with so few polluted vertices was found. Exhaustive search
+  found no counterexample on grids up to $6 \times 5$ for any $k$, nor for interior $A$ on
+  $6 \times 6$ ($k \le 8$), $7\times 5$ ($k \le 8$) and $7 \times 6$ ($k \le 10$).
+\item The analogous question for tori $C_m \square C_n$.
+\item The exact value of $m_k^{\max}(\G, 2)$.
+\end{itemize}
+
+\section{Formalization}
+
+The Lean~4 file \texttt{BresarPollutedGridPercolation.lean} (Mathlib) defines the grid
+$P_m \square P_n$ on \texttt{Fin m} $\times$ \texttt{Fin n}, the polluted grid as the induced subgraph on
+$\{v \mid v \notin A\}$, the bootstrap closure as an inductive predicate, $m(H,2)$ as an infimum and
+$m_k^{\max}$ as a supremum. It proves Lemmas~\ref{lem:step}--\ref{lem:indep},
+Proposition~\ref{prop:grid} for all $m,n \ge 1$, and all three parts of Theorem~\ref{thm:main}, using
+only the standard foundations of Lean and Mathlib. The explicit percolating sets are checked by kernel
+evaluation of a bounded number of synchronous rounds.
+
+\begin{thebibliography}{9}
+\bibitem{BHH} B.~Bre\v{s}ar, J.~Hed\v{z}et, M.~A.~Henning, On polluted bootstrap percolation in
+  Cartesian grids, \emph{Australas.\ J.\ Combin.} 96(1) (2026) 27--37; arXiv:2506.18345.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\site}{\mathrm{site}}
+\title{Supermagic labelings of $C_n\square C_m$ with a short cycle}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Ivan\v{c}o conjectured that the Cartesian product $C_n\square C_m$ is supermagic for all $n,m\ge3$. The cases left open were one of $n,m$ odd and the other even, and $n,m$ odd and coprime. We prove that $C_n\square C_m$ is supermagic whenever $\min(n,m)\le5$, and that $C_7\square C_{4k}$ is supermagic for every $k\ge1$. The proof combines a two-type ansatz with an insertion lemma that passes from $C_n\square C_m$ to $C_n\square C_{m+4}$ for every $n$, together with thirteen computer-found base labelings. We also show that the ansatz needs non-default edge types when $n$ is odd and $m\equiv2\pmod4$. The conjecture remains open for $\min(n,m)\ge6$ apart from $C_7\square C_{4k}$ and the cases known before. All results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+A \emph{supermagic labeling} of a graph $G=(V,E)$ is a bijection $f\colon E\to\{1,\dots,|E|\}$ such that the weight $w(v)=\sum_{e\ni v}f(e)$ does not depend on $v$.
+
+\begin{conjecture}[Ivan\v{c}o~\cite{I}; {\cite[Conjecture~3.3]{F25}}]\label{conj}
+The Cartesian product $C_n\square C_m$ has a supermagic labeling for all $n,m\ge3$.
+\end{conjecture}
+
+Ivan\v{c}o~\cite{I} proved the conjecture for $n=m$ and for $n,m$ both even. Froncek~\cite{F22} proved it for $n,m$ both odd with $\gcd(n,m)>1$, and asked about the remaining cases: one of $n,m$ odd and the other even, and coprime odd $n,m$. Froncek~\cite{F25} lists the conjecture as open.
+
+\begin{theorem}\label{main}
+\begin{enumerate}
+\item[(a)] $C_n\square C_m$ is supermagic for all $n,m\ge3$ with $\min(n,m)\le5$.
+\item[(b)] $C_7\square C_{4k}$ is supermagic for every $k\ge1$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{main} settles Conjecture~\ref{conj} only in these cases. Part~(a) contains every previously open mixed-parity case with $\min(n,m)\in\{3,4,5\}$ and every previously open coprime odd case with $\min(n,m)\in\{3,5\}$.
+
+\section{The two-type ansatz}
+Write the vertices of $C_n\square C_m$ as $(x,y)\in\mathbb Z_n\times\mathbb Z_m$. The horizontal edge $h(x,y)$ joins $(x,y)$ and $(x,y+1)$, and the vertical edge $v(x,y)$ joins $(x,y)$ and $(x+1,y)$. Let $N=nm$.
+
+\medskip\noindent\textbf{Condition (S0).} Every edge $e$ has a value $L(e)\in[1,N]$ and a type, bottom or top. Every vertex has two bottom and two top edges; $L$ is a bijection from the bottom edges onto $[1,N]$ and from the top edges onto $[1,N]$; and at every vertex the bottom values and the top values have equal sums.
+
+\begin{lemma}\label{twotype}
+Under (S0), the labeling $f(e)=L(e)$ for bottom edges and $f(e)=2N+1-L(e)$ for top edges is supermagic with constant $4N+2$.
+\end{lemma}
+\begin{proof}
+The bottom labels fill $[1,N]$ and the top labels fill $[N+1,2N]$. At a vertex with bottom values $a,b$ and top values $c,d$, where $a+b=c+d$, the weight is $a+b+2(2N+1)-c-d=4N+2$.
+\end{proof}
+
+The \emph{default types} make every horizontal edge bottom and every vertical edge top.
+
+\begin{lemma}\label{obstruction}
+If $n$ is odd and $m\equiv2\pmod4$, then (S0) has no solution with the default types.
+\end{lemma}
+\begin{proof}
+Let $S_h(y)=\sum_xL(h(x,y))$ and $S_v(y)=\sum_xL(v(x,y))$. Summing the vertex equations of vertex-column $y$ gives $S_h(y)+S_h(y-1)=2S_v(y)$, so all $S_h(y)$ have the same parity. As $m$ is even, $\sum_yS_h(y)=N(N+1)/2$ is even. But $N\equiv2\pmod4$, so $N/2$ and $N+1$ are odd, a contradiction.
+\end{proof}
+
+For $m\equiv2\pmod4$ our bases swap the types on one $4$-cycle: $h(0,y_s)$ and $h(1,y_s)$ become top, and $v(0,y_s)$ and $v(0,y_s+1)$ become bottom.
+
+\section{The insertion lemma}
+Fix a labeling with (S0), a threshold $T$ with $n\le T\le N$, two distinct edge-columns $y_0,y_1$ (the \emph{sites}) whose horizontal edges are bottom, flags $r_0,r_1\in\{0,1\}$, and vectors $W_k,P_k\colon\mathbb Z_n\to\mathbb Z$. Put $A_k(x)=L(h(x,y_k))$.
+\begin{itemize}
+\item[(S1)] $T-4n<A_k(x)\le T$.
+\item[(S2)] The numbers $A_k(x)+4n$ and $W_k(x)$, over all $x$ and $k$, are exactly $T+1,\dots,T+4n$.
+\item[(S3)] $P_k(x)+P_k(x-1)=A_k(x)+W_k(x)$, and the numbers $P_k(x)$ and $P_k(x)+2n$ are exactly $T-n+1,\dots,T+3n$.
+\item[(S4)] Call an edge \emph{high} if it is bottom with $L>T$ or top with $L>T-n$. Let $\site(v)$ be the number of $k$ with $v$ in vertex-column $y_k+1$ (if $r_k=1$) or $y_k$ (if $r_k=0$). At every vertex, the number of high bottom edges plus $\site(v)$ equals the number of high top edges.
+\end{itemize}
+
+\begin{lemma}[Insertion]\label{insertion}
+If $C_n\square C_m$ has a labeling with (S0)--(S4), then $C_n\square C_{m+4}$ has one with (S0)--(S4), threshold $T+4n$, data $W_k+4n$, $P_k+4n$ and the same flags.
+\end{lemma}
+\begin{proof}
+Every high edge gets value $L+4n$; other non-site edges keep their values. Each site edge $h(x,y_k)$ is replaced by a bottom path $(x,y_k)$, $(x,p_k)$, $(x,q_k)$, $(x,y_k+1)$ through two new vertex-columns, whose vertical cycles are top. For $r_k=1$ the path values are $A_k,W_k,A_k+4n$ and the vertical values are $P_k$ on column $p_k$ and $P_k+2n$ on column $q_k$. For $r_k=0$ the path values are $A_k+4n,W_k,A_k$ and the vertical values are $P_k+2n$ and $P_k$. The new sites are the path edges with value $A_k+4n$.
+
+By (S2) the bottom values are $[1,T]$, the new values $(T,T+4n]$ and the shifted values $(T+4n,N+4n]$. By (S3) the top values are $[1,T-n]$, $(T-n,T+3n]$ and $(T+3n,N+4n]$. At an old vertex, the bottom sum grows by $4n$ times the number of high bottom edges plus $4n\,\site(v)$, and the top sum by $4n$ times the number of high top edges; these agree by (S4). At $(x,p_k)$ with $r_k=1$ the vertex equation is $A_k(x)+W_k(x)=P_k(x)+P_k(x-1)$, and at $(x,q_k)$ it is $W_k(x)+A_k(x)+4n=P_k(x)+P_k(x-1)+4n$; both follow from (S3), and $r_k=0$ is symmetric. Finally, (S1)--(S3) shift by $4n$, the new values are all low for the new thresholds, high status of old edges is unchanged, and $\site$ counts the same old vertices, so (S4) holds.
+\end{proof}
+
+\begin{corollary}\label{family}
+If $C_n\square C_{m_0}$ has a labeling with (S0)--(S4), then $C_n\square C_{m_0+4k}$ is supermagic for every $k\ge0$.
+\end{corollary}
+
+\section{Bases and the proof of Theorem~\ref{main}}
+A CP-SAT search found labelings with (S0)--(S4) for $(n,m_0)$ equal to $(3,m_0)$, $(4,m_0)$ and $(5,m_0)$ with $m_0\in\{4,5,6,7\}$, and for $(7,4)$. The bases with $m_0=6$ and $n$ odd use the swapped $4$-cycle of Lemma~\ref{obstruction}. The graph $C_3\square C_3$ has an (S0) labeling with the default types. All bases are listed in the accompanying verifier and Lean file.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+(a) As $C_n\square C_m\cong C_m\square C_n$, we may assume $3\le n\le m$ and $n\le5$. For $n=m=3$ use Lemma~\ref{twotype}. Otherwise $m\ge4$; pick $m_0\in\{4,5,6,7\}$ with $m_0\equiv m\pmod4$ and apply Corollary~\ref{family}. (b) Apply Corollary~\ref{family} to the base $(7,4)$.
+\end{proof}
+
+\section{Verification}
+The Lean~4 formalization defines $C_n\square C_m$ as the Mathlib Cartesian product of two cycles on $\mathbb Z_n$ and $\mathbb Z_m$, and a supermagic labeling as a bijection from the edge set onto $\{1,\dots,|E|\}$ with constant vertex sums over incidence sets. It proves Lemmas~\ref{twotype}, \ref{obstruction} and \ref{insertion}, transposition invariance, and Theorem~\ref{main}. The base labelings are checked by kernel evaluation, and only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used. A standalone Python verifier checks the bases, iterates the insertion up to $m\ge40$, and checks the coverage of all cases.
+
+\section{Remaining cases}
+For each fixed $n$, four bases (one per residue of $m$ modulo $4$) give all $m$. The CP-SAT search found no base for $n=6$ with odd $m$, nor for $n=7$ with $m\equiv1,2\pmod4$, within 150 seconds per configuration. The general case of Conjecture~\ref{conj} would need a structure that also survives growth in the first coordinate.
+
+\begin{thebibliography}{9}
+\bibitem{F22} D. Froncek, Supermagic labeling of $C_n\square C_m$, \emph{Util. Math.} \textbf{126}, arXiv:2212.14836.
+\bibitem{F25} D. Froncek, $\Gamma$-supermagic labeling of $4$-regular Archimedean graphs, \emph{Bull. Inst. Combin. Appl.} \textbf{104} (2025), 80--94.
+\bibitem{I} J. Ivan\v{c}o, On supermagic regular graphs, \emph{Math. Bohem.} \textbf{125} (2000), 99--114.
+\end{thebibliography}
+\end{document}

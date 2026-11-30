@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Nonnegativity of $e^{-x/(r+1)}$ Times a Truncated Exponential, with a Sharp Threshold}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Let $B_r(x) = e^x - \sum_{k=0}^{r-1} x^k/k!$. Canfield, Helton and Hughes (\emph{Contrib.\ Discrete Math.}\ 21(1), 2026) conjectured that for every $r \ge 1$ the power series of $e^{-x/(r+1)} B_r(x)$ has nonnegative coefficients. We prove this and show that $1/(r+1)$ is sharp: the power series of $e^{-ax} B_r(x)$ has nonnegative coefficients if and only if $a \le 1/(r+1)$. We also determine the exact sign pattern at $a = 1/(r+1)$. The proof expresses each coefficient as an integral that, at the critical point, is a central moment of the $\mathrm{Beta}(r,1)$ distribution. The results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+For an integer $r \ge 1$ and $a \in \mathbb{R}$ put $c_n(a) = [x^n]\, e^{-ax} B_r(x)$.
+
+\begin{conjecture}[{\cite[Conjecture~3.2]{CHH}}]
+For each integer $r \ge 1$, all coefficients of the power series of $e^{-x/(r+1)} B_r(x)$ are nonnegative.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+Let $r \ge 1$.
+\begin{enumerate}
+\item $c_n(a) \ge 0$ for all $n \ge 0$ if and only if $a \le \frac{1}{r+1}$.
+\item At $a = \frac{1}{r+1}$ we have $c_n = 0$ for $n < r$ and $c_{r+1} = 0$. If $r \ge 2$, then $c_n > 0$ for every $n \ge r$ with $n \ne r+1$. If $r = 1$, then $e^{-x/2}(e^x - 1) = 2\sinh(x/2)$, so $c_n = 0$ for even $n$ and $c_n > 0$ for odd $n$.
+\end{enumerate}
+\end{theorem}
+
+\section{An integral formula}
+
+Multiplying the two series gives
+\begin{equation}\label{eq:sum}
+c_n(a) = \sum_{k=r}^{n} \frac{(-a)^{n-k}}{(n-k)!\,k!},
+\end{equation}
+so $c_n = 0$ for $n < r$, $c_r = 1/r!$ and $c_{r+1}(a) = (1 - a(r+1))/(r+1)!$. In particular $c_{r+1}(a) < 0$ for $a > \frac{1}{r+1}$, which proves the ``only if'' part of Theorem~\ref{thm:main}(1).
+
+\begin{lemma}\label{lem:int}
+For $m \ge 0$ let $J_m(b) = \int_0^1 s^{r-1} (b - s)^m\, ds$. Then $c_{r+m}(a) = J_m(1-a) / ((r-1)!\, m!)$.
+\end{lemma}
+
+\begin{proof}
+The Beta integral $\int_0^1 s^p(1-s)^q\,ds = p!\,q!/(p+q+1)!$ follows by induction on $q$ from $(1-s)^{q+1} = (1-s)^q - s(1-s)^q$. Expanding $(1 - a - s)^m = ((1-s) - a)^m$ binomially,
+\[
+J_m(1-a) = \sum_{j=0}^{m} \binom{m}{j} (-a)^{m-j}\, \frac{(r-1)!\, j!}{(r+j)!} = (r-1)!\, m! \sum_{j=0}^{m} \frac{(-a)^{m-j}}{(m-j)!\,(r+j)!},
+\]
+and the last sum is \eqref{eq:sum} with $n = r+m$ and $k = r + j$.
+\end{proof}
+
+For even $m$ the integrand of $J_m(b)$ is nonnegative, so $c_{r+m}(a) \ge 0$; if $0 < b < 1$ it is positive on $(0,b) \cup (b,1)$, so $c_{r+m}(a) > 0$. Odd powers are increasing, so for odd $m$ and $a \le \frac{1}{r+1}$ we have $J_m(1-a) \ge J_m(\frac{r}{r+1})$. It remains to treat odd $m$ at the critical point.
+
+\section{Odd moments at the critical point}
+
+Let $t = \frac{1}{r+1}$, $\mu = 1 - t$, $m = 2k+1$, and $h(x) = x^m - t^{m-1}x = x(x^{2k} - t^{2k})$. Then $h$ is odd, $h \ge 0$ on $[t, \infty)$ (strictly on $(t,\infty)$ when $k \ge 1$), and $h \le 0$ on $[0,t]$. Since $c_{r+1}(t) = 0$, Lemma~\ref{lem:int} gives $J_1(\mu) = 0$, hence
+\[
+J_m(\mu) = J_m(\mu) - t^{m-1} J_1(\mu) = \int_0^1 s^{r-1} h(\mu - s)\, ds.
+\]
+Split $[0,1]$ at $1 - 2t = \frac{r-1}{r+1}$ and $\mu$, and map $[\mu, 1]$ onto $[1-2t, \mu]$ by $s \mapsto 2\mu - s$. Since $h(s - \mu) = -h(\mu - s)$,
+\[
+J_m(\mu) = \int_0^{1-2t} s^{r-1} h(\mu - s)\, ds + \int_{1-2t}^{\mu} \bigl(s^{r-1} - (2\mu - s)^{r-1}\bigr) h(\mu - s)\, ds.
+\]
+In the first integral $\mu - s \ge t$, so the integrand is nonnegative. In the second, $0 \le s \le 2\mu - s$ and $0 \le \mu - s \le t$, so both factors are nonpositive. Hence $J_m(\mu) \ge 0$, which completes the proof of Theorem~\ref{thm:main}(1).
+
+For Theorem~\ref{thm:main}(2): if $r \ge 2$ and $m \ge 3$, then $1 - 2t > 0$ and the first integrand is positive on $(0, 1-2t)$, so $J_m(\mu) > 0$. If $r = 1$, then $1 - 2t = 0$ and $s^{0} - (2\mu - s)^{0} = 0$, so $J_m(\mu) = 0$ for all odd $m$. Together with the even case this gives the stated sign pattern. \qed
+
+\begin{remark}
+If $S$ has the $\mathrm{Beta}(r,1)$ density $r s^{r-1}$ on $[0,1]$, then $\mathbb{E}[S] = \mu$ and $r\, J_m(\mu) = \mathbb{E}[(\mu - S)^m]$. So the conjecture is equivalent to the nonpositivity of the odd central moments of $\mathrm{Beta}(r,1)$. This also follows from Skorski~\cite[Corollary~3]{Sk}, which states that the odd central moments of $\mathrm{Beta}(\alpha,\beta)$ have the sign of $\beta - \alpha$. The proof above is self-contained. The reduction to Beta moments and the sharp threshold are not mentioned in~\cite{CHH}.
+\end{remark}
+
+\section{Verification}
+
+The Lean file \texttt{CanfieldTruncatedExpPositivity.lean} defines $e^{-ax}$ and $B_r$ as elements of \texttt{PowerSeries} over $\mathbb{R}$, identifies them with Mathlib's exponential series, and proves the following.
+\begin{itemize}
+\item \texttt{coeff\_mul\_eq\_sum}: formula~\eqref{eq:sum}.
+\item \texttt{coeff\_eq\_integral}: Lemma~\ref{lem:int}.
+\item \texttt{canfield\_conjecture\_3\_2}: the conjecture.
+\item \texttt{critical\_sign\_pattern}: Theorem~\ref{thm:main}(2).
+\item \texttt{sharp\_threshold\_iff}: Theorem~\ref{thm:main}(1).
+\end{itemize}
+A standalone Python script checks, in exact rational arithmetic for $r \le 25$ and the coefficients of $x^r, \dots, x^{r+45}$, formula~\eqref{eq:sum}, Lemma~\ref{lem:int}, the sign pattern at $a = \frac{1}{r+1}$ and the sharpness of the threshold.
+
+\begin{thebibliography}{9}
+\bibitem{CHH} E.~R.~Canfield, J.~W.~Helton and J.~A.~Hughes, Uniform convergence of an asymptotic approximation to associated Stirling numbers, \emph{Contrib.\ Discrete Math.}\ \textbf{21}(1) (2026), 227--244. \url{https://arxiv.org/abs/2409.01489}
+\bibitem{Sk} M.~Skorski, Bernstein-type bounds for beta distribution, \emph{Mod.\ Stoch.\ Theory Appl.}\ (2023). \url{https://arxiv.org/abs/2101.02094}
+\end{thebibliography}
+
+\end{document}

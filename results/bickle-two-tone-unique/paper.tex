@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\Col}{\mathrm{Col}}
+\title{Maximal planar graphs with several 2-tone 7-colorings}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Bickle conjectured that every maximal planar graph $G$ with $\tau_2(G)=7$ has a unique 2-tone 7-coloring. We give a 30-vertex counterexample when uniqueness is taken up to permutations of the colours, and a 45-vertex counterexample when uniqueness is taken up to colour permutations and graph automorphisms. A gluing product rule yields maximal planar graphs on $27m+3$ vertices with $\tau_2=7$ and exactly $2^m$ colorings up to colour permutations. The two counterexamples and the disproof are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+All graphs are finite and simple, and $d(u,v)$ denotes graph distance. A \emph{proper $t$-tone $k$-coloring} of $G$ assigns to each vertex a $t$-subset of $[k]$ so that $|f(u)\cap f(v)|<d(u,v)$ for all distinct $u,v$. The least such $k$ is $\tau_t(G)$. For $t=2$ this means that adjacent vertices receive disjoint pairs and vertices at distance~$2$ receive distinct pairs.
+
+Bickle~\cite{B} proved that if $G$ is maximal planar with $\tau_2(G)=7$ and all degrees are $5$ or $6$, then its 2-tone 7-coloring is unique, and conjectured the following.
+
+\begin{conjecture}[{\cite[Conjecture~3.5]{B}}]\label{conj}
+If $G$ is a maximal planar graph with $\tau_2(G)=7$, then the 2-tone 7-coloring of $G$ is unique.
+\end{conjecture}
+
+Uniqueness can be read in two ways:
+\begin{itemize}
+\item[(S)] up to a permutation $\pi\in S_7$ of the colours;
+\item[(A)] up to $g=\pi\circ f\circ\varphi$ with $\pi\in S_7$ and $\varphi\in\Aut(G)$, the convention of~\cite{B2}.
+\end{itemize}
+Reading (A) identifies more colorings, so a counterexample under (A) is also one under (S).
+
+\begin{theorem}\label{main}
+Conjecture~\ref{conj} is false under both readings. For every $m\ge1$ there is a maximal planar graph on $27m+3$ vertices with $\tau_2=7$ and exactly $2^m$ colorings up to $S_7$.
+\end{theorem}
+
+\section{The lower bound}
+\begin{lemma}\label{fan}
+Let $v$ be adjacent to $w_0,w_1,w_2$, where $w_0w_1$ and $w_1w_2$ are edges and $w_0\ne w_2$. Then $G$ has no 2-tone $k$-coloring with $k\le6$.
+\end{lemma}
+\begin{proof}
+Since $f(v)\cap f(w_1)=\emptyset$, the set $T=[k]\setminus(f(v)\cup f(w_1))$ has $k-4\le2$ elements. Both $f(w_0)$ and $f(w_2)$ are $2$-subsets of $T$, so $f(w_0)=f(w_2)=T$. This contradicts $d(w_0,w_2)\le2$.
+\end{proof}
+
+Every triangulation on at least four vertices satisfies the hypothesis, because each vertex link is a cycle of length at least~$3$. So a triangulation has $\tau_2=7$ as soon as it has a 2-tone 7-coloring.
+
+For a vertex $v$, the neighbours of $v$ receive distinct pairs from $U=[7]\setminus f(v)$, and adjacent neighbours receive disjoint pairs. Thus the link cycle of $v$ maps to a cycle of the same length in the Petersen graph $P(U)$, whose vertices are the pairs in $U$ and whose edges join disjoint pairs. In particular every degree lies in $\{5,6,8,9\}$.
+
+\section{A counterexample under (S)}
+Let $G_{30}$ be the truncated cube with each of its six octagonal faces coned to a new vertex. It has $24$ vertices of degree $5$, six vertices of degree $8$, $84$ edges and $56$ triangular faces. Two of its 2-tone 7-colorings are listed below, giving the pairs of vertices $0,\dots,29$ in plantri order.
+{\small
+\begin{verbatim}
+A: 12 34 56 37 45 67 15 26 57 16 27 14 26 13 27
+   16 23 47 13 24 35 67 23 57 46 35 12 56 37 15
+B: 12 34 56 37 45 67 15 27 16 25 17 24 16 27 36
+   17 23 46 35 47 36 15 67 35 14 25 37 12 56 23
+\end{verbatim}
+}
+Vertices $0$ and $26$ receive the same pair in $A$ but different pairs in $B$. Since an injective relabelling of the colours preserves equality of pairs, $B\ne\pi\circ A$ for every $\pi\in S_7$.
+
+\begin{remark}
+An exhaustive search shows that $A$ and $B$ represent the only two $S_7$-classes of colorings of $G_{30}$. An automorphism of $G_{30}$ exchanges them, and $|\Aut(G_{30})|=48$. Among all triangulations with at most $30$ vertices and degrees in $\{5,6,8,9\}$, $G_{30}$ is the only one with more than one $S_7$-class.
+\end{remark}
+
+\section{A counterexample under (A)}
+Let $G_{45}$ be the 3-sum of $G_{30}$ with an $18$-vertex triangulation from~\cite{B}; the rotation system of $G_{45}$ is listed in the verifier. It has $45$ vertices, $129$ edges and $86$ faces. Two of its colorings are:
+{\small
+\begin{verbatim}
+c1: 12 34 56 37 45 67 15 26 57 16 27 14 26 13 27
+    16 23 47 13 24 35 67 23 57 46 35 12 56 37 15
+    46 57 36 47 23 17 24 15 27 13 24 15 67 45 36
+c2: 12 34 56 37 45 67 15 27 16 25 17 24 16 27 36
+    17 23 46 35 47 36 15 67 35 14 25 37 12 56 23
+    46 57 36 47 13 27 14 25 17 23 14 25 67 45 36
+\end{verbatim}
+}
+Let $N_4(f)$ be the number of unordered pairs $\{u,w\}$ with $d(u,w)=4$ and $f(u)=f(w)$.
+
+For $\varphi\in\Aut(G_{45})$ and $\pi\in S_7$, the automorphism $\varphi$ preserves distances and $\pi$ preserves equality of pairs. So $\{u,w\}\mapsto\{\varphi(u),\varphi(w)\}$ is a bijection between the pairs counted by $N_4(\pi\circ f\circ\varphi)$ and those counted by $N_4(f)$, and $N_4(\pi\circ f\circ\varphi)=N_4(f)$.
+
+A direct count gives $N_4(c_1)=29$ and $N_4(c_2)=31$. Hence $c_1$ and $c_2$ are inequivalent under (A). The automorphism group of $G_{45}$ is in fact trivial, and $G_{45}$ has exactly two $S_7$-classes of colorings.
+
+\section{Unboundedly many colorings}
+\begin{lemma}\label{free}
+$S_7$ acts freely on the 2-tone 7-colorings of a triangulation with at least four vertices.
+\end{lemma}
+\begin{proof}
+Let $xyz$ be a face coloured $12,34,56$, and suppose $\sigma$ fixes the coloring. Then $\sigma$ preserves $\{1,2\}$, $\{3,4\}$ and $\{5,6\}$, and fixes $7$.
+
+Let $w$ be the other apex on $xy$. Then $f(w)\subseteq\{5,6,7\}$, and $f(w)\ne f(z)$ because $d(w,z)\le2$. So $f(w)\in\{57,67\}$, and $\sigma$ fixes $5$ and $6$. The edges $yz$ and $xz$ are handled in the same way.
+\end{proof}
+
+\begin{lemma}\label{merge}
+Let $bc$ be an edge of $P(U)$ with $|U|=5$. Exactly four 5-cycles $b\,c\,x\,y\,z$ pass through $bc$. If $(x,y,z)$ and $(x',y',z')$ are two of them with $x\ne x'$ and $z\ne z'$, then $c\,x\,y\,z\,b\,z'\,y'\,x'$ is an $8$-cycle.
+\end{lemma}
+\begin{proof}
+This is a finite check. By symmetry we may take $b=\{0,1\}$ and $c=\{2,3\}$, and then the four cycles have $(x,y,z)$ equal to $(04,12,34)$, $(04,13,24)$, $(14,02,34)$ and $(14,03,24)$.
+\end{proof}
+
+\begin{theorem}\label{product}
+Let $G,H$ be 2-tone 7-colourable triangulations, and let $K$ be obtained by identifying a face $T=abc$ of $G$ with a face $T'$ of $H$, where all six vertices have degree~$5$. Then $|\Col(K)/S_7|=|\Col(G)/S_7|\cdot|\Col(H)/S_7|$.
+\end{theorem}
+\begin{proof}
+No vertex of $H\setminus T$ is adjacent to a vertex of $G\setminus T$. Therefore distances up to $2$ inside $G$ and inside $H$ are unchanged in $K$. A cross pair is never adjacent, and it has distance $2$ exactly when its two vertices share a neighbour in $T$. So $f$ colours $K$ if and only if $f|_G$ and $f|_H$ are colorings and, for each $t\in T$, the $G$-side and $H$-side neighbours of $t$ receive distinct pairs.
+
+Fix colorings $f_G$ and $f_H$. A relabelling $\sigma$ of $f_H$ must send $f_H(T')$ to $f_G(T)$ vertex by vertex. This leaves $8$ choices, one swap or none inside each pair, with $7\mapsto7$ forced.
+
+At $t=a$ the two links are 5-cycles in $P(U_a)$ through $bc$, and in $K$ they merge into the link of $a$, which has degree~$8$. By the proof of Lemma~\ref{free}, the apex of the other $G$-face on $ab$ has pair $\{s,7\}$ with $s\in f(c)$. By Lemma~\ref{merge}, the merged link is valid if and only if the $G$- and $H$-apexes on $ab$ differ and those on $ac$ differ.
+
+The condition at $ab$ depends only on whether $\sigma$ swaps inside $f(c)$, and exactly one choice satisfies it. The same holds independently at $bc$ and at $ac$, so exactly one $\sigma$ works. Hence $\Col(K)\cong\Col(G)\times\Col(H)/S_7$, and Lemma~\ref{free} finishes the proof.
+\end{proof}
+
+\begin{corollary}
+For every $m\ge1$, chaining $m$ copies of $G_{30}$ gives a maximal planar graph on $n=27m+3$ vertices with $\tau_2=7$ and exactly $2^m$ colorings up to $S_7$. It has at least $2^m/(12n-24)$ colorings up to $S_7\times\Aut$.
+\end{corollary}
+\begin{proof}
+The degree-$5$ vertices of $G_{30}$ span a truncated cube. Its eight triangles are vertex-disjoint faces whose vertices all have degree $5$. Each copy in the chain uses at most two of them, so Theorem~\ref{product} applies at every step.
+
+Triangulations are $3$-connected, so their embedding is unique. Hence an automorphism fixing a flag is the identity, and $|\Aut|\le 4|E|=12n-24$.
+\end{proof}
+
+\section{Verification}
+The Lean~4 module \texttt{Conjectures.BickleTwoToneUnique} proves Lemma~\ref{fan}, $\tau_2=7$ and the two inequivalence claims for $G_{30}$ and $G_{45}$, the failure of Conjecture~\ref{conj} under both readings, and Lemma~\ref{merge}. Planarity is stated combinatorially: a connected graph with a rotation system all of whose face orbits are triangles and whose Euler characteristic is $2$. The kernel checks the following by computation:
+\begin{itemize}
+\item the rotation systems, the face counts and the colorings;
+\item a breadth-first distance table for $G_{45}$, certified by a general lemma;
+\item the invariant, counted over ordered pairs as $58\ne62$.
+\end{itemize}
+Lemma~\ref{free}, Theorem~\ref{product}, the exhaustive class counts and the automorphism groups are checked by a standalone Python verifier, but they are not formalized.
+
+\begin{thebibliography}{9}
+\bibitem{B} A.~Bickle, 2-tone coloring of planar graphs, \emph{Bull. Inst. Combin. Appl.} \textbf{103} (2025), 114--129.
+\bibitem{B2} A.~Bickle, 2-tone coloring of cactus graphs, \emph{Discrete Appl. Math.} (2024).
+\end{thebibliography}
+\end{document}

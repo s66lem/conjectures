@@ -1,0 +1,144 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\Irr}{\mathrm{Irr}}
+\newcommand{\Van}{\mathrm{Van}}
+\newcommand{\Rad}{\mathrm{Rad}}
+\newcommand{\Gnv}{\Gamma_{\mathrm{nv}}}
+
+\title{Counterexamples to a Conjecture of Akhlaghi and Madanha on Common Non-Zero Graphs}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+For a finite group $G$, the common non-zero graph $\Gnv(G)$ has the non-linear irreducible complex characters of $G$ as vertices, two distinct characters being adjacent when both are non-zero at some vanishing element of $G$. Akhlaghi and Madanha (\texttt{arXiv:2609.39290v3}) conjectured that if $G$ is non-abelian and $\Gnv(G)$ is triangle-free, then $\Gnv(G)$ has at most one edge. We show that $\Gnv(S_3\times S_3) = 2K_2\sqcup K_1$, and we give an infinite family of $2$-groups $G_k$ of order $2^{2k+3}$ with $\Gnv(G_k) = 3K_2$; both refute the conjecture. We also give a criterion for groups of nilpotency class~2 and show that $S_3\times S_3$ is the only counterexample among direct products of two strongly $H_1'$-groups. The $S_3\times S_3$ counterexample is formally verified in Lean~4 with Mathlib, starting from irreducible representations; the remaining results are proved here and checked by computer.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G$ be a finite group, $\Irr(G)$ its set of irreducible complex characters, and
+\[
+\Van(G) = \{g\in G : \chi(g) = 0 \text{ for some } \chi\in\Irr(G)\}.
+\]
+Akhlaghi and Madanha~\cite{AM} define the \emph{common non-zero graph} $\Gnv(G)$: its vertices are the non-linear $\chi\in\Irr(G)$, and distinct $\chi_1,\chi_2$ are adjacent if $\chi_1(g)\chi_2(g)\ne 0$ for some $g\in\Van(G)$. After observing that they could not find a solvable group whose common non-zero graph is triangle-free with more than one edge, they state:
+
+\begin{conjecture}[{\cite[Conjecture~1]{AM}}]
+Let $G$ be a finite non-abelian group with triangle-free common non-zero graph. Then $\Gnv(G)$ has at most one edge.
+\end{conjecture}
+
+We show that the conjecture fails, already for solvable groups.
+
+\begin{theorem}\label{thm:s3}
+$\Gnv(S_3\times S_3) = 2K_2\sqcup K_1$. In particular $\Gnv(S_3\times S_3)$ is triangle-free with two edges.
+\end{theorem}
+
+\begin{theorem}\label{thm:family}
+For every $k\ge 1$ there is a group $G_k$ of order $2^{2k+3}$ and nilpotency class~$2$ with $\Gnv(G_k) = 3K_2$.
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:s3}}
+
+The characters of $S_3$ on the classes of $1$, $(12)$, $(123)$ are $1 = (1,1,1)$, $\mathrm{sgn} = (1,-1,1)$ and $\rho = (2,0,-1)$. The nine products $(\alpha\otimes\beta)(g,h) = \alpha(g)\beta(h)$ are irreducible characters of $S_3\times S_3$. They are pairwise orthogonal and $\sum(\alpha\otimes\beta)(1)^2 = 6^2 = 36$, so they form $\Irr(S_3\times S_3)$.
+
+Only $\rho$ has zeros in $S_3$, namely the transpositions. Hence
+\[
+\Van(S_3\times S_3) = \{(g,h) : g \text{ or } h \text{ is a transposition}\}.
+\]
+The non-linear characters are $\rho\otimes 1$, $\rho\otimes\mathrm{sgn}$, $1\otimes\rho$, $\mathrm{sgn}\otimes\rho$ and $\rho\otimes\rho$. A character $\rho\otimes\lambda$ with $\lambda$ linear is non-zero exactly where the first coordinate is not a transposition. Symmetrically, $\lambda\otimes\rho$ is non-zero exactly where the second coordinate is not a transposition, and $\rho\otimes\rho$ is non-zero only outside $\Van$. Therefore:
+\begin{itemize}
+\item $\rho\otimes 1\sim\rho\otimes\mathrm{sgn}$, witnessed by $(1,(12))$;
+\item $1\otimes\rho\sim\mathrm{sgn}\otimes\rho$, witnessed by $((12),1)$;
+\item there are no other edges.
+\end{itemize}
+In particular, a common non-zero point of $\rho\otimes\lambda$ and $\mu\otimes\rho$ has neither coordinate a transposition, so it lies outside $\Van$. \qed
+
+\section{Groups of nilpotency class 2}
+
+\begin{theorem}\label{thm:class2}
+Let $G$ be non-abelian with $G'\le Z = Z(G)$. For $\mu\in\Irr(Z)$ let $R_\mu = \{g\in G : \mu([g,x]) = 1 \text{ for all } x\in G\}$. Then:
+\begin{enumerate}
+\item for $\chi\in\Irr(G\mid\mu)$, $\chi(g)\ne 0$ if and only if $g\in R_\mu$; moreover $\chi(1)^2 = |G:R_\mu|$ and $|\Irr(G\mid\mu)| = |R_\mu:Z|$;
+\item $\Van(G) = G\setminus Z$;
+\item distinct non-linear $\chi\in\Irr(G\mid\mu)$, $\chi'\in\Irr(G\mid\mu')$ are adjacent if and only if $R_\mu\cap R_{\mu'}\ne Z$;
+\item $\Gnv(G)$ is triangle-free if and only if $|R_\mu:Z|\le 2$ for every $\mu$ non-trivial on $G'$ and $\mu\mapsto R_\mu$ is injective on $\{\mu : |R_\mu:Z| = 2\}$. In that case $\Gnv(G)$ is a matching with $\#\{\mu : |R_\mu:Z| = 2\}$ edges, plus isolated vertices.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $G'\le Z$, the map $x\mapsto[g,x]$ is a homomorphism, so $R_\mu$ is a subgroup containing $Z$.
+
+(1) Let $\chi$ lie over $\mu$. If $g\notin R_\mu$, pick $x$ with $c = [g,x]$ and $\mu(c)\ne 1$. Then $\chi(g) = \chi(x^{-1}gx) = \chi(gc) = \mu(c)\chi(g)$, so $\chi(g) = 0$. If $g\in R_\mu$, the image of $g$ is central in $G/\ker\mu$, and $\ker\mu\le\ker\chi$, so $|\chi(g)| = \chi(1)$ by Schur's lemma. Hence $1 = \langle\chi,\chi\rangle = |R_\mu|\chi(1)^2/|G|$. By Frobenius reciprocity, $\sum_{\chi\in\Irr(G\mid\mu)}\chi(1)^2 = |G:Z|$, which gives the count.
+
+(2) Central elements are zeros of no character. For $g\notin Z$ choose $x$ with $c = [g,x]\ne 1$ and $\mu$ with $\mu(c)\ne 1$. Then every $\chi$ over $\mu$ vanishes at $g$ by (1).
+
+(3) This follows from (1) and (2).
+
+(4) If $|R_\mu:Z|\ge 3$, the at least three characters over $\mu$ form a triangle by (3). If $\mu\ne\mu'$ share an index-$2$ radical, the four characters over them form a $K_4$. Otherwise distinct index-$2$ radicals meet in $Z$, so the only edges join the two characters over each $\mu$ with $|R_\mu:Z| = 2$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:family}}
+
+Let $A = \mathbb{F}_2^{2k+1}$ with coordinates $x_0,\dots,x_{2k}$ and $Z = \mathbb{F}_2^2$. Put
+\[
+B_1 = \sum_{i=1}^{k} x_{2i-1}\wedge x_{2i},\qquad B_2 = \sum_{i=0}^{k-1} x_{2i}\wedge x_{2i+1},\qquad B_1 + B_2 = \sum_{j=0}^{2k-1} x_j\wedge x_{j+1}.
+\]
+Let $\beta : A\times A\to Z$ have as components the strictly upper-triangular parts of $B_1$ and $B_2$, and define $G_k = A\times Z$ with
+\[
+(a,z)(a',z') = (a+a',\ z+z'+\beta(a,a')).
+\]
+Since $\beta$ is bilinear, $G_k$ is a group of order $2^{2k+3}$ with $[(a,z),(a',z')] = (0, (B_1(a,a'),B_2(a,a')))$. The radicals are as follows:
+\begin{itemize}
+\item $\Rad B_1 = \langle e_0\rangle$ and $\Rad B_2 = \langle e_{2k}\rangle$, since each form is a perfect matching on $2k$ of the coordinates;
+\item $\Rad(B_1+B_2) = \langle e_0+e_2+\dots+e_{2k}\rangle$, since the path equations $x_1 = 0$, $x_{j-1}+x_{j+1} = 0$, $x_{2k-1} = 0$ force the odd coordinates to vanish and the even ones to agree.
+\end{itemize}
+These lines are distinct, so $Z(G_k) = Z = G_k'$. For the three non-trivial $\mu\in\Irr(Z)$ we get $R_\mu = \Rad(f\cdot B)\times Z$ with $f$ the corresponding functional. These are three distinct subgroups of index $2$ over $Z$. Theorem~\ref{thm:class2} gives $\Gnv(G_k) = 3K_2$ on the six characters of degree $2^k$; as a check, $2^{2k+1} + 6\cdot 4^k = 2^{2k+3}$. \qed
+
+For $k = 1$ this is a group of order $32$, with the same graph as SmallGroup$(32,i)$ for $27\le i\le 35$, such as $(C_2\times C_2)\wr C_2$. With $A = Z = \mathbb{F}_2^3$, taking the three coordinate forms on $\mathbb{F}_2^3$ (all seven non-zero combinations have distinct radicals) gives a group of order $64$ with $\Gnv = 7K_2$.
+
+\section{Direct products}
+
+Call $H$ \emph{strongly $H_1'$} if every non-linear $\chi\in\Irr(H)$ vanishes exactly on $\Van(H)$, and let $N_H$ be its set of non-linear irreducible characters.
+
+\begin{theorem}
+Let $H,K$ be non-abelian strongly $H_1'$-groups. Then $\Gnv(H\times K)$ is the disjoint union of a clique on $|N_H|\,|K:K'|$ vertices, a clique on $|N_K|\,|H:H'|$ vertices, and isolated vertices. It is triangle-free with at least two edges if and only if $H\cong K\cong S_3$.
+\end{theorem}
+
+\begin{proof}
+We have $\Van(H\times K) = \Van(H)\times K\cup H\times\Van(K)$.
+\begin{itemize}
+\item For $\chi\in N_H$ and $\lambda$ linear, $\chi\otimes\lambda$ is non-zero exactly on $(H\setminus\Van H)\times K$. This set meets $\Van$ in $(H\setminus\Van H)\times\Van K\ne\emptyset$, so these characters form a clique. The characters $\lambda\otimes\psi$ form a clique symmetrically.
+\item A character of the first clique and one of the second are both non-zero only on $(H\setminus\Van H)\times(K\setminus\Van K)$, which is disjoint from $\Van$. So the two cliques are not joined. For the same reason $\chi\otimes\psi$ with $\chi\in N_H$, $\psi\in N_K$ is isolated.
+\end{itemize}
+The graph is triangle-free with two or more edges exactly when both cliques have size $2$. Strongly $H_1'$-groups are solvable~\cite[Lemma~1.2]{AM}, so $|H:H'|,|K:K'|\ge 2$. Hence $|N_H| = |N_K| = 1$ and $|H:H'| = |K:K'| = 2$. By Seitz's theorem~\cite{Seitz}, a group with a unique non-linear irreducible character is either extraspecial of order $2^{2n+1}$ (then $|H:H'|\ge 4$) or a Frobenius group $C_p^n\rtimes C_{p^n-1}$ (then $|H:H'| = p^n-1$). So $p^n = 3$ and $H\cong S_3$, and likewise $K\cong S_3$.
+\end{proof}
+
+\section{Verification}
+
+\paragraph{Lean.} The file \texttt{AkhlaghiMadanhaCommonNonZeroGraph.lean} (Lean~4 \texttt{v4.33.1} with Mathlib; only the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) proves Theorem~\ref{thm:s3} and the negation of the conjecture.
+\begin{itemize}
+\item A function $\chi : G\to\mathbb{C}$ is an irreducible character if $\chi(g) = \mathrm{tr}\,\rho(g)$ for an irreducible finite-dimensional complex representation $\rho$, using Mathlib's \texttt{Representation.IsIrreducible}.
+\item Irreducibility of the nine outer tensor products follows from a norm-one criterion, proved via Maschke's theorem.
+\item Completeness of the list follows from Schur orthogonality and the column relation $\sum_\chi\chi(1)\chi(g) = |G|\,[g = 1]$.
+\end{itemize}
+Theorems~\ref{thm:family} and~\ref{thm:class2} and the direct-product theorem are \emph{not} formalized.
+
+\paragraph{Python.} A standard-library script certifies the full character tables of $S_3\times S_3$, of $(C_2\times C_2)\wr C_2$, and of $G_1, G_2, G_3$ (orders $32, 128, 512$), and confirms the graphs $2K_2\sqcup K_1$ and $3K_2$. It also checks the radical conditions of Theorem~\ref{thm:family} for $k\le 40$.
+
+\paragraph{GAP.} A scan of all non-abelian solvable groups of order at most $255$ found $60$ counterexamples. The smallest has order $32$.
+
+\begin{thebibliography}{9}
+\bibitem{AM} Z.~Akhlaghi and S.~Y.~Madanha, \emph{Common non-zero graphs of groups with few edges}, \texttt{arXiv:2609.39290v3}, 2026.
+\bibitem{Seitz} G.~Seitz, \emph{Finite groups having only one irreducible representation of degree greater than one}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{19} (1968), 459--461.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Hall numbers of k-trees},pdfauthor={Salem Levinstein}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ch}{\mathrm{ch}}
+\title{Hall numbers of $k$-trees}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the Hall number of every $k$-tree for $k\ge2$. It equals $1$ for $K_{k+1}$, equals $k$ for the $k$-stars $K_k\vee sK_1$ with $2\le s\le k$, and equals $k+1=\ch(G)$ for all other $k$-trees. Consequently every $k$-tree on at least $2k+1$ vertices satisfies $h(G)=\ch(G)=k+1$, and $2k+1$ is optimal. This answers a question of Allagan and Pereyra. The proofs are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+For lists $L$ on a graph $G$, write $G_\sigma=G[\{v:\sigma\in L(v)\}]$. The pair $(G,L)$ satisfies \emph{Hall's condition} if $\sum_\sigma\alpha(H_\sigma)\ge|V(H)|$ for every induced subgraph $H$ of $G$. This condition is necessary for an $L$-colouring. The \emph{Hall number} $h(G)$ of Hilton and Johnson~\cite{HJ} is the least $m\ge1$ such that every list assignment with $|L(v)|\ge m$ satisfying Hall's condition has an $L$-colouring. Thus $h(G)\le\ch(G)$.
+
+Allagan and Pereyra~\cite{AP} compute $h$ for 2-trees: it is $1,2,3$ on $3$, $4$, and at least $5$ vertices. They ask whether for $k$-trees there is a threshold $n_0(k)$ such that $h(G)=\ch(G)=k+1$ whenever $|V(G)|\ge n_0(k)$, and whether a chordal graph can satisfy $h(G)<\ch(G)$.
+
+Write $S_{k,s}=K_k\vee sK_1$ (the $k$-star with centre $Q$ and $s$ leaves) and $F_k=K_{k-1}\vee P_4$. Equivalently $F_k=P_{k+3}^k$: on $\{0,\dots,k+2\}$, two vertices are adjacent iff their distance is at most $k$. Its universal clique is $D=\{2,\dots,k\}$ and its induced path is $0,1,k+1,k+2$.
+
+\begin{theorem}\label{main}
+Let $k\ge2$ and let $G$ be a $k$-tree. Then $\ch(G)=k+1$. Moreover $h(G)=1$ if $G=K_{k+1}$, $h(G)=k$ if $G=S_{k,s}$ with $2\le s\le k$, and $h(G)=k+1$ otherwise.
+\end{theorem}
+
+\begin{corollary}
+For $k\ge2$, every $k$-tree on at least $2k+1$ vertices has $h=\ch=k+1$. The $k$-tree $S_{k,k}$ on $2k$ vertices has $h=k<\ch$. The graphs $S_{k,s}$ with $2\le s\le k$ are $2$-connected chordal graphs with $h<\ch$.
+\end{corollary}
+
+For $k=2$ this recovers the threshold $5$ of~\cite{AP}. For $k\ge3$ the threshold is not $k+3$: $S_{3,3}$ has six vertices and $h=3$.
+
+\section{Tools}
+\begin{enumerate}
+\item[(T1)] If $c$ properly $L$-colours $G[S]$, the colour classes are independent, so $\sum_\sigma\alpha(G[S]_\sigma)\ge|S|$. Hence Hall's condition holds on all proper induced subgraphs once each $G-v$ is $L$-colourable.
+\item[(T2)] Suppose $c$ colours $G-w$, the colour $\sigma_0$ is used at most once, and non-adjacent $a\ne b$ have $\sigma_0\in L(a)\cap L(b)$. Counting $\{a,b\}$ instead of the class of $\sigma_0$ gives Hall's condition for $G$.
+\item[(T3)] On a clique $\alpha\le1$, so Hall's condition becomes the marriage condition and gives distinct representatives. If a clique $K$ is coloured inside a set $P$ with $|P|\le|K|$, its colours fill $P$, and a vertex adjacent to all of $K$ gets a colour outside $P$.
+\item[(T4)] If $H$ is an induced subgraph of $G$, then $h(H)\le h(G)$: extend a bad assignment on $H$ by $m+1$ private colours at each other vertex.
+\item[(T5)] A $k$-tree contains $K_{k+1}$ and is $k$-degenerate, so $\ch=k+1$ and $h\le k+1$.
+\end{enumerate}
+
+\section{Structure}
+\begin{lemma}\label{struct}
+Every $k$-tree is a $k$-star or contains an induced $F_k$.
+\end{lemma}
+\begin{proof}
+Induct on the construction. Let $G'=G+v$, where $v$ is joined to a $k$-clique $C$ and $G$ is a star with centre $Q$. If $C=Q$ then $G'$ is a star. Otherwise $C$ contains a leaf $x$, and all other vertices of $C$ are adjacent to $x$, so $C=Q-q+x$. If $G$ has another leaf $l$, then $0\mapsto l$, $1\mapsto q$, $D\to Q-q$, $k+1\mapsto x$, $k+2\mapsto v$ is an induced embedding of $F_k$. If not, $G=K_{k+1}$ and $G'$ is a star with centre $C$.
+\end{proof}
+
+\section{Lower bounds}
+\begin{lemma}
+On $F_k$ let $L(1)=L(k+1)=\{0,\dots,k\}$ and $L(u)=\{0,\dots,k-1\}$ otherwise. Then Hall's condition holds and there is no $L$-colouring. Hence $h(F_k)=k+1$.
+\end{lemma}
+\begin{proof}
+By (T3), vertices $1$ and $k+1$ are adjacent to the $k$-cliques $\{0\}\cup D$ and $D\cup\{k+2\}$, which use all colours below $k$. Both get colour $k$, but they are adjacent. For $v\in D$, colour $F_k-v$ by $u\mapsto u$ for $u\in D$, $u<v$, and $u\mapsto u-1$ for $u\in D$, $u>v$, with path colours $1,0,k,0$. For $v\in\{0,1\}$ use $u\mapsto u-1$ on $D$ and path colours $0,0,k,0$. For $v\in\{k+1,k+2\}$ use $u\mapsto u-1$ on $D$ and path colours $0,k,0,0$. Apply (T1), and (T2) with $w=0$, $\sigma_0=1$, $a=0$, $b=k+2$.
+\end{proof}
+
+\begin{lemma}
+On $S_{k,k+1}$ give the centre $\{0,\dots,k\}$ and leaf $x_j$ the list $\{0,\dots,k\}\setminus\{j\}$. Then Hall's condition holds and there is no $L$-colouring.
+\end{lemma}
+\begin{proof}
+The centre misses a colour $m$, and $x_m$ is then blocked. For $G-q_i$ colour $q_t\mapsto t$, $x_k\mapsto i$, and $x_j\mapsto k$ for $j<k$. For $G-x_j$ colour $q_t\mapsto t$ for $t<j$, $q_t\mapsto t+1$ for $t\ge j$, and the other leaves $\mapsto j$. Apply (T1), and (T2) with $w=a=x_0$, $\sigma_0=1$, $b=x_2$.
+\end{proof}
+
+\begin{lemma}
+Let $E=\{3,\dots,k\}$. On $S_{k,2}=K_{k+2}-xy$ give $q_0,\dots,q_{k-2}$ the list $\{0\}\cup E$, $q_{k-1}$ the list $\{1,2\}\cup E$, $x$ the list $\{0,1\}\cup E$ and $y$ the list $\{0,2\}\cup E$. Then all lists have size at least $k-1$, Hall's condition holds, and there is no $L$-colouring.
+\end{lemma}
+\begin{proof}
+By (T3), $x$, $q_{k-1}$ and $y$ avoid $\{0\}\cup E$, which forces $x=1$, $q_{k-1}=2$, and leaves no colour for $y$. For $G-q_i$ with $i\le k-2$, colour $q_t\mapsto t+3$ for $t<i$, $q_t\mapsto t+2$ for $i<t\le k-2$, $q_{k-1}\mapsto1$ and $x,y\mapsto0$. For $G-v$ with $v\in\{q_{k-1},x,y\}$ colour $q_0\mapsto0$, $q_t\mapsto t+2$ for $1\le t\le k-2$, $x\mapsto1$, $y\mapsto2$, and $q_{k-1}\mapsto2$ if $v=y$, otherwise $1$. Apply (T1), and (T2) with $w=b=y$, $\sigma_0=0$, $a=x$.
+\end{proof}
+
+\section{Small stars}
+\begin{lemma}\label{basis}
+Let $A_1,\dots,A_k$ be sets with $|A_i|\ge k$ and let $\mathcal B$ be the set of images of their systems of distinct representatives. If $|\mathcal B|\ge2$, then $|\mathcal B|\ge k+1$.
+\end{lemma}
+\begin{proof}
+Fix a representative system $b$ with image $B$. Call $j$ reachable from $e\notin B$ if there are indices $i_1,\dots,i_r=j$ with $e\in A_{i_1}$ and $b_{i_t}\in A_{i_{t+1}}$. Shifting along a shortest such chain shows $B-b_j+e\in\mathcal B$. Let $T$ be the set of indices reachable from no $e\notin B$. If $i\in T$, then $A_i$ meets neither the complement of $B$ nor $b([k]\setminus T)$. So $k\le|A_i|\le|T|$, every $A_i$ lies in $B$, and $\mathcal B=\{B\}$. Hence if $|\mathcal B|\ge2$, each $i$ is reachable from some $e_i\notin B$, and $B$ together with the $k$ distinct sets $B-b_i+e_i$ lie in $\mathcal B$.
+\end{proof}
+
+\begin{lemma}
+If $s\le k$, every list assignment on $S_{k,s}$ with lists of size at least $k$ satisfying Hall's condition is colourable.
+\end{lemma}
+\begin{proof}
+By (T3) the centre has an SDR. A centre colouring with image $B$ blocks $x_j$ exactly when $L(x_j)=B$. If $|\mathcal B|\ge2$, Lemma~\ref{basis} gives more images than leaves. If $\mathcal B=\{B\}$, (T3) on the clique $Q+x_j$ gives a colour for $x_j$ outside $B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By (T5), $\ch=k+1$. For $K_{k+1}$, (T3) gives $h=1$. For a non-star, Lemma~\ref{struct}, the $F_k$ lemma and (T4) give $h=k+1$. For $s\ge k+1$, $S_{k,k+1}$ is induced in $S_{k,s}$. For $2\le s\le k$, the previous lemma gives $h\le k$, and $S_{k,2}$ is induced in $S_{k,s}$.
+\end{proof}
+
+\section{Verification}
+All statements are formalized in Lean~4 with Mathlib, using only the standard axioms. The module is
+\begin{center}\texttt{Conjectures.AllaganHallNumberKTrees},\end{center}
+and its main theorems are
+\begin{center}\texttt{ktree\_hallNumber\_classification}\quad and\quad \texttt{allagan\_pereyra\_threshold\_2k\_plus\_1}.\end{center}
+A Python script checks the list assignments for small $k$, the basis lemma on 4227 families, and all three-list assignments on $S_{3,3}$.
+
+\begin{thebibliography}{9}
+\bibitem{AP} J.~A. Allagan and K.~Pereyra, Hall numbers of complete multipartite graphs, 2-trees, and wheels, \emph{Utilitas Mathematica} 127 (2026), 129--139. doi:10.61091/um127-09.
+\bibitem{HJ} A.~J.~W. Hilton and P.~D. Johnson, Jr., Extending Hall's theorem, in \emph{Topics in Combinatorics and Graph Theory}, Physica-Verlag, Heidelberg, 1990, 359--371.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{Unit Elementary Divisors of Graphical Hermite Simplices}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Conjecture~4.11 of Braun and Park (\emph{Electron.\ J.\ Linear Algebra} \textbf{42} (2026), 654--667): for every increasing directed acyclic graph $G$ on $[n]$ and every prime $p$, the number of unit elementary divisors of the graphical Hermite simplex matrix $A_{p,G} = p I_n + \sum_{(i,j)\in E(G)} E_{i,j}$ equals the $\mathbb{F}_p$-rank $r$ of the directed adjacency matrix $B = \sum_{(i,j)\in E(G)} E_{i,j}$. In particular, $\alpha_i = 1$ for $1 \le i \le r$ and $p \mid \alpha_i$ (so $\alpha_i > 1$) for $r+1 \le i \le n$. The same reduction modulo $p$ characterizes the $p$-indivisible elementary divisors of $A_{m,G}$ for every integer $m \ge 1$ divisible by $p$ and every directed acyclic graph $G$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $n \ge 1$ and let $G$ be a simple directed acyclic graph (DAG) on $[n] = \{1,\dots,n\}$. Following Braun and Park~\cite{BP}, for a constant diagonal integer $m \ge 1$ define the directed graphical simplex matrix
+\[
+A_{m,G} := m I_n + \sum_{(i,j)\in E(G)} E_{i,j} \in \mathbb{Z}^{n \times n},
+\]
+where $E_{i,j}$ denotes the standard $(i,j)$-matrix unit. When every directed edge $(i,j) \in E(G)$ satisfies $i < j$, $G$ is called an \emph{increasing DAG} and $A_{m,G}$ is upper triangular in Hermite normal form. Let $1 \le \alpha_1 \mid \alpha_2 \mid \cdots \mid \alpha_n$ be the elementary divisors (Smith normal form diagonal entries) of $A_{m,G}$, and let
+\[
+B_p(G) := \sum_{(i,j)\in E(G)} E_{i,j} \in \mathbb{F}_p^{n \times n}
+\]
+be the directed adjacency matrix of $G$ reduced modulo a prime $p$.
+
+For bipartite DAGs and prime $m = p$, Braun and Park~\cite[Corollary~4.10]{BP} proved that the number of unit elementary divisors of $A_{p,G}$ equals $\operatorname{rank}_{\mathbb{F}_p}(B_p(G))$, and conjectured that this persists for all increasing DAGs:
+
+\medskip
+\noindent\textbf{Conjecture~4.11 (\cite{BP}).} \emph{Let $G$ be an increasing DAG on $[n]$ and let $p$ be prime. Let $r = \operatorname{rank}_{\mathbb{F}_p}(B_p(G))$. If $\alpha_1,\dots,\alpha_n$ are the elementary divisors of $A_{p,G}$, then $\alpha_r = 1$ and $\alpha_{r+1} > 1$.}
+\medskip
+
+\section{Proof}
+
+\begin{theorem}\label{thm:general}
+Let $n \ge 1$, let $m \ge 1$, let $p$ be a prime dividing $m$, and let $G$ be any DAG on $[n]$. Let $S A_{m,G} T = \mathrm{diag}(\alpha_1,\dots,\alpha_n)$ be a Smith normal form of $A_{m,G}$ with $S, T \in \mathrm{GL}_n(\mathbb{Z})$ and positive integers $\alpha_1 \mid \alpha_2 \mid \cdots \mid \alpha_n$. Writing $r := \operatorname{rank}_{\mathbb{F}_p}(B_p(G))$, we have
+\[
+\#\{i \in [n] : p \nmid \alpha_i\} = r.
+\]
+Consequently, $p \nmid \alpha_i$ for all $1 \le i \le r$ and $p \mid \alpha_i$ for all $r + 1 \le i \le n$.
+\end{theorem}
+
+\begin{proof}
+Let $\pi : \mathbb{Z} \to \mathbb{F}_p$ be reduction modulo $p$, extended entrywise to matrices. Because $p \mid m$, we have $\pi(A_{m,G}) = B_p(G)$, and therefore
+\[
+\pi(S)\, B_p(G)\, \pi(T) = \mathrm{diag}\bigl(\pi(\alpha_1),\dots,\pi(\alpha_n)\bigr)
+\]
+in $M_n(\mathbb{F}_p)$. Since $S, T \in \mathrm{GL}_n(\mathbb{Z})$, their determinants lie in $\{\pm 1\}$, so $\det(\pi(S)) = \pi(\det S) = \pm 1 \ne 0$ and $\det(\pi(T)) = \pi(\det T) = \pm 1 \ne 0$ in $\mathbb{F}_p$. Hence $\pi(S)$ and $\pi(T)$ are invertible over the field $\mathbb{F}_p$.
+
+Left and right multiplication by invertible matrices over a field preserves matrix rank, so
+\begin{align*}
+r &= \operatorname{rank}_{\mathbb{F}_p}(B_p(G))
+   = \operatorname{rank}_{\mathbb{F}_p}\!\bigl(\mathrm{diag}(\pi(\alpha_1),\dots,\pi(\alpha_n))\bigr) \\
+  &= \#\{i \in [n] : \pi(\alpha_i) \ne 0\}
+   = \#\{i \in [n] : p \nmid \alpha_i\}.
+\end{align*}
+Because $\alpha_1 \mid \alpha_2 \mid \cdots \mid \alpha_n$, if $p \mid \alpha_i$ then $p \mid \alpha_j$ for all $j \ge i$. Thus the indices with $p \nmid \alpha_i$ form a prefix $\{1,\dots,k\}$ of $[n]$, and the count above forces $k = r$.
+\end{proof}
+
+\begin{corollary}[Braun--Park Conjecture~4.11]\label{cor:main}
+Let $n \ge 1$, let $p$ be prime, let $e \ge 1$, and let $G$ be an increasing DAG on $[n]$. Let $\alpha_1 \mid \alpha_2 \mid \cdots \mid \alpha_n$ be the positive elementary divisors of $A_{p^e,G}$ and $r := \operatorname{rank}_{\mathbb{F}_p}(B_p(G))$. Then:
+\begin{enumerate}
+\item $0 \le r \le n - 1$;
+\item $\alpha_i = 1$ for every $1 \le i \le r$ (in particular $\alpha_r = 1$ whenever $r \ge 1$);
+\item $p \mid \alpha_i$ and hence $\alpha_i \ge p > 1$ for every $r + 1 \le i \le n$ (in particular $\alpha_{r+1} > 1$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Since $G$ is an increasing DAG, $A_{p^e,G}$ is upper triangular with diagonal entries all equal to $p^e$, so $\det(A_{p^e,G}) = p^{en}$. From $S A_{p^e,G} T = \mathrm{diag}(\alpha_1,\dots,\alpha_n)$ with $\det S, \det T \in \{\pm 1\}$, we obtain $\prod_{i=1}^n \alpha_i = p^{en}$. Every $\alpha_i$ is a positive divisor of $p^{en}$ and hence a power of $p$, so $\alpha_i = 1 \iff p \nmid \alpha_i$. Applying Theorem~\ref{thm:general} with $m = p^e$ yields parts~(2) and~(3). Finally, the $n$-th row of $B_p(G)$ is zero because no edge $(n,j)$ satisfies $n < j \le n$, so $r = \operatorname{rank}_{\mathbb{F}_p}(B_p(G)) \le n - 1$.
+\end{proof}
+
+\begin{remark}
+When $E(G) = \emptyset$, one has $r = 0$ and $A_{p,G} = p I_n$ with elementary divisors $\alpha_1 = \cdots = \alpha_n = p > 1$; there are $r = 0$ unit elementary divisors and $\alpha_{r+1} = \alpha_1 > 1$. Note also that while $r$ uniquely determines the number $n - r$ of nonunit elementary divisors, it does not determine the remaining exponent partition: for $n = 4$ and any prime $p$, the increasing DAGs $G_1 = \{(1,2),(2,3)\}$ and $G_2 = \{(1,2),(3,4)\}$ both satisfy $\operatorname{rank}_{\mathbb{F}_p}(B_p(G_k)) = 2$, yet $A_{p,G_1}$ has Smith normal form $\mathrm{diag}(1,1,p,p^3)$ while $A_{p,G_2}$ has Smith normal form $\mathrm{diag}(1,1,p^2,p^2)$.
+\end{remark}
+
+\section{Verification}
+
+The accompanying Lean~4 module \texttt{Conjectures.BraunParkHermiteSNF} formally proves Theorem~\ref{thm:general} and Corollary~\ref{cor:main} (including the prime-power and arbitrary-$m$ versions) using only the standard axioms of Lean~4 and Mathlib. The accompanying Python script \texttt{verify.py} exhaustively verifies the exact Smith normal form and $\mathbb{F}_p$-rank for all increasing DAGs on $n \le 5$ vertices across primes $p \in \{2,3,5,7\}$, checks prime powers and composite $m$ at $n = 4$, and confirms the $n = 4, r = 2$ remark.
+
+\begin{thebibliography}{1}
+\bibitem{BP} B. Braun and A. Park, Smith normal forms of graphical Hermite simplices, \emph{Electronic Journal of Linear Algebra} \textbf{42} (2026), 654--667. \href{https://doi.org/10.13001/ela.2026.10075}{doi:10.13001/ela.2026.10075}.
+\end{thebibliography}
+
+\end{document}

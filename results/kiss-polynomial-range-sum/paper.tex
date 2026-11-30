@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+
+\title{Polynomials of Range Sum $kp$ Below Degree $(p-1)/2$}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+For a prime $p$ and $P \in \F_p[x]$, the range sum of $P$ is $\sum_{x \in \F_p} [P(x)]$, where $[y] \in \{0, \dots, p-1\}$ represents $y$. Kiss, Mark\'o, Nagy and Somlai asked whether, for fixed $k > 1$ and all but finitely many $p$, a polynomial with range sum $kp$ is either an affine translate of $c(x^{(p-1)/2} + 1) + d$ or has degree greater than $(p-1)/2$ (their Problem~5.2). We show that the answer is negative for every $k \ge 2$: for every prime $p \ge \max(5, k+3)$, the polynomial $k + x^{(p-1)/2} - (x+1)^{(p-1)/2}$ has range sum $kp$ and degree $(p-3)/2$. We also show that the least degree $D_k(p)$ of a non-constant polynomial with range sum $kp$ satisfies $p/(4k) \le D_k(p) \le (p-1)/2 - \lfloor \log_2 k \rfloor$ for $p > 2k$, and give a family of degree $(p-1)/2 - n$ with range sum $2np$ for $n \mid p-1$. All results are formalized in Lean~4 with Mathlib, using only the standard axioms.
+\end{abstract}
+
+\section{The problem}
+
+Let $p$ be an odd prime and $m = (p-1)/2$. For $y \in \F_p$ let $[y] \in \{0, \dots, p-1\}$ be its representative. The \emph{range sum} of $P \in \F_p[x]$ is $\sum_{x \in \F_p} [P(x)]$. Let $\chi$ be the quadratic character of $\F_p$, with $\chi(0) = 0$. Degrees are those of reduced polynomials, of degree at most $p - 1$; all polynomials below are reduced.
+
+\begin{problem}[{\cite[Problem~5.2]{KMNS}}]
+Fix a positive integer $k > 1$. Suppose that $\sum_{x \in \F_p} [P(x)] = k \cdot p$ for a polynomial $P$ over $\F_p$. Is it true that apart from finitely many primes $p$, either $P$ is an affine translate of $c \cdot (x^{(p-1)/2} + 1) + d$ for some constants $c, d$, or $\deg(P) > (p-1)/2$ holds?
+\end{problem}
+
+Affine translates are taken with respect to $x \mapsto ax + b$, $a \ne 0$. The authors note that $(x-1)(x-2) + 1$ and $(x-1)(x-2) + 2$ over $\F_7$ have range sum $14$, and that over $\F_5$ the linear polynomials have range sum $10$. These examples indicate that a positive answer could only hold for large $p$. For $k = 1$, Somlai~\cite{S} proved that a non-constant polynomial with range sum $p$ has degree at least $(p-1)/2$.
+
+Throughout we use three facts. By Euler's criterion, $y^m = \chi(y)$ in $\F_p$ for every $y$, including $y = 0$. For every $a$, $\sum_x \chi(x+a) = 0$. If $P(x)$ is the image of an integer $v(x) \in [0, p-1]$ for every $x$, then the range sum of $P$ is $\sum_x v(x)$.
+
+\section{Alternating shifts}
+
+\begin{lemma}\label{lem:diff}
+For $r, j \ge 0$, $\sum_{i=0}^{r} (-1)^i \binom{r}{i} i^j$ is $0$ for $j < r$ and $(-1)^r r!$ for $j = r$.
+\end{lemma}
+
+\begin{proof}
+The sum is $(-1)^r \Delta^r[x^j](0)$ for the forward difference $\Delta f(x) = f(x+1) - f(x)$. The operator $\Delta$ lowers degrees by one and maps $x^j$ to $j x^{j-1} + \dots$, which gives both cases.
+\end{proof}
+
+\begin{theorem}\label{thm:B}
+Let $r \ge 0$, $2^r \le k$ and $k + 2^r < p$. Then
+\[
+  P_{k,r}(x) = k + \sum_{i=0}^{r} (-1)^i \binom{r}{i} (x+i)^m
+\]
+has range sum $kp$ and degree exactly $m - r$.
+\end{theorem}
+
+\begin{proof}
+Since $2 \cdot 2^r < p = 2m + 1$ and $r < 2^r$, we have $r < m$. For $t \ge 1$, the coefficient of $x^t$ in $P_{k,r}$ is $\binom{m}{t} \sum_i (-1)^i \binom{r}{i} i^{m-t}$. It vanishes for $t > m$, and for $m - r < t \le m$ by Lemma~\ref{lem:diff}. For $t = m - r \ge 1$ it equals $(-1)^r r! \binom{m}{r}$, which is nonzero modulo $p$ because $r \le m < p$.
+
+By Euler's criterion, $P_{k,r}(x)$ is the image of $v(x) = k + \sum_i (-1)^i \binom{r}{i} \chi(x+i)$. The sum has absolute value at most $\sum_i \binom{r}{i} = 2^r$, so $0 \le v(x) < p$. Summing over $x$, the character sums vanish and the range sum is $kp$.
+\end{proof}
+
+\begin{corollary}\label{cor:upper}
+If $2 \le k$ and $2k < p$, there is a polynomial of degree $m - \lfloor \log_2 k \rfloor \ge 1$ with range sum $kp$.
+\end{corollary}
+
+\begin{proof}
+Take $r = \lfloor \log_2 k \rfloor$ in Theorem~\ref{thm:B}: $2^r \le k$ and $k + 2^r \le 2k < p$.
+\end{proof}
+
+\section{The negative answer}
+
+\begin{theorem}\label{thm:A}
+Let $k \ge 2$ and let $p \ge \max(5, k+3)$ be prime. Then $P_k(x) = k + x^m - (x+1)^m$ has range sum $kp$ and degree $m - 1$. There are no $a, b, c, d \in \F_p$, with $a = 0$ allowed, such that $P_k(x) = c((ax+b)^m + 1) + d$ for all $x \in \F_p$.
+\end{theorem}
+
+\begin{proof}
+$P_k = P_{k,1}$, and $2 \le k$, $k + 2 < p$, so Theorem~\ref{thm:B} gives the range sum and $\deg P_k = m - 1$. As $p \ge 5$, $0 < m - 1 < m$.
+
+Suppose $P_k(x) = R(x)$ on $\F_p$ with $R = c((ax+b)^m + 1) + d$. Both have degree at most $m < p$, so $P_k = R$ as polynomials. Comparing coefficients of $x^m$ gives $c a^m = 0$. If $c = 0$ or $a = 0$, then $R$ is constant on $\F_p$, so $P_k$ is constant on $\F_p$. Since $\deg P_k < p$, $P_k$ is then a constant polynomial, contradicting $\deg P_k \ge 1$.
+\end{proof}
+
+\begin{corollary}
+For every $k \ge 2$ the answer to Problem~5.2 is negative: for infinitely many primes $p$ (all $p \ge \max(5, k+3)$) there is a polynomial with range sum $kp$ and degree at most $(p-1)/2$ that is not an affine translate of $c(x^{(p-1)/2} + 1) + d$.
+\end{corollary}
+
+The values of $P_k$ are $[P_k(x)] = k + \chi(x) - \chi(x+1)$. For $p = 5$, $P_2 = 1 + 3x$, and for $p = 7$, $P_2 = (2x + 1)^2$. These are the examples of~\cite{KMNS} up to affine change of variable and adding a constant, so they are not small-prime exceptions.
+
+\section{Roots of unity}
+
+\begin{theorem}\label{thm:C}
+Let $n \ge 1$, $n \mid p - 1$ and $4n < p$, and let $\mu_n \subset \F_p$ be the group of $n$-th roots of unity. Then
+\[
+  Q_n(x) = 2n + \sum_{a \in \mu_n} (x - a)^m - n x^m
+\]
+has range sum $2np$ and degree exactly $m - n$.
+\end{theorem}
+
+\begin{proof}
+As $\F_p^\times$ is cyclic and $n \mid p - 1$, there is a primitive $n$-th root of unity $\zeta$ and $|\mu_n| = n$. Let $\sigma_j = \sum_{a \in \mu_n} a^j$. For $0 < j < n$, multiplication by $\zeta$ permutes $\mu_n$, so $\zeta^j \sigma_j = \sigma_j$ and $\sigma_j = 0$. Also $\sigma_0 = \sigma_n = n$.
+
+From $4n < 2m + 1$ we get $2n \le m$, so $1 \le m - n < m$. For $t \ge 1$ the coefficient of $x^t$ in $Q_n$ is $(-1)^{m-t} \binom{m}{t} \sigma_{m-t} - n [t = m]$. It is $0$ for $t > m$, for $t = m$, and for $m - n < t < m$. For $t = m - n$ it is $(-1)^n \binom{m}{n} n \ne 0$.
+
+The values are images of $v(x) = 2n + \sum_{a \in \mu_n} \chi(x - a) - n \chi(x) \in [0, 4n] \subset [0, p-1]$, and the character sums vanish, so the range sum is $2np$.
+\end{proof}
+
+For $n \ge 2$, Theorem~\ref{thm:C} gives range sum $2np$ at degree $m - n$, below the bound $m - \lfloor \log_2 (2n) \rfloor$ of Corollary~\ref{cor:upper}.
+
+\section{A linear lower bound}
+
+\begin{theorem}\label{thm:D}
+Let $P \in \F_p[x]$ have positive degree and range sum $kp$ with $k \ge 1$. Then $\deg P \ge p/(4k)$.
+\end{theorem}
+
+\begin{proof}
+Let $B = \{x : [P(x)] \ge 2k\}$ and $Z = \F_p \setminus B$. Then $2k|B| \le kp$, so $|Z| \ge p/2$. The polynomial $F = \prod_{s=0}^{2k-1} (P - s)$ is nonzero, has degree at most $2k \deg P$, and vanishes on $Z$. So $p/2 \le |Z| \le 2k \deg P$.
+\end{proof}
+
+For a reduced polynomial of positive degree, range sum $0$ is impossible, so $k \ge 1$ holds automatically. Combining Corollary~\ref{cor:upper} and Theorem~\ref{thm:D}, for fixed $k \ge 2$ and $p > 2k$,
+\[
+  \frac{p}{4k} \le D_k(p) \le \frac{p-1}{2} - \lfloor \log_2 k \rfloor,
+\]
+where $D_k(p)$ is the least degree of a non-constant polynomial with range sum $kp$. Exhaustive search gives $D_2(p) = 1, 2, 4, 4, 6$ for $p = 5, 7, 11, 13, 17$. At $p = 13$ and $p = 17$ this is $m - 2$, one less than Theorem~\ref{thm:A}. Whether $D_2(p) = m - O(1)$ is open. Problem~5.1 of~\cite{KMNS} is not addressed here.
+
+\section{Formalization}
+
+All results above, except the exhaustive data, are formalized in Lean~4 with Mathlib in \texttt{lean/Conjectures/KissPolynomialRangeSum.lean}. The range sum is \texttt{$\sum$ x : ZMod p, (P.eval x).val}. Being an affine translate is defined as equality of functions on $\F_p$, which is implied by polynomial equality, so its negation is the stronger statement. The file proves Theorem~\ref{thm:A}, the negation of Problem~5.2 for each $k \ge 2$, Theorems~\ref{thm:B}, \ref{thm:C} and~\ref{thm:D}, and Corollary~\ref{cor:upper}. It uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A standalone Python script checks the constructions for primes below $400$ and the exhaustive data for $p \le 11$.
+
+\begin{thebibliography}{9}
+\bibitem{KMNS} G.~Kiss, \'A.~Mark\'o, Z.~L.~Nagy, G.~Somlai, On polynomials of small range sum, \emph{Ars Math. Contemp.} (accepted 2026), doi:10.26493/1855-3974.3884.4ae; arXiv:2311.06136.
+\bibitem{S} G.~Somlai, A new proof of R\'edei's theorem on the number of directions, arXiv:2212.12823.
+\end{thebibliography}
+
+\end{document}

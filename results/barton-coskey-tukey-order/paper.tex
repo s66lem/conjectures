@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}{Question}
+\renewcommand{\thequestion}{6.\arabic{question}}
+\setcounter{question}{1}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\Z}{\mathbb{Z}}
+\title{Finite Relations with $\delta(A)=\delta(A^\perp)=n$\\ of Order Less Than $n!$}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Barton, Coskey and Ellis constructed, for each $n\ge2$, a binary relation $C_n$ of order $n!$
+whose dominating number and dual dominating number both equal $n$. They asked whether a smaller
+order is possible, and whether a self-dual relation of order at most $n!$ with these numbers must
+be isomorphic to $C_n$. We show that order less than $n!$ is possible if and only if $n\ge4$.
+For every $n\ge4$ we give a relation of order $19\cdot n!/24$, and a self-dual relation of order
+$20\cdot n!/24$, which is therefore not isomorphic to $C_n$. The base cases are the Paley
+relation on $\Z_{19}$ and a self-dual circulant on $\Z_{20}$. The induction step is the block
+construction of Barton, Coskey and Ellis applied to an arbitrary relation. All results are
+formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+A binary relation is a triple $A=(A^-,A^+,A)$ with $A\subseteq A^-\times A^+$. A family
+$Y\subseteq A^+$ is \emph{dominating} if every $a\in A^-$ satisfies $a\,A\,y$ for some $y\in Y$.
+The \emph{dominating number} $\delta(A)$ is the least size of a dominating family, and
+$\delta(A)=\infty$ if there is none. The \emph{dual} is $A^\perp=(A^+,A^-,\neg\check A)$, where
+$y\,\neg\check A\,x$ if and only if $x\,A\,y$ fails. The \emph{order} of $A$ is
+$\ord(A)=\max(|A^-|,|A^+|)$. These definitions are those of~\cite{BCE}.
+
+By~\cite[Theorem~6.1]{BCE}, for every $n\ge2$ there is a relation $C_n$ with $|C_n^\pm|=n!$ and
+$\delta(C_n)=\delta(C_n^\perp)=n$. The authors report that $n!$ is optimal for $n=2,3$ and that
+$C_n$ is essentially unique for $n=2,3$, and they ask:
+
+\begin{question}
+Does there exist a binary relation $A$ such that the order of $A$ is less than $n!$, and
+$\delta(A)=\delta(A^\perp)=n$?
+\end{question}
+
+\begin{question}
+Suppose that $A$ is a binary relation of order at most $n!$, that $\delta(A)=\delta(A^\perp)=n$,
+and that $A$ is isomorphic to $A^\perp$. Does it follow that $A$ is isomorphic to $C_n$?
+\end{question}
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item If $1\le n\le3$ and $\delta(A)=\delta(A^\perp)=n$, then $\ord(A)\ge n!$.
+\item For every $n\ge4$ there is $A$ with $\delta(A)=\delta(A^\perp)=n$ and
+  $\ord(A)=19\cdot n!/24$.
+\item For every $n\ge4$ there is $A\cong A^\perp$ with $\delta(A)=\delta(A^\perp)=n$ and
+  $\ord(A)=20\cdot n!/24$. In particular $A\not\cong C_n$.
+\end{enumerate}
+\end{theorem}
+
+So Question~6.2 has a negative answer for $n\le3$ and a positive answer for all $n\ge4$, and
+Question~6.3 has a negative answer for all $n\ge4$.
+
+\paragraph{Matrix form.} Represent $A$ by the $0/1$ matrix $M$ with rows $A^-$, columns $A^+$
+and $M[x][y]=1$ if and only if $x\,A\,y$. A set of rows is $A^\perp$-dominating if and only if
+every column has a $0$ in one of these rows. Hence
+\begin{itemize}
+\item $\delta(A)\ge n$ if and only if every $n-1$ columns have a common $0$-row, and
+\item $\delta(A^\perp)\ge n$ if and only if every $n-1$ rows have a common $1$-column.
+\end{itemize}
+
+\section{Small $n$}
+\begin{lemma}\label{lem:small}
+If $1\le n\le3$ and $\delta(A)=\delta(A^\perp)=n$, then $\ord(A)\ge n!$.
+\end{lemma}
+\begin{proof}
+A dominating family of size $n$ is a subset of $A^+$, so $|A^+|\ge n$. This settles $n=1,2$.
+Let $n=3$ and suppose $|A^\pm|\le5$. Write $R_x\subseteq A^+$ for the set of $1$-columns of
+row $x$. Since $\delta(A^\perp)\ge3$, any two rows $x,x'$ (possibly equal) share a
+$1$-column. If $|R_x|\le2$, then $\delta(A)\ge3$ gives a row that is $0$ on $R_x$, and this row
+shares no $1$-column with $x$. Hence $|R_x|\ge3$ for all $x$. For a $2$-set $Y\subseteq A^+$,
+$\delta(A)\ge3$ gives a row $r(Y)$ that is $0$ on $Y$. Then $R_{r(Y)}\subseteq A^+\setminus Y$,
+and $|A^+\setminus Y|\le3\le|R_{r(Y)}|$. So $R_{r(Y)}=A^+\setminus Y$, and $|A^+|=5$. Since
+$Y=A^+\setminus R_{r(Y)}$, the map $r$ is injective, and $|A^-|\ge\binom52=10$. This is a
+contradiction.
+\end{proof}
+
+\section{The block lift}
+\begin{lemma}\label{lem:lift}
+Let $M$ satisfy $\delta(M)=\delta(M^\perp)=n\ge1$ and let $p=n+1$. Define $B$ on rows $(b,x)$ and
+columns $(c,y)$, where $b,c\in\Z_p$, $x\in M^-$ and $y\in M^+$, by
+\[
+B[(b,x)][(c,y)]=\begin{cases}1&\text{if } c=b,\\0&\text{if } c=b+1,\\M[x][y]&\text{otherwise.}
+\end{cases}
+\]
+Then $\delta(B)=\delta(B^\perp)=n+1$ and $\ord(B)=p\ord(M)$. If $M\cong M^\perp$, then
+$B\cong B^\perp$.
+\end{lemma}
+For $M=C_n$ this is the matrix of~\cite[Figure~8]{BCE}, so $C_{n+1}=B$.
+\begin{proof}
+If $S\subseteq\Z_p$ is nonempty and $|S|<p$, then some $c\in S$ has $c-1\notin S$. Otherwise $S$
+is closed under $c\mapsto c-1$, so $S=\Z_p$.
+
+Since $\delta(M)\ge1$ and $\delta(M^\perp)\ge1$, $M$ has a row $x_0$ and a column $y_0$.
+
+\emph{$\delta(B^\perp)\ge n+1$.} Take at most $n$ rows $(b_i,x_i)$. If there are none, any
+column works. Otherwise let $S=\{b_i\}$ and choose $c\in S$ with $c-1\notin S$. Rows with
+$b_i=c$ are $1$ on block column $c$. A row with $b_i\ne c$ also has $b_i\ne c-1$, so on block
+column $c$ it is a row of $M$. There are at most $n-1$ such rows, and they have a common
+$1$-column $y$ in $M$. So $(c,y)$ is a common $1$-column.
+
+\emph{$\delta(B)\ge n+1$.} Take at most $n$ columns $(c_j,y_j)$. If there are none, any row
+works. Otherwise let $T=\{c_j\}$, choose $c\in T$ with $c-1\notin T$, and set $b=c-1$. A row
+$(b,x)$ is $0$ on block column $c$. No chosen column lies in block column $b$, where the row
+is $1$, since $b\notin T$. On the remaining at most $n-1$ chosen columns it agrees with row $x$
+of $M$. Choose $x$ to be $0$ on these columns.
+
+\emph{Upper bounds.} The columns $(c,y_0)$, $c\in\Z_p$, dominate, since row $(b,x)$ is $1$ at
+$(b,y_0)$. The rows $(b,x_0)$ dual-dominate, since column $(c,y)$ is $0$ at row $(c-1,x_0)$;
+here $c-1\ne c$ because $p\ge2$.
+
+\emph{Self-duality.} Suppose $\varphi\colon M^-\to M^+$ and $\psi\colon M^+\to M^-$ are bijections
+with $M[x][y]=1-M[\psi y][\varphi x]$. Then $(b,x)\mapsto(b,\varphi x)$ and
+$(c,y)\mapsto(c-1,\psi y)$ satisfy $B[(b,x)][(c,y)]=1-B[(c-1,\psi y)][(b,\varphi x)]$. To see
+this, check the cases $c=b$, $c=b+1$ and the rest.
+\end{proof}
+
+\section{Base cases}
+\paragraph{The Paley relation.} Let $Q=\{1,4,5,6,7,9,11,16,17\}$ be the set of nonzero squares
+in $\Z_{19}$, and let $P_{19}$ be the relation on $\Z_{19}$ with $x\,P_{19}\,y$ if and only if
+$y-x\in Q$. Since $19\equiv3\pmod4$, $-1\notin Q$.
+
+\begin{lemma}\label{lem:s3}
+For all $a,b,c\in\Z_{19}$ there is $w$ with $w-a,\ w-b,\ w-c\in Q$.
+\end{lemma}
+\begin{proof}
+If $a=b$, replace $b$ by $a+1$. Otherwise one of $b-a$ and $a-b$ lies in $Q$; after swapping
+$a$ and $b$ we may assume $d=b-a\in Q$. Let $c'=(c-a)d^{-1}$. A direct check shows that each
+$c'\in\Z_{19}$ has some $w'$ with $w',\,w'-1,\,w'-c'\in Q$. Then $w=a+dw'$ works, since
+$w-a=dw'$, $w-b=d(w'-1)$ and $w-c=d(w'-c')$, and $Q$ is closed under multiplication.
+\end{proof}
+
+\begin{corollary}
+$\delta(P_{19})=\delta(P_{19}^\perp)=4$ and $\ord(P_{19})=19$.
+\end{corollary}
+\begin{proof}
+Given three rows $x_i$, Lemma~\ref{lem:s3} gives $w$ with $w-x_i\in Q$, so column $w$ is a
+common $1$-column. Given three columns $y_j$, it gives $w$ with $w-y_j\in Q$. Then
+$y_j-w\notin Q$, so row $w$ is $0$ on these columns. For the upper bounds, both the columns
+$\{0,1,2,4\}$ and the rows $\{0,1,2,4\}$ work, by direct check.
+\end{proof}
+
+\paragraph{A self-dual circulant.} Let $D=\{1,2,5,9,10,12,13,14,15,19\}\subseteq\Z_{20}$ and let
+$Q_{20}$ be the relation on $\Z_{20}$ with $x\,Q_{20}\,y$ if and only if $y-x\in D$. Then
+$\Z_{20}\setminus D=3D+1$.
+
+\begin{lemma}
+$Q_{20}\cong Q_{20}^\perp$, $\delta(Q_{20})=\delta(Q_{20}^\perp)=4$ and $\ord(Q_{20})=20$.
+\end{lemma}
+\begin{proof}
+For all $x,y$, $y-x\in D$ if and only if $-7x-(-7y+7)\notin D$. So $x\mapsto-7x$ on $A^-$ and
+$y\mapsto-7y+7$ on $A^+$ form an isomorphism $Q_{20}\to Q_{20}^\perp$. A direct check gives,
+for all $b,c\in\Z_{20}$, some $w$ with $-w,\,b-w,\,c-w\notin D$. Translating by $a$ shows that
+any three columns $a,b,c$ have a common $0$-row, so $\delta(Q_{20})\ge4$. The columns
+$\{0,1,2,3\}$ dominate, so $\delta(Q_{20})=4$. Isomorphisms preserve $\delta$, so
+$\delta(Q_{20}^\perp)=4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~1 is Lemma~\ref{lem:small}. Applying Lemma~\ref{lem:lift} to $P_{19}$ successively with
+$p=5,6,\dots,n$ gives order $19\cdot5\cdot6\cdots n=19\cdot n!/24$. Starting from $Q_{20}$ gives
+self-dual relations of order $20\cdot n!/24<n!$. An isomorphism preserves the order, so these
+are not isomorphic to $C_n$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:s3} is Sch\"utte's property $S_3$ for the quadratic residue tournament on $19$
+vertices. Szekeres and Szekeres~\cite{SS} and Graham and Spencer~\cite{GS} showed that $19$ is
+the least order of a tournament with this property. More generally, a Paley tournament with
+property $S_{n-2}$ gives a relation with $\delta,\delta^\perp\ge n-1$, and the proof of
+Lemma~\ref{lem:lift} uses only these lower bounds. By~\cite{GS} one lift then gives
+$\delta=\delta^\perp=n$ with order $O(n^34^n)$. The least order for $n=4$ is between $11$ and
+$19$ by computer search, and it remains open; this is a case of~\cite[Question~6.5]{BCE}.
+\end{remark}
+
+\section{Formalization}
+All statements are proved in Lean~4 with Mathlib in the file
+\texttt{BartonCoskeyTukeyOrder.lean}, using only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The main theorems are:
+\begin{itemize}
+\item \texttt{no\_subfactorial\_le\_three} (Lemma~\ref{lem:small});
+\item \texttt{block\_lift} and \texttt{block\_lift\_selfDual} (Lemma~\ref{lem:lift});
+\item \texttt{barton\_question\_6\_2\_iff} (Question~6.2);
+\item \texttt{barton\_question\_6\_3\_false} (Question~6.3).
+\end{itemize}
+The finite checks in the base cases use \texttt{decide +kernel}.
+
+\begin{thebibliography}{9}
+\bibitem{BCE} R.~Barton, S.~Coskey and P.~Ellis, Tukey morphisms between finite relations,
+\emph{Art Discrete Appl.\ Math.} \textbf{9} (2026) \#P3.08,
+\href{https://doi.org/10.26493/2590-9770.1621.bf9}{doi:10.26493/2590-9770.1621.bf9}.
+\bibitem{GS} R.~L.~Graham and J.~H.~Spencer, A constructive solution to a tournament problem,
+\emph{Canad.\ Math.\ Bull.} \textbf{14} (1971) 45--48.
+\bibitem{SS} E.~Szekeres and G.~Szekeres, On a problem of Sch\"utte and Erd\H{o}s,
+\emph{Math.\ Gaz.} \textbf{49} (1965) 290--293.
+\end{thebibliography}
+\end{document}

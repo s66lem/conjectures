@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Connected outerplane graphs with triangular internal faces\\
+have odd facial total-colorings with 11 colors}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Czap (Contrib.\ Math.\ 10 (2024) 20--24) proved that every outerplane graph with only triangular
+internal faces has an odd facial total-coloring with at most 12 colors, tight for two disjoint
+triangles, and asked whether some connected such graph needs 12 colors. We show that it does not:
+every connected outerplane graph with only triangular internal faces has an odd facial
+total-coloring with at most 11 colors, in every outerplane drawing. Czap's examples show that 11 is
+best possible. The proof is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Two edges of a plane graph are \emph{facially adjacent} if they are adjacent and consecutive in the
+cyclic order around their common vertex. A \emph{facial total-coloring} colors the vertices and
+edges so that adjacent vertices, an edge and its endvertices, and facially adjacent edges receive
+different colors. It is \emph{odd} if, for every face $f$ and every color $c$, the number of
+elements (vertices and edges) incident with $f$ of color $c$ is zero or odd. The least number of
+colors is $\chi''_o(G)$.
+
+Czap~\cite{Czap} proved $\chi''_o(G)\le 12$ for every outerplane graph $G$ whose internal faces are
+triangles, with equality for two disjoint triangles, and observed that two connected graphs need
+$11$ colors. He asked:
+
+\begin{problem}[{\cite[Problem~2.1]{Czap}}]
+Is there a connected outerplane graph $G$ with only triangular internal faces such that
+$\chi''_o(G)=12$?
+\end{problem}
+
+\begin{theorem}\label{thm:main}
+Every connected outerplane graph $G$ with only triangular internal faces satisfies
+$\chi''_o(G)\le 11$, in every outerplane drawing. The bowtie and two triangles joined by a bridge
+satisfy $\chi''_o=11$.
+\end{theorem}
+
+So the answer to Problem 2.1 is negative, and $11$ is the maximum over connected graphs.
+
+\section{Preliminaries}
+
+Let $G$ be as in Theorem~\ref{thm:main}, with outer face $O$ and $n\ge 2$ vertices. Every vertex
+lies on $O$. An edge is a \emph{chord} if it lies on two internal triangles; every other edge lies
+on $O$. We record $G$ by the corners $(p,c,q)$ of $O$ (the facial walk passes $p\to c\to q$) and its
+triangles. Facially adjacent edges are the pairs of edges at a corner of a face. Every such map is
+obtained from $K_2$ by repeatedly adding a pendant vertex in a corner of $O$, or an \emph{ear}: a new
+vertex joined to both ends of an edge on $O$, closing a new triangular face along that edge. Indeed,
+a leaf block of $G$ is $K_2$ or a triangulated polygon, which has a degree-$2$ vertex other than its
+cut vertex, and deleting a pendant vertex or such a vertex reverses one of the operations.
+
+Let $W(e)$ be the number of sides of $O$ on the edge $e$ and $T(e)$ the number of triangles
+containing $e$. By induction along the construction, $W(e)+T(e)=2$ for every edge, the number of
+edges is $n-1+t$ where $t$ is the number of triangles, and distinct triangles have distinct vertex
+sets. The number of elements on $O$ is $N=n+|\{e: W(e)\ge 1\}|$.
+
+A facial total-coloring is \emph{nice} if every triangle is rainbow. Two elements are
+\emph{dependent} if every nice coloring separates them, and \emph{independent} otherwise. In an odd
+facial total-coloring every triangle is rainbow: the only non-conflicting pairs in a triangle are a
+vertex with its opposite edge, and if such a pair shared a color, oddness would force a third
+element of that color, which conflicts with one of the two.
+
+\begin{lemma}[Czap]\label{lem:czap}
+$G$ has a nice coloring with $6$ colors.
+\end{lemma}
+
+\begin{proof}
+Induction on the construction. For a pendant $x$ at corner $(p,u,q)$, color $ux$ avoiding the
+colors of $u,pu,uq$ and then $x$ avoiding $u,ux$. For an ear $x$ on the side $a\to b$ between the
+corners $(p,a,b)$ and $(a,b,q)$, color $ax$ avoiding $a,b,ab,pa$; then $xb$ avoiding
+$a,b,ab,bq,ax$; then $x$ avoiding $a,b,ab,ax,xb$.
+\end{proof}
+
+A color is \emph{bad} if it occurs an even, positive number of times on $O$. Recoloring one outer
+element of a bad color with a new color keeps the coloring nice and makes both colors odd on $O$.
+Hence a nice coloring with $k$ colors and $b$ bad colors yields an odd facial total-coloring with
+at most $k+b$ colors.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Take a nice $6$-coloring $\varphi$. If at most five colors are bad we are done, so assume all six
+are bad. Then $N\ge 12$ and $N$ is even.
+
+A vertex $z$ is an \emph{ear vertex} with triangle $zz_1z_2$ if its only edges are $zz_1,zz_2$ and
+$zz_1z_2$ is the only triangle containing $z$. By induction on the construction, $G$ is $K_2$, a
+triangle, or has two non-adjacent vertices each of which is pendant or an ear vertex. The first
+two have $N=3$ and $N=6$, so we get such vertices $z,w$. Every element dependent on an ear vertex
+lies in its triangle, and every element dependent on a pendant vertex $z$ with neighbor $u$ is $u$
+or $zu$.
+
+\begin{enumerate}
+\item If $z$ is pendant, recolor $z$ with a color other than those of $z,u,zu$. Two colors become
+  odd, leaving four bad colors: at most $10$ colors.
+\item If $z$ is an ear vertex and $z_1z_2$ is a chord, give $z_1z_2$ a new color and give $z$ the
+  old color of $z_1z_2$. The coloring stays nice, $z_1z_2$ is not on $O$, and the two old colors
+  of $z$ and $z_1z_2$ become odd: at most $7+4=11$ colors.
+\item Otherwise $z,w$ are ear vertices with triangles $zz_1z_2$, $ww_1w_2$ whose opposite edges lie
+  on $O$. Non-adjacency gives $w\notin\{z,z_1,z_2\}$ and $z\notin\{w,w_1,w_2\}$. The edges $zz_i$
+  lie on one triangle, hence on $O$. If $zz_i$ and $ww_j$ are dependent, they are facially
+  adjacent and share a vertex, so $z_i=w_j$.
+
+  If there is a vertex $y$ outside both triangles, let $\gamma=\varphi(y)$. If
+  $\varphi(z)\ne\gamma$, one of $w,ww_1,ww_2$ has a color other than $\gamma$ and $\varphi(z)$, and
+  with $z$ and $y$ it forms three pairwise independent outer elements of distinct colors.
+  Symmetrically if $\varphi(w)\ne\gamma$. If $\varphi(z)=\varphi(w)=\gamma$ and some $i,j$ satisfy
+  $z_i\ne w_j$ and $\varphi(zz_i)\ne\varphi(ww_j)$, then $zz_i,ww_j,y$ is such a triple. Otherwise
+  the relations ``equal color'' and ``$z_i=w_j$'' are partial matchings covering all four pairs, so
+  $\{z_1,z_2\}=\{w_1,w_2\}$ and $z_1z_2$ lies on two triangles, a contradiction. Giving the triple
+  one new color makes its three old colors odd and the new color occurs three times on $O$: at most
+  $7+3=10$ colors.
+
+  If every vertex lies in one of the two triangles, every triangle is one of them (a third triangle
+  would contain $z_1z_2$ or $w_1w_2$), so $t=2$ and there are $n+1$ edges. A chord would lie on both
+  triangles, forcing $n\le 4$ and $N\le 2n+1\le 9$. Without chords $N=n+(n+1)$ is odd. Both
+  contradict $N\ge 12$ even.
+\end{enumerate}
+
+For the lower bounds, let $T_1,T_2$ be the two triangles. With $10$ colors the two rainbow triangles
+share at least two colors. In the bowtie, a shared color other than the color of the common vertex
+occurs exactly twice on $O$. With a bridge $e$, each of two shared colors occurs twice in
+$T_1\cup T_2$ and must also be the color of $e$. Both are impossible, so both graphs need $11$
+colors, and Theorem~\ref{thm:main} gives $11$ as well.\qed
+
+\begin{remark}
+The argument is formalized in Lean~4 with Mathlib, using only the standard axioms. The formal model
+describes an outerplane map by its outer corners and internal triangles, generated by the two
+operations above. A computer check confirms, for at most six vertices, that this generation gives
+exactly the outerplane maps with triangular internal faces.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Czap} J.~Czap, Odd facial total-coloring of maximal plane and outerplane graphs,
+\emph{Contrib.\ Math.} \textbf{10} (2024) 20--24, doi:10.47443/cm.2024.045.
+\end{thebibliography}
+
+\end{document}

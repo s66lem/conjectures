@@ -1,0 +1,67 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Irregular domination graphs of diameter at least four},pdfauthor={Salem Levinstein}}
+\title{Irregular domination graphs of diameter at least four}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that every connected graph of diameter at least $4$ is an irregular domination graph. This proves Conjecture~4.1 of Mays and Zhang (Discrete Math.\ Lett.\ 11, 2023) and answers Problem~5.2 of their earlier paper (Contrib.\ Math.\ 6, 2022). The construction requires only a triple of vertices with a local distance property. That property also holds for some graphs of diameter~$3$, including the prism $C_5\square K_2$. Hence $C_5\square K_2$ is an irregular domination graph, contrary to Proposition~4.1 of the 2022 paper. The results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Definitions and results}
+Let $G$ be a connected graph and $S\subseteq V(G)$. Suppose $S$ has a labeling $\ell:S\to\mathbb{Z}_{>0}$ with distinct labels. A vertex $u\in S$ \emph{dominates} $v\in V(G)$ if $d_G(u,v)=\ell(u)$. The set $S$ is an \emph{irregular dominating set} if every vertex of $G$ is dominated. It is \emph{minimal} if each $u\in S$ dominates some vertex that no other vertex of $S$ dominates. A graph $H$ is an \emph{irregular domination graph} if some connected graph $G$ has a minimal irregular dominating set $S$ with $G[S]\cong H$~\cite{MZ22,MZ23}.
+
+Mays and Zhang show that no connected graph of diameter at most $2$ is an irregular domination graph~\cite[Prop.~2.2]{MZ22}. They also give infinitely many graphs of diameter~$3$ that are not~\cite[Prop.~3.1]{MZ22}. They ask whether every connected graph of diameter at least~$4$ is an irregular domination graph~\cite[Problem~5.2]{MZ22}, and they conjecture that it is~\cite[Conj.~4.1]{MZ23}.
+
+\medskip
+\noindent\textbf{Theorem 1.} Let $H$ be a connected graph. Suppose $h,v_2,v_0\in V(H)$ satisfy three conditions.
+\begin{enumerate}
+\item[(T1)] The vertices $h$ and $v_2$ are adjacent.
+\item[(T2)] The vertex $v_0$ is not in $N_H[h]$.
+\item[(T3)] Every $x\in N_H[v_0]\setminus N_H(h)$ has $d_H(v_2,x)\ge3$.
+\end{enumerate}
+Then $H$ is an irregular domination graph.
+
+\medskip
+\noindent\textbf{Corollary 2.} Every connected graph of diameter at least $4$ is an irregular domination graph.
+
+\medskip
+\noindent\textit{Proof.} Take $d_H(v_2,v_0)\ge4$ and a neighbour $h$ of $v_2$. Then $d_H(h,v_0)\ge3$. For every $x\in N_H[v_0]$ we have $d_H(v_2,x)\ge d_H(v_2,v_0)-1\ge3$. Theorem~1 applies. $\square$
+
+\section{Proof of Theorem 1}
+Let $n=|V(H)|$ and $W=V(H)\setminus N_H[h]$. Then $v_2\in N_H(h)$ and $v_0\in W$. Form $G$ from $H$ by adding a hub $z$ adjacent to $h$ and to all of $W$, and a path $h-y_1-\dots-y_{n-1}$. No edge joins two vertices of $V(H)$, so $G[V(H)]=H$, and $G$ is connected. Put $S=V(H)$.
+
+\smallskip
+\noindent\textit{Distances.} We have $d_G(h,h)=0$, $d_G(v,h)=1$ for $v\in N_H(h)\cup\{z\}$ and $d_G(w,h)=2$ for $w\in W$. Every path into the tail passes through $h$, so $d_G(v,y_j)=d_G(v,h)+j$. Let $w\in W$ with $d_H(v_2,w)\ge3$. The path $v_2-h-z-w$ shows $d_G(v_2,w)\le3$. The function $F$ with $F(c)=\min(d_H(v_2,c),3)$ on $V(H)$, $F(z)=2$ and $F(y_j)=1$ changes by at most $1$ along each edge of $G$. Hence $d_G(v_2,w)\ge F(w)-F(v_2)=3$. If $w\in W\setminus N_H[v_0]$, then $v_0-z-w$ gives $d_G(v_0,w)=2$.
+
+\smallskip
+\noindent\textit{Labels.} Order $S$ as $v_0,h,v_2$, then $N_H(h)\setminus\{v_2\}$, then $W\setminus\{v_0\}$. Let $i(u)\in\{0,\dots,n-1\}$ be the position of $u$ in this order, and put $\ell(u)=i(u)+d_G(u,h)$. This gives $\ell(v_0)=2$, $\ell(h)=1$ and $\ell(v_2)=3$. The remaining labels are $4,\dots,a+3$ on $N_H(h)\setminus\{v_2\}$ and $a+5,\dots,n+1$ on $W\setminus\{v_0\}$, where $a=\deg_H h-1$. All labels are distinct and positive.
+
+\smallskip
+\noindent\textit{Domination.} A vertex $u\in S$ dominates $y_j$ if and only if $i(u)=j$, and it dominates $h$ if and only if $i(u)=0$. So $y_j$ is dominated only by $i^{-1}(j)$, and $h$ only by $v_0$. These are private vertices for all of $S$. The vertices of $N_H(h)\cup\{z\}$ are dominated by $h$. Let $w\in W$. If $d_H(v_2,w)\ge3$, then $v_2$ dominates $w$. Otherwise (T3) gives $w\notin N_H[v_0]$, and $v_0$ dominates $w$. $\square$
+
+\section{Diameter three and the prism $C_5\square K_2$}
+Theorem~1 is a sufficient condition for Problem~5.1 of~\cite{MZ22}, which asks for a characterization in diameter~$3$. The condition fails for $Q_3=C_4\square K_2$, which is not an irregular domination graph~\cite[Prop.~4.1]{MZ22}.
+
+Write $C_5\square K_2$ with $5$-cycles $u_1\dots u_5$ and $v_1\dots v_5$ and rungs $u_iv_i$. Take $h=u_1$, $v_2=u_2$ and $v_0=v_5$. Then $N[v_5]\setminus N(u_1)=\{v_4,v_5\}$, and $d(u_2,v_4)=d(u_2,v_5)=3$. By Theorem~1, $C_5\square K_2$ is an irregular domination graph. This contradicts Proposition~4.1 and Corollary~4.1 of~\cite{MZ22}, which state that $C_n\square K_2$ is an irregular domination graph exactly when $n\ge6$. Case~1 of the proof of Proposition~4.1 asserts that the outside common neighbour $x$ of $u_1$ and $v_4$ is not dominated. However, $x$ may also be adjacent to the vertex labeled~$1$. Our hub $z$ is such a vertex.
+
+\section{Verification}
+The Lean~4 module \texttt{Conjectures/MaysZhangIrregularDomination.lean} defines minimal irregular dominating sets and irregular domination graphs. In it, $G[S]\cong H$ is expressed by \texttt{G.comap $\iota$ = H}. The module proves Theorem~1 (\texttt{irrDomGraph\_of\_triple}), Corollary~2 in diameter form (\texttt{mays\_zhang\_conjecture\_4\_1}) and in distance form (\texttt{mays\_zhang\_problem\_5\_2}), and the prism case (\texttt{prismC5K2\_isIrrDomGraph}). It uses only the standard axioms. A standalone Python script rebuilds $G$ and checks the definitions by breadth-first search. The checks cover all labelled connected graphs of diameter at least~$4$ on at most $6$ vertices, standard families, random graphs on up to $18$ vertices, every admissible triple on diameter-$3$ graphs with at most $5$ vertices, and $C_5\square K_2$.
+
+\begin{thebibliography}{2}
+\bibitem{MZ22}
+C.~Mays and P.~Zhang,
+\emph{Irregular domination graphs},
+Contrib.\ Math.\ \textbf{6} (2022), 5--14.
+\href{https://doi.org/10.47443/cm.2022.033}{doi:10.47443/cm.2022.033}.
+\bibitem{MZ23}
+C.~Mays and P.~Zhang,
+\emph{Irregular domination trees and forests},
+Discrete Math.\ Lett.\ \textbf{11} (2023), 31--37.
+\href{https://doi.org/10.47443/dml.2022.119}{doi:10.47443/dml.2022.119}.
+\end{thebibliography}
+\end{document}

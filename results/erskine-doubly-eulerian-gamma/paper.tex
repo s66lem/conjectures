@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Hamiltonian Doubly Eulerian Graphs of Edge Excess Three}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Two Eulerian circuits from the same vertex are avoiding if at every intermediate time they are at distinct, non-adjacent vertices, and a graph is doubly Eulerian if it has such a pair from every vertex. Erskine, Griggs, Lewis and Tuite (\emph{Ars Math.\ Contemp.}~26, 2026, \#P3.09) observed that a Hamiltonian Eulerian graph of edge excess three is a cycle $u\,A\,v\,B\,w\,C\,u$ with the triangle $uvw$ added, denoted $\Gamma(a, b, c)$ where $a, b, c$ count the internal vertices of $A, B, C$, and asked for necessary and sufficient conditions for $\Gamma(a, b, c)$ to be doubly Eulerian (Problem~6.8). We prove that $\Gamma(a, b, c)$ is doubly Eulerian if and only if $a, b, c$ are even, $\min(a, b, c) \ge 4$ and $\max(a, b, c) - \min(a, b, c) \le 2$. Consequently a doubly Eulerian $\Gamma$ of order $n$ exists if and only if $n$ is odd and $n \ge 15$, and it is then unique up to isomorphism. The proof is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+Let $G$ be an Eulerian graph with $m$ edges. Eulerian circuits $C_1 = u, v_1, \dots, v_{m-1}, u$ and $C_2 = u, w_1, \dots, w_{m-1}, u$ are \emph{avoiding} if $v_i \ne w_i$ and $v_i w_i \notin E(G)$ for $1 \le i \le m - 1$; $G$ is \emph{doubly Eulerian} if it has a pair of avoiding Eulerian circuits starting from every vertex~\cite{EGLT}. For $a, b, c \ge 1$ let $\Gamma(a, b, c)$ be the cycle $u\,A\,v\,B\,w\,C\,u$, whose paths $A, B, C$ have $a, b, c$ internal vertices, together with the chords $\alpha = uv$, $\beta = vw$, $\gamma = wu$. It has $n = a + b + c + 3$ vertices and $m = n + 3$ edges. Every Hamiltonian Eulerian graph of edge excess $3$ is of this form, and graphs of edge excess at most $2$ are not Hamiltonian~\cite[Section~6]{EGLT}.
+
+\begin{theorem}\label{thm:main}
+For $a, b, c \ge 1$, $\Gamma(a, b, c)$ is doubly Eulerian if and only if $a$, $b$, $c$ are even, $\min(a, b, c) \ge 4$ and $\max(a, b, c) - \min(a, b, c) \le 2$.
+\end{theorem}
+
+\begin{corollary}
+No $\Gamma$ of even order or of order at most $13$ is doubly Eulerian. For odd $n \ge 15$ exactly one $\Gamma$ of order $n$ is doubly Eulerian up to isomorphism, namely $\Gamma(2k, 2k, 2k)$, $\Gamma(2k, 2k, 2k + 2)$ or $\Gamma(2k, 2k + 2, 2k + 2)$ for $n = 6k + 3$, $6k + 5$, $6k + 7$ respectively ($k \ge 2$). This answers both parts of Problem~6.8 of~\cite{EGLT}.
+\end{corollary}
+
+\begin{proof}
+Sorted, the admissible triples are $(a, a, a)$, $(a, a, a + 2)$, $(a, a + 2, a + 2)$ with $a \ge 4$ even. Their orders $3a + 3$, $3a + 5$, $3a + 7$ are odd, at least $15$, and distinct modulo $6$.
+\end{proof}
+
+The rotation $\Gamma(a, b, c) \cong \Gamma(b, c, a)$ and the reflection $\Gamma(a, b, c) \cong \Gamma(a, c, b)$ preserve both the property and the condition, so we may permute the parameters freely. Throughout, $A_i$ is the vertex of $A$ at distance $i$ from $u$, $H = \{u, v, w\}$, and walker $W_j$ is at $P_j(t)$ after $t$ steps.
+
+\paragraph{Forced moves.} An internal path vertex has degree $2$, and no edge is used twice. So a walker traverses a path at unit speed once it enters, and the same holds backwards in time. Two circuits from an internal vertex leave it by different edges, and each returns along the edge it did not leave by.
+
+\section{Necessity}
+
+\begin{lemma}[parity, \cite{EGLT}]
+If $a$ is odd, $\Gamma(a, b, c)$ is not doubly Eulerian.
+\end{lemma}
+
+\begin{proof}
+From the middle vertex of $A$ the walkers reach $u$ and $v$ simultaneously, and $uv$ is an edge.
+\end{proof}
+
+\begin{lemma}[balance]
+If $a$ is even and $b \equiv c \pmod 2$, $b \ge c + 4$, then $\Gamma(a, b, c)$ is not doubly Eulerian.
+\end{lemma}
+
+\begin{proof}
+Write $a = 2h$, $b = c + 2d$ ($d \ge 2$), and start at $s = A_{h+1}$. Let $W_1$ step towards $v$, so $P_1(h) = v$ and $P_2(h + 1) = u$. At time $h + 1$, $W_1$ cannot reuse the edge $A_a v$, cannot go to $u = P_2(h + 1)$, and cannot go to $w$, which is adjacent to $u$; so it enters $B$, and $P_1(h + j)$ is the vertex of $B$ at distance $j$ from $v$ for $j \le b + 1$. At the end, $W_1$ returns to $s$ from the $u$ side, so $P_1(m - h - 1) = u$, while $W_2$ returns from the $v$ side, with $P_2(m - h) = v$. The same three exclusions at time $m - h - 1$ show that $W_2$ arrives at $v$ along $B$, so $P_2(m - h - j)$ is the vertex of $B$ at distance $j$ from $v$. For $k = c + d + 3 \le b + 1$ we have $m - h - k = h + k$, hence $P_1(h + k) = P_2(h + k)$.
+\end{proof}
+
+Applying both lemmas to all permutations shows that $a, b, c$ are even with pairwise differences at most $2$. If the minimum is $2$, the graph is, up to symmetry, $\Gamma(2, 2, 2)$, $\Gamma(2, 2, 4)$ or $\Gamma(2, 4, 4)$. An exhaustive search over pairs of trails from a suitable start vertex (search trees of $49$, $67$ and $185$ nodes) finds no avoiding pair in any of the three.
+
+\section{Sufficiency}
+
+Let $a, b, c$ be even, at least $4$, with pairwise differences at most $2$. By symmetry it suffices to start at $u$ and at $A_i$ for $1 \le i \le a/2$.
+\begin{itemize}
+\item Start $u$: $W_1 = u A v B w C u \alpha v \beta w \gamma u$ and $W_2 = u \alpha v \beta w \gamma u A v B w C u$.
+\item Start $A_i$, $i < a/2$: $W_1$ goes to $v$, then $B, \gamma, C, \beta, \alpha$, then back along $A$ from $u$. $W_2$ goes to $u$, then $\alpha, B, \gamma, C, \beta$, then back along $A$ from $v$.
+\item Start $A_{a/2}$: $W_1$ goes to $u$, then $C, B, \alpha, \gamma, \beta$, then back along $A$ from $v$. $W_2$ goes to $v$, then $\alpha, \gamma, B, \beta, C$, then back along $A$ from $u$.
+\end{itemize}
+Two walkers at time $0 < t < m$ can be equal or adjacent only if both are in $H$, or one is at $x \in H$ while the other visits $x$ at time $t \pm 1$, or both are internal to one path at distance at most $1$. In each case above, a direct computation of the branch-vertex visit times shows that the visit times are distinct and that visits of a common vertex are at least $2$ apart. Same-direction path traversals have entry offset at least $2$, and opposite traversals of a path occupy time windows separated by at least $2$. The inequalities used are $c \ge 4$, $b, c \ge a - 2$ and $|b - c| \le 2$. Full tables are in the accompanying \texttt{PROOF.md}.
+
+\section{Verification}
+
+The Lean file \texttt{ErskineDoublyEulerianGamma.lean} defines Eulerian circuits as closed walks $p : \mathbb{N} \to V$ whose steps biject onto the edge set, avoiding pairs and doubly Eulerian graphs as above. It proves Theorem~\ref{thm:main} and the corollary. The explicit circuits are closed-form label sequences checked segment by segment with \texttt{omega}. The forced-move arguments are general lemmas about circuits in $\Gamma$. The three exceptional graphs are excluded by a kernel-evaluated search (\texttt{decide +kernel}) with a proved soundness lemma. A Python script checks the theorem by brute force for all $\Gamma(a, b, c)$ with $n \le 39$.
+
+\begin{thebibliography}{9}
+\bibitem{EGLT} G.~Erskine, T.~S.~Griggs, R.~Lewis and J.~Tuite, Mutually avoiding Eulerian circuits, \emph{Ars Math.\ Contemp.}\ \textbf{26} (2026) \#P3.09, arXiv:2304.11021.
+\end{thebibliography}
+
+\end{document}

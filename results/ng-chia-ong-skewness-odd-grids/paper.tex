@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\title{Odd Grids Are Nearly $\mu$-Skew: Proof of Two Conjectures of Ng, Chia and Ong}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ng, Chia and Ong (\emph{Australas.\ J.\ Combin.}\ 96(3), 2026, 412--422) showed that the skewness of the hypercube of paths $Q_{k,n}$ ($n \ge 3$) and of $P_k \square P_m \square P_n$ is at most $\mu + 1$ when the path orders are odd, where $\mu$ is Kainen's lower bound, and conjectured that equality holds (Conjectures~1.3 and~2.4). We prove the matching lower bound $\mathrm{sk} \ge \mu + 1$ in a more general form: a planar subgraph of a finite subgraph of the lattice $\mathbb{Z}^d$ with an odd number $p \ge 5$ of vertices has at most $2p - 5$ edges. The proof shows that every face of an extremal planar subgraph is a unit square and uses an edge marking that puts an odd number of marks on every unit square, which forces the number of faces $p - 2$ to be even. Combined with the upper bounds of Ng, Chia and Ong, both conjectures follow. The lower bound is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only), with planarity defined through rotation systems.
+\end{abstract}
+
+\section{Introduction}
+
+The \emph{skewness} $\mathrm{sk}(G)$ of a graph $G$ is the minimum number of edges whose deletion leaves a planar graph. For a graph with $p$ vertices, $q$ edges and girth $4$, Euler's formula gives Kainen's bound
+\[
+\mathrm{sk}(G) \ge \mu(G) = q - 2(p - 2),
+\]
+because a planar graph of girth at least $4$ on $p \ge 3$ vertices has at most $2p - 4$ edges. A graph is \emph{$\mu$-skew} if $\mathrm{sk}(G) = \mu(G)$ and \emph{nearly $\mu$-skew} if $\mathrm{sk}(G) = \mu(G) + 1$.
+
+Let $Q_{k,n} = P_k \square \cdots \square P_k$ ($n$ factors), where $P_k$ is the path on $k \ge 2$ vertices. Ng, Chia and Ong~\cite{NCO2026} proved that, for $n \ge 3$, $\mathrm{sk}(Q_{k,n}) = \mu(Q_{k,n}) = k^{n-1}(nk - n - 2k) + 4$ when $k$ is even and $\mathrm{sk}(Q_{k,n}) \le \mu(Q_{k,n}) + 1$ when $k$ is odd (their Theorem~1.2). For three-dimensional grids they proved $\mathrm{sk}(P_k \square P_m \square P_n) \le \mu + 1$ when $k, m, n$ are odd, where $\mu = kmn - km - kn - mn + 4$ (their Theorem~2.3(ii)). They conjectured:
+
+\begin{conjecture}[{\cite[Conjecture~1.3]{NCO2026}}]\label{conj:13}
+For $n \ge 3$, $Q_{k,n}$ is nearly $\mu$-skew if $k$ is odd.
+\end{conjecture}
+
+\begin{conjecture}[{\cite[Conjecture~2.4]{NCO2026}}]\label{conj:24}
+$P_k \square P_m \square P_n$ is nearly $\mu$-skew if $k$, $m$ and $n$ are odd.
+\end{conjecture}
+
+The upper bounds come from~\cite{NCO2026}. Our contribution is the lower bound $\mathrm{sk} \ge \mu + 1$, which holds for every finite lattice graph with an odd number of vertices.
+
+\begin{theorem}\label{thm:main}
+Let $H$ be a finite subgraph of the lattice graph $\mathbb{Z}^d$ with an odd number $p \ge 5$ of vertices. Then every planar subgraph of $H$ has at most $2p - 5$ edges. Consequently, if $H$ has at least $2(p-2)$ edges, then $\mathrm{sk}(H) \ge \mu(H) + 1$.
+\end{theorem}
+
+\begin{corollary}\label{cor}
+Conjectures~\ref{conj:13} and~\ref{conj:24} hold.
+\end{corollary}
+
+\begin{proof}
+Since $P_k$ has $k \ge 2$ vertices, odd orders are at least $3$. $Q_{k,n}$ has $p = k^n$ vertices and $n(k-1)k^{n-1}$ edges, and $P_k \square P_m \square P_n$ has $p = kmn$ vertices and $(k-1)mn + k(m-1)n + km(n-1)$ edges. In both cases $p$ is odd, $p \ge 27$, and the number of edges is at least $2(p-2)$. Theorem~\ref{thm:main} gives $\mathrm{sk} \ge \mu + 1$, and Theorems~1.2 and~2.3(ii) of~\cite{NCO2026} give $\mathrm{sk} \le \mu + 1$.
+\end{proof}
+
+\section{Rotation systems}
+
+For a connected graph $G$ with at least two vertices, a \emph{rotation system} is a permutation $\sigma$ of the darts (oriented edges) that preserves the tail and acts transitively on the darts at each vertex. Write $\bar d$ for the reverse of a dart $d$. The \emph{face permutation} is $\varphi(d) = \sigma(\bar d)$; its orbits are the faces, and $F$ denotes their number. By the Heffter--Edmonds--Ringel rotation principle, a connected graph is planar if and only if some rotation system satisfies $V + F = E + 2$. A graph is planar if and only if each of its components is. These are the definitions used in the formalization.
+
+The tail of $\varphi(d)$ is the head of $d$. So a face orbit $d, \varphi(d), \dots$ traces a closed walk, and the lengths of the orbits sum to the number of darts $D = 2E$.
+
+\begin{lemma}\label{lem:short}
+Let $G$ be connected and planar with $V \ge 3$ vertices and bipartite. For a planar rotation system, no face has length $1$, $2$ or $3$. Hence $D \le 4V - 8$.
+\end{lemma}
+
+\begin{proof}
+A face of length $1$ would need $\varphi(d) = d$, but $\varphi(d)$ and $d$ have different tails.
+
+If $\varphi^2(d) = d$, then $\varphi(d)$ runs from the head of $d$ back to its tail, so $\varphi(d) = \bar d$. Then $\sigma(\bar d) = \bar d$ and $\sigma(d) = \sigma(\overline{\varphi(d)}) = \varphi^2(d) = d$. By transitivity, both endpoints of $d$ have degree $1$, and connectivity gives $V = 2$.
+
+A face of length $3$ is a closed walk of length $3$, which is impossible in a bipartite graph.
+
+Hence $4F \le D = 2E$. Combined with $V + F = E + 2$, this gives $E \le 2V - 4$.
+\end{proof}
+
+\begin{lemma}\label{lem:back}
+Let $G$ be connected with a planar rotation system in which every face has length $4$. If some dart $y$ satisfies $\varphi(y) = \bar y$, then $V \le 3$.
+\end{lemma}
+
+\begin{proof}
+Let $a$ and $b$ be the tail and head of $y$, and let $w = \sigma(y)$. From $\varphi(y) = \bar y$ we get $\sigma(\bar y) = \bar y$, so $b$ has degree $1$. Next, $\varphi^2(y) = \sigma(y) = w$. Put $t = \varphi(w)$. Then $\varphi(t) = \varphi^4(y) = y$, so $t$ runs from the head $c$ of $w$ to $a$. Hence $t = \bar w$, which gives $\sigma(\bar w) = \bar w$, so $c$ has degree $1$. It also gives $\sigma(w) = \varphi(t) = y$. By transitivity, the darts at $a$ are exactly $y$ and $w$. So $\{a, b, c\}$ is closed under adjacency, and connectivity gives $V \le 3$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Let $S$ be a planar subgraph of $H$ with $E$ edges, and let $p$ be odd with $p \ge 5$.
+
+\paragraph{Components.} For a component $C$ with $V_C$ vertices and $D_C$ darts, Lemma~\ref{lem:short} (if $V_C \ge 3$) or the bound $D_C \le V_C(V_C - 1)$ (if $V_C \le 2$) gives $D_C + 4 + [V_C \ge 2] \le 4V_C$. Let $c$ be the number of components and $t$ the number with at least two vertices. Summing gives $2E + 4c + t \le 4p$.
+\begin{itemize}
+\item If $c \ge 2$ and $t \ge 1$, then $2E \le 4p - 9$.
+\item If $t = 0$, then $p \le c$, so $E = 0$.
+\end{itemize}
+In either case $E \le 2p - 5$. Assume from now on that $S$ is connected. By Lemma~\ref{lem:short}, $E \le 2p - 4$, so it remains to rule out $E = 2p - 4$.
+
+\paragraph{Faces are unit squares.} If $E = 2p - 4$, then $4F = 2E$, so every face has length exactly $4$. Lemma~\ref{lem:back} excludes backtracking darts. Let a face visit $v_0, v_1, v_2, v_3$ and return to $v_0$. Then $v_0 \ne v_2$ and $v_1 \ne v_3$. Write $v_t = v_{t-1} + a_t e_{i_t}$ with $a_t = \pm 1$, so that $\sum_{t=1}^4 a_t e_{i_t} = 0$.
+\begin{itemize}
+\item Suppose $i_2 = i_1$. Then $a_2 = a_1$ because $v_0 \ne v_2$. Coordinate $i_1$ forces $i_3 = i_4 = i_1$ and $a_3 = a_4 = -a_1$, so $v_3 = v_1$, a contradiction.
+\item So $i_2 \ne i_1$. Coordinate $i_1$ shows that exactly one of $i_3$ and $i_4$ equals $i_1$. If $i_4 = i_1$, then coordinate $i_2$ forces $i_3 = i_2$ and $a_3 = -a_2$, so $v_3 = v_1$, a contradiction.
+\item Hence $i_3 = i_1$ and $a_3 = -a_1$, and coordinate $i_2$ gives $i_4 = i_2$ and $a_4 = -a_2$.
+\end{itemize}
+So every face is the boundary of a unit square.
+
+\paragraph{Marking.} Give the lattice edge $\{u, u \pm e_i\}$ the mark $g = \sum_{l > i} u_l \bmod 2$. The value is the same at both endpoints because they differ only in coordinate $i$. Consider a square with corner $u$ and steps $a e_i, b e_j, -a e_i, -b e_j$, where $i \ne j$. Since the mark is additive in $u$, its four marks sum to
+\[
+2g(u,i) + 2g(u,j) + [j < i](a + a - a) + [i < j]\, b \equiv [j < i] + [i < j] = 1 \pmod 2.
+\]
+Now sum the mark over all darts of $S$ modulo $2$. Grouping by faces gives $F$. Grouping each dart with its reverse gives $0$. Therefore $F = p - 2$ is even, contradicting the oddness of $p$. Hence $E \le 2p - 5$.
+
+\paragraph{Skewness.} The empty graph is planar, so $\mathrm{sk}(H)$ is a minimum over a nonempty set. Every planar $S \le H$ satisfies $q(H) - q(S) \ge q(H) - 2p + 5 = \mu(H) + 1$. \qed
+
+\section{Formal verification}
+
+The file \texttt{lean/Conjectures/NgChiaOngSkewnessOddGrids.lean} formalizes the following:
+\begin{itemize}
+\item rotation-system planarity, skewness, and $\mu$;
+\item Lemmas~\ref{lem:short} and~\ref{lem:back} and the component count;
+\item the square classification and the marking argument;
+\item the exact vertex counts, edge counts and $\mu$ formulas for both graph families.
+\end{itemize}
+The main statements are:
+\begin{itemize}
+\item \texttt{planar\_edges\_le} (the edge bound of Theorem~\ref{thm:main});
+\item \texttt{kainenMu\_add\_one\_le\_skewness} (the skewness bound of Theorem~\ref{thm:main});
+\item \texttt{hypercube\_skewness\_ge} and \texttt{grid3\_skewness\_ge} (the lower bounds for both families);
+\item \texttt{conjecture\_1\_3\_of\_upper\_bound} and \texttt{conjecture\_2\_4\_of\_upper\_bound}.
+\end{itemize}
+The last two take the upper bounds of~\cite{NCO2026} as hypotheses; those constructions are not formalized. Every theorem depends only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A Python script independently checks the marking lemma for $d \le 5$, the $\mu$ formulas, and the absence of spanning quadrangulations in $P_3^3$ and $P_3 \square P_3 \square P_5$.
+
+\begin{thebibliography}{9}
+\bibitem{NCO2026} C.~L.~Ng, G.~L.~Chia and P.-H.~Ong, On the skewness of hypercubes of paths, \emph{Australas.\ J.\ Combin.}\ \textbf{96}(3) (2026), 412--422.
+\end{thebibliography}
+
+\end{document}

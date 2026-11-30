@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{1,2-efficient sets in grid graphs with an even side}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A set $D$ of vertices of a graph is 1,2-efficient if every vertex outside $D$ has exactly one
+neighbour in $D$ and every vertex of $D$ has at most one neighbour in $D$. Hedetniemi, Hedetniemi,
+Hedetniemi and Hedetniemi (Utilitas Math.\ 124 (2025) 171--187) conjectured that the grid graph
+$G_{m,n} = P_m \square P_n$ has such a set whenever $m$ or $n$ is even (Conjectures~7.2, 7.3), and
+that $G_{4k+1,4k+1}$ has one for all $k \ge 1$ (Conjecture~7.6). We prove these conjectures, which
+also settles their Open Problems~5.10 and~6.1. We show that their Conjectures~7.4 and~7.5 are false
+as stated. The constructions use two extension steps based on the period-4 word $0110$. All
+results are formalized in Lean~4. The general odd-by-odd case remains open; we report
+computational evidence for a corrected rule.
+\end{abstract}
+
+\section{Definitions}
+
+Let $G_{m,n} = P_m \square P_n$ with vertex set $[m] \times [n]$. A set $D$ is
+\emph{1,2-efficient} if every $v \notin D$ has exactly one neighbour in $D$ and every $v \in D$
+has at most one neighbour in $D$. Let $w : \mathbb{Z} \to \{0,1\}$ be $4$-periodic with
+$w(0) = 0$, $w(1) = w(2) = 1$, $w(3) = 0$. Then
+\begin{equation}\label{eq:w}
+  w(s) + w(s+2) = 1 \quad\text{and}\quad w(s-1) + w(s+1) = 1 \qquad (s \in \mathbb{Z}).
+\end{equation}
+Let $A_n = \{ j \in [n] : w(j-1) = 1 \}$ and $A_n^c = [n] \setminus A_n$.
+
+\begin{lemma}\label{lem:path}
+For even $n$, both $A_n$ and $A_n^c$ are 1,2-efficient in $P_n$.
+\end{lemma}
+
+\begin{proof}
+Interior vertices are handled by the second identity in \eqref{eq:w}. The word starts $0,1$ or
+$1,0$ and, since $n$ is even, ends $1,0$ or $0,1$. So each end vertex outside the set has its
+neighbour inside, and each end vertex inside has no neighbour inside.
+\end{proof}
+
+\section{Two extension steps}
+
+\begin{lemma}[Two-row extension]\label{lem:rows}
+Let $D$ be 1,2-efficient in $G_{m,n}$ with bottom row $R = \{ j : (m,j) \in D \}$, and suppose
+$[n] \setminus R$ is 1,2-efficient in $P_n$. Then
+$D' = D \cup \{ (m+2, j) : j \notin R \}$ is 1,2-efficient in $G_{m+2,n}$.
+\end{lemma}
+
+\begin{proof}
+Row $m+1$ contains no vertex of $D'$, so the old vertices keep their counts. A vertex $(m+1,j)$
+sees exactly one of $(m,j)$ and $(m+2,j)$ in $D'$. In row $m+2$, the vertical neighbour is not in
+$D'$, so the conditions there are those of $[n] \setminus R$ in $P_n$.
+\end{proof}
+
+\begin{definition}
+For $a, b \ge 2$ let $c_0, \dots, c_{L-1}$, $L = 2a + 2b - 4$, be the boundary cycle of $G_{a,b}$
+read clockwise from $c_0 = (1,1)$ along the first row. A set $D$ is \emph{ringed with phase
+$\varphi$} if $4 \mid L$ and $c_s \in D \iff w(s + \varphi) = 1$ for all $s$.
+\end{definition}
+
+\begin{lemma}[Frame extension]\label{lem:frame}
+Let $D$ be 1,2-efficient and ringed with phase $\varphi$ in $G_{a,b}$. Let $c'_t$ be the boundary
+cycle of $G_{a+4,b+4}$ and $D' = (D + (2,2)) \cup \{ c'_t : w(t + \varphi) = 1 \}$. Then $D'$ is
+1,2-efficient in $G_{a+4,b+4}$ and ringed with phase $\varphi$.
+\end{lemma}
+
+\begin{proof}
+The second ring of $G_{a+4,b+4}$ contains no vertex of $D'$. Vertices of the inner copy of
+$G_{a,b}$ therefore keep their counts. Boundary vertices see only their two cycle neighbours in
+$D'$, and the cycle has length $L + 16 \equiv 0 \pmod 4$, so the second identity in
+\eqref{eq:w} applies. A non-corner vertex of the second ring has one neighbour on the outer
+boundary and one on the boundary of the inner copy. Their cycle positions differ by
+$2, 6, 10$ or $14$ on the four sides, so exactly one is in $D'$ by the first identity in
+\eqref{eq:w}. A corner of the second ring has two outer neighbours at positions $t \pm 1$ for a
+corner position $t$, and exactly one is in $D'$ by the second identity.
+\end{proof}
+
+\section{Results}
+
+The following sets are 1,2-efficient and ringed (checked directly):
+\begin{itemize}
+\item $B_{22} = \{(1,2),(2,2)\}$ on $G_{2,2}$, phase $0$;
+\item $B_{24} = \{(1,1),(2,1),(1,4),(2,4)\}$ on $G_{2,4}$, phase $2$;
+\item $B_{55} = \{(1,1),(1,2),(1,5),(2,5),(3,3),(4,1),(5,1),(5,4),(5,5)\}$ on $G_{5,5}$, phase $1$.
+\end{itemize}
+
+\begin{corollary}\label{cor:base}
+For even $n \ge 2$ there is an even $h \le n$ such that $G_{h,n}$ has a 1,2-efficient set with
+bottom row $A_n$ or $A_n^c$.
+\end{corollary}
+
+\begin{proof}
+Frame $B_{22}$ $(n-2)/4$ times if $n \equiv 2 \pmod 4$, or $B_{24}$ $(n-4)/4$ times if
+$n \equiv 0 \pmod 4$. The bottom row of a ringed set on $G_{A,B}$ is
+$c \mapsto w(2B + A - 2 - c + \varphi)$. Here $A + \varphi$ is even, so this equals
+$w(c - 1 + \psi)$ with $\psi$ even, which is $A_n$ or $A_n^c$.
+\end{proof}
+
+\begin{theorem}[Conjectures~7.2 and~7.3]\label{thm:even}
+For all $m, n \ge 1$ with $m$ or $n$ even, $G_{m,n}$ is 1,2-efficient.
+\end{theorem}
+
+\begin{proof}
+Assume $n$ is even; the other case follows by transposition. If $m$ is odd, start from the row
+$A_n$ on $G_{1,n}$ and apply Lemma~\ref{lem:rows} $(m-1)/2$ times, using Lemma~\ref{lem:path}. If
+$m$ is even and $m \ge n$, start from Corollary~\ref{cor:base} and apply Lemma~\ref{lem:rows}
+$(m-h)/2$ times. If $m$ is even and $m < n$, the previous case gives $G_{n,m}$.
+\end{proof}
+
+\begin{corollary}[Problems~5.10 and~6.1]
+Every $G_{2m,2n}$ and every $G_{6,n}$ ($m, n \ge 1$) is 1,2-efficient. In particular
+$G_{6,7k+3}$ and $G_{6,7k+5}$ are 1,2-efficient for all $k \ge 0$.
+\end{corollary}
+
+\begin{theorem}[Conjecture~7.6]
+$G_{4k+1,4k+1}$ is 1,2-efficient for all $k \ge 0$.
+\end{theorem}
+
+\begin{proof}
+For $k = 0$ take $D = \{(1,1)\}$. For $k \ge 1$ apply Lemma~\ref{lem:frame} $k-1$ times to
+$B_{55}$.
+\end{proof}
+
+\begin{remark}[Conjectures~7.4 and~7.5 as stated]
+Conjecture~7.4 states that for $m = 3 + 4k$, $G_{m,n}$ is 1,2-efficient iff
+$n \notin \{3 + 4k + 2(j-1) : 1 \le j \le 2(k+1)\}$. For $k = 1$ it says $G_{7,11}$ is not
+1,2-efficient. For $k = 2$ it says $G_{11,7}$ is. Since $G_{7,11} \cong G_{11,7}$, the statement is
+inconsistent. Conjecture~7.5 states that for $m = 5 + 4k$, $G_{m,n}$ is 1,2-efficient iff
+$n \notin \{5 + 4k + 2(j-1) : 1 \le j \le 2(k+1) - 1\}$. For $k = 0$ the excluded set is $\{5\}$,
+but $B_{55}$ is a 1,2-efficient set of $G_{5,5}$.
+\end{remark}
+
+\section{The odd-by-odd case}
+
+The general odd-by-odd case remains open. An exhaustive transfer-matrix search over odd
+$m \le 17$ and $n \le 90$ supports the following rule: for odd $m \le n$, $G_{m,n}$ is not
+1,2-efficient if and only if $n \le 2m - 1$ and ($m \equiv 3 \pmod 4$ or $n \ge m + 4$). This
+agrees with the paper's Theorem~5.8 for $m = 3, 5$ and with its guess that the threshold is about
+$2m$. We do not prove the non-efficiency direction for infinitely many $m$.
+
+\section{Formalization}
+
+The file \texttt{lean/Conjectures/HedetniemiGrid12Efficiency.lean} defines the grid as
+\texttt{pathGraph m \(\square\) pathGraph n} and 1,2-efficiency through Mathlib's
+\texttt{neighborFinset}. It proves Lemmas~\ref{lem:rows} and~\ref{lem:frame} (graph-level forms
+\texttt{two\_row\_extension} and \texttt{frame\_extension}), the starting sets by kernel
+\texttt{decide}, Theorem~\ref{thm:even}, Conjecture~7.6, and the negations of the literal
+Conjectures~7.4 and~7.5. All theorems depend only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{H} J.~T. Hedetniemi, K.~D. Hedetniemi, S.~M. Hedetniemi, S.~T. Hedetniemi,
+  \emph{1,2-efficiency in grid graphs}, Utilitas Math.\ 124 (2025) 171--187,
+  doi:10.61091/um124-11.
+\bibitem{HR} Hedetniemi and Rall, \emph{On maximizing private neighbors in graphs},
+  arXiv:2511.07248 (2026).
+\end{thebibliography}
+
+\end{document}

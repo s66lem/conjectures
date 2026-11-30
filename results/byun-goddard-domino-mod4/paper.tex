@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\renewcommand{\thetheorem}{\arabic{theorem}}
+
+\newcommand{\F}{\mathbb{F}_2}
+
+\title{One-Hole Domino Tilings of Odd Rectangles Modulo Four}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $a(r,c;h)$ be the number of domino tilings of the $r \times c$ board, with $r$ and $c$ odd, after removing the cell $h$. Byun and Goddard conjectured that $a(r,c;h)$ is divisible by $4$ for every even white hole $h$, except sometimes when $r \equiv c \equiv 3 \pmod 4$. We prove the conjecture and determine the exceptions. For $h = (2i,2j)$ we show that $a(r,c;h) \equiv 2 \pmod 4$ exactly when $r \equiv c \equiv 3 \pmod 4$, $i$ and $j$ are odd, and $\gcd(r+1,c+1) = 4$; otherwise $4 \mid a(r,c;h)$. Along the way we show that $a(r,c;(2i,2j)) \equiv 2\,a(\tfrac{r-1}{2},\tfrac{c-1}{2};(i,j)) \pmod 4$, and that the grid $P_p \square P_q$ has an odd number of spanning trees if and only if $\gcd(p,q) = 1$. The proof uses a Temperley-type decomposition, determinants over $\F$, and a reflection argument for even cuts. All results are formalized in Lean~4 with Mathlib, using standard axioms only.
+\end{abstract}
+
+\section{Introduction}
+
+Colour the cells of the $r \times c$ board, with $r$ and $c$ odd, so that the corners are white. A white cell is \emph{odd} if both coordinates are odd and \emph{even} if both are even; rows and columns are indexed from $1$. Let $a(r,c;h)$ be the number of domino tilings of the board with the cell $h$ removed. Byun and Goddard~\cite{BG2026} studied these counts and stated:
+
+\begin{conjecture}[{\cite[Conjecture~2]{BG2026}}]
+Except sometimes when $r$ and $c$ are both congruent to $3$ modulo $4$, the count $a(r,c;h)$ is a multiple of $4$ for any even white hole $h$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:B}
+Let $r, c$ be odd and $h = (2i,2j)$ an even white cell. Then $a(r,c;h) \equiv 2 \pmod 4$ if and only if $r \equiv c \equiv 3 \pmod 4$, $i$ and $j$ are odd, and $\gcd(r+1,c+1) = 4$. Otherwise $4 \mid a(r,c;h)$.
+\end{theorem}
+
+For example $a(3,3;(2,2)) = 2$, and on the $7 \times 11$ board the holes $(2,2)$ and $(2,6)$ give $a \equiv 2 \pmod 4$. The boards $7 \times 7$, $11 \times 11$, $7 \times 15$ and $15 \times 15$ have no exceptions. Two further results are used in the proof.
+
+\begin{theorem}\label{thm:A}
+For an even white hole, $a(r,c;(2i,2j)) \equiv 2\,a\bigl(\tfrac{r-1}{2},\tfrac{c-1}{2};(i,j)\bigr) \pmod 4$.
+\end{theorem}
+
+\begin{theorem}\label{thm:C}
+The number of spanning trees of $P_p \square P_q$ is odd if and only if $\gcd(p,q) = 1$.
+\end{theorem}
+
+\section{Setting and parity tools}
+
+Write $r = 2p-1$ and $c = 2q-1$. Let $W_o$, $W_e$ and $B$ be the odd white, even white and black cells. Then $|W_o| = pq$, $|W_e| = (p-1)(q-1)$ and $|B| = p(q-1)+(p-1)q$, so $|W_o| + |W_e| = |B| + 1$.
+
+A black cell $b$ has two neighbours $e_1(b), e_2(b)$ in $W_o$ on one axis, and two cells $d_1(b), d_2(b)$ on the other axis, which are even white or off the board. Thus $B$ is the edge set of the grid $H \cong P_p \square P_q$ on $W_o$. For finite sets $X$ of cells and $D$ of black cells, let $N(X,D)$ be the number of bijections $g : X \to D$ with $g(x)$ adjacent to $x$. A tiling pairs each white cell with a black neighbour, so $a(r,c;h) = N((W_o \cup W_e) \setminus \{h\}, B)$ for white $h$.
+
+When $|X| = |D|$, the number $N(X,D)$ is the permanent of the incidence matrix, which agrees with the determinant modulo $2$. Hence:
+\begin{itemize}
+\item[(V)] $N(X,D)$ is odd iff every $z : X \to \F$ with $\sum_{x \sim d} z(x) = 0$ for all $d \in D$ vanishes;
+\item[(E)] $N(X,D)$ is odd iff every $w : D \to \F$ with $\sum_{d \sim x} w(d) = 0$ for all $x \in X$ vanishes.
+\end{itemize}
+Around an even white cell the four black neighbours form a $4$-cycle of $H$, so $\sum_{b \sim x}(z(e_1b) + z(e_2b)) = 0$ for every $z$. Around an odd white cell, if $g$ vanishes off $W_e$, then $\sum_{b \sim x}(g(d_1b) + g(d_2b)) = 0$, since each diagonal neighbour is counted twice. Finally, if $z(e_1b) = z(e_2b)$ for all $b$ then $z$ is constant on $W_o$, and if $g(d_1b) + g(d_2b) = 0$ for all $b$ then $g = 0$ on $W_e$.
+
+\section{The decomposition and Theorem A}
+
+Grouping tilings by the set $D$ of black cells matched to even white cells, with $U = W_e \setminus \{h\}$ for $h \in W_e$, gives
+\begin{equation}\label{eq:split}
+a(r,c;h) = \sum_{D \subseteq B} N(U,D)\, N(W_o, B \setminus D).
+\end{equation}
+
+\begin{lemma}\label{lem:even}
+$N(W_o, F)$ is even for every $F \subseteq B$.
+\end{lemma}
+
+\begin{proof}
+Every black cell has exactly two neighbours in $W_o$, so $z \equiv 1$ violates (V).
+\end{proof}
+
+\begin{lemma}\label{lem:conn}
+If $N(U,D)$ is odd, then $z(e_1b) = z(e_2b)$ for all $b \notin D$ forces $z$ to be constant on $W_o$.
+\end{lemma}
+
+\begin{proof}
+Let $w(b) = z(e_1b) + z(e_2b)$. Then $w$ vanishes off $D$ and, by face parity, satisfies the equations of (E) at every $x \in U$. Hence $w = 0$ on $D$ as well.
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+If $F \subseteq B$ is connected in the sense of Lemma~\ref{lem:conn} and $|F| = |W_o|$, then $N(W_o,F) = 2$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:even} the count is even. It is positive: (E) gives $w \neq 0$ in the kernel, and for $b_0$ with $w(b_0) = 1$ and $u = e_1(b_0)$, a double-counting argument together with (V) shows that $N(W_o \setminus \{u\}, F \setminus \{b_0\})$ is odd. Extending such a bijection by $u \mapsto b_0$ gives one for $(W_o,F)$.
+
+For the upper bound, fix $g_0$ and let $s(x)$ be the other end of $g_0(x)$. For any $g$, the set $T(g) = \{x : g(x) \neq g_0(x)\}$ is mapped onto itself by $s$ and determines $g$. If $T_1, T_2$ are two such nonempty sets, the basin of $T_2$ under $s$ is closed under adjacency in $F$, hence equals $W_o$. Iterating $s$ on $T_1$ then shows $T_1 \subseteq T_2$. So $T$ takes at most two values.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+If $N(U,D)$ is odd then $|B \setminus D| = |W_o|$, and Lemmas~\ref{lem:conn} and~\ref{lem:two} make the term of~\eqref{eq:split} equal to $2N(U,D)$. If $N(U,D)$ is even, the term is $0 \bmod 4$ by Lemma~\ref{lem:even}. So $a \equiv 2\sum_D N(U,D) \pmod 4$.
+
+The sum $\sum_D N(U,D)$ counts injections $U \to B$ along adjacency. Consider pairs $(\sigma, g)$ with $\sigma$ a permutation of $U$ and $g(u)$ adjacent to both $u$ and $\sigma(u)$. Composing $\sigma$ with a transposition at a collision of $g$, or mapping $(\sigma,g) \mapsto (\sigma^{-1}, g\sigma^{-1})$ when $g$ is injective, is an involution whose fixed points are $(\mathrm{id}, g)$ with $g$ injective. Hence $\sum_D N(U,D) \equiv \sum_\sigma \prod_u c(u,\sigma u) \pmod 2$, where $c(u,v)$ counts common black neighbours. For even white cells $c(u,u) = 4$, $c(u,v) = 1$ at distance two along a line, and $c(u,v) = 0$ otherwise. Modulo $2$ only fixed-point-free $\sigma$ along distance-two adjacency survive. Pairing $\sigma$ with $\sigma^{-1}$ leaves the perfect matchings of $U$, which after halving coordinates are the tilings of the $\tfrac{r-1}{2} \times \tfrac{c-1}{2}$ board minus $(i,j)$.
+\end{proof}
+
+\section{Odd holes and even cuts}
+
+For $h \in W_o$ the same decomposition gives $a = \sum_D N(W_e,D)\,N(W_o \setminus \{h\}, B \setminus D)$.
+
+\begin{lemma}\label{lem:dual}
+If $N(W_o \setminus \{h\},F)$ is odd, then $N(W_e, B \setminus F)$ is odd.
+\end{lemma}
+
+\begin{proof}
+Given $z$ in the kernel of (V) for $(W_e, B\setminus F)$, extend it by $0$ to $g$ and set $w(b) = g(d_1b) + g(d_2b)$. Face parity at odd cells and (E) for $(W_o \setminus\{h\},F)$ give $w = 0$ everywhere, and then $z = 0$.
+\end{proof}
+
+Hence $a \equiv \sum_F N(W_o \setminus \{h\},F)$, and by the same Cauchy--Binet argument $a \equiv \det L_h \pmod 2$, where $L_h$ is the Laplacian of $P_p \square P_q$ with the row and column of $h$ removed. The equation at $h$ follows from the others, since every edge is counted twice. So $\det L_h$ is odd if and only if every \emph{even cut} of $P_p \square P_q$ is constant. Here an even cut is a function $y$ such that every vertex has an even number of neighbours with a different value.
+
+\begin{lemma}\label{lem:cuts}
+Every even cut of $P_p \square P_q$ is constant if and only if $\gcd(p,q) = 1$.
+\end{lemma}
+
+\begin{proof}
+Let $\psi_p : \mathbb{Z} \to \{0,\dots,p-1\}$ be the reflection of period $2p$. Missing neighbours correspond to $\psi_p(i \pm 1) = i$ and contribute nothing, so $X(i,j) = y(\psi_p i, \psi_q j)$ satisfies $X(i{+}1,j) + X(i{-}1,j) + X(i,j{+}1) + X(i,j{-}1) = 0$ on all of $\mathbb{Z}^2$.
+
+Suppose $\gcd(p,q) = 1$. Then $F(i,j) = X(i{+}1,j) + X(i,j{+}1)$ depends only on $i - j$ through a function $\varphi$ with periods $2p$ and $2q$, hence period $2$. Reflection gives $X(i{+}1,j{+}1) = X(i,j) + \varphi(-2-i-j)$. Evaluating at $(-1,-1)$ gives $\varphi(0) = 0$. A Bézout symmetry $(i,j) \mapsto (-2pa-1-i,\, 2qb-1-j)$ with $pa + qb = 1$ maps $(0,1)$ to $(k,k+1)$ for an odd $k$, which forces $\varphi(1) = 0$. So $X$ is constant along diagonals with period $2$, and $y$ is a checkerboard. A vertex of odd degree, which exists unless $p = q = 1$, makes it constant.
+
+Suppose $d = \gcd(p,q) > 1$. Then $y(i,j) = [\psi_d(i) = \psi_d(j)]$ is a nonconstant even cut. Indeed $\psi_d \circ \psi_p = \psi_d$, and the four neighbour indicators of $(u,v) = (\psi_d i, \psi_d j)$ sum to $0$, $2$ or $4$.
+\end{proof}
+
+\section{Proofs of Theorems B and C}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+An edge set $T$ is a spanning tree iff $|T| = pq - 1$ and $T$ is connected. By (V) with one vertex removed, this happens iff the corresponding rooted orientation count is odd. By Cauchy--Binet modulo $2$ the number of spanning trees is $\det L_{v_0} \bmod 2$. Identifying vertex $(a,b)$ with the cell $(2a+1,2b+1)$ and edges with black cells, Lemma~\ref{lem:cuts} applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+By Theorem~\ref{thm:A}, $a \equiv 2 \pmod 4$ iff $N = a(m,n;(i,j))$ is odd, where $m = \tfrac{r-1}{2}$ and $n = \tfrac{c-1}{2}$.
+\begin{itemize}
+\item If $mn$ is even, the board minus a cell has an odd number of cells, so $N = 0$.
+\item If $i+j$ is odd, the hole is black and the colour classes are unbalanced, so $N = 0$.
+\item If $i$ and $j$ are even, $N$ is even by Theorem~\ref{thm:A}.
+\item If $i$ and $j$ are odd, $N \equiv \det L_h \pmod 2$ is odd iff $\gcd(\tfrac{m+1}{2},\tfrac{n+1}{2}) = 1$, by Lemma~\ref{lem:cuts}.
+\end{itemize}
+Finally, $m$ is odd iff $r \equiv 3 \pmod 4$, and $r + 1 = 2(m+1)$, so the last condition is $\gcd(r+1,c+1) = 4$.
+\end{proof}
+
+\section{Formalization}
+
+The Lean~4 file \texttt{ByunGoddardDominoMod4.lean} defines tilings as perfect matchings of the grid graph on the board minus the hole, recorded as partner maps. Spanning trees are counted with Mathlib's \texttt{pathGraph p \(\square\) pathGraph q} and \texttt{SimpleGraph.IsTree}. The main statements are
+\begin{itemize}
+\item \texttt{byun\_goddard\_conjecture\_2} (Theorem~\ref{thm:B});
+\item \texttt{four\_dvd\_tilingCount} (the conjecture as stated);
+\item \texttt{theorem\_A} (Theorem~\ref{thm:A});
+\item \texttt{spanningTreeCount\_grid\_odd\_iff} (Theorem~\ref{thm:C}).
+\end{itemize}
+They depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{BG2026} S.~H. Byun and W.~Goddard, A note on one-hole domino tilings of squares and rectangles, \emph{Bull. Inst. Combin. Appl.} 107 (2026), 32--43; arXiv:2502.05918.
+\end{thebibliography}
+
+\end{document}
