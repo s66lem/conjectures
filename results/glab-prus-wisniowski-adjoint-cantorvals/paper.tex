@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\Int}{\mathrm{int}}
+
+\title{Achievable Adjoint Cantorvals, Interval Unions, and Non-Achievable Boundaries}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve three open problems posed in the 2025 survey of G\l\k{a}b and
+Prus-Wi\'sniowski on achievement sets of real series (arXiv:2512.17285v1):
+Problems~36, 20, and~19. First, we disprove their closing conjecture
+(Problem~36, posed by Kula in 2023) by constructing a $2$-periodic fast
+convergent sequence whose adjoint Cantorval equals a $5$-term multigeometric
+achievement set:
+$\widehat{E(126,12;\,\frac{1}{14})} = E(42,35,28,21,12;\,\frac{1}{14})$.
+Second, we answer Problem~20 affirmatively by showing that the two
+multigeometric Cantorvals $E(8,5,4,3,3;\,\frac{1}{9})$ and
+$E(7,6,5,4,1;\,\frac{1}{9})$ have union $[0,\frac{23}{8}]$. Third, we answer
+Problem~19 negatively by showing that the boundary of the multigeometric
+Cantorval $E(6,5,4,3;\,\frac{1}{8})$ is not the achievement set of any real
+sequence. All three theorems are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction and notation}
+
+For a real sequence $(x_n)_{n=1}^{\infty}$ with $\sum_{n=1}^{\infty} |x_n| < \infty$,
+its \emph{achievement set} is
+\[
+  E(x_n) := \left\{\sum_{n=1}^{\infty} \varepsilon_n x_n :
+  (\varepsilon_n) \in \{0,1\}^{\N}\right\}.
+\]
+By the Guthrie--Nymann Classification Theorem~\cite{GN88}, every achievement set
+is either finite, a finite union of bounded closed intervals, a Cantor set, or
+a \emph{Cantorval} (a compact set $A \subset \R$ such that the endpoints of
+every component of $\R \setminus A$ are accumulation points of both other gaps
+and nontrivial closed intervals in $A$).
+
+Following G\l\k{a}b and Prus-Wi\'sniowski~\cite{GPW25}, given $q \in (0,1)$ and
+$k_1 \ge \dots \ge k_m > 0$, the \emph{multigeometric sequence}
+$(k_1,\dots,k_m;\,q)$ has terms $a_{(j-1)m+i} = k_i q^j$ for $j \in \N$ and
+$i \in \{1,\dots,m\}$, with achievement set $E(k_1,\dots,k_m;\,q)$. We also
+use the rescaled $j \ge 0$ version $K = q^{-1} E(k_1,\dots,k_m;\,q)$ of sum
+$r_0 = \frac{1}{1-q}\sum_{i=1}^{m} k_i$. Writing
+$\Sigma := \{\sum_{i=1}^{m} \varepsilon_i k_i : \varepsilon_i \in \{0,1\}\}$
+and $\Phi(X) := \bigcup_{s \in \Sigma} (s + q X)$, compactness of $\{0,1\}^{\N}$
+yields the following elementary characterization.
+
+\begin{lemma}\label{lem:ifs}
+Let $k_1,\dots,k_m \ge 0$ with $m \ge 1$, $q \in (0,1)$, and
+$r_0 := (1-q)^{-1}\sum_{i=1}^{m} k_i$. Then $K$ is nonempty and compact,
+satisfies $K = \Phi(K)$, and equals $\bigcap_{n=0}^{\infty} A_n$, where
+$A_0 := [0,r_0]$ and $A_{n+1} := \Phi(A_n)$. In particular, if a closed
+interval $I \subseteq [0,r_0]$ satisfies $I \subseteq \Phi(I)$, then
+$I \subseteq K$.
+\end{lemma}
+
+\begin{proof}
+The summation map $\{0,1\}^{\N} \to \R$ is continuous on the compact product
+space, so $K$ is nonempty, compact, and closed. Splitting off the first $m$
+terms gives $K = \Phi(K)$. Since $0 \in K \subseteq A_0$ and $\Phi$ is monotone,
+induction gives $K \subseteq A_n$ for all $n \ge 0$. Conversely, induction on
+$n$ shows that every $y \in A_n$ satisfies $|y - p| \le q^n r_0$ for some
+$p \in K$: for $n=0$ take $p = 0$, and if $y = s + q w$ with $w \in A_n$ and
+$|w - p'| \le q^n r_0$ ($p' \in K$), then $p := s + q p' \in \Phi(K) = K$
+satisfies $|y - p| = q|w - p'| \le q^{n+1} r_0$. Letting $n \to \infty$ shows
+that $\bigcap_{n=0}^{\infty} A_n \subseteq \overline{K} = K$. If
+$I \subseteq [0,r_0]$ and $I \subseteq \Phi(I)$, induction yields
+$I \subseteq A_n$ for all $n$, hence $I \subseteq K$.
+\end{proof}
+
+A positive strictly decreasing summable sequence $(x_n)$ is \emph{fast
+convergent} if $x_n > r_n := \sum_{i>n} x_i$ for all $n \ge 1$. Its achievement
+set $C = E(x_n)$ is a central Cantor set obtained from $[0,r_0]$ by removing at
+step $n \ge 1$ the open set
+\[
+  G_n := \bigcup_{\varepsilon \in \{0,1\}^{n-1}}
+  \left(\sum_{i=1}^{n-1} \varepsilon_i x_i + (r_n, x_n)\right).
+\]
+The sets $G_n$ are pairwise disjoint and $[0,r_0] = C \sqcup \bigsqcup_{n=1}^{\infty} G_n$.
+The \emph{adjoint Cantorval} of $C$ is
+\[
+  \widehat{C} := C \cup \bigcup_{k=1}^{\infty} G_{2k-1}
+  = [0,r_0] \setminus \bigcup_{k=1}^{\infty} G_{2k}.
+\]
+Normalizing to $[0,1]$ gives the dissection ratios $a_n := (x_n - r_n)/r_{n-1}$.
+
+\section{Problem 36: an achievable adjoint Cantorval}
+
+Problem~36 of~\cite{GPW25} (posed by Kula in 2023) asks whether there exists a
+fast convergent sequence $(x_n)$ whose adjoint Cantorval $\widehat{E(x_n)}$ is
+achievable; the authors conjectured a negative answer, following the geometric
+case proved in~\cite{BFGPWS}. We refute this conjecture.
+
+\begin{theorem}[Resolution of Problem~36]\label{thm:p36}
+Let $(x_n)_{n=1}^{\infty}$ be the $2$-periodic sequence
+$x_{2j-1} = 126 \cdot 14^{-(j-1)}$ and $x_{2j} = 12 \cdot 14^{-(j-1)}$ for
+$j \ge 1$, with unit-interval normalization $x'_n := \frac{13}{1932} x_n$. Then:
+\begin{enumerate}
+\item $(x_n)$ and $(x'_n)$ are fast convergent, with
+  $\sum_{n=1}^{\infty} x_n = \frac{1932}{13}$, $\sum_{n=1}^{\infty} x'_n = 1$,
+  and periodic dissection ratios $a_{2j-1} = \frac{16}{23}$ and
+  $a_{2j} = \frac{3}{49}$.
+\item In $j \ge 0$ scaling, $\widehat{E(x_n)}$ equals the achievement set of
+  the $5$-term multigeometric sequence $(42,35,28,21,12) \cdot 14^{-j}$
+  ($j \ge 0$). Equivalently, in the $j \ge 1$ convention of~\cite{GPW25},
+  \[
+    \widehat{E\!\left(126,12;\,\tfrac{1}{14}\right)}
+    = E\!\left(42,35,28,21,12;\,\tfrac{1}{14}\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $q := \frac{1}{14}$. Since $126 > 12 > 126/14 = 9 > 0$, $(x_n)$ is strictly
+decreasing and positive. Its remainders satisfy
+$r_{2j-2} = \frac{1932}{13} q^{j-1}$, $r_{2j-1} = \frac{294}{13} q^{j-1}$, and
+$r_{2j} = \frac{138}{13} q^{j-1} = q r_{2j-2}$. Hence
+$x_{2j-1} - r_{2j-1} = \frac{1344}{13} q^{j-1} > 0$ and
+$x_{2j} - r_{2j} = \frac{18}{13} q^{j-1} > 0$, proving fast convergence and
+giving $a_{2j-1} = \frac{1344}{1932} = \frac{16}{23}$ and
+$a_{2j} = \frac{18}{294} = \frac{3}{49}$.
+
+For $n \ge 0$, define the depth-$n$ approximation
+$K_n := [0,r_0] \setminus \bigcup_{k=1}^{n} G_{2k}$, so that $K_0 = [0,r_0]$
+and $\bigcap_{n=0}^{\infty} K_n = \widehat{E(x_n)}$. Let
+$F := E(42,35,28,21) = \{0\} \cup \{7k : 3 \le k \le 15\} \cup \{126\}$ and
+$\Sigma := E(42,35,28,21,12) = F \cup (12 + F)$, with
+$\Phi(X) := \bigcup_{s \in \Sigma} (s + q X)$. By Lemma~\ref{lem:ifs}, it
+suffices to prove $\Phi(K_n) = K_{n+1}$ for all $n \ge 0$.
+
+Fix $n \ge 0$ and write $B := q K_n \subseteq [0, r_2]$ where
+$r_2 = \frac{138}{13}$ and $r_3 = \frac{21}{13}$. Since $G_1 = (r_1, 126)$ is
+disjoint from every $G_{2k}$ and $r_1, 126 \in C \subseteq K_n$, we have
+$[r_1, 126] = [\frac{294}{13}, 126] \subseteq K_n$, hence
+$[\frac{21}{13}, 9] \subseteq B$. Splitting the first digit of each $G_{2k}$
+yields $K_n \cap [126, r_0] = 126 + (K_n \cap [0, r_1])$, so
+$B \cap [9, r_2] = 9 + (B \cap [0, \frac{21}{13}])$. Furthermore, removing
+$G_2 = (\frac{138}{13}, 12) \cup (\frac{1776}{13}, 138)$ and splitting the
+first two digits of $G_{2k+2}$ ($k \ge 1$) decomposes $K_{n+1}$ as
+\[
+  K_{n+1} = B \cup (12 + B) \cup \left[\tfrac{294}{13}, 126\right]
+  \cup (126 + B) \cup (138 + B).
+\]
+
+We check $\Phi(K_n) = K_{n+1}$ directly. For $\Phi(K_n) \subseteq K_{n+1}$,
+consider $f + B$ and $(f + 12) + B$ for $f \in F$:
+\begin{itemize}
+\item $f \in \{0, 126\}$: $B, 12+B, 126+B, 138+B \subseteq K_{n+1}$.
+\item $f = 21$: for $t \in B \cap [0, \frac{21}{13}]$,
+  $21 + t = 12 + (9 + t) \in 12 + B$; for $t \in B \cap [\frac{21}{13}, r_2]$,
+  $21 + t \in [\frac{294}{13}, \frac{411}{13}] \subseteq [\frac{294}{13}, 126]$.
+  Also $33 + B \subseteq [33, \frac{567}{13}] \subseteq [\frac{294}{13}, 126]$.
+\item $f = 7k$ ($4 \le k \le 14$): both $f + B \subseteq [28, \frac{1412}{13}]$
+  and $(f + 12) + B \subseteq [40, \frac{1568}{13}]$ lie in
+  $[\frac{294}{13}, 126]$.
+\item $f = 105$: $105 + B \subseteq [105, \frac{1503}{13}] \subseteq
+  [\frac{294}{13}, 126]$. For $117 + B$, $t \in B \cap [0, 9]$ gives
+  $117 + t \in [117, 126] \subseteq [\frac{294}{13}, 126]$, while
+  $t \in B \cap [9, r_2]$ writes $t = 9 + w$ with $w \in B \cap [0, \frac{21}{13}]$,
+  giving $117 + t = 126 + w \in 126 + B$.
+\end{itemize}
+For $K_{n+1} \subseteq \Phi(K_n)$, the four copies $s + B$ for
+$s \in \{0,12,126,138\} \subseteq \Sigma$ are immediate. Since
+$[\frac{21}{13}, 9] \subseteq B$, the intervals $7k + [\frac{21}{13}, 9]$
+($3 \le k \le 15$) overlap consecutively ($7(k+1) + \frac{21}{13} < 7k + 9$)
+to cover $[\frac{294}{13}, 114]$, and the two shifts $110, 117 \in 12 + F$ add
+$[\frac{1451}{13}, 119]$ and $[\frac{1542}{13}, 126]$, covering all of
+$[\frac{294}{13}, 126]$. Thus $\Phi(K_n) = K_{n+1}$ for every $n \ge 0$, and
+Lemma~\ref{lem:ifs} completes the proof. Scaling by $\frac{1}{14}$ gives the
+$j \ge 1$ identity.
+\end{proof}
+
+\section{Problem 20: union of two achievable Cantorvals}
+
+Problem~20 of~\cite{GPW25} asks whether there exist two achievable Cantorvals
+whose union is a closed interval. We answer this affirmatively.
+
+\begin{theorem}[Resolution of Problem~20]\label{thm:p20}
+The multigeometric sets $E_1 := E(8,5,4,3,3;\,\frac{1}{9})$ and
+$E_2 := E(7,6,5,4,1;\,\frac{1}{9})$ are both achievable Cantorvals, and
+\[
+  E_1 \cup E_2 = \left[0,\,\frac{23}{8}\right].
+\]
+\end{theorem}
+
+\begin{proof}
+Rescale by $9$ and work with the $j \ge 0$ attractors $K_1 = 9 E_1$ and
+$K_2 = 9 E_2$. Both have $q = \frac{1}{9}$, block sum $23$, and fundamental
+interval $[0, r_0]$ with $r_0 = \frac{207}{8}$ and $q r_0 = \frac{23}{8}$.
+
+Direct subsum enumeration yields
+$\Sigma_1 = \{0\} \cup \{3,\dots,20\} \cup \{23\}$ and
+$\Sigma_2 = \{0,1\} \cup \{4,\dots,19\} \cup \{22,23\}$.
+For $I_1 := [\frac{27}{8}, \frac{45}{2}]$ and
+$I_2 := [\frac{9}{2}, \frac{171}{8}]$, the scaled intervals
+$q I_1 = [\frac{3}{8}, \frac{5}{2}]$ and $q I_2 = [\frac{1}{2}, \frac{19}{8}]$
+have lengths $\frac{17}{8} > 1$ and $\frac{15}{8} > 1$, so
+\[
+  \Sigma_1 + q I_1 \supseteq \bigcup_{s=3}^{20}
+    \left[s + \tfrac{3}{8},\, s + \tfrac{5}{2}\right] = I_1,
+  \qquad
+  \Sigma_2 + q I_2 \supseteq \bigcup_{s=4}^{19}
+    \left[s + \tfrac{1}{2},\, s + \tfrac{19}{8}\right] = I_2.
+\]
+By Lemma~\ref{lem:ifs}, $I_1 \subseteq K_1$ and $I_2 \subseteq K_2$.
+Moreover, both sequences are non-increasing ($8/9 < 3$ and $7/9 < 1$) and have
+infinitely many Kakeya gaps: for $K_1$, $3 > \frac{23}{8}$ gives the gap
+$(\frac{23}{8}, 3)$ and scaled copies $9^{-m}(\frac{23}{8}, 3)$ accumulating
+at $0$; for $K_2$, $4 > 1 + \frac{23}{8} = \frac{31}{8}$ gives the gap
+$(\frac{31}{8}, 4)$ and scaled copies $9^{-m}(\frac{31}{8}, 4)$ accumulating
+at $0$. Every bounded gap of $K_1$ (or $K_2$) pulls back under finitely many
+local affine maps $x \mapsto s + \frac{1}{9} x$ to $(\frac{23}{8}, 3)$
+(or $(\frac{31}{8}, 4)$) or its mirror image, so every gap endpoint is an
+accumulation point of both other gaps and closed intervals in the set. Thus
+$K_1$ and $K_2$ are Cantorvals.
+
+Let $A_0 = B_0 := [0, \frac{207}{8}]$, $A_{n+1} := \Sigma_1 + \frac{1}{9} A_n$,
+and $B_{n+1} := \Sigma_2 + \frac{1}{9} B_n$. By Lemma~\ref{lem:ifs}, $(A_n)$
+and $(B_n)$ are decreasing with $\bigcap_n A_n = K_1$ and
+$\bigcap_n B_n = K_2$, and $I_1 \subseteq A_n$, $I_2 \subseteq B_n$ for all
+$n \ge 0$. We prove $A_n \cup B_n = [0, \frac{207}{8}]$ by induction on $n$.
+The base case $n = 0$ is immediate. Given $A_n \cup B_n = [0, \frac{207}{8}]$,
+$A_{n+1} \cup B_{n+1}$ contains the five closed intervals:
+\begin{align*}
+  0 + \tfrac{1}{9}(A_n \cup B_n) &= \left[0,\,\tfrac{23}{8}\right], &
+  1 + \tfrac{1}{9} I_2 &= \left[\tfrac{3}{2},\,\tfrac{27}{8}\right], &
+  I_1 &= \left[\tfrac{27}{8},\,\tfrac{45}{2}\right], \\
+  22 + \tfrac{1}{9} I_2 &= \left[\tfrac{45}{2},\,\tfrac{195}{8}\right], &
+  23 + \tfrac{1}{9}(A_n \cup B_n) &= \left[23,\,\tfrac{207}{8}\right],
+\end{align*}
+whose union is $[0, \frac{207}{8}]$ since $\frac{3}{2} < \frac{23}{8}$ and
+$23 < \frac{195}{8}$. Finally, if $t \in [0, \frac{207}{8}]$ belonged to
+neither $K_1$ nor $K_2$, then $t \notin A_{n_1}$ and $t \notin B_{n_2}$ for
+some $n_1, n_2$; taking $N := \max(n_1, n_2)$ gives
+$t \notin A_N \cup B_N$, a contradiction. Hence
+$K_1 \cup K_2 = [0, \frac{207}{8}]$, and dividing by $9$ yields
+$E_1 \cup E_2 = [0, \frac{23}{8}]$.
+\end{proof}
+
+\section{Problem 19: a Cantorval with non-achievable boundary}
+
+Problem~19 of~\cite{GPW25} asks whether the boundary of every achievable
+Cantorval is an achievement set, noting that the question remains open even
+for multigeometric sequences. We give a negative answer.
+
+\begin{theorem}[Resolution of Problem~19]\label{thm:p19}
+The multigeometric set $E := E(6,5,4,3;\,\frac{1}{8})$ is an achievable
+Cantorval whose topological boundary $\Fr(E)$ is not the achievement set of
+any real sequence.
+\end{theorem}
+
+\begin{proof}
+Rescale by $8$ and work with $K := 8 E \subseteq [0, r_0]$, where
+$q = \frac{1}{8}$, $r_0 = \frac{144}{7}$, $q r_0 = \frac{18}{7}$, and
+$\Sigma = E(6,5,4,3) = \{0\} \cup \{3,4,\dots,15\} \cup \{18\}$.
+For $I := [\frac{24}{7}, \frac{120}{7}]$, $\frac{1}{8} I = [\frac{3}{7}, \frac{15}{7}]$
+has length $\frac{12}{7} > 1$, so
+$\Sigma + \frac{1}{8} I \supseteq \bigcup_{s=3}^{15}[s+\frac{3}{7}, s+\frac{15}{7}] = I$.
+By Lemma~\ref{lem:ifs}, $I \subseteq K$. Since $3 > \frac{18}{7}$, the interval
+$U_0 := (\frac{18}{7}, 3)$ is disjoint from $K = \Sigma + \frac{1}{8} K$, and
+as in Theorem~\ref{thm:p20} every bounded gap of $K$ pulls back to $U_0$ or
+its mirror image, so $K$ is a Cantorval.
+
+Define $U_m := (\frac{24}{7} - \frac{6}{7} \cdot 8^{-m},
+\frac{24}{7} - \frac{3}{7} \cdot 8^{-m})$ for $m \ge 0$. Induction on $m$
+shows $U_m \cap K = \emptyset$: $U_0 \cap K = \emptyset$ holds above, and for
+$m \ge 0$, $U_{m+1} = 3 + \frac{1}{8} U_m \subset (3, 4)$, where only $s = 3$
+in $\Sigma + \frac{1}{8} K$ can meet $(3, 4)$. Because $U_m \cap K = \emptyset$
+and $U_m$ accumulates at $\frac{24}{7} \in I \subseteq K$, we have
+$\frac{24}{7} \in \Fr(K)$. By symmetry of $K$ about $\frac{r_0}{2} = \frac{72}{7}$,
+$\frac{120}{7} \in \Fr(K)$. Moreover, $\frac{18}{7} = \frac{1}{8} r_0 \in K$
+abuts $U_0 \subseteq K^c$, so $\frac{18}{7} \in \Fr(K)$, and
+$\frac{144}{7} \in \Fr(K)$. Since $(\frac{24}{7}, \frac{120}{7}) \subseteq \Int(K)$,
+we have $(\frac{24}{7}, \frac{120}{7}) \cap \Fr(K) = \emptyset$. Also
+$\frac{6}{7} \in (\frac{3}{7}, \frac{15}{7}) \subseteq \Int(\frac{1}{8} I)
+\subseteq \Int(K)$, so $\frac{6}{7} \notin \Fr(K)$.
+
+Suppose for contradiction that $\Fr(K) = E(z_n)$ for some sequence
+$(z_n)_{n=1}^{\infty}$ in $\R$. Since $K$ is closed,
+$\Fr(K) \subseteq K \subseteq [0, \frac{144}{7}]$. Every singleton sum $z_n$
+lies in $E(z_n) = \Fr(K)$, so $z_n \ge 0$ for all $n$. Every finite subsum
+$\sum_{i \in F} z_i$ lies in $\Fr(K) \subseteq [0, \frac{144}{7}]$, so
+$\sum_{n=1}^{\infty} z_n$ converges with sum at most $\frac{144}{7}$; since
+$\frac{144}{7} \in E(z_n)$, we have $\sum_{n=1}^{\infty} z_n = \frac{144}{7}$.
+
+Choose $J \subseteq \N$ with $\sum_{n \in J} z_n = \frac{120}{7}$. For every
+$n \in J$ with $z_n > 0$, we must have $z_n \ge \frac{96}{7}$, for otherwise
+$\sum_{i \in J \setminus \{n\}} z_i = \frac{120}{7} - z_n \in
+(\frac{24}{7}, \frac{120}{7}) \cap \Fr(K)$, a contradiction. Since
+$2 \cdot \frac{96}{7} > \frac{120}{7}$, there is a unique index $k \in J$ with
+$z_k > 0$, and hence $z_k = \frac{120}{7}$. It follows that
+$\sum_{n \neq k} z_n = \frac{144}{7} - \frac{120}{7} = \frac{24}{7}$.
+
+Now pick $S \subseteq \N$ with $\sum_{n \in S} z_n = \frac{18}{7}$. Since
+$z_k = \frac{120}{7} > \frac{18}{7}$, we have $k \notin S$. Setting
+$S' := (\N \setminus \{k\}) \setminus S$ yields
+\[
+  \sum_{n \in S'} z_n = \sum_{n \neq k} z_n - \sum_{n \in S} z_n
+  = \frac{24}{7} - \frac{18}{7} = \frac{6}{7} \in E(z_n) = \Fr(K),
+\]
+contradicting $\frac{6}{7} \notin \Fr(K)$. Scaling by $\frac{1}{8}$ shows that
+$\Fr(E)$ is not achievable either.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BFGPWS}
+A.~Bartoszewicz, M.~Filipczak, S.~G\l\k{a}b, F.~Prus-Wi\'sniowski, and
+J.~Swaczyna,
+\textit{On generating regular Cantorvals connected with geometric Cantor sets},
+Chaos Solitons Fractals \textbf{114} (2018), 468--473.
+
+\bibitem{GPW25}
+S.~G\l\k{a}b and F.~Prus-Wi\'sniowski,
+\textit{Achievement sets -- current results and open problems},
+arXiv:2512.17285v1 (2025).
+
+\bibitem{GN88}
+J.~A.~Guthrie and J.~E.~Nymann,
+\textit{The topological structure of the set of subsums of an infinite series},
+Colloq.\ Math.\ \textbf{55} (1988), 323--327.
+\end{thebibliography}
+
+\end{document}

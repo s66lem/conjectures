@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\Int}{\mathrm{int}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\dimH}{\dim_{\mathrm{H}}}
+
+\title{Centers of Distances Rigidity and Extreme Boundary Hausdorff Dimensions of Achievable Cantorvals}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We resolve Problems~23(i), 23(ii), and~34 from the survey of G\l\k{a}b and Prus-Wi\'sniowski (\emph{Achievement sets --- current results and open problems}, \texttt{arXiv:2512.17285v1}).
+First, we disprove Problem~34 by establishing a structural rigidity theorem for centers of distances: if $K \subseteq \R$ is nonempty and compact and its center of distances $\cC(K)$ contains an initial interval $[0, r]$ ($r > 0$), then $\R \setminus K$ is convex at scale $2r$, every connected component of $K$ is a closed interval of length at least $2r$, and $\cC(K)$ has only finitely many connected components. Consequently, the compact set $C = [0, 1] \cup \{2\} \cup \{2 + 1/(n+1) : n \in \N\}$ is not the center of distances of any compact subset of $\R$. We pair this with a sharp positive contrast showing that every compact $C \subseteq \{0\} \cup [M/2, M]$ containing $0$ and $M > 0$ is realizable as $\cC(K)$ for an explicit compact $K \subseteq \R$, even when $C$ contains an interval and has infinitely many connected components.
+Second, we answer both parts of Problem~23 affirmatively by constructing two explicit telescoping positive summable series $\mathbf{x}^{(1)}$ and $\mathbf{x}^{(0)}$ whose achievement sets $E(\mathbf{x}^{(1)})$ and $E(\mathbf{x}^{(0)})$ are achievable Cantorvals satisfying $\dimH(\Fr\,E(\mathbf{x}^{(1)})) = 1$ and $\dimH(\Fr\,E(\mathbf{x}^{(0)})) = 0$, respectively. All theorems are formally verified in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\mathbf{x} = (x_n)_{n \ge 0}$ be an absolutely convergent real series. Its \emph{achievement set} is
+\[
+E(\mathbf{x}) := \left\{\sum_{n=0}^{\infty} \varepsilon_n x_n : (\varepsilon_n)_{n \ge 0} \in \{0, 1\}^{\N}\right\}.
+\]
+A compact subset $E \subseteq \R$ is a \emph{Cantorval} (or $M$-Cantorval) if $E = \overline{\Int(E)}$ and both endpoints of every bounded gap of $E$ are accumulation points of both gaps and nontrivial interval components of $E$; by the Guthrie--Nymann Classification Theorem, an achievement set is an achievable Cantorval precisely when it contains a nondegenerate interval and has infinitely many connected components.
+
+In their survey~\cite{GPW25}, G\l\k{a}b and Prus-Wi\'sniowski highlight two open questions:
+\begin{itemize}
+\item \textbf{Problem~34} (1st Workshop on Postmodern Real Analysis, 2020; \cite{BFHLP}): For a subset $K \subseteq \R$, define its \emph{center of distances} by
+\[
+\cC(K) := \{\alpha \ge 0 : \forall x \in K,\ \exists y \in K \text{ with } |x - y| = \alpha\}.
+\]
+Given a compact set $C \subseteq [0, \infty)$ with $0 \in C$, does there always exist a compact set $K \subseteq \R$ such that $\cC(K) = C$?
+\item \textbf{Problem~23} (Karvatskyi and Pratsiovytyi \cite{PK24}): Does there exist an achievable Cantorval $E$ such that (i) $\dimH(\Fr\,E) = 1$? (ii) $\dimH(\Fr\,E) = 0$?
+\end{itemize}
+
+We settle all three questions unconditionally. (We note a contemporaneous candidate preprint hosted by Metriq PRISM, \emph{An Achievable Cantorval with Full-Dimensional Boundary}, also addressing Problem~23(i); our telescoping Moran construction and Lean~4 formalization are independent, and our resolutions of Problems~23(ii) and~34 are wholly original.)
+
+\begin{theorem}[Center of Distances Rigidity]\label{thm:rigidity}
+Let $K \subseteq \R$ be nonempty and compact, and suppose $[0, r] \subseteq \cC(K)$ for some $r > 0$. Then:
+\begin{enumerate}
+\item There exist $N \in \N$ and real numbers $u_0 < v_0 < u_1 < v_1 < \dots < u_{N-1} < v_{N-1}$ such that $v_i - u_i \ge 2r$ for all $i$ and $K = \bigcup_{i=0}^{N-1} [u_i, v_i]$.
+\item The space of connected components of $\cC(K)$ is finite.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Disproof of Problem~34]\label{cor:p34-disproof}
+Let
+\[
+C := [0, 1] \cup \{2\} \cup \left\{2 + \frac{1}{n + 1} : n \in \N\right\}.
+\]
+Then $C$ is compact with $0 \in C \subseteq [0, \infty)$, and there is no compact set $K \subseteq \R$ satisfying $\cC(K) = C$.
+\end{corollary}
+
+\begin{theorem}[Sharp Positive Contrast]\label{thm:p34-contrast}
+Let $M > 0$ and let $C \subseteq \{0\} \cup [M/2, M]$ be any compact set with $0 \in C$ and $M \in C$. Then the compact set
+\[
+K := C \cup [M, 3M] \cup (4M - C) \cup [100M, 102M] \cup [250M, 252M]
+\]
+satisfies $\cC(K) = C$.
+\end{theorem}
+
+Theorem~\ref{thm:p34-contrast} demonstrates that the hypothesis that the interval in $C$ touches $0$ in Theorem~\ref{thm:rigidity} is essential: for instance, $C = \{0\} \cup [1/2, 3/4] \cup \{1 - 1/n : n \ge 5\} \cup \{1\}$ contains a nondegenerate interval and has infinitely many connected components, yet is realized as $\cC(K)$ by a compact $K \subseteq \R$.
+
+\begin{theorem}[Resolution of Problem~23(i)]\label{thm:p23-one}
+There exists an explicit positive summable series $\mathbf{x}^{(1)}$ whose achievement set $E = E(\mathbf{x}^{(1)})$ is a compact subset of $\R$ satisfying:
+\begin{enumerate}
+\item $E$ contains a nondegenerate closed interval, has infinitely many pairwise disjoint open gaps separating points of $E$, and satisfies $\overline{\Int(E)} = E$ (hence $E$ is an achievable Cantorval);
+\item $\dimH(\Fr\,E) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Resolution of Problem~23(ii)]\label{thm:p23-zero}
+There exists an explicit positive summable series $\mathbf{x}^{(0)}$ whose achievement set $E = E(\mathbf{x}^{(0)})$ is a compact subset of $\R$ satisfying:
+\begin{enumerate}
+\item $E$ contains a nondegenerate closed interval, has infinitely many pairwise disjoint open gaps separating points of $E$, and satisfies $\overline{\Int(E)} = E$ (hence $E$ is an achievable Cantorval);
+\item $\dimH(\Fr\,E) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\section{Problem~34: Rigidity, Disproof, and Sharp Positive Contrast}
+
+\subsection{Local Convexity of the Complement}
+
+\begin{lemma}[Midpoint convexity at scale $2r$]\label{lem:midpoint}
+If $[0, r] \subseteq \cC(K)$ and $y_1, y_2 \notin K$ satisfy $|y_1 - y_2| \le 2r$, then $(y_1 + y_2)/2 \notin K$.
+\end{lemma}
+
+\begin{proof}
+Suppose $x := (y_1 + y_2)/2 \in K$. Set $\alpha := |y_1 - y_2|/2 \in [0, r] \subseteq \cC(K)$. By definition of $\cC(K)$, there exists $y \in K$ with $|x - y| = \alpha$. Squaring yields $(x - y)^2 = ((y_1 - y_2)/2)^2$, which factors as $(y - y_1)(y - y_2) = 0$, forcing $y \in \{y_1, y_2\} \subseteq \R \setminus K$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Local convexity at scale $2r$]\label{lem:local-convex}
+If $K \subseteq \R$ is closed, $[0, r] \subseteq \cC(K)$, and $y_1, y_2 \notin K$ satisfy $y_1 < y_2$ and $y_2 - y_1 \le 2r$, then $[y_1, y_2] \subseteq \R \setminus K$.
+\end{lemma}
+
+\begin{proof}
+Since $\R \setminus K$ is open, choose $\varepsilon > 0$ such that $y_1 + \eta \notin K$ and $y_2 + \eta \notin K$ whenever $|\eta| < \varepsilon$. We prove by induction on $m \ge 0$ that for all $0 \le j \le 2^m$ and $|\eta| < \varepsilon$,
+\[
+y_1 + \frac{j}{2^m}(y_2 - y_1) + \eta \notin K.
+\]
+The base case $m = 0$ holds by choice of $\varepsilon$. For $m + 1$, even indices $j = 2k$ reduce to level $m$, while for odd indices $j = 2k + 1$ with $k + 1 \le 2^m$, the point is the midpoint of $z_1 = y_1 + \frac{k}{2^m}(y_2 - y_1) + \eta \notin K$ and $z_2 = y_1 + \frac{k+1}{2^m}(y_2 - y_1) + \eta \notin K$. Since both share the same offset $\eta$, $|z_1 - z_2| = 2^{-m}(y_2 - y_1) \le 2r$, so Lemma~\ref{lem:midpoint} yields $(z_1 + z_2)/2 \notin K$.
+
+Now pick $m \in \N$ with $(y_2 - y_1)/2^m < \varepsilon$. For any $x \in [y_1, y_2]$, set $j := \lfloor \frac{x - y_1}{y_2 - y_1} 2^m \rfloor \le 2^m$ and $\eta := x - (y_1 + \frac{j}{2^m}(y_2 - y_1))$. Then $0 \le \eta < (y_2 - y_1)/2^m < \varepsilon$, so $x \notin K$.
+\end{proof}
+
+\subsection{Finite Interval Decomposition}
+
+\begin{proposition}\label{prop:decomp}
+Let $K \subseteq \R$ be nonempty and compact, $r > 0$, and $[0, r] \subseteq \cC(K)$. Then $K = \bigcup_{i=0}^{N-1} [u_i, v_i]$ for finitely many pairwise separated closed intervals with $v_i - u_i \ge 2r$ and $v_i < u_{i+1}$.
+\end{proposition}
+
+\begin{proof}
+Let $M := \sup K$. We prove by induction on $n \in \N$ that whenever $a \in \R$ satisfies $M - a < 2nr$ and $(a - \delta, a) \subseteq \R \setminus K$ for some $\delta > 0$, the set $K \cap [a, \infty)$ is a finite union of pairwise separated closed intervals $[u_i, v_i] \subseteq [a, \infty)$ of length at least $2r$.
+
+For $n = 0$, $M < a$ implies $K \cap [a, \infty) = \emptyset$. For $n + 1$, if $K \cap [a, \infty) = \emptyset$ we are done. Otherwise let $m := \inf(K \cap [a, \infty)) \in K$; then $(m - \delta', m) \subseteq \R \setminus K$ for some $\delta' > 0$ (either $\delta' = \delta$ if $m = a$, or $\delta' = m - a$ if $m > a$). Set
+\[
+v_0 := \sup \{x \in [m, M] : [m, x] \subseteq K\}.
+\]
+Since $K$ is closed, $[m, v_0] \subseteq K$, and for every $w > v_0$ there exists $y \in (v_0, w) \setminus K$.
+
+First, we claim $v_0 - m \ge 2r$. Suppose to the contrary that $v_0 - m < 2r$. Set $\varepsilon := \min(\delta'/2, (2r - (v_0 - m))/4) > 0$. Then $y_1 := m - \varepsilon \notin K$, and there exists $y_2 \in (v_0, v_0 + \varepsilon) \setminus K$. Since $y_1 < m \le v_0 < y_2$ and $y_2 - y_1 < (v_0 - m) + 2\varepsilon < 2r$, Lemma~\ref{lem:local-convex} gives $[y_1, y_2] \subseteq \R \setminus K$, contradicting $m \in K$.
+
+If $K \cap (v_0, \infty) = \emptyset$, then $K \cap [a, \infty) = [m, v_0]$ and we are done. Otherwise let $u_1 := \inf(K \cap (v_0, \infty)) \ge v_0$. We claim $v_0 < u_1$. If $u_1 = v_0$, pick $y_1 \in (v_0, v_0 + r) \setminus K$, then pick $w \in K \cap (v_0, y_1)$, and then pick $y_0 \in (v_0, w) \setminus K$. Then $y_0 < w < y_1$ and $y_1 - y_0 < r < 2r$, so Lemma~\ref{lem:local-convex} forces $w \notin K$, a contradiction. Thus $v_0 < u_1$, $(v_0, u_1) \subseteq \R \setminus K$, and $M - u_1 < M - v_0 \le (M - a) - 2r < 2nr$. Applying the induction hypothesis at $u_1$ with $\delta_1 = u_1 - v_0$ and prepending $[m, v_0]$ completes the induction.
+
+Finally, apply the statement to $a = \inf K$ with $\delta = 1$ and any $n > (M - \inf K)/(2r)$.
+\end{proof}
+
+\subsection{Finiteness of Connected Components of $\cC(K)$}
+
+\begin{lemma}[Interval covering criterion]\label{lem:interval-cover}
+Let $a < b$ and let $[L_k, R_k]$ ($0 \le k < M$) be finitely many closed intervals in $\R$. Then $[a, b] \subseteq \bigcup_{k} [L_k, R_k]$ if and only if:
+\begin{enumerate}
+\item[(i)] there exists $k$ with $L_k \le a < R_k$; and
+\item[(ii)] for every $k_1$ with $a < R_{k_1} < b$, there exists $k_2$ with $L_{k_2} \le R_{k_1} < R_{k_2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $U := \bigcup_k [L_k, R_k]$ (closed). If $[a, b] \subseteq U$ and $c \in [a, b)$, let $\varepsilon > 0$ be smaller than $b - c$ and every positive $L_k - c$. Then $c + \varepsilon/2 \in [a, b] \subseteq U$ lies in some $[L_k, R_k]$, which forces $L_k \le c < R_k$; applying this to $c = a$ and $c = R_{k_1}$ gives~(i) and~(ii).
+
+Conversely, assume~(i) and~(ii), and suppose $D := [a, b] \setminus U$ is nonempty. Set $t := \inf D \in [a, b]$, so $[a, t) \subseteq U$. By~(i), $[a, \min(b, R_{k_0})) \subseteq U$, hence $t > a$. If $t = b$, then $[a, b) \subseteq U$ and closedness of $U$ gives $b \in U$, forcing $D = \emptyset$, contradiction; hence $a < t < b$. For every $k$ with $L_k \le t$, we must have $R_k \le t$, since otherwise $[a, \min(b, R_k)) \subseteq U$ would contradict $t = \inf D$. Choosing $\varepsilon > 0$ smaller than $t - a$ and every positive $t - R_k$, the point $t - \varepsilon/2 \in [a, t) \subseteq U$ lies in some $[L_{k_1}, R_{k_1}]$; then $L_{k_1} < t$ gives $R_{k_1} \le t$, and the choice of $\varepsilon$ forces $R_{k_1} = t \in (a, b)$. Applying~(ii) to $k_1$ yields $k_2$ with $L_{k_2} \le t < R_{k_2}$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
+Part~(1) is Proposition~\ref{prop:decomp}. For Part~(2), set $P := \{u_i, v_i : 0 \le i < N\}$ and define the finite critical set
+\[
+E := \{0\} \cup \{|p - q| : p, q \in P\} \cup \left\{\frac{|p - q|}{2} : p, q \in P\right\}.
+\]
+For any $\alpha \ge 0$, we have $\alpha \in \cC(K)$ if and only if for every $i$,
+\[
+[u_i, v_i] \subseteq \bigcup_{j=0}^{N-1} \big([u_j - \alpha, v_j - \alpha] \cup [u_j + \alpha, v_j + \alpha]\big).
+\]
+By Lemma~\ref{lem:interval-cover}, this condition is a Boolean combination of strict and non-strict inequalities between affine functions of the form $p + s\alpha$ with $p \in P$ and $s \in \{-1, 0, 1\}$. If $\alpha, \beta > 0$ lie in the same open cell determined by $E$ (meaning $e \notin \{\alpha, \beta\}$ and $e < \alpha \iff e < \beta$ for all $e \in E$), then every comparison $p + s_1 \alpha < q + s_2 \alpha$ has the same truth value at $\alpha$ and at $\beta$. Hence $\alpha \in \cC(K) \iff \beta \in \cC(K)$.
+
+Define $\mathrm{tag} : \cC(K) \to \{0, \dots, |E|\} \times \{0, 1\}$ by $\mathrm{tag}(x) = (|\{e \in E : e < x\}|, \mathbf{1}_{x \in E})$. Whenever $\mathrm{tag}(x) = \mathrm{tag}(y)$, either $x = y \in E$, or $x, y \notin E$ lie in the same open cell of $E$, in which case the entire closed interval $[\min(x, y), \max(x, y)]$ lies in that open cell and hence in $\cC(K)$, placing $x$ and $y$ in the same connected component of $\cC(K)$. Therefore each fiber of $\mathrm{tag}$ maps to at most one connected component of $\cC(K)$, proving that $\cC(K)$ has at most $2(|E| + 1)$ connected components.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:p34-disproof}]
+Since $2 + 1/(n+1) \to 2$, the set $\{2\} \cup \{2 + 1/(n+1) : n \in \N\}$ is compact, so $C$ is compact with $0 \in C \subseteq [0, \infty)$. Suppose $\cC(K) = C$ for some compact $K \subseteq \R$. Then $K \neq \emptyset$ (otherwise $\cC(\emptyset) = [0, \infty) \neq C$) and $[0, 1] \subseteq \cC(K)$, so Theorem~\ref{thm:rigidity} implies that $C$ has finitely many connected components. However, for every $m < n$, the point $2 + 1/(m + 3/2)$ lies strictly between $2 + 1/(n+1)$ and $2 + 1/(m+1)$ and does not belong to $C$. Thus the points $2 + 1/(n+1)$ ($n \in \N$) lie in pairwise distinct connected components of $C$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p34-contrast}]
+Clearly $K$ is compact. If $\alpha \in C$, then $\alpha = 0$ trivially lies in $\cC(K)$, while for $\alpha \in [M/2, M]$ every $x \in K$ has $x + \alpha \in K$ or $x - \alpha \in K$: for $x \in C \setminus \{0\}$, $x + \alpha \in [M, 2M] \subseteq [M, 3M]$; for $x = 0$, $x + \alpha = \alpha \in C$; for $x \in [M, 3M]$, whichever of $x \pm \alpha$ moves toward $2M$ stays in $[M, 3M]$; symmetrically for $4M - C$, and similarly for $[100M, 102M]$ and $[250M, 252M]$. Thus $C \subseteq \cC(K)$.
+
+Conversely, let $\alpha \in \cC(K)$. Because $K \subseteq [0, 4M] \cup [100M, 102M] \cup [250M, 252M]$, testing $x \in \{2M, 101M, 251M\} \subseteq K$ restricts $\alpha$ respectively to
+\begin{align*}
+&[0, 2M] \cup [98M, 100M] \cup [248M, 250M], \\
+&[0, M] \cup [97M, 101M] \cup [149M, 151M], \\
+&[0, M] \cup [149M, 151M] \cup [247M, 251M],
+\end{align*}
+whose intersection is $[0, M]$. Testing $x = 0 \in K$ then yields $y \in K$ with $|0 - y| = \alpha$; since $K \subseteq [0, \infty)$, we obtain $\alpha = y \in K \cap [0, M] = C$ (using $M \in C$).
+\end{proof}
+
+\section{Shared Telescoping Block Framework for Problem~23}
+
+Both constructions for Problem~23 follow a unified telescoping block architecture. Given block lengths $\ell_k \ge 1$, positive integer block entries $b_{k,j}$ ($0 \le j < \ell_k$) with total sum $S_k = \sum_{j=0}^{\ell_k - 1} b_{k,j}$, and positive scales $s_k$ ($k \ge 0$) with $s_0 = 1$, $s_k \to 0$, and telescoping relation
+\begin{equation}\label{eq:telescope}
+S_k s_{k+1} = \frac{3}{2}(s_k - s_{k+1}) \qquad (k \ge 0),
+\end{equation}
+form the concatenated positive series $\mathbf{x}$ with entries $b_{k,j} s_{k+1}$. Write $\Sigma_k$ for the set of all subset sums of $(b_{k,j})_{0 \le j < \ell_k}$, and define the $k$-th tail achievement set
+\[
+E_k := \left\{\sum_{j=0}^{\infty} c_j s_{k+j+1} : c_j \in \Sigma_{k+j}\right\} \subseteq \left[0, \frac{3}{2} s_k\right],
+\]
+so $E(\mathbf{x}) = E_0$ is compact (as the continuous image of $\{0, 1\}^{\N}$) and $E_k = \Sigma_k s_{k+1} + E_{k+1}$.
+
+\begin{lemma}[Intervals, gaps, and regular closedness]\label{lem:shared-cantorval}
+Assume \eqref{eq:telescope} holds, $s_{k+1} \le \frac{1}{12} s_k$ for all $k \ge 0$, and there exist integers $0 < \mathrm{lo}_k \le \mathrm{hi}_k$ with $\mathrm{lo}_k + \mathrm{hi}_k = S_k$ such that $\{\mathrm{lo}_k, \dots, \mathrm{hi}_k\} \subseteq \Sigma_k$ and
+\[
+\alpha_k := \sum_{j=0}^{\infty} \mathrm{lo}_{k+j} s_{k+j+1} < \frac{1}{4} s_k \qquad (\forall k \ge 0).
+\]
+Then:
+\begin{enumerate}
+\item For every $k \ge 0$, the nondegenerate closed interval $I_k := [\alpha_k, \frac{3}{2} s_k - \alpha_k]$ satisfies $I_k \subseteq E_k$.
+\item $\overline{\Int(E_0)} = E_0$.
+\item If in addition $0, 2 \in \Sigma_k$ and $1 \notin \Sigma_k$ for all $k \ge 0$, then for every $k \ge 0$ the open interval $(\frac{3}{2} s_{k+1}, 2 s_{k+1})$ is disjoint from $E_0$ and separates $0 \in E_0$ from $2 s_{k+1} \in E_0$, and these infinitely many gaps are pairwise disjoint.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Set $R_k := \frac{3}{2} s_k$. Since $\alpha_k < \frac{1}{4} s_k$, we have $R_k - 2\alpha_k > s_k > 0$. Moreover,
+\[
+\mathrm{lo}_k s_{k+1} + \alpha_{k+1} = \alpha_k, \qquad
+\mathrm{hi}_k s_{k+1} + R_{k+1} - \alpha_{k+1} = (S_k - \mathrm{lo}_k) s_{k+1} + R_{k+1} - \alpha_{k+1} = R_k - \alpha_k.
+\]
+Given $y \in I_k$, recursively define $y_0 = y$, $c_j := \min\big(\mathrm{hi}_{k+j},\, \lfloor (y_j - \alpha_{k+j+1})/s_{k+j+1} \rfloor\big)$, and $y_{j+1} := y_j - c_j s_{k+j+1}$. Inductively $y_j \in I_{k+j}$ and $c_j \in [\mathrm{lo}_{k+j}, \mathrm{hi}_{k+j}] \subseteq \Sigma_{k+j}$: indeed, $y_j - \alpha_{k+j+1} \ge \mathrm{lo}_{k+j} s_{k+j+1}$ gives $c_j \ge \mathrm{lo}_{k+j}$ and $y_{j+1} \ge \alpha_{k+j+1}$, while if $c_j = \mathrm{hi}_{k+j}$ then $y_{j+1} \le R_{k+j+1} - \alpha_{k+j+1}$ directly, and otherwise $y_j - \alpha_{k+j+1} < (c_j + 1) s_{k+j+1}$ gives $y_{j+1} < s_{k+j+1} + \alpha_{k+j+1} < R_{k+j+1} - \alpha_{k+j+1}$. Since $0 \le y_j \le R_{k+j} \to 0$, we obtain $y = \sum_{j=0}^{\infty} c_j s_{k+j+1} \in E_k$.
+
+(2) Since $E_0$ is closed, $\overline{\Int(E_0)} \subseteq E_0$. Conversely, any $y = \sum_{j=0}^{\infty} c_j s_{j+1} \in E_0$ satisfies $p_k + I_k \subseteq E_0$ where $p_k := \sum_{j=0}^{k-1} c_j s_{j+1}$. Since $\alpha_k < \frac{1}{4} s_k < \frac{3}{4} s_k < R_k - \alpha_k$, the point $p_k + \frac{3}{4} s_k$ lies in $p_k + \Int(I_k) \subseteq \Int(E_0)$ and satisfies $|y - (p_k + \frac{3}{4} s_k)| \le \frac{3}{4} s_k \to 0$. Hence $y \in \overline{\Int(E_0)}$.
+
+(3) Take $y = \sum_{j=0}^{\infty} c_j s_{j+1} \in E_0$. If $c_j = 0$ for all $j \le k$, then $y \le R_{k+1} = \frac{3}{2} s_{k+1}$. Otherwise some $j \le k$ has $c_j \neq 0$, whence $c_j \ge 2$ (as $1 \notin \Sigma_j$) and $y \ge 2 s_{j+1} \ge 2 s_{k+1}$. Thus $(\frac{3}{2} s_{k+1}, 2 s_{k+1}) \cap E_0 = \emptyset$. Clearly $0, 2 s_{k+1} \in E_0$, and $2 s_{k+2} \le \frac{1}{6} s_{k+1} < \frac{3}{2} s_{k+1}$ ensures pairwise disjointness.
+\end{proof}
+
+\section{Problem~23(i): Achievable Cantorval with $\dimH(\Fr\,E) = 1$}
+
+For each $k \ge 0$, set $q_k := k + 1$ and $p_k := k + 3$, and define the block of $k + 4$ positive integers
+\[
+B_k^{(1)} := \big(2, 4, \dots, 2^{k+3},\, 2^{k+1} + 1\big),
+\]
+whose sum is $S_k := 2^{k+4} + 2^{k+1} - 1 = 9 \cdot 2^{k+1} - 1$. Set $s_0 := 1$ and
+\[
+s_{k+1} := \frac{3}{2 S_k + 3} s_k = \frac{3}{18 \cdot 2^{k+1} + 1} s_k \qquad (k \ge 0).
+\]
+
+\begin{lemma}[Binary-plus-odd-shift sumset]\label{lem:p23i-sumset}
+For each $k \ge 0$, the subset-sum set $\Sigma_k$ of $B_k^{(1)}$ is the disjoint union $W_k^- \cup M_k \cup W_k^+$, where
+\[
+W_k^- = \{2r : 0 \le r < 2^k\}, \qquad
+M_k = \{2^{k+1}, \dots, 2^{k+4} - 1\}, \qquad
+W_k^+ = \{2^{k+4} + 1 + 2r : 0 \le r < 2^k\}.
+\]
+Setting $W_k := W_k^- \cup W_k^+$, we have $|W_k| = 2^{k+1}$ and $|w - a| \ge 2$ for every $w \in W_k$ and $a \in \Sigma_k \setminus \{w\}$.
+\end{lemma}
+
+\begin{proof}
+The subset sums of $(2, 4, \dots, 2^{k+3})$ are precisely $E_k^{\mathrm{even}} = \{2r : 0 \le r < 2^{k+3}\}$, so $\Sigma_k = E_k^{\mathrm{even}} \cup ((2^{k+1} + 1) + E_k^{\mathrm{even}})$. Checking the three intervals $[0, 2^{k+1} - 1]$, $[2^{k+1}, 2^{k+4} - 1]$, and $[2^{k+4}, S_k]$ by parity yields $W_k^-$, $M_k$, and $W_k^+$ respectively. Consecutive elements of $W_k^-$ and $W_k^+$ differ by $2$, and the gaps separating $W_k^-$, $M_k$, and $W_k^+$ each have width $2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p23-one}]
+Let $\mathbf{x}^{(1)}$ be the concatenated series of $B_k^{(1)} s_{k+1}$, and $E := E(\mathbf{x}^{(1)})$. By definition, $S_k s_{k+1} = \frac{3}{2}(s_k - s_{k+1})$ and $s_{k+1} \le \frac{3}{37} s_k < \frac{1}{12} s_k$. With $\mathrm{lo}_k = 2^{k+1}$ and $\mathrm{hi}_k = 2^{k+4} - 1$, we have $\mathrm{lo}_k + \mathrm{hi}_k = S_k$, $2^{j+1} s_{j+1} = \frac{3 \cdot 2^{j+1}}{18 \cdot 2^{j+1} + 1} s_j < \frac{1}{6} s_j$, and hence
+\[
+\alpha_k = \sum_{j=0}^{\infty} 2^{k+j+1} s_{k+j+1} < \frac{1}{6} \sum_{j=0}^{\infty} s_{k+j} \le \frac{1}{6} s_k \sum_{j=0}^{\infty} 12^{-j} = \frac{2}{11} s_k < \frac{1}{4} s_k.
+\]
+Lemma~\ref{lem:shared-cantorval} therefore proves Part~(1).
+
+For Part~(2), since $\Fr\,E \subseteq \R$, we have $\dimH(\Fr\,E) \le \dimH(\R) = 1$. For the lower bound, consider the embedded Moran Cantor set
+\[
+\Lambda := \left\{\sum_{j=0}^{\infty} d_j s_{j+1} : d_j \in W_j\right\} \subseteq E.
+\]
+Write $N_k := \prod_{j=0}^{k-1} |W_j| = 2^{k(k+1)/2}$, and for each finite code $\mathbf{d} = (d_0, \dots, d_{k-1}) \in \prod_{j=0}^{k-1} W_j$, set $x(\mathbf{d}) := \sum_{j=0}^{k-1} d_j s_{j+1}$ and $K(\mathbf{d}) := [x(\mathbf{d}), x(\mathbf{d}) + R_k]$ where $R_k = \frac{3}{2} s_k$. Because $0 \in W_j$ for all $j$, $x(\mathbf{d}) \in \Lambda$.
+
+\emph{Separation of cylinders.} For distinct $\mathbf{d}, \mathbf{d}' \in \prod_{j=0}^{k-1} W_j$, let $m < k$ be minimal with $d_m \neq d_m'$ (say $d_m < d_m'$). By Lemma~\ref{lem:p23i-sumset}, $d_m' - d_m \ge 2$, and every extension satisfies $x(\mathbf{d}) + R_k \le x(d_0, \dots, d_m) + R_{m+1}$, so
+\begin{equation}\label{eq:cyl-sep}
+x(\mathbf{d}') - (x(\mathbf{d}) + R_k) \ge (d_m' - d_m) s_{m+1} - R_{m+1} \ge \frac{1}{2} s_{m+1} \ge \frac{1}{2} s_k.
+\end{equation}
+
+\emph{Inclusion $\Lambda \subseteq \Fr\,E$.} Let $x = \sum_{j=0}^{\infty} d_j s_{j+1} \in \Lambda$ and fix $k \ge 0$; write $x_k := \sum_{j=0}^{k} d_j s_{j+1}$. We claim the open interval $G_k(x) := (x_k + \frac{3}{2} s_{k+1}, x_k + 2 s_{k+1})$ is disjoint from $E$. Take any $y = \sum_{j=0}^{\infty} c_j s_{j+1} \in E$ ($c_j \in \Sigma_j$). If $c_j = d_j$ for all $j \le k$, then $y \le x_k + R_{k+1} = x_k + \frac{3}{2} s_{k+1}$, so $y \notin G_k(x)$. Otherwise let $m \le k$ be minimal with $c_m \neq d_m$. By Lemma~\ref{lem:p23i-sumset}, $|c_m - d_m| \ge 2$:
+\begin{itemize}
+\item If $c_m \le d_m - 2$, then $y \le x_{m-1} + (d_m - 2) s_{m+1} + R_{m+1} = x_m - \frac{1}{2} s_{m+1} < x_k < x_k + \frac{3}{2} s_{k+1}$.
+\item If $c_m \ge d_m + 2$, then $y \ge x_m + 2 s_{m+1}$. For $m = k$ this gives $y \ge x_k + 2 s_{k+1}$. For $m < k$, $x_k - x_m \le R_{m+1} - R_{k+1}$, so $x_k + 2 s_{k+1} \le x_m + \frac{3}{2} s_{m+1} + \frac{1}{2} s_{k+1} < x_m + 2 s_{m+1} \le y$.
+\end{itemize}
+Thus $G_k(x) \cap E = \emptyset$. Since $G_k(x)$ contains points within distance $2 s_{k+1} \to 0$ of $x$, we obtain $x \notin \Int(E)$, hence $x \in \Fr\,E$.
+
+\emph{Compactness of $\Lambda$ and discrete Frostman bound.} Clearly $\Lambda$ is compact as the continuous image of $\prod_{j=0}^{\infty} W_j$. For each $K \ge 1$ and $U \subseteq \R$, let
+\[
+\mu_K(U) := \frac{1}{N_K} \left|\left\{\mathbf{d} \in \prod_{j=0}^{K-1} W_j : x(\mathbf{d}) \in U\right\}\right|.
+\]
+Fix any $t \in (0, 1)$, and let $U \subseteq \R$ be nonempty with $R_K \le r := \diam(U) < R_0 = \frac{3}{2}$. Let $k \in \{1, \dots, K\}$ be the unique index with $R_k \le r < R_{k-1}$.
+\begin{itemize}
+\item If $k = 1$, then $\mu_K(U) \le 1 \le 2 N_0^{-1}$. If $k \ge 2$, any three distinct level-$(k-1)$ cylinders $K(\mathbf{d}_1), K(\mathbf{d}_2), K(\mathbf{d}_3)$ ordered left-to-right satisfy by~\eqref{eq:cyl-sep} that $\min K(\mathbf{d}_3) - \max K(\mathbf{d}_1) \ge \frac{1}{2} s_{k-1} + R_{k-1} + \frac{1}{2} s_{k-1} = \frac{5}{2} s_{k-1} > R_{k-1} > r$, so $U$ intersects at most $2$ level-$(k-1)$ cylinders; since each has $N_K / N_{k-1}$ extensions to level $K$, we get $\mu_K(U) \le 2 N_{k-1}^{-1}$.
+\item Let $m$ be the number of level-$k$ cylinders intersecting $U$. If $m \ge 2$, ordering their left endpoints $a_0 < \dots < a_{m-1}$ gives $a_{i+1} - a_i \ge R_k + \frac{1}{2} s_k = 2 s_k$ by~\eqref{eq:cyl-sep}, so $r \ge a_{m-1} - (a_0 + R_k) \ge (m - 1)(2 s_k) - \frac{3}{2} s_k = (2m - \frac{7}{2}) s_k$. Since $r \ge \frac{3}{2} s_k$, we obtain $2m s_k \le r + \frac{7}{3} r \le 4r$, i.e.\ $m \le 2r/s_k$ (which also holds for $m \le 1$ since $2r/s_k \ge 3$). Hence $\mu_K(U) \le \frac{2r}{s_k} N_k^{-1}$.
+\end{itemize}
+Combining both bounds via $\mu_K(U) = \mu_K(U)^{1-t} \mu_K(U)^t$ and $N_k = N_{k-1} 2^k$ yields
+\[
+\mu_K(U) \le 2 r^t N_{k-1}^{-1} (s_k 2^k)^{-t}.
+\]
+Because $s_{j+1} = \frac{3}{18 \cdot 2^{j+1} + 1} s_j > \frac{3}{19 \cdot 2^{j+1}} s_j$ for all $j \ge 0$, induction gives $s_k 2^k > \left(\frac{3}{19}\right)^k N_{k-1}^{-1}$, so
+\[
+\mu_K(U) \le 2 r^t \left(\frac{19}{3}\right)^{kt} 2^{-(1-t) k(k-1)/2}.
+\]
+Since $t < 1$, the factor $2 (19/3)^{kt} 2^{-(1-t)k(k-1)/2}$ tends to $0$ as $k \to \infty$, hence is bounded above by a finite constant $C_t > 0$ independent of $k$ and $K$.
+
+Now let $(U_n)_{n \ge 0}$ be any countable cover of $\Lambda$ with $\diam(U_n) \le 1$, and fix $\varepsilon > 0$. For each $n$ with $U_n \neq \emptyset$, choose $\delta_n \in (0, \frac{1}{5})$ small enough that $(\diam(U_n) + 2\delta_n)^t \le \diam(U_n)^t + \varepsilon 2^{-(n+1)}$, and let $V_n := \bigcup_{u \in U_n} B(u, \delta_n)$ (and $V_n = \emptyset$ if $U_n = \emptyset$). Then $V_n$ is open, $U_n \subseteq V_n$, and whenever $U_n \neq \emptyset$ we have $\delta_n/2 \le \diam(V_n) \le \diam(U_n) + 2\delta_n < \frac{3}{2} = R_0$. By compactness of $\Lambda$, a finite subfamily $\{V_n : n \in F\}$ covers $\Lambda$. Choose $K$ large enough that $R_K \le \diam(V_n)$ for every nonempty $V_n$ ($n \in F$). Since $x(\mathbf{d}) \in \Lambda$ for all $\mathbf{d}$,
+\[
+1 = \mu_K(\Lambda) \le \sum_{n \in F} \mu_K(V_n)
+\le C_t \sum_{\substack{n \in F \\ U_n \neq \emptyset}} \big(\diam(U_n)^t + \varepsilon 2^{-(n+1)}\big)
+\le C_t \sum_{\substack{n=0 \\ U_n \neq \emptyset}}^{\infty} \diam(U_n)^t + C_t \varepsilon.
+\]
+Letting $\varepsilon \to 0$ gives $\sum_{U_n \neq \emptyset} \diam(U_n)^t \ge C_t^{-1}$, whence $\cH^t(\Lambda) \ge C_t^{-1} > 0$ and $\dimH(\Fr\,E) \ge \dimH(\Lambda) \ge t$. Since $t \in (0, 1)$ was arbitrary, $\dimH(\Fr\,E) = 1$.
+\end{proof}
+
+\section{Problem~23(ii): Achievable Cantorval with $\dimH(\Fr\,E) = 0$}
+
+For each $k \ge 0$, set $m_k := 2^{k+2} \ge 4$ and define the block of $2 m_k$ positive integers
+\[
+B_k^{(0)} := (\underbrace{3, \dots, 3}_{m_k}, \underbrace{2, \dots, 2}_{m_k}),
+\]
+whose sum is $S_k := 5 m_k$. Set $s_0 := 1$ and
+\[
+s_{k+1} := \frac{3}{10 m_k + 3} s_k = \frac{3}{10 \cdot 2^{k+2} + 3} s_k \qquad (k \ge 0).
+\]
+
+\begin{lemma}[Generalized Guthrie--Nymann block sumset]\label{lem:p23ii-sumset}
+For any integer $m \ge 4$, the subset-sum set of $(3^m, 2^m)$ is $\{0\} \cup \{2, 3, \dots, 5m - 2\} \cup \{5m\}$.
+\end{lemma}
+
+\begin{proof}
+Every nonempty subset sum is at least $2$, so $1$ is excluded, and by taking complements $5m - 1$ is excluded. Clearly $0$ and $5m$ are attained. For $2 \le n \le 3m$, we write $n = 3a + 2b$ with $0 \le a, b \le m$ by taking $(a, b) = (0, n/2)$ for even $n \le 2m$, $(1, (n - 3)/2)$ for odd $n \le 2m$, and $(n - 2m, 3m - n)$ for $2m < n \le 3m$. For $3m < n \le 5m - 2$, setting $n' = 5m - n \in [2, 2m - 1]$ yields $(a', b')$ with $3a' + 2b' = n'$, and $(m - a', m - b')$ achieves $n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p23-zero}]
+Let $\mathbf{x}^{(0)}$ be the concatenated series of $B_k^{(0)} s_{k+1}$, and $E := E(\mathbf{x}^{(0)})$. We have $5 m_k s_{k+1} = \frac{3}{2}(s_k - s_{k+1})$ and $s_{k+1} \le \frac{3}{43} s_k < \frac{1}{14} s_k$. With $\mathrm{lo}_k = 2$ and $\mathrm{hi}_k = 5 m_k - 2$,
+\[
+\alpha_k = \sum_{j=0}^{\infty} 2 s_{k+j+1} \le 2 s_k \sum_{j=1}^{\infty} 14^{-j} = \frac{2}{13} s_k < \frac{1}{4} s_k.
+\]
+Lemma~\ref{lem:shared-cantorval} therefore proves Part~(1), and in particular $I_k = [\alpha_k, R_k - \alpha_k] \subseteq E_k$ for every $k \ge 0$.
+
+For Part~(2), let $k \ge 0$ and $x \in \Fr(E_k)$. Because $E_k$ is closed, $x \in E_k \setminus \Int(E_k)$, so we may write $x = d s_{k+1} + y$ with $d \in \Sigma_k$ and $y \in E_{k+1} \subseteq [0, \frac{3}{2} s_{k+1}]$. Since $d s_{k+1} + E_{k+1} \subseteq E_k$, we must have $y \notin \Int(E_{k+1})$, so $y \in \Fr(E_{k+1})$. Moreover, if $3 \le d \le 5 m_k - 3$, then using $\alpha_{k+1} < \frac{1}{4} s_{k+1} < s_{k+1}$ gives
+\[
+\alpha_k = 2 s_{k+1} + \alpha_{k+1} < 3 s_{k+1} \le x \le \left(5 m_k - \frac{3}{2}\right) s_{k+1} < \left(5 m_k - \frac{1}{2}\right) s_{k+1} - \alpha_{k+1} = R_k - \alpha_k,
+\]
+contradicting $x \notin \Int(E_k)$ because $(\alpha_k, R_k - \alpha_k) \subseteq \Int(E_k)$. Hence $d \in \{0, 2, 5 m_k - 2, 5 m_k\}$, establishing the 4-branch boundary recursion
+\[
+\Fr(E_k) \subseteq \bigcup_{d \in \{0, 2, 5 m_k - 2, 5 m_k\}} \big(d s_{k+1} + \Fr(E_{k+1})\big).
+\]
+By induction on $k$, $\Fr(E) = \Fr(E_0)$ is covered by $4^k$ closed intervals of diameter $R_k = \frac{3}{2} s_k$. Since $10 \cdot 2^{j+2} + 3 > 3 \cdot 2^{j+3}$, we have $s_{j+1} < 2^{-(j+3)} s_j$, so by induction $s_k \le 2^{-k(k+5)/2}$. For any $t > 0$, choosing $K \in \N$ with $t K / 2 > 2$, we have for all $k \ge K$ that
+\[
+4^k \left(\frac{3}{2} s_k\right)^t \le \left(\frac{3}{2}\right)^t \left(4 \cdot 2^{-t K / 2}\right)^k \longrightarrow 0 \qquad (k \to \infty).
+\]
+Hence $\cH^t(\Fr\,E) = 0$ for every $t > 0$, proving $\dimH(\Fr\,E) = 0$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BFHLP}
+W.~Bielas, S.~Plewik, M.~Walczy\'nska, A.~Bartoszewicz, M.~Filipczak, E.~\L{}azarow,
+\emph{Center of distances},
+Topol.\ Methods Nonlinear Anal., 2024.
+
+\bibitem{GPW25}
+S.~G\l\k{a}b and F.~Prus-Wi\'sniowski,
+\emph{Achievement sets --- current results and open problems},
+preprint, \texttt{arXiv:2512.17285v1}, December 2025.
+
+\bibitem{PK24}
+M.~Pratsiovytyi and D.~Karvatskyi,
+\emph{Hausdorff dimension of the boundary of the Guthrie--Nymann Cantorval},
+preprint, \texttt{arXiv:2405.16576}, 2024.
+\end{thebibliography}
+
+\end{document}

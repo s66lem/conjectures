@@ -178,6 +178,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **166.** [Toughness of directed tori and Ferland's Conjecture 4.2 (Ferland, JCMCC 125)](results/ferland-directed-torus-toughness/) | Exact $\tau(\vec{C}_n\square\vec{C}_m)=m/(n+m^2-2m)$ proved for all $n\ge m\ge 2$; Conjecture 4.2 disproved for all $n\ge 4$, $\lceil n/2\rceil\le m\le n-2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **167.** [Shortest missionaries-and-cannibals solutions (Spahn–Zeilberger, DML 11, Conjectures 3.1 & 4.1)](results/spahn-zeilberger-river-crossing/) | Conj. 3.1 proved for all $i\ge 3$ (boundary failures at $i=1,2$); printed Conj. 4.1 disproved at $x^0$ and $x^7$, corrected Maple generating function proved for all $n$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **168.** [Real-rootedness of $(\ell, r)$-Lah polynomials (Žigon Tankosič, JIS 26, Conjecture 10)](results/tankosic-lr-lah-real-roots/) | Proved all $(\ell, r)$-Lah polynomials are real non-positive rooted | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **169.** [Exact geodesic Riesz energy phase transition on compact projective spaces (Bilyk–Grabner Table 1 / Grabner Q5.1 / `ARXM-30002`)](results/projective-geodesic-riesz-phase-transition/) | Proved exact critical exponent $s_c(\mathbb{F}\mathrm{P}^d) = \frac{m(d-1)}{2} - 1$ for all $\mathbb{F}\mathrm{P}^d$ ($\mathbb{R}, \mathbb{C}, \mathbb{H}, \mathbb{O}\mathrm{P}^2$), settling $-\log\theta$ strict positivity on $\mathbb{R}\mathrm{P}^3$ and $\mathbb{C}\mathrm{P}^2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **170.** [Centers of distances rigidity and extreme Cantorval boundary Hausdorff dimensions (Głąb–Prus-Wiśniowski Problems 23(i), 23(ii), 34 / `ARXM-30078`)](results/glab-prus-wisniowski-achievement-sets/) | Disproved Problem 34 via structural rigidity (+ sharp positive contrast); resolved Problems 23(i) and 23(ii) with explicit achievable Cantorvals of boundary Hausdorff dimension $1$ and $0$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **171.** [Finite Kolmogorov 0–1 law for complexity profiles (Romashchenko–Shen–Zimand Question 5 / `ARXC-30014`)](results/kolmogorov-finite-zero-one-law/) | Proved affirmatively for every fixed $k \ge 1$ (including $k \ge 3$ beyond the non-Shannon wall), plus mutually independent $m$-tuple extension, $m$-copy sampling, and Gács–Körner cover bound | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **172.** [Adjoint Cantorvals, interval unions, and non-achievable Cantorval boundaries (Głąb–Prus-Wiśniowski Problems 36, 20, 19 / `ARXM-30078`)](results/glab-prus-wisniowski-adjoint-cantorvals/) | Disproved Kula 2023 / Problem 36 conjecture via $\widehat{E(126,12;\frac{1}{14})} = E(42,35,28,21,12;\frac{1}{14})$; proved Problem 20 ($E_1 \cup E_2 = [0, \frac{23}{8}]$); resolved Problem 19 negatively via $E(6,5,4,3;\frac{1}{8})$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -352,6 +356,10 @@ python3 results/elizalde-fence-rowmotion/verify.py
 python3 results/ferland-directed-torus-toughness/verify.py
 python3 results/spahn-zeilberger-river-crossing/verify.py
 python3 results/tankosic-lr-lah-real-roots/verify.py
+python3 results/projective-geodesic-riesz-phase-transition/verify.py
+python3 results/glab-prus-wisniowski-achievement-sets/verify.py
+python3 results/kolmogorov-finite-zero-one-law/verify.py
+python3 results/glab-prus-wisniowski-adjoint-cantorvals/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):
