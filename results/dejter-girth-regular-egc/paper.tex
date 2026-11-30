@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\pos}{\mathrm{pos}}
+\title{Edge-girth colourable graphs with signature 3221}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Dejter conjectured that girth-regular graphs with signatures 3221 and 433 are not edge-girth colourable. We show that the 3221 part is false. The prism $K_2\,\square\,\Lambda_{16}$ of the 16-vertex toroidal truncated-square graph is a 4-regular graph of girth 4 with signature $(3,2,2,1)$ at every vertex and has an edge-girth colouring. More generally, the prism of the square truncation of any connected bipartite 4-regular multigraph with a suitable proper 4-edge-colouring is a counterexample, which gives infinitely many. For prisms of square truncations we characterize edge-girth colourability: it holds exactly when the base multigraph is bipartite and admits a proper $\Z_4$-labelling that adds $2$ to opposite edges at every vertex. The 32-vertex counterexample, the disproof and the general sufficiency theorem are formalized in Lean~4 with Mathlib. The 433 part of the conjecture is not addressed.
+\end{abstract}
+
+\section{Introduction}
+Let $\Gamma$ be a finite connected $\kappa$-regular simple graph of girth $g$. An \emph{edge-girth colouring} (egc) of $\Gamma$ is a proper $\kappa$-edge-colouring in which every girth cycle receives all $\kappa$ colours. For a vertex $v$ with edges $e_1,\dots,e_\kappa$, let $\gamma(e_i)$ be the number of girth cycles containing $e_i$. The \emph{signature} of $v$ is the multiset of the $\gamma(e_i)$, and $\Gamma$ is \emph{girth-regular} if all vertices have the same signature. Dejter~\cite{D} writes $3221$ for $(3,2,2,1)$ and $433$ for $(4,4,4,3)$.
+
+\begin{conjecture}[{\cite[Conjecture~1]{D}, \cite[Conjecture~12]{D2}}]\label{conj}
+Graphs $\Gamma$ with signatures 3221 and 433 are not egc.
+\end{conjecture}
+
+The evidence in~\cite{D} consists of prisms of the truncated octahedron and of $K_{3,3}$, neither of which is egc. In~\cite[Example~44 and Corollary~21]{D3}, Dejter constructs an ETGC (an efficient total colouring using four colours on the vertices and on the edges of each 4-cycle) of the toroidal truncated-square graph $\Lambda_{16}$ and notes that two orthogonal ETGCs yield an egc of the prism; the relation to Conjecture~\ref{conj} is not discussed there, and the conjecture appeared as open in~\cite{D}.
+
+\begin{theorem}\label{main}
+The 3221 part of Conjecture~\ref{conj} is false. The graph $\Gamma_{32}=K_2\,\square\,\Lambda_{16}$ is connected, 4-regular, has girth $4$ and signature $(3,2,2,1)$ at every vertex, and is egc. There are such graphs on $16m$ vertices for every $m\ge2$.
+\end{theorem}
+
+\section{Square truncations and their prisms}
+Let $H$ be a connected loopless 4-regular multigraph with a \emph{rotation}: the four edge-ends at each vertex $u$ carry positions $\pos_u(e)\in\Z_4$. Write $e_i(u)$ for the edge at position $i$ of $u$. We assume
+\begin{itemize}
+\item[(P)] no two parallel edges sit at cyclically adjacent positions of a vertex.
+\end{itemize}
+The \emph{square truncation} $T(H)$ has vertices $(u,i)$, $u\in V(H)$, $i\in\Z_4$, \emph{square edges} $(u,i)(u,i+1)$ forming a 4-cycle $Q_u$, and an \emph{outer edge} $(u,i)(w,j)$ for each edge $e=e_i(u)=e_j(w)$ of $H$. It is a simple cubic graph. Let $\Gamma=K_2\,\square\,T(H)$ with vertices $(x,l)$, $l\in\Z_2$; the edges $(x,0)(x,1)$ are \emph{spokes}.
+
+For $\Gamma_{32}$, take $H$ to be the $2\times2$ torus multigraph on $\Z_2^2$ in which the edge at position $k$ of $(i,j)$ goes to $(i+1,j)$ for even $k$ and to $(i,j+1)$ for odd $k$. Then $T(H)=\Lambda_{16}$.
+
+\begin{lemma}\label{cycles}
+Under \textup{(P)}, $\Gamma$ is triangle-free, and its 4-cycles are the layer squares $Q_u\times\{l\}$ and the prism squares $(x,0)(y,0)(y,1)(x,1)$ over edges $xy$ of $T(H)$. A spoke lies in three 4-cycles, a square edge in two and an outer edge in one, so every vertex has signature $(3,2,2,1)$.
+\end{lemma}
+\begin{proof}
+Every vertex of $T(H)$ has exactly one outer edge, so no cycle uses two consecutive outer edges. A triangle of $T(H)$ would need an outer edge joining two vertices of one square, which is a loop of $H$. A 4-cycle of $T(H)$ with no outer edge is some $Q_u$; with one outer edge it again needs a loop; with two outer edges it has the form $(u,i)(w,j)(w,j\pm1)(u,i\pm1)$, so two parallel edges $uw$ sit at adjacent positions of $u$, contrary to~(P).
+
+In $\Gamma$, a closed walk uses an even number of spokes, never two in a row. A triangle uses none and lies in a layer, which is impossible. A 4-cycle uses no spoke, and is then a layer square, or two spokes, and is then a prism square. The counts follow: the three edges of $T(H)$ at $x$ give three prism squares through the spoke at $x$; a square edge lies in a layer square and a prism square; an outer edge lies in one prism square.
+\end{proof}
+
+\begin{theorem}\label{colouring}
+Let $H$ be bipartite with sides $A,B$, and let the positions be a proper 4-edge-colouring. Colour the edges of $\Gamma$ in $\Z_4$ by
+\begin{center}
+\begin{tabular}{lcc}
+edge & $u\in A$ & $u\in B$\\\hline
+outer $((u,k),l)((w,k),l)$ & $k+2l$ & $k+2l$\\
+spoke $((u,k),0)((u,k),1)$ & $k+1$ & $k+3$\\
+square $((u,k),0)((u,k+1),0)$ & $k+3$ & $k+2$\\
+square $((u,k),1)((u,k+1),1)$ & $k$ & $k+1$
+\end{tabular}
+\end{center}
+This is an egc of $\Gamma$.
+\end{theorem}
+\begin{proof}
+At $((u,k),l)$ the outer edge, the spoke and the square edges towards $k+1$ and $k-1$ receive $k,k+1,k+3,k+2$ for $(A,0)$; $k+2,k+1,k,k+3$ for $(A,1)$; $k,k+3,k+2,k+1$ for $(B,0)$; and $k+2,k+3,k+1,k$ for $(B,1)$. So the colouring is proper. Layer squares receive $\{k+c\}_{k\in\Z_4}$ for a constant $c$. The prism square over the outer edge $(u,k)(w,k)$, $u\in A$, $w\in B$, receives $k,k+2$ on outer edges and $k+1,k+3$ on spokes. The prism square over $(u,k)(u,k+1)$ receives $k+3,k,k+1,k+2$ if $u\in A$ and $k+2,k+1,k+3,k$ if $u\in B$. By Lemma~\ref{cycles} these are all 4-cycles.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The $2\times2$ torus multigraph is bipartite (sides $i+j$ even and odd), positions form a proper 4-edge-colouring, and parallel edges sit only at opposite positions. Lemma~\ref{cycles} and Theorem~\ref{colouring} apply. For $m\ge2$, the doubled cycle $2C_{2m}$ on $\Z_m\times\{A,B\}$, with $(i,A)$ joined to $(i,B)$ by the edges of colours $0,2$ and to $(i+1,B)$ by the edges of colours $1,3$, is connected, bipartite and satisfies~(P), and gives $16m$ vertices; for $m=2$ it is the $2\times2$ torus multigraph.
+\end{proof}
+
+Every connected simple bipartite 4-regular graph, properly 4-edge-coloured by K\H{o}nig's theorem, also gives a counterexample, for example $K_{4,4}$ and $C_4\square C_4$.
+
+\section{A characterization}
+\begin{theorem}\label{char}
+Let $H$ be connected, loopless and 4-regular with a rotation satisfying \textup{(P)}. Then $K_2\,\square\,T(H)$ is egc if and only if $H$ is bipartite and there is a proper labelling $\lambda:E(H)\to\Z_4$ with $\lambda(e_{i+2}(u))=\lambda(e_i(u))+2$ for every vertex $u$ and every $i$.
+\end{theorem}
+
+The bijections $f$ of $\Z_4$ with $f(i+2)=f(i)+2$ are exactly the eight maps $i\mapsto\pm i+g$, the symmetries of the 4-cycle. Hence relabelling the positions at each vertex by such a $\lambda$ does not change $T(H)$, and sufficiency follows from Theorem~\ref{colouring}.
+
+For necessity fix an egc. For $x\in V(T(H))$ let $m_l(x)$ be the colour of the outer edge at $(x,l)$, $s(x)$ the spoke colour and $d(x)$ the remaining colour. Properness gives $s\ne m_l$, and the prism square over the outer edge at $x$ gives $m_0\ne m_1$, so the record $r(x)=(m_0,m_1,s,d)$ is a bijection from four slots to $\Z_4$.
+
+\begin{lemma}[finite check]\label{cube}
+The $\Z_4$-colourings of the edges of a cube $Q\,\square\,K_2$, $Q=x_0x_1x_2x_3$, that are proper and rainbow on all six faces number $48$. For each there is $\varepsilon\in\{\pm1\}$ with $r(x_{i+1})=r(x_i)\circ\sigma^\varepsilon$ for all $i$, where $\sigma$ is the slot cycle $m_0\mapsto s\mapsto m_1\mapsto d\mapsto m_0$, and $(r(x_0),\varepsilon)$ determines the colouring.
+\end{lemma}
+
+All faces of $Q_u\,\square\,K_2$ are 4-cycles of $\Gamma$, giving a sign $\varepsilon_u$ for every $u$. On an outer edge $xy$ we have $m_l(x)=m_l(y)$, and the prism square over $xy$ is rainbow exactly when $r(y)=r(x)\circ\tau$, with $\tau$ the transposition of the slots $s,d$. Since $\tau\sigma\tau=\sigma^{-1}$, the group $\langle\sigma,\tau\rangle$ is dihedral of order $8$. Conversely, by Lemma~\ref{cube} any $(\varepsilon,r)$ satisfying these relations defines an egc. So $\Gamma$ is egc if and only if, for some $\varepsilon$, the voltage assignment $\sigma^{\pm\varepsilon_u}$ on square arcs and $\tau$ on outer edges has trivial holonomy around every closed walk of $T(H)$.
+
+A closed walk of $T(H)$ with $k$ outer edges has holonomy in $\tau^k\langle\sigma\rangle$, and every closed walk of $H$ lifts to one of $T(H)$. Hence $H$ is bipartite; let $\beta=\pm1$ on its two sides. Writing the walk as segments in $Q_{u_1},\dots,Q_{u_k}$ with net position changes $a_i$, the relation $\tau\sigma^a=\sigma^{-a}\tau$ gives holonomy $\sigma^{\beta(u_1)\sum_i\eta(u_i)a_i}$ with $\eta=\beta\varepsilon$. With $h(u,e)=\eta(u)\pos_u(e)$, the exponent is the sum of $h(u,e)-h(w,e)$ over the edges of the projected walk in $H$, traversed from $u$ to $w$. It vanishes on all closed walks if and only if $h(u,e)+g(u)=h(w,e)+g(w)$ for some $g:V(H)\to\Z_4$ and every edge $e=uw$. The common value $\lambda(e)$ is then $\eta(u)\,i+g(u)$ on $e_i(u)$, a symmetry of the 4-cycle at each vertex, which is the required labelling. Conversely such a $\lambda$ determines $\eta(u)$ and $g(u)$, hence $\varepsilon$. \qed
+
+\begin{corollary}
+\begin{enumerate}
+\item For the torus $C_m\square C_n$ ($m,n\ge2$) with its natural rotation, the prism of the square truncation is egc if and only if $m$ and $n$ are even.
+\item The prism of the truncated octahedron is not egc, since the octahedron is not bipartite.
+\item A simple planar bipartite graph has at most $2|V|-4$ edges, so no prism of a planar square truncation of a simple 4-regular graph is egc.
+\end{enumerate}
+\end{corollary}
+
+\section{Computation and formalization}
+A standalone Python verifier enumerates all 4-cycles of $\Gamma_{32}$, of the prisms over $K_{4,4}$ and $C_4\square C_4$ and of the doubled-cycle prisms for $m=2,\dots,5$, checks the signature and the colouring of Theorem~\ref{colouring}, and checks Lemma~\ref{cube} by exhaustive backtracking over the space of $4^{12}$ cube colourings.
+
+The Lean~4 formalization defines 4-cycles as edge sets of closed 4-walks with distinct opposite vertices, the 4-cycle count through an edge, the signature as a multiset, and edge-girth colourability for colourings $\mathrm{Sym2}\,V\to\mathrm{Fin}\,4$. It proves Theorem~\ref{main} for an explicit $\Gamma_{32}$ by kernel evaluation, the negation of the 3221 part of Conjecture~\ref{conj}, Lemma~\ref{cycles} and Theorem~\ref{colouring} for every bipartite 4-regular multigraph given by a proper 4-edge-colouring satisfying~(P), and the doubled-cycle family. Theorem~\ref{char} (necessity) and Lemma~\ref{cube} are not formalized. The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{D} I.~J. Dejter, Tight factorizations of girth-$g$-regular graphs, \emph{Open J. Discrete Appl. Math.} \textbf{8}(3) (2025) 59--92, doi:10.30538/psrp-odam2025.0123.
+\bibitem{D2} I.~J. Dejter, Tight factorizations of girth-$g$-regular graphs, arXiv:2102.06956 (v14, 2025).
+\bibitem{D3} I.~J. Dejter, Face $S_3$-colorings and Petrie monochromatic circuits for efficient total arc colorings of cubic maps of girth 4, arXiv:2604.02991 (v10, 2026).
+\end{thebibliography}
+\end{document}

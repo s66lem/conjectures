@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Geometric Multi-Chains of $t$-Filters and Rational Dyck Paths}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Krattenthaler and M\"uhle (\emph{Algebraic Combinatorics} 5(3), 2022) conjectured that the number of geometric multi-chains of $t$-filters of length $m$ in the triangular poset $T_n$ is $\frac{mt+1}{mn+1}\binom{(m+1)n-t}{n-t}$. We prove this for all $m$, $n$ and $t \in [n]$. Column sums of the multiplicity array give a bijection onto $m$-Dyck paths that begin with at least $t$ north steps. Injectivity follows from an up-set property in a tournament on shadows, and surjectivity from a realization by rational points. The proof is self-contained and does not use hyperplane arrangements. The results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+Let $T_n = \{(i,j) \mid 1 \le i < j \le n\}$, ordered by $(i,j) \preceq (k,l)$ iff $i \ge k$ and $j \le l$. Put $(i,j) + (k,l) = (i,l)$ if $j = k$ and $\bot$ otherwise, and $A + B = \{a + b \mid a \in A,\ b \in B,\ a + b \ne \bot\}$. A filter is an up-set of $(T_n, \preceq)$, and a multi-chain of filters is a tuple $(V_m, \dots, V_1)$ of filters with $V_m \subseteq \dots \subseteq V_1$.
+
+\begin{definition}[{\cite[Definition~5.1]{KM}}]
+Put $V_0 = T_n$ and $V_k = V_m$ for $k > m$. A multi-chain of filters is \emph{geometric} if
+\begin{align}
+V_i + V_j &\subseteq V_{i+j} \quad \text{for all } i, j \ge 1, \label{eq:27}\\
+(T_n \setminus V_i) + (T_n \setminus V_j) &\subseteq T_n \setminus V_{i+j} \quad \text{for all } i, j \ge 1 \text{ with } i + j \le m. \label{eq:28}
+\end{align}
+For $t \in [n]$ let $T_{n;t} = \{(i,j) \in T_n \mid j > t\}$. A $t$-filter is a filter of $(T_{n;t}, \preceq)$, and a multi-chain of $t$-filters is geometric if it satisfies \eqref{eq:27} and \eqref{eq:28}.
+\end{definition}
+
+\begin{conjecture}[{\cite[Conjecture~5.2]{KM}}]
+The number of geometric multi-chains of $t$-filters $(V_m, \dots, V_1)$ is $\frac{mt+1}{mn+1}\binom{(m+1)n-t}{n-t}$.
+\end{conjecture}
+
+For $t = 1$ this follows from Athanasiadis' bijection with dominant regions of the $m$-Shi arrangement~\cite{A}. Krattenthaler and M\"uhle ask for a bijective proof \cite[Remark~5.4]{KM}.
+
+\begin{theorem}\label{thm:main}
+Let $m \ge 0$, $n \ge 1$ and $1 \le t \le n$. The map sending a geometric multi-chain of $t$-filters to $(e_1, \dots, e_n)$, $e_j = \sum_{i<j} \#\{l : (i,j) \in V_l\}$, is a bijection onto the set of integer sequences with $0 = e_1 \le \dots \le e_n$, $e_j \le m(j-1)$ and $e_t = 0$. Consequently Conjecture~5.2 holds.
+\end{theorem}
+
+The sequences in Theorem~\ref{thm:main} encode the $m$-Dyck paths from $(0,0)$ to $(mn, n)$ with $e_j$ east steps before the $j$-th north step; the condition $e_t = 0$ says that the path begins with at least $t$ north steps. For $(n, m, t) = (3, 2, 2)$ the count is $5$, as in \cite[Example~5.3]{KM}.
+
+\section{Arrays}
+
+For a multi-chain put $k_{ij} = \#\{l : (i,j) \in V_l\} \in [0, m]$. Since the chain is nested, $(i,j) \in V_l$ iff $\min(l, m) \le k_{ij}$ for all $l \ge 0$ (with the conventions for $V_0$ and $V_k$), so the chain is determined by $k$.
+
+\begin{lemma}\label{lem:G}
+A multi-chain of filters is geometric iff for all $a < b < c$
+\begin{equation}\label{eq:G}
+\min(m, k_{ab} + k_{bc}) \le k_{ac} \le k_{ab} + k_{bc} + 1. \tag{G}
+\end{equation}
+Every array with entries in $[0,m]$ satisfying \eqref{eq:G} comes from a geometric multi-chain of filters. Such a chain consists of $t$-filters iff $k_{ij} = 0$ for all $j \le t$.
+\end{lemma}
+
+\begin{proof}
+If $k_{ab}, k_{bc} \ge 1$, \eqref{eq:27} with $i = k_{ab}$, $j = k_{bc}$ gives the lower bound. If $k_{ab} = 0$ the lower bound is $k_{bc} \le k_{ac}$, the filter property for $(b,c) \preceq (a,c)$, and similarly if $k_{bc} = 0$. If $k_{ab} + k_{bc} + 2 \le m$, \eqref{eq:28} with $i = k_{ab} + 1$, $j = k_{bc} + 1$ gives the upper bound; otherwise it follows from $k_{ac} \le m$.
+
+Conversely, if $\min(i,m) \le k_{ab}$ and $\min(j,m) \le k_{bc}$, then $\min(i+j, m) \le \min(m, k_{ab} + k_{bc}) \le k_{ac}$, which is \eqref{eq:27}. If $i + j \le m$, $k_{ab} < i$ and $k_{bc} < j$, then $k_{ac} \le i + j - 1$, which is \eqref{eq:28}. Applying the lower bound with $b$ chosen as $k$ or $j$ shows that $k$ is monotone on $(T_n, \preceq)$, so every $V_l$ is a filter.
+
+Since $T_{n;t}$ is an up-set of $T_n$, a subset of $T_{n;t}$ is a filter of $T_{n;t}$ iff it is a filter of $T_n$. So all $V_l$ are $t$-filters iff no $(i,j)$ with $j \le t$ lies in $V_1$, that is, iff $k_{ij} = 0$ for $j \le t$.
+\end{proof}
+
+\section{The bijection}
+
+\textbf{Image.} By \eqref{eq:G}, $k_{ij} \ge \min(m, k_{i,j-1} + k_{j-1,j}) \ge k_{i,j-1}$ for $i < j - 1$, so $e_{j-1} \le e_j$. Also $e_j \le m(j-1)$, and $e_j = 0$ for $j \le t$ when $k$ vanishes on these columns.
+
+\textbf{Injectivity.} Read the pair $(a, c)$, $1 \le c \le m$, as the shadow $x_a - c$. Given the columns of $k$ before $j$, say that $(a, c_a)$ \emph{beats} $(b, c_b)$ if $a = b$ and $c_a < c_b$, or $a < b$ and $c_a \le c_b + k_{ab}$, or $b < a$ and $c_a + k_{ba} < c_b$. Of two distinct shadows, one beats the other.
+
+\begin{lemma}\label{lem:upset}
+Let $k$ satisfy \eqref{eq:G}, let $a, b < j$, $c_b \le k_{bj}$ and $c_a \le m$. If $(a, c_a)$ beats $(b, c_b)$, then $c_a \le k_{aj}$. Hence $U_j = \{(i, c) : c \le k_{ij}\}$ is an up-set of the tournament.
+\end{lemma}
+
+\begin{proof}
+If $a < b$ then $k_{aj} \ge \min(m, k_{ab} + k_{bj}) \ge c_a$. If $b < a$ then $k_{bj} \le k_{ba} + k_{aj} + 1$, so $k_{aj} \ge c_b - k_{ba} - 1 \ge c_a$. The case $a = b$ is immediate.
+\end{proof}
+
+Let $k, k'$ satisfy \eqref{eq:G}, agree on the columns before $j$, and have the same column sum $e_j$. Then $U_j$ and $U'_j$ are up-sets of the same tournament of the same size. If they differ, there are $i$ with $k'_{ij} < k_{ij}$ and $i'$ with $k_{i'j} < k'_{i'j}$. The shadows $(i, k_{ij}) \in U_j \setminus U'_j$ and $(i', k'_{i'j}) \in U'_j \setminus U_j$ are distinct, and the one that beats the other lies in both up-sets, a contradiction. By induction on $j$, $k = k'$.
+
+\textbf{Surjectivity.} Let $0 = e_1 \le \dots \le e_n$ with $e_j \le m(j-1)$. We choose rationals $x_1 > x_2 > \dots > x_n$ such that $x_1, \dots, x_j \in 2^{-j}\mathbb Z$, no $x_{i'}$ equals a shadow $x_i - c$ with $i < i'$ and $1 \le c \le m$, and exactly $e_l$ shadows of $x_1, \dots, x_{l-1}$ lie above $x_l$. Put $x_1 = 0$.
+
+Given $x_1, \dots, x_j$, the $mj$ shadows of these points are pairwise distinct, since $x_i - c = x_{i'} - c'$ with $i < i'$ would make $x_{i'}$ a shadow of $x_i$. They lie in $2^{-j}\mathbb Z$, so distinct shadows differ by at least $2^{-j}$. Exactly $e_j$ of them lie above $x_j$, and $x_j$ is not a shadow. Let $s = e_{j+1}$. If $s = e_j$ put $p = x_j$; otherwise let $p$ be the shadow with exactly $s$ shadows at or above it, which exists because the ranks of the shadows are distinct and fill $[1, mj]$, and which satisfies $p < x_j$ because $s > e_j$. Then $x_{j+1} = p - 2^{-(j+1)}$ has all required properties, since no shadow lies in $[x_{j+1}, p)$.
+
+Put $k_{ij} = \min(m, \lfloor x_i - x_j \rfloor)$. As $\lfloor a \rfloor + \lfloor b \rfloor \le \lfloor a + b \rfloor \le \lfloor a \rfloor + \lfloor b \rfloor + 1$ for $a, b \ge 0$, the array satisfies \eqref{eq:G}. For $1 \le c \le m$ we have $x_i - c > x_j$ iff $c \le \lfloor x_i - x_j \rfloor$, because $x_i - x_j \ne c$. Hence the column sum $\sum_{i<j} k_{ij}$ counts the shadows above $x_j$ and equals $e_j$. If $e_t = 0$, all columns $j \le t$ vanish. With Lemma~\ref{lem:G} this proves the bijection in Theorem~\ref{thm:main}.
+
+\section{The count}
+
+Put $N = n - t$, $r = mt + 1$ and $f_s = e_{t+s}$. The sequences of Theorem~\ref{thm:main} correspond to $0 \le f_1 \le \dots \le f_N$ with $f_s < r + m(s-1)$. Let $g(N, r)$ be their number. Then $g(0, r) = 1$, $g(N, 0) = 0$ for $N \ge 1$, and
+\[
+g(N, r) = g(N, r-1) + g(N-1, r+m),
+\]
+by subtracting $1$ from every term when $f_1 \ge 1$ and dropping $f_1$ when $f_1 = 0$. The Raney numbers $R(N, r) = \frac{r}{(m+1)N + r}\binom{(m+1)N + r}{N}$ satisfy the same recurrence and initial values. With $L = (m+1)N + r$, this follows from $\binom{L+1}{N} = \binom{L}{N} + \binom{L}{N-1}$ and $N\binom{L}{N} = (L - N + 1)\binom{L}{N-1}$. Since $(m+1)(n-t) + mt + 1 = (m+1)n - t + 1$ and $\binom{L+1}{N}(L+1-N) = (L+1)\binom{L}{N}$ with $L = (m+1)n - t$ and $L + 1 - N = mn + 1$,
+\[
+g(n-t, mt+1) = \frac{mt+1}{mn+1}\binom{(m+1)n - t}{n - t}.
+\]
+This completes the proof of Theorem~\ref{thm:main}.
+
+\begin{remark}
+For $m = 0$ there is exactly one chain, the empty one, and the formula gives $1$. The $m$-Dyck paths starting with at least $t$ north steps are also enumerated by M\"uhle and Tzanaki~\cite{MT}. The companion Conjecture~5.6 of \cite{KM}, on the $H$-triangle, is not addressed here.
+\end{remark}
+
+\section{Verification}
+
+The Lean~4 file \texttt{lean/Conjectures/KrattenthalerMuhleMultiChains.lean} formalizes Definition~5.1 on finite sets of pairs, the encoding of Lemma~\ref{lem:G}, the injectivity and surjectivity arguments, the Raney recurrence and the final identity $(mn+1)\,|\mathrm{NN}^{(m)}_{n;t}| = (mt+1)\binom{(m+1)n-t}{n-t}$ for all $m$ and $1 \le t \le n$, together with the exact division and the rational form. The script \texttt{verify.py} checks the encoding against a direct implementation of Definition~5.1 for small parameters, including Example~5.3, the bijection and its inverse for $n \le 6$, $m \le 2$ and $n \le 5$, $m = 3$, and the count for $n \le 8$, $m \le 4$.
+
+\begin{thebibliography}{9}
+\bibitem{A} C.~A.~Athanasiadis, On a refinement of the generalized Catalan numbers for Weyl groups, \emph{Trans.\ Amer.\ Math.\ Soc.}\ \textbf{357} (2005), 179--196.
+\bibitem{KM} C.~Krattenthaler and H.~M\"uhle, The rank enumeration of certain parabolic non-crossing partitions, \emph{Algebraic Combinatorics} \textbf{5}(3) (2022), 437--468. \url{https://doi.org/10.5802/alco.219}
+\bibitem{MT} H.~M\"uhle and E.~Tzanaki, Refined lattice path enumeration and combinatorial reciprocity, \emph{Enumer.\ Combin.\ Appl.}\ \textbf{3} (2023). arXiv:2207.14544.
+\end{thebibliography}
+
+\end{document}

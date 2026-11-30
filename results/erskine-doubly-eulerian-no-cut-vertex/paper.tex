@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{Four-Regular Graphs Without a Cut Vertex That Are Not Doubly Eulerian}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Two Eulerian circuits from the same vertex are avoiding if at every intermediate time they are at distinct, non-adjacent vertices, and a graph is doubly Eulerian if it has such a pair from every vertex. Erskine, Griggs, Lewis and Tuite (\emph{Ars Math.\ Contemp.}~26, 2026, \#P3.09) constructed 4-regular graphs that are not doubly Eulerian for every order $n \ge 5$; for $n \ge 11$ their examples have a cut vertex. They asked whether for every $n \ge 14$ there is a 4-regular graph of order $n$ that is not doubly Eulerian and has no cut vertex (Problem~6.9). We answer this affirmatively for every $n \ge 15$ with an explicit family of rings of copies of $K_5 - e$ and one circulant filler block. The order $n = 14$ remains open. The proof is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+Let $G$ be a graph with $m$ edges. Eulerian circuits $C_1 = u, v_1, \dots, v_{m-1}, u$ and $C_2 = u, w_1, \dots, w_{m-1}, u$ are \emph{avoiding} if $v_i \ne w_i$ and $v_i w_i \notin E(G)$ for $1 \le i \le m - 1$; $G$ is \emph{doubly Eulerian} if it has a pair of avoiding Eulerian circuits starting from every vertex~\cite{EGLT}. We read a circuit as a walker at position $P(t)$ at time $t \in \{0, \dots, m\}$, and say that two walkers \emph{collide} at an inner time $0 < t < m$ if they are equal or adjacent there.
+
+\begin{theorem}\label{thm:main}
+For every $n \ge 15$ there is a simple $4$-regular graph of order $n$ without a cut vertex that is not doubly Eulerian.
+\end{theorem}
+
+This answers Problem~6.9 of~\cite{EGLT} for all orders except $n = 14$, which remains open. By~\cite[Section~5]{EGLT}, for $n = 12$ and $n = 13$ every non-doubly-Eulerian 4-regular graph has a cut vertex.
+
+\section{Construction}
+
+Let $K = K_5 - \alpha\omega$; its attachments $\alpha, \omega$ have degree $3$ and its three \emph{full} vertices are adjacent to all other vertices of $K$. For $5 \le r \le 9$ let $F_r$ be the circulant $C_r(1, 2)$ minus the edge $\{0, 1\}$, with attachments $\alpha = 0$ and $\omega = 1$ of degree $3$. Given blocks $X_0, \dots, X_k$, each with attachments $\alpha_i, \omega_i$ of degree $3$ and all other degrees $4$, the ring $\mathrm{ring}(X_0, \dots, X_k)$ is their disjoint union together with the edges $\omega_i \alpha_{i+1}$, indices modulo $k + 1$. It is simple and $4$-regular. Let
+\[
+  G(b, d, r) = \mathrm{ring}(B_0, \underbrace{K, \dots, K}_{b}, C, F_r, \underbrace{K, \dots, K}_{d}), \qquad B_0 = C = K.
+\]
+It has order $n = 10 + 5(b + d) + r$ and $m = 2n$ edges. For $d \ge 0$, $b \in \{d, d + 1\}$ and $5 \le r \le 9$ these orders are exactly the integers $n \ge 15$: $b = d$ gives $n \equiv 5, \dots, 9$ and $b = d + 1$ gives $n \equiv 0, \dots, 4 \pmod{10}$.
+
+\paragraph{No cut vertex.} In $K$ the path $\alpha$, full vertices, $\omega$ is Hamiltonian, and in $F_r$ the path $0, 2, 3, \dots, r - 1, 1$ is Hamiltonian. With the ring edges these paths form a Hamiltonian cycle of $G(b, d, r)$, so deleting any vertex leaves a connected graph.
+
+\section{The obstruction}
+
+\begin{lemma}[two-edge cut]\label{lem:cut}
+Let $G$ be $4$-regular and let $S \subseteq V(G)$ have exactly two boundary edges. An Eulerian circuit from $x \notin S$ is in $S$ exactly at the times $a < t \le c$, where $c - a = 2|S|$. It enters through one boundary edge at step $a$ and leaves through the other at step $c$.
+\end{lemma}
+
+\begin{proof}
+Membership in $S$ changes only along boundary edges, each used once, and the circuit starts and ends outside $S$ while visiting it; so there are exactly two changes, through different edges. Along a closed walk every vertex $v$ is left $\deg(v)/2 = 2$ times, so the number of times $t < m$ with $P(t) \in S$ is $2|S|$. These times are $a + 1, \dots, c$.
+\end{proof}
+
+\begin{lemma}[rigidity of $K$]\label{lem:rigid}
+If two walkers are inside a copy of $K$ at inner times $t$ and $t + 1$, they collide at $t$ or at $t + 1$.
+\end{lemma}
+
+\begin{proof}
+The only distinct non-adjacent pair in $K$ is $\{\alpha, \omega\}$. A step inside $K$ from $\alpha$ or $\omega$ ends at a full vertex, and two full vertices are equal or adjacent.
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+Let $d \ge 0$, $b \in \{d, d + 1\}$ and $5 \le r \le 9$. No pair of avoiding Eulerian circuits of $G(b, d, r)$ starts at $s = \alpha(B_0)$.
+\end{theorem}
+
+\begin{proof}
+Let $P$ be the ring neighbour of $s$; the other neighbours of $s$ are the full vertices of $B_0$. Suppose $C_1, C_2$ are avoiding circuits from $s$. At time $1$ two full vertices of $B_0$ collide and two copies of $P$ coincide, so exactly one circuit, $Z$, starts with the edge $sP$; let $W$ be the other.
+
+Apply Lemma~\ref{lem:cut} to $T = V \setminus B_0$, with $|T| = n - 5$. Since $Z$ enters $T$ at step $0$, it is in $B_0$ at time $m - 1$, at a full vertex. If $W$ left $T$ before step $m - 1$, it would also be at a full vertex of $B_0$ at time $m - 1$. Hence $W(m - 1) = P$.
+
+Let $T'$ consist of $C$, $F_r$ and the last $d$ copies of $K$, so $|T'| = 5d + 5 + r$, with boundary edges $Ps$ and the ring edge into $\alpha(C)$. $W$ leaves $T'$ at step $m - 1$ through $Ps$, so it enters at step $m - 1 - 2|T'| = 10b + 9$ through the other edge: $W(x) = \alpha(C)$ for $x = 10b + 10$. Let $S_R$ consist of $F_r$ and the last $d$ copies of $K$, with boundary edges $sP$ and $\omega(C)\alpha(F_r)$. $Z$ enters $S_R$ at step $0$, so it leaves at step $2|S_R| = 10d + 2r$: $Z(y) = \omega(C)$ for $y = 10d + 2r + 1$. By Lemma~\ref{lem:cut} for $C$, $W$ is in $C$ exactly at the times $x, \dots, x + 9$ with $W(x + 9) = \omega(C)$, and $Z$ exactly at $y, \dots, y + 9$ with $Z(y + 9) = \alpha(C)$.
+
+Now $x - y = 9 + 10(b - d) - 2r$, which lies in $[-9, -1]$ for $b = d$ and in $[1, 9]$ for $b = d + 1$. If $|x - y| \le 8$, both walkers are in $C$ at the times $\max(x, y)$ and $\max(x, y) + 1$, which collide by Lemma~\ref{lem:rigid}. If $y = x + 9$, both are at $\omega(C)$ at time $y$; if $x = y + 9$, both are at $\alpha(C)$ at time $x$. All these times are inner.
+\end{proof}
+
+Theorem~\ref{thm:main} follows from Theorem~\ref{thm:obstruction} and the construction.
+
+\paragraph{The order $14$.} A filler block needs at least $5$ vertices, since a simple graph with degree sequence $4^{r-2} 3^2$ has $r \ge 5$. A ring with two copies of $K$ and a filler therefore has order at least $15$, so this method does not reach $n = 14$. An exhaustive search over the $4$-regular graphs of order $14$ was not completed.
+
+\section{Verification}
+
+The Lean file \texttt{ErskineDoublyEulerianNoCutVertex.lean} uses the definitions of Eulerian circuits, avoiding pairs and doubly Eulerian graphs from the formalization of Problem~6.8 of~\cite{EGLT}, a degree-based definition of $4$-regularity, and ``no cut vertex'' as connectivity of $G$ and of every $G - v$. It labels $G(b, d, r)$ so that $0, 1, \dots, n - 1, 0$ is a Hamiltonian cycle, proves Lemma~\ref{lem:cut} for arbitrary $4$-regular graphs by counting departures, proves Lemma~\ref{lem:rigid} on $K_5 - e$, and derives Theorem~\ref{thm:obstruction} and Theorem~\ref{thm:main} with standard axioms only. A Python script checks the structure and the isomorphism with the block description for $d \le 3$, Lemma~\ref{lem:cut} on random Eulerian circuits, the timing window, and, by exhaustive search, that no avoiding pair starts at $s$ for $n = 15, 16, 20$.
+
+\begin{thebibliography}{9}
+\bibitem{EGLT} G.~Erskine, T.~S.~Griggs, R.~Lewis and J.~Tuite, Mutually avoiding Eulerian circuits, \emph{Ars Math.\ Contemp.}\ \textbf{26} (2026) \#P3.09, arXiv:2304.11021.
+\end{thebibliography}
+
+\end{document}

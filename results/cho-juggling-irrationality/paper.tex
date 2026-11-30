@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Comp}{Comp}
+
+\title{The Generating Functions of Multiplex Juggling Card Sequences Are Not Rational in Three Variables}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Cho, Kim, Kim and Lee (\emph{Enumer.\ Combin.\ Appl.}\ 6:2, 2026) asked whether the generating functions $\sum J(b,k,\ell)x^by^kz^\ell$ and $\sum J_0(b,k,\ell)x^by^kz^\ell$ for multiplex juggling card sequences and their periodic counterparts are rational functions of $x,y,z$. We show that neither is rational, and that neither is even the bivariate slice $\ell=1$. We also find the generating function $\sum_bJ_0(b,k,1)x^b=1/\big((1-x-\dots-x^k)\prod_{i=1}^k(1-x^i)\big)$, which answers their Problem~6.2 for $\ell=1$. The proof is algebraic: the $k$-th slice has a pole at the positive root $\rho_k$ of $1-x-\dots-x^k$, while a rational bivariate series has slices with a common denominator. All results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Problems and results}
+
+A \emph{composition} is a finite sequence of positive integers. Following \cite[Def.~2.2]{CKKL}, a \emph{card} with $b$ balls and capacity $k$ is a triple $(\alpha,\beta,f)$ with the following properties:
+\begin{itemize}
+\item $\alpha=(\alpha_1,\dots,\alpha_r)$ and $\beta=(\beta_1,\dots,\beta_s)$ are compositions of $b$ with all parts at most $k$;
+\item $f\colon[r]\to\{0\}\cup[s]$ is strictly increasing;
+\item $\alpha_i\le\beta_{f(i)}$ whenever $f(i)\ne0$.
+\end{itemize}
+$J(b,k,\ell)$ counts sequences $(C_1,\dots,C_\ell)$ of cards in which the departure composition $\beta$ of $C_i$ equals the arrival composition $\alpha$ of $C_{i+1}$ \cite[Def.~2.5]{CKKL}. $J_0(b,k,\ell)$ additionally requires the sequence to close up, so that the departure composition of $C_\ell$ equals the arrival composition of $C_1$. For $\ell=1$ this means $\alpha=\beta$.
+
+\begin{problem}[{\cite[Problems 6.1--6.3]{CKKL}}]
+\leavevmode
+\begin{enumerate}
+\item[6.1.] Is $\sum_{b,k,\ell\ge0}J(b,k,\ell)x^by^kz^\ell$ a rational function of $x,y,z$?
+\item[6.2.] For fixed $k,\ell$, find $\sum_{b\ge0}J_0(b,k,\ell)x^b$.
+\item[6.3.] Is $\sum_{b,k,\ell\ge0}J_0(b,k,\ell)x^by^kz^\ell$ a rational function of $x,y,z$?
+\end{enumerate}
+\end{problem}
+
+A formal power series $G$ is \emph{rational} if $QG=P$ for polynomials $P,Q$ with real coefficients and $Q\ne0$. We do not require $Q(0)\ne0$. Rationality over $\mathbb Q$ implies rationality over $\mathbb R$. Throughout, $D_k(x)=1-x-\dots-x^k$, $E_k=1-D_k$, and $\Comp_k(n)$ is the set of compositions of $n$ with parts at most $k$.
+
+\begin{theorem}\label{thm:main}
+Neither $\sum_{b,k}J(b,k,1)x^by^k$ nor $\sum_{b,k}J_0(b,k,1)x^by^k$ is rational. Consequently the answer to Problems~6.1 and~6.3 is no.
+\end{theorem}
+
+\begin{theorem}\label{thm:gf}
+For every $k\ge0$,
+\[
+\sum_{b\ge0}J_0(b,k,1)x^b=\frac{1}{(1-x-\dots-x^k)\prod_{i=1}^k(1-x^i)}.
+\]
+\end{theorem}
+
+\section{Cards as matchings}
+
+Define $M(\alpha,\beta)$ on finite sequences by
+\[
+M((),\beta)=1,\qquad M(a\alpha',())=0,\qquad M(a\alpha',c\beta')=M(a\alpha',\beta')+[a\le c]\,M(\alpha',\beta').
+\]
+
+\begin{lemma}\label{lem:M}
+$M(\alpha,\beta)$ is the number of strictly increasing maps $f\colon[r]\to[s]$ with $\alpha_i\le\beta_{f(i)}$ for all $i$. If $\alpha,\beta$ are compositions of $b$, the number of cards $(\alpha,\beta,f)$ is $M(\alpha,(b)\beta)$.
+\end{lemma}
+
+\begin{proof}
+For the first claim, split according to whether $f(1)=1$. For the second, prepend a part $b$ to $\beta$ to represent the ground vertex; the condition $\alpha_i\le b$ always holds.
+\end{proof}
+
+Thus
+\[
+J(b,k,1)=\sum_{\alpha,\beta\in\Comp_k(b)}M(\alpha,(b)\beta),\qquad J_0(b,k,1)=\sum_{\beta\in\Comp_k(b)}M(\beta,(b)\beta).
+\]
+In both sums the head $b$ may be replaced by $k$. By induction:
+\begin{itemize}
+\item $M(\alpha,\beta)=0$ when $\alpha$ is longer than $\beta$;
+\item $M(\alpha,\beta)=0$ when $|\alpha|>|\beta|$;
+\item $M(\beta,\beta)=1$.
+\end{itemize}
+
+For a function $\varphi$ on compositions, write $\Gamma[\varphi]=\sum_n\sum_{\beta\in\Comp_k(n)}\varphi(\beta)x^n$. Splitting off the first part of $\beta$ gives
+\begin{equation}\label{eq:split}
+\Gamma[\varphi]=\varphi(())+\sum_{a=1}^kx^a\,\Gamma[\beta\mapsto\varphi(a\beta)].
+\end{equation}
+In particular $C=\Gamma[1]$ satisfies $CD_k=1$.
+
+\section{Proof of Theorem~\ref{thm:gf}}
+
+Let $R_c=\Gamma[\beta\mapsto M(\beta,(c)\beta)]$. We have
+\[
+M(a\beta,(c)a\beta)=1+[a\le c]\,M(\beta,(a)\beta)\quad\text{and}\quad M((),(c))=1.
+\]
+So \eqref{eq:split} gives
+\[
+R_c=1+\sum_{a=1}^kx^a\big(C+[a\le c]R_a\big)=C+\sum_{a=1}^{\min(c,k)}x^aR_a.
+\]
+For $1\le c\le k$ this yields $R_c(1-x^c)=R_{c-1}$ with $R_0=C$, so $R_k\prod_{i=1}^k(1-x^i)=C$. Since $\sum_bJ_0(b,k,1)x^b=R_k$ and $CD_k=1$, the theorem follows. \qed
+
+\section{The slice of $J$ modulo $D_k$}
+
+For a composition $\beta$ and $d\ge0$, let $Y(\beta,d)=\sum_{\alpha\in\Comp_k(|\beta|-d)}M(\alpha,\beta)$ if $d\le|\beta|$, and $Y(\beta,d)=0$ otherwise.
+
+\begin{lemma}\label{lem:Y}
+For $1\le c\le k$,
+\[
+Y((c)\beta,d)=\sum_{u=0}^{\min(c,d)}Y(\beta,d-u).
+\]
+For $k\ge1$,
+\[
+J(b,k,1)=\sum_{\beta\in\Comp_k(b)}\sum_{d=0}^kY(\beta,d).
+\]
+\end{lemma}
+
+\begin{proof}
+Expand $M(\alpha,(c)\beta)$ by its recursion. The term $M(\alpha,\beta)$ is the $u=c$ term. The term $[a\le c]M(\alpha',\beta)$ with $\alpha=a\alpha'$ is the $u=c-a$ term. Every term whose size exceeds $|\beta|$ vanishes. For the second identity, note $\sum_\alpha M(\alpha,(k)\beta)=Y((k)\beta,k)$ and apply the first with $c=k$.
+\end{proof}
+
+\begin{lemma}\label{lem:N}
+Let $G_d=\Gamma[\beta\mapsto Y(\beta,d)]$. Define polynomials by $N_0=1$ and
+\[
+N_{d+1}=\sum_{a=1}^kx^a\sum_{u=0}^{\min(a-1,d)}D_k^uN_{d-u}.
+\]
+Then $G_dD_k^{d+1}=N_d$, and $N_d(\rho)=1$ whenever $D_k(\rho)=0$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:split} and Lemma~\ref{lem:Y},
+\[
+G_d=[d=0]+\sum_{a=1}^kx^a\sum_{u=0}^{\min(a,d)}G_{d-u}.
+\]
+Moving the $u=0$ terms $E_kG_d$ to the left gives $D_kG_0=1$ and
+\[
+D_kG_{d+1}=\sum_ax^a\sum_{u\le\min(a-1,d)}G_{d-u}.
+\]
+Multiplying by $D_k^{d+1}=D_k^uD_k^{d-u+1}$ and using induction gives the first claim. At a root of $D_k$ only the $u=0$ terms survive, and $E_k(\rho)=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:J}
+For $k\ge1$, $\big(\sum_bJ(b,k,1)x^b\big)D_k^{k+1}=\sum_{d=0}^kN_dD_k^{k-d}$. The right-hand side takes the value $1$ at every root of $D_k$.
+\end{corollary}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{Roots.} For $k\ge1$, $D_k(0)=1$ and $D_k(1)=1-k\le0$, so $D_k$ has a root $\rho_k\in(0,1]$. If $x>0$, $j<k$ and $D_j(x)=0$, then $D_k(x)=-\sum_{i=j+1}^kx^i<0$. Hence the $\rho_k$ are pairwise distinct.
+
+\paragraph{Coefficient extraction.} Let $S$ be a subring of a commutative ring $R$. Suppose $Q,G,P\in R[[t]]$ satisfy $QG=P$, $Q\ne0$, and all coefficients of $Q$ and $P$ lie in $S$. Let $H$ be the lowest nonzero coefficient of $Q$, of index $m$. Comparing the coefficients of $t^{m+j}$ and inducting on $j$ gives $H^{j+1}[t^j]G\in S$ for all $j$.
+
+We apply this to $\mathbb R[[x_0,\dots,x_n]]\cong\mathbb R[[x_1,\dots,x_n]][[x_0]]$ with $S$ the polynomials. A trivariate relation yields $H^2[z^1]G\in\mathbb R[x,y]$ with $H\ne0$, so the slice $\ell=1$ is rational. A bivariate relation yields a nonzero $h\in\mathbb R[x]$ with $h^{k+1}F_k=A_k\in\mathbb R[x]$ for all $k$, where $F_k$ is the $y^k$ slice.
+
+\paragraph{Conclusion.}
+\begin{itemize}
+\item For $J_0$, Theorem~\ref{thm:gf} gives $A_kD_k\prod_i(1-x^i)=h^{k+1}$.
+\item For $J$, Corollary~\ref{cor:J} gives $A_kD_k^{k+1}=h^{k+1}N^J_k$ with $N^J_k(\rho_k)=1$.
+\end{itemize}
+Evaluating either identity at $\rho_k$ gives $h(\rho_k)=0$ for every $k\ge1$. Hence $h=0$, a contradiction. \qed
+
+\begin{remark}
+Equivalently, the sandwich
+\[
+\#\Comp_k(b)\le J_0(b,k,1)\le J(b,k,1)\le(b+1)^k\,\#\Comp_k(b)
+\]
+shows that each slice has radius of convergence exactly $\rho_k$, while a rational bivariate series allows only finitely many radii. The argument above avoids analysis. The data also suggest
+\[
+\sum_bJ_0(b,2,2)x^b=\frac{1+x+3x^2+x^3}{(1-x)^4(1+x)^2(1-x-x^2)},
+\]
+which we have not proved.
+\end{remark}
+
+\section{Formalization}
+
+The file \texttt{lean/Conjectures/ChoJugglingIrrationality.lean} defines cards exactly as in Definition~2.2 of \cite{CKKL}, using lists for compositions and a strictly increasing map \texttt{Fin r $\to$ Fin (s+1)}. It proves Theorems~\ref{thm:main} and~\ref{thm:gf} as the following statements:
+\begin{itemize}
+\item \texttt{J\_trivar\_not\_rational} and \texttt{J0\_trivar\_not\_rational};
+\item \texttt{J\_bivar\_not\_rational} and \texttt{J0\_bivar\_not\_rational};
+\item \texttt{J0\_ell1\_gf}.
+\end{itemize}
+Variable elimination uses Mathlib's \texttt{MvPowerSeries.finSuccEquiv}. The only axioms used are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{CKKL} Y.~Cho, J.~Kim, J.~S.~Kim, N.~Lee, Enumeration of multiplex juggling card sequences using generalized $q$-derivatives, \emph{Enumer.\ Combin.\ Appl.}\ 6:2 (2026), Article \#S2R12; arXiv:2402.09903.
+\bibitem{BCKS} S.~Butler, J.~Choi, K.~Kim, K.~Seo, Enumerating multiplex juggling patterns, \emph{J.\ Integer Seq.}\ 22 (2019), Article 19.1.7.
+\end{thebibliography}
+
+\end{document}

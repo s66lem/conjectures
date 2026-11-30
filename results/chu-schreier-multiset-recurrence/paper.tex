@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\diag}{diag}
+
+\title{A Linear Recurrence for Schreier-Type Multisets}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Chu, Geng, King, Miller, Tresch and Vasseur (\emph{INTEGERS} 26 (2026), \#A53) counted the sub-multisets $F$ of $\{1^s, 2^s, \dots, (n-1)^s, n\}$ with $n \in F$ and $q \min F \ge p|F|$. They asked for the linear recurrence satisfied by these counts for every $(s, p, q)$ (their Problem~2). We show that for all $s, p, q \ge 1$ the counts satisfy the recurrence with characteristic polynomial $D(y) = \det(I - y(I + C + \dots + C^s))$, where $C$ is the companion matrix of $x^q - y^p$. The polynomial $D$ has degree $q + ps$, constant term $1$ and leading coefficient $\pm 1$, and the recurrence holds from $n = q + ps$ on. This recovers the case $q = 1$ from the paper and the case $s = 1$ of Beanland et al. It also proves two of the five recurrences conjectured in the paper, and gives the first difference of the other three. The proof is formalized in Lean~4 with Mathlib, using only the standard axioms.
+\end{abstract}
+
+\section{The problem}
+
+Fix integers $s, p, q \ge 1$. Following~\cite{CGKMTV}, let
+\[
+  A^{(s)}_{p,q,n} = \bigl\{F \subseteq \{1^s, 2^s, \dots, (n-1)^s, n\} : n \in F,\ q \min F \ge p|F|\bigr\},
+\]
+where $F$ ranges over sub-multisets: every $i < n$ occurs at most $s$ times and $n$ occurs once. Write $a_n = |A^{(s)}_{p,q,n}|$, with $a_0 = 0$.
+
+\begin{problem}[{\cite[Problem~2]{CGKMTV}}]
+For $(s, p, q) \in \mathbb{N}^3$, find the recurrence for $(|A^{(s)}_{p,q,n}|)_{n \ge 1}$.
+\end{problem}
+
+The paper solves the case $q = 1$ \cite[Theorem~1]{CGKMTV}. The case $s = 1$ (sets) is due to Beanland et al.~\cite{B}. Section~5 of~\cite{CGKMTV} lists conjectured recurrences for $(s,p,q) = (2,1,2)$, $(2,1,3)$, $(2,1,4)$, $(2,1,5)$ and $(2,3,2)$. The case $(2,1,2)$ was proved separately in~\cite{T}.
+
+Let $C \in M_q(\mathbb{Z}[y])$ be the companion matrix of $x^q - y^p$: with indices $0, \dots, q-1$, $Ce_j = e_{j+1}$ for $j + 1 < q$ and $Ce_{q-1} = y^p e_0$. Put $S(C) = I + C + \dots + C^s$, $d = q + ps$, and
+\[
+  D_{s,p,q}(y) = \det\bigl(I - yS(C)\bigr) \in \mathbb{Z}[y].
+\]
+
+\begin{theorem}\label{thm:main}
+For all $s, p, q \ge 1$, $\deg D_{s,p,q} = d$, $D_{s,p,q}(0) = 1$, the leading coefficient of $D_{s,p,q}$ is $\pm 1$, and
+\[
+  \sum_{k=0}^{d} [y^k]D_{s,p,q}(y)\; a_{n-k} = 0 \qquad \text{for all } n \ge d.
+\]
+\end{theorem}
+
+The recurrence also holds for $n \ge d + \lceil p/q\rceil$, which is the form used in the formalization of the problem statement.
+
+\section{Powers of the companion matrix}
+
+Write $\langle m\rangle = m \bmod q$ and $\lfloor m\rfloor = \lfloor m/q\rfloor$. By induction on $k$,
+\[
+  C^k e_c = y^{p\lfloor c+k\rfloor}\, e_{\langle c+k\rangle}.
+\]
+In particular $C^q = y^p I$. With $K = I - yS(C)$ this gives
+\begin{equation}\label{eq:K}
+  K_{rc} = [r = c] - \sum_{k=0}^{s} [r = \langle c+k\rangle]\, y^{1 + p\lfloor c+k\rfloor}.
+\end{equation}
+
+\section{A slack family}
+
+For $n, j \ge 0$ let $G(n, j)$ be the number of sub-multisets $F$ of $\{1^s, \dots, (n-1)^s, n\}$ with $n \in F$ and $p(|F| + j) \le qx$ for every $x \in F$. Then $a_n = G(n, 0)$ and $G(0, j) = 0$.
+
+\begin{lemma}\label{lem:peel}
+For $n, j \ge 0$,
+\[
+  G(n+1, j) + [p(1+j) \le qn] = \sum_{i=0}^{s} G(n, j+i) + [p(1+j) \le q(n+1)].
+\]
+\end{lemma}
+
+\begin{proof}
+Let $F \ne \{n+1\}$ be counted by $G(n+1, j)$. Write $F = L + i\cdot\{n\} + \{n+1\}$, where $i \le s$ and every element of $L$ is less than $n$. Send $F$ to $(i, F')$ with $F' = L + \{n\}$. Then $|F'| + i = |F|$, so the condition for $F'$ with slack $j + i$ reads $p(|F| + j) \le qx$ for $x \in F'$. It holds for $x \in L$. For $x = n$, use an element of $F$ that is at most $n$; it exists because $F \ne \{n+1\}$. So $F'$ is counted by $G(n, j+i)$, and $(i, F') \ne (0, \{n\})$.
+
+Conversely, let $(i, F') \ne (0, \{n\})$ with $F'$ counted by $G(n, j+i)$. Write $F' = L + \{n\}$ and put $F = L + i\cdot\{n\} + \{n+1\}$. Here $n \ge 1$, since $p(|F'| + j + i) \le qn$. The conditions for $F$ follow from those for $F'$ and $q(n+1) \ge qn$. Also $F \ne \{n+1\}$. These maps are mutually inverse. The excluded elements $\{n+1\}$ and $(0, \{n\})$ are counted exactly when $p(1+j) \le q(n+1)$ and $p(1+j) \le qn$, respectively.
+\end{proof}
+
+Let $\nu_j = \lceil p(1+j)/q\rceil$. Since $p(1+j) \le qm \iff \nu_j \le m$, Lemma~\ref{lem:peel} is equivalent to
+\begin{equation}\label{eq:rec}
+  G(n+1, j) = \sum_{i=0}^{s} G(n, j+i) + [n + 1 = \nu_j].
+\end{equation}
+
+\begin{lemma}\label{lem:shift}
+$G(n, j+q) = G(n-p, j)$ if $p \le n$, and $G(n, j+q) = 0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Induction on $n$, using only Lemma~\ref{lem:peel} and $G(0, \cdot) = 0$. If $n + 1 = m + 1 + p$, then $p(1 + j + q) \le q(n+1) \iff p(1+j) \le q(m+1)$, and likewise with $n$ and $m$. Together with the induction hypothesis, Lemma~\ref{lem:peel} at $(n, j+q)$ becomes Lemma~\ref{lem:peel} at $(m, j)$. If $n + 1 \le p$, then $q(n+1) \le pq < p(1+j+q)$, so both indicators vanish and $G(n+1, j+q) = 0$.
+\end{proof}
+
+\section{Generating functions and Cramer's rule}
+
+Let $g_r = \sum_{n \ge 0} G(n, r)\, y^n \in \mathbb{Z}[[y]]$ for $0 \le r < q$. Write $j + i = \langle c+i\rangle + q\lfloor c+i\rfloor$ and apply~\eqref{eq:rec} and Lemma~\ref{lem:shift}. This gives
+\[
+  g_c - \sum_{k=0}^{s} y^{1 + p\lfloor c+k\rfloor} g_{\langle c+k\rangle} = y^{\nu_c} \qquad (0 \le c < q).
+\]
+By~\eqref{eq:K}, the left side is $(K^{\mathsf T} g)_c$. Since $\adj(K^{\mathsf T})K^{\mathsf T} = \det(K) I$ over $\mathbb{Z}[[y]]$, Cramer's rule gives
+\[
+  D(y) \sum_{n \ge 0} a_n y^n = D(y)\, g_0(y) = Q(y),
+\]
+where $Q$ is the determinant of $K^{\mathsf T}$ with column $0$ replaced by $(y^{\nu_r})_r$. In particular $Q \in \mathbb{Z}[y]$, and
+\begin{equation}\label{eq:coef}
+  \sum_{k=0}^{n} [y^k]D \cdot a_{n-k} = [y^n]Q \qquad (n \ge 0).
+\end{equation}
+
+\section{Degrees}
+
+Substitute $y = t^q$, and let
+\[
+  K''_{rc}(t) = [r = c] - \sum_{k=0}^{s} [r = \langle c+k\rangle]\, t^{q + pk}.
+\]
+Since $\langle c+k\rangle + q\lfloor c+k\rfloor = c + k$, \eqref{eq:K} gives
+\begin{equation}\label{eq:conj}
+  t^{pr} K_{rc}(t^q) = K''_{rc}(t)\, t^{pc}.
+\end{equation}
+Thus $\Lambda K(t^q) = K''\Lambda$ with $\Lambda = \diag(t^{pr})$, so $D(t^q) = \det K''$.
+
+\begin{lemma}\label{lem:weight}
+Let $B \in M_q(\mathbb{Z}[t])$ and $w, b\colon \{0, \dots, q-1\} \to \mathbb{N}$ with $\deg B_{ij} + w_j \le b_j + w_i$ whenever $B_{ij} \ne 0$. Then $\deg \det B \le \sum_j b_j$. If $w = 0$ and $b \equiv m$, then $[t^{qm}]\det B = \det\bigl([t^m]B_{ij}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Expand $\det B = \sum_\sigma \operatorname{sgn}(\sigma)\prod_j B_{\sigma(j)j}$. For a nonzero term, sum the hypotheses over $j$; the weights cancel because $\sum_j w_{\sigma(j)} = \sum_j w_j$. For the second claim, the coefficient of $t^{qm}$ in a product of $q$ polynomials of degree at most $m$ is the product of their coefficients of $t^m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Every entry of $K''$ has degree at most $d$, and $[t^d]K''_{rc} = -[r = \langle c+s\rangle]$, so $[t^d]K'' = -P^s$ for the cyclic permutation matrix $P$. By Lemma~\ref{lem:weight}, $\deg D(t^q) \le qd$ and $[t^{qd}]D(t^q) = (-1)^q(\det P)^s$. As $P^q = I$, $|\det P| = 1$. Hence $\deg D = d$ and $[y^d]D = \pm 1$. Also $D(0) = \det I = 1$.
+
+For $Q$, apply Lemma~\ref{lem:weight} to $K^{\mathsf T}(t^q)$ with column $0$ replaced by $(t^{q\nu_r})_r$, with $w_i = pi$. In column $0$, $q\nu_\rho \le p(1+\rho) + q - 1$, so $b_0 = p + q - 1$ works. In a column $c \ne 0$, \eqref{eq:conj} gives $\deg K_{c\rho}(t^q) + pc \le d + p\rho$, so $b_c = d$ works. Hence $q\deg Q \le p + q - 1 + (q-1)d < qd$, because $p \le ps$. So $\deg Q < d$. For $n \ge d$ the right side of~\eqref{eq:coef} vanishes, and $[y^k]D = 0$ for $k > d$. This gives the recurrence.
+\end{proof}
+
+\section{Special cases}
+
+\begin{corollary}
+\begin{enumerate}
+\item For $q = 1$, $D = 1 - \sum_{i=0}^{s} y^{1+ip}$, so $a_n = \sum_{i=0}^{s} a_{n-1-ip}$ for $n \ge 1 + ps$ \cite[Theorem~1]{CGKMTV}.
+\item For $s = 1$, $D = (1-y)^q - y^{p+q}$ \cite{B}.
+\item $D_{2,1,3} = 1 - 3y + 3y^2 - 4y^3 + 2y^4 - y^5$ and $D_{2,1,5} = 1 - 5y + 10y^2 - 10y^3 + 4y^5 - y^6 - y^7$. These are the characteristic polynomials conjectured in \cite[Section~5]{CGKMTV}, so those recurrences hold (from $n \ge 5$ and $n \ge 7$).
+\item $D_{2,1,2} = (1-y)(1 - y - 2y^2 - y^3)$, $D_{2,1,4} = (1-y)(1 - 3y + 3y^2 - 3y^3 - 2y^4 - y^5)$ and $D_{2,3,2} = (1-y)(1 - y - 2y^4 - y^5 - y^6 - y^7)$. Here the theorem gives the first difference of the conjectured recurrences.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For $q = 1$, $K$ is the $1 \times 1$ matrix $1 - \sum_i y^{1+ip}$. For $s = 1$, $K = (1-y)I - yC$. Expanding along row $0$ leaves a lower-triangular minor with diagonal $1 - y$ and an upper-triangular minor with diagonal $-y$. This gives $(1-y)^q + (-1)^{q-1}(-y^{1+p})(-y)^{q-1} = (1-y)^q - y^{p+q}$. The explicit cases are direct determinant computations.
+\end{proof}
+
+\begin{remark}
+From the factorization $D = \prod_{\omega^q = 1}\bigl(1 - yS(\omega y^{p/q})\bigr)$, $D(1) = 0$ if and only if $\gcd(s, q) > 1$. For all $s, p, q \le 4$ with $\gcd(s, q) > 1$ we checked numerically that $D/(1-y)$ already annihilates $(a_n)$. This would give the conjectures for $(2,1,4)$ and $(2,3,2)$ in their printed form. We have not proved it.
+\end{remark}
+
+\section{Formalization}
+
+Theorem~\ref{thm:main} and the corollary are formalized in Lean~4 with Mathlib in the file
+\begin{center}
+\texttt{lean/Conjectures/ChuSchreierMultisetRecurrence.lean}.
+\end{center}
+The set $A^{(s)}_{p,q,n}$ is defined literally, as the sub-multisets of $s \cdot \{1, \dots, n-1\} + \{n\}$ that contain $n$ and satisfy $p|F| \le q \min F$. The main theorems are:
+\begin{itemize}
+\item \texttt{schreier\_multiset\_recurrence} (the recurrence);
+\item \texttt{D\_natDegree}, \texttt{D\_coeff\_zero}, \texttt{D\_leadingCoeff\_abs\_one} (properties of $D$);
+\item \texttt{D\_q\_eq\_one}, \texttt{D\_s\_eq\_one} and the explicit cases.
+\end{itemize}
+They depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{CGKMTV} H.~V. Chu, Y.~Geng, J.~King, S.~J. Miller, G.~Tresch, Z.~L. Vasseur, Linear recurrences from counting Schreier-type multisets, \emph{INTEGERS} \textbf{26} (2026), \#A53.
+\bibitem{B} K.~Beanland et al., arXiv:2506.14312.
+\bibitem{T} trureturing, solution of the $(2,1,2)$ case, GitHub issue \#9284 and pull request \#9326.
+\end{thebibliography}
+
+\end{document}

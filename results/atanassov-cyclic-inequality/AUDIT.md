@@ -1,0 +1,25 @@
+# Independent Adversarial Audit — Row 86 (Atanassov, *Three versions of an inequality*, open problem)
+
+- **Auditor:** Independent cross-model line-by-line review (`claude-sonnet-5-5`, reviewing `gpt-6.2-astra` formalization)
+- **Date:** 2026-11-28
+- **Target:** `lean/Conjectures/AtanassovCyclicInequality.lean`, `results/atanassov-cyclic-inequality/{README.md, PROOF.md, verify.py, paper.tex}`; source `scratch/strike_115a_astra/31-3-639-645.pdf` (NNTDM **31**(3) (2025), 639–645, open problem p. 644)
+- **Verdict:** **PASS** on all 5 checks.
+
+## Summary of Checks
+
+1. **Build and axioms (`PASS`):** Tincan build log (`scratch/tincan_row86/build/lean.log`, 02:50:30 vs `.lean` mtime 02:48:46) shows `rc=0`, `Build completed successfully (1042 jobs)`, no errors, no warnings. The axiom log (`scratch/tincan_row86/axioms/lean.log`, 02:51:37, `rc=0`) lists ALL 9 public theorems (`case1_ge_one`, `case2_small_ge_three`, `case2_dim_two_iff`, `case2_reciprocal_of_caps`, `case3_mixed`, `case3_original_implies`, `case1_witness`, `case2_witness`, `case3_witness`), each depending only on `[propext, Classical.choice, Quot.sound]`. The six `private` lemmas are intentionally omitted.
+2. **Forbidden tokens (`PASS`):** Regex scan of all 305 lines and `tools/verify_result.py --skip-lean` found 0 hits for `sorry`, `admit`, `axiom `, `native_decide`, `Lean.ofReduceBool`, `Lean.trustCompiler`, `unsafe`, `implemented_by`, `extern`, `partial `, `set_option`, `local instance`, `Classical.choose`.
+3. **Spec faithfulness and anti-vacuity (`PASS`):** `cyclicNext` (`i + 1` in `Fin n`, wraps), `cyclicProd` (`∏ a i`) and `cyclicSum` (`∑ 1/(a i (1 + a (i+1)))`) give $S$ and $P$ with $S\ge n/(1+P)\iff$ source (1), since $t_n$ is added to both sides and $P>0$. The three domains match the PDF without off-by-one errors (Lean is 0-based, source 1-based):
+   - **Thm 1 (`case1_ge_one`):** $n\ge3$ and all $a_i\ge1$, order dropped. `case1_witness` uses $(1,3,2,4)$, with `¬Antitone` matching the source chain $a_1\ge\dots\ge a_n$.
+   - **Thm 2 (`case2_small_ge_three`):** all $a_i\in(0,1]$ and $\sum1/a_i\ge2n$. `case2_reciprocal_of_caps` shows caps imply $\sum1/a_i\ge n(n+1)/2\ge2n$ for $n\ge3$. `case2_witness` is the constant tuple $1/2$ at $n=4$, which meets the sum bound with equality and fails the cap at 1-based index 3.
+   - **`n=2` iff (`case2_dim_two_iff`):** $(1+ab)(\cdot)\ge2\iff ab\le1$ for positive $a,b$, from the source factorization on pp. 640/642.
+   - **Thm 3 (`case3_mixed`):** $5\le k<n\le2k-2$, caps for 0-based $i<k$ (1-based $1..k$), and $a_i\ge1$ for 0-based $i\ge k$ (1-based $>k$). `case3_original_implies` encodes $n\ge8$, $n+2\le2k$, $k\le n-3$, both orderings, caps and the excluded product (`excludedProd` drops 1-based $k$ and $n$, matching $\prod_{1}^{k-1}\prod_{k+1}^{n-1}$). It derives $k\ge5$, $k<n$, $n\le2k-2$, positivity, caps and tail. `case3_witness` at $(n,k)=(8,5)$ has `excludedProd = 1/24 < 1`, which I checked by hand ($1\cdot\frac12\cdot\frac13\cdot\frac14\cdot1\cdot1$).
+   - **Non-vacuity:** the relaxed theorems are instantiated by the witnesses, and the source hypotheses are not vacuous.
+   - **Non-blocking notes:** (a) `case2_dim_two_iff` is stated in explicit $a,b$, not via `cyclicSum` on `Fin 2`. The two agree term by term. (b) "Original ⇒ relaxed" for Thms 1–2 (all $a_i\ge1$ from ordering and $a_n\ge1$; $a_i\le1$ from the caps) is not packaged as Lean lemmas. Both are one-line facts. (c) The source orderings and range ($5\le5\le5$) of the `case3_witness` tuple are stated in prose, not in Lean. I confirmed by hand that $1/5\le\dots\le1$, $1\le1\le1$ and $(n+2)/2=k=n-3=5$.
+4. **Mathematical rigor (`PASS`):** I re-derived every step.
+   - **Case 1:** distinct $i,i+1,i+2$ give $a_ia_{i+1}+a_{i+2}\le1+P$ via $(ab-1)(c-1)\ge0$. Reindexing gives $\sum a_i(1+a_{i+1})\le n(1+P)$, and Cauchy–Schwarz (Lean `sq_sum_div_le_sum_sq_div`) finishes it.
+   - **Case 2:** $1+a_{i+1}\le2$ gives $S\ge\frac12\sum1/a_i\ge n$.
+   - **Case 3, $k\ge6$:** $t_i\ge b_i=i(i+1)/(i+2)$, $B_5>10$ and $b_i\ge2$ (so $B_{k-1}\ge2k-2\ge n$).
+   - **Case 3, $k=5$:** $B_4=79/10$ (arithmetic checked), $t_5<1/10\Rightarrow a_5a_6>9$ (uses $a_5\le1/5\le1$), $a_i>1/(2i)$, $P>9/384$, and $(1+P)S>10349/1280>8\ge n$.
+   - **Agreement:** the Lean proof, `PROOF.md` and `paper.tex` agree. `python -O -W error verify.py` exits `0` (`ALL CHECKS PASSED`). It is an exact-rational spot check and not part of the proof.
+5. **Doc consistency (`PASS`):** `python tools/verify_result.py --skip-lean --dir results/atanassov-cyclic-inequality --lean Conjectures.AtanassovCyclicInequality` printed `ALL GOLD-STANDARD LOCAL GATES PASSED` (lint clean, `verify.py` clean, `paper.pdf` 41,005 bytes with 0 TeX warnings). `\author{Salem Levinstein}`, 0 `\thanks`, 0 `\operatorname` in `.md`. The README's 9 theorem names match the Lean public theorems one-to-one. Source citations (Thm 1 p. 640, Thm 2 p. 642, Thm 3 p. 643, open problem p. 644) and the scope (three sufficient relaxations, exact `n=2` domain, three strict-inclusion witnesses) are consistent across README, PROOF, paper and Lean.

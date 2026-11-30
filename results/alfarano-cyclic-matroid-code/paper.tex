@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\End}{End}
+
+\title{A Representable Cyclic Matroid That Is Not the Matroid of a Cyclic Code}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Alfarano, Khathuria and Tinani asked whether every representable cyclic matroid is the matroid of a cyclic code (Problem~4.8), and whether it is the matroid of the Frobenius conjugates of a $k$-normal element (Problem~4.11). We show that the rank-3 cyclic matroid $C_3(9)$ on $\mathbb{Z}_9$, whose dependent triples are $\{j, j+1, j+3\}$, is representable over $\mathbb{F}_5$ but is not the matroid of a cyclic code over any field. This answers both problems negatively. Parallel inflation gives a counterexample on $\mathbb{Z}_{9k}$ for every $k \ge 1$; the dual $C_3(9)^*$ is a counterexample of rank $6$, and $C_3(12)$ is another counterexample of rank $3$. The results for $C_3(9)$ and $\mathbb{Z}_{9k}$ are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{The problems}
+
+A \emph{cyclic $k$-matroid} is a rank-$k$ matroid on $\mathbb{Z}_n$ whose automorphism group contains $j \mapsto j+1$. For a linear $[n,k]$ code $C$ with generator matrix $G$, $M_C$ denotes the column matroid of $G$; if $C$ is cyclic, $M_C$ is a cyclic $k$-matroid \cite[Prop.~4.3]{AKT}.
+
+\begin{problem}[{\cite[Problem~4.8]{AKT}}]
+Given a representable cyclic $k$-matroid $M$ on $n$ elements, determine if there exists a field $\mathbb{F}_q$ and an $[n,k]_q$ cyclic code $C$ with $M_C = M$.
+\end{problem}
+
+\begin{problem}[{\cite[Problem~4.11]{AKT}}]
+Given a representable cyclic $k$-matroid $M = (\mathbb{Z}_n, \mathcal{B})$, determine if there exists a prime power $q$ and an $(n-k)$-normal element $\alpha \in \mathbb{F}_{q^n}$ such that the bases of the $\mathbb{F}_q$-span of $\alpha, \alpha^q, \dots, \alpha^{q^{n-1}}$ are the sets $\{\alpha^{q^{i_1}}, \dots, \alpha^{q^{i_k}}\}$ with $\{i_1, \dots, i_k\} \in \mathcal{B}$.
+\end{problem}
+
+The authors expect positive answers, based on computer experiments.
+
+\section{Cyclic codes and linear orbits}
+
+\begin{lemma}\label{lem:orbit}
+Let $C \le F^n$ be a cyclic code over a field $F$ and let $g_j \in C^*$ be the coordinate functional $c \mapsto c_j$. Then $M_C$ is the matroid of $(g_j)_j$, and there is $B \in \End(C^*)$ with $B^n = 1$ and $g_m = B^m g_0$ for all $m \ge 0$, with indices taken mod $n$.
+\end{lemma}
+
+\begin{proof}
+In the dual basis of a basis of $C$, the coordinates of $g_j$ form column $j$ of the corresponding generator matrix. The right shift $R$ preserves $C$ and is injective. Since $C$ is finite-dimensional, $R|_C$ is onto, so the left shift $L = R^{-1}$ preserves $C$ as well. Let $B$ be the transpose of $L|_C$. Then $(Bg_j)(c) = (Lc)_j = c_{j+1}$, so $Bg_j = g_{j+1}$, and $B^n = 1$ because $L^n = 1$.
+\end{proof}
+
+Conversely, let $B \in \End(V)$ and $g \in V$ with $B^n g = g$, and put $v_j = B^j g$. Define $\Phi(\varphi) = (\varphi(v_j))_j$ and $C = \Phi(V^*)$. The left shift sends $\Phi(\varphi)$ to $\Phi(\varphi \circ B)$, so $C$ is cyclic. The dual of $\Phi : V^* \to C$ is injective and maps $g_j$ to evaluation at $v_j$. Evaluation $V \to V^{**}$ is injective, so $M_C$ is the matroid of $(v_j)$.
+
+\section{The counterexample}
+
+Let $C_3(n)$ be the rank-3 matroid on $\mathbb{Z}_n$ whose independent sets are the sets of at most three elements containing no line $\{j, j+1, j+3\}$. It is cyclic. Over $\mathbb{F}_5$ it is represented by the columns
+\[
+(1,0,0),\ (0,1,0),\ (0,0,1),\ (1,1,0),\ (0,1,2),\ (1,1,1),\ (1,3,4),\ (1,4,2),\ (1,0,2);
+\]
+checking all $84$ triples shows that exactly the nine lines are dependent.
+
+\begin{theorem}\label{thm:main}
+For every field $F$ and every cyclic code $C \le F^9$, $M_C \ne C_3(9)$.
+\end{theorem}
+
+\begin{proof}
+Suppose otherwise, and take $B$ and $g = g_0$ from Lemma~\ref{lem:orbit}. The set $\{0,1,2\}$ is a basis and $\{0,1,3\}$ is a line, so $g, Bg, B^2g$ are independent and $B^3 g = -bg - aBg$ for some $a, b \in F$. Hence $B^m g = c_0 g + c_1 Bg + c_2 B^2 g$, where $c_0 + c_1 x + c_2 x^2 = x^m \bmod (x^3 + ax + b)$. In particular
+\[
+x^9 \equiv (a^3b - b^3) + (a^4 - 3ab^2)x - 3a^2b\,x^2, \qquad x^4 \equiv -bx - ax^2 .
+\]
+Since $B^9 g = g$, the coefficients $c_1 = a^4 - 3ab^2$ and $c_2 = -3a^2b$ of $x^9$ vanish. The identity
+\[
+a^8 = (a^4 + 3ab^2)\,c_1 - 3b^3\,c_2,
+\]
+valid in every commutative ring, gives $a^8 = 0$, so $a = 0$. Then $B^4 g = -b\,Bg$, so $\{0, 1, 4\}$ is dependent, but it is a basis of $C_3(9)$.
+\end{proof}
+
+\begin{theorem}
+The answers to Problems~4.8 and~4.11 are negative.
+\end{theorem}
+
+\begin{proof}
+$C_3(9)$ is a cyclic $3$-matroid representable over $\mathbb{F}_5$, and by Theorem~\ref{thm:main} it is not $M_C$ for a cyclic code over any field. For Problem~4.11, the Frobenius map $\sigma(x) = x^q$ is $\mathbb{F}_q$-linear on $\mathbb{F}_{q^n}$, satisfies $\sigma^n = \mathrm{id}$, and $\sigma^i(\alpha) = \alpha^{q^i}$. By the converse of Lemma~\ref{lem:orbit}, the matroid of the conjugates of $\alpha$ is the matroid of a cyclic code over $\mathbb{F}_q$. Hence it is not $C_3(9)$.
+\end{proof}
+
+\section{Further counterexamples}
+
+\paragraph{Inflation.} For $k \ge 1$, let $M_k$ on $\mathbb{Z}_{9k}$ be the matroid in which $S$ is independent iff reduction mod $9$ is injective on $S$ and the image is independent in $C_3(9)$. It is cyclic because $9 \mid 9k$, and it is represented over $\mathbb{F}_5$ by repeating the nine columns. If $M_k = M_C$ with $C$ cyclic, the proof of Theorem~\ref{thm:main} applies: $\{0,1,2\}$ and $\{0,1,4\}$ are bases and $\{0,1,3\}$ is a line, and $B^9 g$ is a multiple of $g$. For $k \ge 2$, this holds because $\{0, 9\}$ is a parallel pair. The proof only used that $B^9 g \in Fg$.
+
+\paragraph{The dual.} Since $M_{C^\perp} = M_C^*$ and $C^\perp$ is cyclic whenever $C$ is, the rank-6 matroid $C_3(9)^*$ is also representable and cyclic but not a cyclic-code matroid.
+
+\paragraph{$C_3(12)$.} $C_3(12)$ is representable over $\mathbb{F}_{11}$ but is not a cyclic-code matroid. A code representation gives $f = x^3 + ax + b$ with $f \mid x^{12} - 1$, and the matroid of $x^j$ in $A = F[x]/(f)$. Put $y = x^4$, so $y^3 = 1$. Then $1, y, y^2$ are independent, because $\{0,4,8\}$ is not a line; moreover $x^3 \ne 1$, and $x^4 \notin Fx$.
+\begin{itemize}
+\item In characteristic $3$: if $f$ is squarefree, $y$ is diagonalizable with all eigenvalues equal to $1$, so $y = 1$. Otherwise $\gcd(f, f') \ne 1$ with $f' = a$, so $a = 0$ and $x^4 = -bx$.
+\item In characteristic $2$: if $f$ is squarefree, its roots are distinct cube roots of unity, so $f = x^3 - 1$. Otherwise $y$ is diagonalizable, since $y^3 - 1$ is separable, and has at most two distinct eigenvalues.
+\item In any other characteristic, $f$ has distinct roots. Scaling $B$ does not change the matroid, so we may take the roots to be $1, \alpha, \beta$ with $\alpha + \beta = -1$. The elements $1, \alpha^4, \beta^4$ are the three cube roots of unity, so $\alpha^4 + \beta^4 + 1 = 0$. With $e = \alpha\beta$ we also have $\alpha^4 + \beta^4 + 1 = 2(e-1)^2$, so $e = 1$ and $f = x^3 - 1$.
+\end{itemize}
+Each case contradicts one of the independence conditions above.
+
+\begin{remark}
+An exact search over all characteristics shows that for $7 \le n \le 42$, $C_3(n)$ is a cyclic-code matroid if and only if $3 \nmid n$ and $n \ne 16$. It is open whether $C_3(3m)$ fails to be a code matroid for every $m \ge 3$.
+\end{remark}
+
+\section{Formalization}
+
+The Lean~4 file \texttt{AlfaranoCyclicMatroidCode.lean} defines linear matroids, cyclic codes and their matroids, conjugate matroids over finite fields, and $C_3(9)$. It proves Lemma~\ref{lem:orbit} and its converse, the $\mathbb{F}_5$ representation and cyclicity of $C_3(9)$ (by kernel evaluation), Theorem~\ref{thm:main} over an arbitrary field, the negations of Problems~4.8 and~4.11, and the statements about the family $M_k$. The dual and $C_3(12)$ are not formalized. A standalone Python script checks the representations, the polynomial identities, and a brute-force search over $\mathbb{F}_p$, $p < 50$.
+
+\begin{thebibliography}{9}
+\bibitem{AKT} G.~N.~Alfarano, K.~Khathuria, S.~Tinani, On cyclic matroids and their applications, \emph{Bull.\ Inst.\ Combin.\ Appl.}\ \textbf{104} (2025), 114--152; arXiv:2107.14214.
+\end{thebibliography}
+
+\end{document}

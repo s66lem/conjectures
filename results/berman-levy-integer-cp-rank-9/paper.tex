@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{conjecture}{Conjecture}
+\title{The integer cp-rank of a $2\times2$ matrix is at most $9$}
+\author{Salem Levinstein}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Berman and Levy conjectured that every $2\times2$ integer doubly nonnegative matrix is $BB^T$ for a nonnegative integer $2\times9$ matrix $B$, and reduced this to a statement about vectors in $\mathbb N^5$. We prove these conjectures, assuming the three-square theorem of Legendre as their reduction does. The bound $9$ is attained by $\left[\begin{smallmatrix}8&1\\1&8\end{smallmatrix}\right]$, so the maximal integer cp-rank of a $2\times2$ matrix is $9$. This answers the question of Laffey and \v{S}migoc whether their bound $11$ can be lowered. All steps except the three-square theorem are formally verified in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Statements}
+
+All vectors and matrices have nonnegative integer entries. For $u,v\in\mathbb N^r$ write $u\cdot v$ for the dot product and $|u|^2=u\cdot u$. A symmetric matrix $A=\left[\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right]$ with $a,b,c\in\mathbb N$ is doubly nonnegative (DNN) if $b^2\le ac$. Its integer cp-rank is the least $r$ with $A=BB^T$ for some $B\in\mathbb N^{2\times r}$; Laffey and \v{S}migoc~\cite{ls} showed it is finite and at most $11$ and asked whether $11$ can be replaced by $9$ or $10$. Berman and Levy~\cite{bl} proved the bound $10$ and stated the following conjectures.
+
+\begin{conjecture}[5.1]
+Every $2\times2$ DNN integer matrix is $BB^T$ with $B\in\mathbb N^{2\times9}$.
+\end{conjecture}
+\begin{conjecture}[5.2]
+For $a>b\ge0$ there are $u,v\in\mathbb N^5$ with $|u|^2=a$, $u\cdot v=b$ and $|v|^2\le b$.
+\end{conjecture}
+\begin{conjecture}[5.3]
+For $a>b\ge0$ there are $u,v\in\mathbb N^5$ with $v\le u$ entrywise, $|u|^2=a$ and $u\cdot v=b$.
+\end{conjecture}
+
+Let (L3) denote the statement that every $n\in\mathbb N$ not of the form $4^e(8k+7)$ is a sum of three squares (Legendre 1798, Gauss 1801).
+
+\begin{theorem}\label{main}
+Assume (L3). Then Conjectures 5.3, 5.2 and 5.1 hold. The matrix $\left[\begin{smallmatrix}8&1\\1&8\end{smallmatrix}\right]$ has integer cp-rank $9$.
+\end{theorem}
+
+Mathlib contains Lagrange's four-square theorem but not (L3). In the Lean formalization, (L3) is an explicit hypothesis; the implications $5.3\Rightarrow5.2\Rightarrow5.1$ and the sharpness statement do not use it.
+
+\section{The reductions}
+
+If $v\le u$ then $v_i^2\le u_iv_i$, so $|v|^2\le u\cdot v$. Thus Conjecture 5.3 implies Conjecture 5.2.
+
+A factorization $A=BB^T$ with $r$ columns is the same as rows $u,v\in\mathbb N^r$ with $|u|^2=a$, $u\cdot v=b$, $|v|^2=c$.
+
+\begin{lemma}
+Conjecture 5.2 implies Conjecture 5.1.
+\end{lemma}
+\begin{proof}
+Induct on $b$. Suppose $b>c$. Then $c>0$, and if $a+c<2b$ we would get $b^2\le ac\le(2b-c-1)c$, that is $(b-c)^2\le -c$. So $A'=\left[\begin{smallmatrix}a+c-2b&b-c\\b-c&c\end{smallmatrix}\right]$ has nonnegative entries, and $(b-c)^2\le(a+c-2b)c$ is equivalent to $b^2\le ac$. If $(u',v')$ factors $A'$ then $(u'+v',v')$ factors $A$ with the same number of columns. The case $b>a$ is symmetric. Now let $b\le\min(a,c)$. If $b=0$, place Lagrange representations of $a$ and $c$ in disjoint columns. If $b<a$, take $u,v\in\mathbb N^5$ from Conjecture 5.2; then $|v|^2\le b\le c$, and with $w\in\mathbb N^4$, $|w|^2=c-|v|^2$, the rows $(u,0)$ and $(v,w)$ give $9$ columns. If $b=a<c$, apply this to $\left[\begin{smallmatrix}c&b\\b&a\end{smallmatrix}\right]$. If $a=b=c$, take $u=v$ a Lagrange representation of $a$.
+\end{proof}
+
+\begin{lemma}
+The integer cp-rank of $\left[\begin{smallmatrix}8&1\\1&8\end{smallmatrix}\right]$ is $9$.
+\end{lemma}
+\begin{proof}
+The rows $(1,2,1,1,1,0,0,0,0)$ and $(1,0,0,0,0,2,1,1,1)$ give a factor. Suppose $u,v\in\mathbb N^8$ give one with $8$ columns. As $u\cdot v=1$, exactly one column has $u_i=v_i=1$ and every other column has $u_i=0$ or $v_i=0$. On the remaining $7$ columns $\sum u_i^2=\sum v_i^2=7$. A sum of squares equal to $7$ has at least four nonzero terms, because nonzero squares at most $7$ are $1$ or $4$ and at most one $4$ fits. So two disjoint subsets of the $7$ columns have at least $4$ elements each, which is impossible.
+\end{proof}
+
+\section{Conjecture 5.3}
+
+If $(u,v)$ works for $(a,b)$ then $(u,u-v)$ works for $(a,a-b)$, and $b=0$ is trivial. So it suffices to treat $1\le b$ and $2b\le a$.
+
+Call $x\in\mathbb N$ \emph{good} if $x\bmod 8\in\{1,2,3,5,6\}$ or $x\bmod32\in\{4,8,12,20,24\}$. A good $x$ is not of the form $4^e(8k+7)$, since that form is $\equiv7\pmod 8$ for $e=0$, $\equiv28\pmod{32}$ for $e=1$, and $\equiv0\pmod{16}$ for $e\ge2$. Under (L3) a good number is a sum of three squares.
+
+For $t,s\in\mathbb N$ let $R(t,s)=\{v_1t+v_2s:0\le v_1\le t,\ 0\le v_2\le s\}$ and $T(t)=t^2+(t+1)^2$.
+
+\begin{lemma}\label{pair}
+If $b\in R(t,s)$, $t^2+s^2\le a$ and $a-t^2-s^2$ is good, then Conjecture 5.3 holds for $(a,b)$. If $b=ct$ with $c\le t$ and $t^2\le a$, it holds without (L3).
+\end{lemma}
+\begin{proof}
+Write $a-t^2-s^2=x^2+y^2+z^2$ and take $u=(t,s,x,y,z)$, $v=(v_1,v_2,0,0,0)$. In the second case use Lagrange for $a-t^2$ and $v=(c,0,0,0,0)$.
+\end{proof}
+
+\begin{lemma}\label{triple}
+For all $N,t\in\mathbb N$ one of $N$, $N+8t+28$, $N+16t+40$ is good. Consequently, if $b$ lies in $R(t+4,t+5)$, $R(t+2,t+3)$ and $R(t,t+1)$ and $T(t+4)\le a$, Conjecture 5.3 holds for $(a,b)$.
+\end{lemma}
+\begin{proof}
+Goodness depends only on the residue mod $32$, and the three residues depend only on $N\bmod32$ and $t\bmod4$; the $128$ cases are checked directly. The second statement follows from Lemma~\ref{pair}, since $T(t+4)-T(t+2)=8t+28$ and $T(t+4)-T(t)=16t+40$.
+\end{proof}
+
+Every $b$ is uniquely $(n+1)n+k$ with $0\le k\le 2n+1$. If $k=0$ then $b=n(n+1)$ with $n\ge1$, and the divisor case of Lemma~\ref{pair} with $t=n+1$ applies, since $(n+1)^2\le 2b\le a$.
+
+\begin{lemma}\label{wit}
+Let $n=t+j$, $b=(n+1)n+k$, $e\ge0$, and suppose $et\le j(j+1)+k\le et+t+1$ and $2j+1+e+et\le j(j+1)+k$. Put $v_2=j(j+1)+k-et$ and $v_1=t+2j+1+e-v_2$. Then $0\le v_1\le t$, $0\le v_2\le t+1$ and $v_1t+v_2(t+1)=b$. If $j+k\ge1$ then $T(t)\le2b$.
+\end{lemma}
+\begin{proof}
+$v_1t+v_2(t+1)=(t+2j+1+e)t+v_2=t^2+(2j+1)t+j(j+1)+k=(t+j+1)(t+j)+k$, and $2b-T(t)=4jt+2j^2+2j+2k-1$.
+\end{proof}
+
+\begin{lemma}
+Conjecture 5.3 holds for $(a,b)$ whenever $2b\le a$, $b=(n+1)n+k$, $n\ge40$ and $1\le k\le2n+1$.
+\end{lemma}
+\begin{proof}
+Put $q=n-5$. Use Lemma~\ref{triple} with the pairs indexed by $j=0,2,4$ ($t=n,n-2,n-4$) or $j=1,3,5$ ($t=n-1,n-3,n-5$), with witnesses from Lemma~\ref{wit} and shifts $(e_0,e_1,e_2)$ as follows.
+\[
+\begin{array}{lll}
+k\in[1,q-18] & j=0,2,4 & (0,0,0)\\
+k\in[q-17,q-10] & j=1,3,5 & (0,0,1)\\
+k\in[q-9,q-2] & j=0,2,4 & (0,0,1)\\
+k\in[q-1,q+2] & j=1,3,5 & (0,1,1)\\
+k\in[q+3,q+6] & j=0,2,4 & (0,1,1)\\
+k\in[q+7,2q-17] & j=0,2,4 & (1,1,1)\\
+k\in[2q-16,2q-8] & j=1,3,5 & (1,1,2)\\
+k\in[2q-7,2q+1] & j=0,2,4 & (1,1,2)\\
+k\in[2q+2,2q+6] & j=1,3,5 & (1,2,2)\\
+k\in[2q+7,2q+11] & j=0,2,4 & (1,2,2)
+\end{array}
+\]
+The hypotheses of Lemma~\ref{wit} are linear inequalities in $q$ and $k$, and they hold in each range for $q\ge35$. The largest pair has $T\le 2b\le a$.
+\end{proof}
+
+The remaining values are $1\le b\le 1639$. For each of them a certificate was computed and checked: for $529$ values a divisor $t$ with $t\mid b$ and $b\le t^2\le 2b$; for $1102$ values a list of pairs $(t,s)$ with $b\in R(t,s)$ and $t^2+s^2\le 2b$ such that for every residue of $a$ modulo $32$ some $a-t^2-s^2$ is good; and for $b\in\{3,5,7,11,14,21,23,29\}$ pairs with $t^2+s^2\le X_b$ that cover all $a\ge X_b$, where $X_b=10,17,29,53,29,49,53,65$, together with $79$ explicit solutions for $2b\le a<X_b$. This completes the proof of Theorem~\ref{main}.
+
+\section{Formal verification}
+
+{\sloppy The Lean file \texttt{BermanLevyIntegerCPRank9.lean} defines \texttt{HasIntCPFactor2 a b c r} as the existence of $B$ with \texttt{B * B.transpose = !![a, b; b, c]} and proves it equivalent to the row-vector form. Statement (L3) is the proposition \texttt{LegendreThreeSquares}. The file proves \texttt{conj53\_implies\_conj52}, \texttt{conj52\_implies\_conj51} and \texttt{sharpness\_eight\_one\_eight} without it, and \texttt{berman\_levy\_conjecture\_5\_3}, \texttt{\_5\_2}, \texttt{\_5\_1} from it. The certificate table is checked by kernel reduction (\texttt{decide +kernel}); no \texttt{native\_decide} is used, and only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} appear. A standalone Python script rechecks the finite ingredients and builds explicit $2\times9$ factors for all $30\,317$ DNN matrices with entries at most $40$.\par}
+
+\begin{thebibliography}{9}
+\bibitem{bl} A. Berman and E. Levy, 11 can be reduced to 10, \emph{Electron. J. Linear Algebra} 41 (2025), 588--594. arXiv:2506.19868.
+\bibitem{ls} T. Laffey and H. \v{S}migoc, The integer cp-rank of $2\times2$ matrices, \emph{Spec. Matrices} 7 (2019), 272--275. arXiv:1909.12645.
+\end{thebibliography}
+\end{document}

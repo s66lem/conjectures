@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\title{LP0-Snarks with Small Dominating Sets: a Disproof of the Pereira--Campos Conjecture}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pereira and Campos (\emph{Ars Mathematica Contemporanea} 25 (2025) \#P3.01) proved that every LP0-snark $G$ on
+$7k+\sigma$ vertices satisfies $\gamma(G) \le 2k-\mu$, where $\mu$ is the maximum number of disjoint copies of a
+50-vertex graph $G_T^3$, and conjectured equality when $0<\sigma\le\lfloor k/3\rfloor$ (Conjecture~3.1). We
+construct, for every $j\ge1$, an LP0-snark with $k=6j+7$ blocks, $\sigma=1$ and an independent dominating set of
+size $11j+13=2k-(j+1)$. Since $50\mu\le 7k+1$ under any reading of $G_T^3$, this gives
+$2k-\mu-\gamma\ge\lceil 4j/25\rceil$, so the conjecture fails with an unbounded gap. The smallest member has
+$92$ vertices and $\gamma=i=24$, whereas the conjecture predicts at least $25$. All statements, for every $j$,
+are machine-checked in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Definitions and the conjecture}
+
+A \emph{snark} is a connected bridgeless cubic graph that is not $3$-edge-colourable. Following
+Pereira and Campos~\cite{PC2025}, a \emph{block} $B$ is the Petersen graph minus a path $p\,q\,r$; its
+vertices of degree two are $u,v$ (former neighbours of $p$), $w$ (of $q$) and $x,y$ (of $r$), and its edges are
+$ws, wt, vx, vt, xs, su, ty, uy$. The graph $G_B$ consists of blocks $B_0,\dots,B_{k-1}$ in which $B_i$ and
+$B_{i+1}$ are joined by \emph{parallel} link edges $\{x_iv_{i+1}, y_iu_{i+1}\}$ or \emph{crossing} link edges
+$\{x_iu_{i+1}, y_iv_{i+1}\}$, indices modulo $k$. A central graph $G_C$ has components $K_2$ or $K_{1,3}$,
+exactly $k$ vertices of degree one $z_0,\dots,z_{k-1}$, and $\sigma$ link vertices of degree three. The graph
+$G_L$ is obtained by identifying $w_i$ with $z_i$. If $G_L$ is a snark it is an LP1-snark, and an LP0-snark if
+in addition every component of $G_C$ meets consecutively indexed blocks. Finally $\mu$ denotes the maximum
+number of disjoint subgraphs $G_T^3$, where $G_T^3$ consists of seven consecutive blocks and has $50$ vertices.
+
+\begin{conjecture}[{\cite[Conjecture~3.1]{PC2025}}]\label{conj}
+Let $G$ be an LP0-snark with $7k+\sigma$ vertices, $0<\sigma\le\lfloor k/3\rfloor$, and $\mu\ge0$. Then
+$\gamma(G)=2k-\mu$.
+\end{conjecture}
+
+Theorem~2.7 of~\cite{PC2025} gives $\gamma(G)\le 2k-\mu$, so Conjecture~\ref{conj} asserts the matching lower
+bound.
+
+\section{The family}
+
+Fix $j\ge1$ and $k=6j+7$. Let $G_j$ have blocks $B_0,\dots,B_{k-1}$ with all links parallel, and central graph
+consisting of $K_2$ on $\{z_{2m},z_{2m+1}\}$ for $0\le m\le 3j+1$ together with one $K_{1,3}$, with link vertex
+$h$, on $\{z_{k-3},z_{k-2},z_{k-1}\}$. Then $\sigma=1\le\lfloor k/3\rfloor$, $n=7k+1=42j+50$, and each central
+component meets consecutive blocks.
+
+\begin{lemma}\label{lem:block}
+In every proper $3$-edge-colouring of a block together with its five dangling edges, exactly one of the pairs
+$\{e_u,e_v\}$ and $\{e_x,e_y\}$ is monochromatic.
+\end{lemma}
+
+\begin{proof}
+By the parity lemma each colour occurs an odd number of times among the five dangling edges, so the colour counts
+are $(3,1,1)$. Both pairs monochromatic would give two even counts. Suppose neither is, say
+$\{e_u,e_v\}=\{a,b\}$, and let $c$ be the third colour. If $\{e_x,e_y\}=\{a,b\}$, parity forces $e_w=a$ and $b$
+occurs twice. Hence $\{e_x,e_y\}=\{c,a\}$ up to naming and $e_w=a$. Restoring $p,q,r$ with $pq=c$, $qr=b$, $qw=a$
+then $3$-edge-colours the Petersen graph, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:snark}
+For every $j\ge0$, $G_j$ is an LP0-snark.
+\end{theorem}
+
+\begin{proof}
+$G_j$ is cubic. Block edges lie on the $5$-cycles $wsxvt$ and $wsuyt$; a link or $K_2$ edge lies on a cycle
+through the two blocks it joins; an edge $hw_i$ lies on a cycle through another neighbour of $h$. Hence $G_j$ is
+connected and bridgeless. The link pair between $B_{i-1}$ and $B_i$ is the $\{u,v\}$-pair of $B_i$ and the
+$\{x,y\}$-pair of $B_{i-1}$, so by Lemma~\ref{lem:block} consecutive link pairs alternate between monochromatic
+and not. Since $k$ is odd, going once round the cycle of blocks gives a contradiction, so $G_j$ is not
+$3$-edge-colourable.
+\end{proof}
+
+\begin{theorem}\label{thm:dom}
+$G_j$ has an independent dominating set of size $11j+13=2k-(j+1)$.
+\end{theorem}
+
+\begin{proof}
+For block $i\le k-2$ choose $\{w_i\}$, $\{u_i,v_i\}$ or $\{x_i,y_i\}$ according as $i\equiv0,1,2\pmod 3$; for
+block $k-1$ choose $\{x_{k-1},y_{k-1}\}$; for each $K_2$ pair $(2m,2m+1)$ with $m\equiv2\pmod3$ add $w_{2m+1}$;
+finally add $h$. This gives $5(2j+2)+2+j+1=11j+13$ vertices. The pair $\{u_i,v_i\}$ dominates
+$B_i\setminus\{w_i\}$ together with $x_{i-1},y_{i-1}$, and $\{x_i,y_i\}$ dominates $B_i\setminus\{w_i\}$ together
+with $u_{i+1},v_{i+1}$. In a $w$-type block, $s_i,t_i$ are dominated by $w_i$, $u_i,v_i$ by block $i-1$ (by block
+$k-1$ when $i=0$), and $x_i,y_i$ by block $i+1$. Each $K_2$ pair has types $(w,uv)$, $(xy,w)$, or $(uv,xy)$ with
+$w_{2m+1}$ added, so both its $w$-vertices are dominated; the last three are dominated by $h$. No two chosen
+vertices are adjacent.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Conjecture~\ref{conj} is false. For every $j\ge1$ and every $\mu$ with $50\mu\le 7k+1$,
+\[
+  \gamma(G_j)+\left\lfloor\frac{4j+24}{25}\right\rfloor\le 2k-\mu ,
+\]
+so $\gamma(G_j)<2k-\mu$ and the gap $\lceil 4j/25\rceil$ is unbounded.
+\end{theorem}
+
+\begin{proof}
+Disjoint copies of $G_T^3$ have $50$ vertices each, so $50\mu\le n=42j+50$ whatever notion of $G_T^3$-subgraph
+is used, i.e.\ $\mu\le 1+\lfloor 21j/25\rfloor$. By Theorem~\ref{thm:dom},
+$2k-\mu-\gamma(G_j)\ge (j+1)-\mu\ge j-\lfloor 21j/25\rfloor=\lceil 4j/25\rceil\ge1$.
+\end{proof}
+
+For $j=1$ ($k=13$, $n=92$, $\mu\le1$) a frontier dynamic programme gives $\gamma(G_1)=i(G_1)=24$, attained by
+\[
+\{w_0,u_1,v_1,x_2,y_2,w_3,u_4,v_4,x_5,y_5,w_5,w_6,u_7,v_7,x_8,y_8,w_9,u_{10},v_{10},x_{11},y_{11},x_{12},y_{12},h\},
+\]
+while Conjecture~\ref{conj} predicts $26-\mu\ge25$. Under the paper's block-aligned reading of $G_T^3$ one has
+$\mu(G_j)=1$ and the gap equals $j$. The period-three pattern $(w\mid uv\mid xy)$ costs $11$ vertices per six
+blocks, fewer than the $13$ per seven blocks of $G_T^3$, and does not occur in the decomposition into
+$G_T^1,G_T^2,G_T^3$ used in~\cite{PC2025}.
+
+\section{Formal verification}
+
+The Lean~4 file \texttt{lean/Conjectures/PereiraCamposLP0SnarkDomination.lean} defines the general LP
+construction $G_L$ (parallel or crossing links, arbitrary central graph), the LP0 conditions on $G_C$, snarks,
+dominating sets and $\gamma$. It proves that the block with $p\,q\,r$ restored is the Kneser graph $K(5,2)$,
+Lemma~\ref{lem:block} by kernel evaluation, that every odd cycle of blocks with parallel links is not
+$3$-edge-colourable, that $G_j$ is a cubic bridgeless LP0-snark with an independent dominating set of size
+$11j+13$ for every $j$, that $\mu$ disjoint $50$-vertex sets force $50\mu\le7k+1$, and
+Theorem~\ref{thm:main} together with its $k=13$ case. Only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound} are used. A standalone Python script checks the same
+statements numerically and computes $\gamma(G_1)=i(G_1)=24$.
+
+\begin{thebibliography}{9}
+\bibitem{PC2025}
+A.~A. Pereira and C.~N. Campos,
+The domination and independent domination numbers of some families of snarks,
+\emph{Ars Math. Contemp.} \textbf{25} (2025) \#P3.01,
+doi:10.26493/1855-3974.3285.dc4.
+\end{thebibliography}
+
+\end{document}

@@ -76,6 +76,97 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **64.** [Benjamini–Kozma–Tzalik Question 9 (Electron. J. Combin. 33(3) (2026) #P3.28 / `arXiv:2303.07956v2`, tiles of $\mathbb{Z}$ inside $\{1, 2, 4, \dots, 2^n\}$)](results/benjamini-kozma-tzalik-tiles/) | Disproved + complete size spectrum proved ($\{1, 4, 16\} \oplus (\{-1, 0, 1\} + 9\mathbb{Z}) = \mathbb{Z}$ gives a $3$-element tile for all $n \ge 4$; a $k$-element set of powers of $2$ tiles $\mathbb{Z}$ iff $k \in \{1, 2\}$ or $k$ is odd, via Euler + LTE and Newman periodicity + Coven–Meyerowitz (T1) + $\Phi_{2^j}$ obstruction; prime-size minimal span $(p-1)\,\mathrm{ord}_p(2)$ and exact counts $t(0), \dots, t(15)$) | [DOI](https://doi.org/10.5281/zenodo.24581640) | **Lean 4** · Cross-Model Audit · Python |
 | **65.** [Hart–Rowley Conjecture 1.3 (`arXiv:2502.00777v1` / *Archiv der Mathematik* 2026, involution length $\ell_{\mathrm{inv}}(w) \le \mathrm{rank}(W)$ in finite Coxeter groups)](results/hart-rowley-coxeter-involution-length/) | Disproved in $H_3, F_4, E_6, E_7$ (in $H_3$, $w_1 = r_2 r_3 r_1 r_2 r_3 r_2 r_1 = (r_2 r_3 r_1 r_2)(r_3)(r_2)(r_1)$ and $w_2 = r_2 r_3 r_2 r_3 r_1 r_2 r_3$ achieve $\ell_{\mathrm{inv}} = 4 > 3 = \mathrm{rank}(H_3)$, with Conjecture 1.2 verified unconditionally for all $119$ non-identity elements of any abstract `CoxeterSystem CoxeterMatrix.H₃ W`; crystallographic counterexamples give $\max \ell_{\mathrm{inv}}(F_4) = 5 > 4$, $\max \ell_{\mathrm{inv}}(E_6) = 8 > 6$, and $\max \ell_{\mathrm{inv}}(E_7) \ge 8 > 7$ by parabolic inheritance) | [DOI](https://doi.org/10.5281/zenodo.24581942) | **Lean 4** · Cross-Model Audit · Python |
 | **66.** [Runbo Li Conjecture 1.1 (*NNTDM* 32(3) (2026) 544–555, twin practical numbers $q^C$ and $q^C + 2$)](results/li-twin-practical/) | Disproved for $C = 30$ and every multiple $30 \mid C$ (for every $q \ge 1$, $q^{30} + 2$ is never practical via an elementary local obstruction modulo $4, 9, 5, 7, 11, 13$ showing $13$ or $2$ is unrepresentable as a sum of distinct divisors; moreover `30 ∣ C` is the exact characterization of this local obstruction, contrasted with explicit practical triples for $1 \le C \le 6$) | [DOI](https://doi.org/10.5281/zenodo.24585372) | **Lean 4** · Cross-Model Audit · Python |
+| **67.** [Complete Classification of Dedekind $\psi$-Quadratic Triples (Dimitrov, `NNTDM` 32(1), 2026, Question 1)](results/dimitrov-psi-quadratic-triples/) | Resolved (No — complete classification proved). Every positive integer solution to $\psi(a)^2 = \psi(b)^2 = a^2 + b^2 + c^2$ (even without assuming $a \le b$) has the form $(a, b, c) = (2^k, 2^k, 2^{k-1})$ for some… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **68.** [Complete Characterization of Realizable Proper Total Domination Triples (Chartrand–Salehi–Zhang, `DML` 17, 2026, Problem 3.1)](results/proper-total-domination-triples/) | Resolved (No — complete realizability characterization proved). Every triple listed in Problem 3.1 is realizable. Combined with Theorem 1.3 of the paper, a triple $(a, b, c)$ with $2 \le a \le b \le c$ is… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **69.** [A dominating ZIr-set answers Curtis–Hogben–Roux Question 7.9](results/curtis-hogben-roux-zir/) | Select a maximal family of vertices each having a leaf outside the family as a neighbour. Every leaf is then either selected or adjacent to a selected vertex. Enlarge this family to a maximal set $S$ in which each… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **70.** [Last-move strategies in Snort and the Wagner graph](results/snort-response-pairs/) | Answered no. On the Wagner graph $V_8$, Red wins by applying $(0\,2\,4\,6)(1\,7\,5\,3)$ after every blue move. The graph has no opposition. Every opposition does give a winning fixed reply. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **71.** [Disproof of Basak–Doem–Nahak Pseudomanifold Coloring Conjectures (`EJGTA` 14(1), 2026)](results/basak-doem-nahak-pseudomanifold/) | Disproved for every $d \ge 2$: finite discrete $d$-pseudomanifolds have unbounded chromatic number. In particular, for $d = 2$ (closed orientable discrete $2$-manifolds in Knill's sense), thickening the Mycielski… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **72.** [Disproof of Miotk Conjecture 4.1](results/miotk-certified-domination/) | Lean 4. The [formal proof](../../lean/Conjectures/MiotkCertifiedDomination.lean) proves that $T_{12}$ is a tree, computes both minimum sizes, and proves graph isomorphisms from the connected components of the… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **73.** [Disproof of Conjecture 5.1 on anti-van der Waerden numbers of graph products with trees](results/berikkyzy-antivdw-cartesian/) | Disproved for every $k\ge4$. The star $K_{1,k}$ and $K_2$ meet the hypotheses, yet $\mathrm{aw}(K_{1,k}\square K_2,k)>k$. For $k=4$, the exact value under the paper's consecutive-distance definition is $5$.… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **74.** [Disproof of the Narke–Malavadkar–Shikare path-matrix conjectures](results/narke-path-matrix/) | Disproved. The 2-connected graph $K_2\vee\overline{K_5}$ has positive path eigenvalues $7+\sqrt{41}$ and $7-\sqrt{41}$. Its seven vertices are minimal. Conjecture 1 predicts one positive eigenvalue for every… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **75.** [Counterexamples to Bera–Paul–Subramanian’s stepwise irregular degree-sequence conjecture](results/bera-paul-subramanian-stepwise-irregular/) | Disproved. Two sequences of order 13 satisfy every hypothesis and have no realization, even allowing disconnected graphs. Both belong to infinite families. A third counterexample has minimum degree 2. Under the… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **76.** [Blanco–Zeilberger Conjecture 10.1 (B–Z Constants of Cycle and Path Powers)](results/blanco-zeilberger-bz/) | Proved for every integer $k\ge1$. The self-contained proof of the common limit is formalized end-to-end in Lean 4.33.1 with Mathlib. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **77.** [Resolution of Godin–Grisot–Togni Conjectures on Separation List Coloring of $K_n$ (`EJGTA` 13(1), 2025)](results/godin-grisot-togni-sep/) | Conjecture 3 (`2b ≤ a < 3b`, the sole open case): Proved completely: $\mathrm{sep}(K_4, a, b) = \lceil (4a - 6b - 1)/3 \rceil$ for all $b \ge 1$ and $2b \le a < 3b$. Combined with the paper's Propositions 4.2 and… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **78.** [Proof of Bickel–Hong Conjecture 1.4 (`ELA` 42, 2026)](results/bickel-hong-contact-order/) | Conjecture: Conjecture 1.4 of K. Bickel and Y. Hong, *Stable polynomials via undirected colored graphs*, *Electronic Journal of Linear Algebra* 42 (2026), 213–238, DOI… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **79.** [Proof of Braun–Park Conjecture 4.11 (`ELA` 42, 2026)](results/braun-park-hermite-snf/) | Proved for every increasing DAG $G$ on $[n]$ and every prime $p$ (and more generally for every DAG $G$ and every prime power $p^e$, $e \ge 1$). Writing… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **80.** [Every ASD graph is super ASD-antimagic](results/pancahayani-asd-antimagic/) | Proved. Conjecture 3.1 of S. Pancahayani, R. Simanjuntak, M. Bača, A. Semaničová-Feňovčíková, and S. Uttunggadewa states “All ASD graphs are ASD-antimagic.” The article defines an ascending subgraph decomposition… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **81.** [Enumeration of Baxter king permutations](results/li-kitaev-baxter-king/) | Zenodo DOI pending | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **82.** [Negative solution of Lyu–Wang–Wang Problem 6.2](results/lyu-wang-mycielskian-dominator/) | Y. Lyu, C. Wang and C. Wang, *On dominator coloring in Mycielskian graphs*, *Australasian Journal of Combinatorics* 95(1) (2026), 172–189, [p. 188](https://ajc.maths.uq.edu.au/download/95/ajc_v95_p172.pdf), Problem… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **83.** [Disproof of Buckley–Waldron Conjecture 1](results/buckley-waldron-quaternionic/) | Three MUB reflections on $\mathbb H^2$ generate an irreducible unitary reflection group $G$ of order $16$. Its diagonal subgroup $K=Q_8 I_2$ has index two and is maximal reducible. The lines fixed by $K$ form… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **84.** [Three strict relaxations of Atanassov’s cyclic inequality](results/atanassov-cyclic-inequality/) | In *Three versions of an inequality*, Krassimir Atanassov asks on p. 644, “Is it possible to improve or relax the conditions in the three theorems?” The answer is yes in all three cases. [NNTDM 31(3) (2025),… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **85.** [Disproof of Low–Kapbasov Conjectures 4.1 and 4.2: $R(C_6^k)=2k+5$ for all $k\ge 6$](results/low-kapbasov-ramsey-c6k/) | R. M. Low and A. Kapbasov, *Diagonal graph Ramsey numbers of even cycles with pendant edges*, *Australasian Journal of Combinatorics* 94(1) (2026), 221–234… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **86.** [Nilpotent direct summands of apportionable matrices](results/baker-curtis-apportionment/) | Zenodo DOI pending | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **87.** [Proof of Pain's Odd-Power Conjecture on Maxima of Partial Sums over the Symmetric Group](results/pain-odd-power-max/) | Proved for every odd $q \ge 1$ and every $n \ge 2$: | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **88.** [Exact Formula and Disproof of Tout–Goupil–Al-Ayyoub Conjecture 4.1](results/tout-goupil-involution-class/) | Disproved, with the exact value proved for all $a, b$: | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **89.** [Disproof of Danai–Ellis–Thanatipanonda Conjecture 2.2 (`DML` 18, 2026)](results/danai-ellis-thanatipanonda-oooooob/) | Disproved. At $n = 6$, the positions $A = (0,1,0,0,0,8)$ (P) and $A' = (0,1,0,0,6,8)$ (N, moving to the P-position $Q = (0,1,0,0,7,7)$) have identical lower parities and top count $a_6 = 8 = 2 \cdot 6 - 4$. By a… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **90.** [Allow sequences of $n$-cycle patterns with loops (Cavers–Charette–Colvin–Vander Meulen, Question 6.1)](results/cavers-cycle-allow-sequence/) | Resolved for all $n \ge 2$ and all $0 \le \ell \le n$. A real matrix whose digraph is the directed $n$-cycle with $\ell$ loops can have exactly $k$ distinct eigenvalues iff | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **91.** [Multicolor connected Ramsey numbers of stars (Budden–Moun–Jakhar–Prange, Conjecture 4.1)](results/budden-connected-ramsey-stars/) | Disproved for every $t \ge 3$. Write $a_c = n_c - 1$, $p = r - 1$, $\delta = \sum_c a_c - (p - 1) \in \{0, 1\}$ and $s = \#\{c : n_c = 3\}$. If $p \ge 2t + 2$ and $s \ge \delta + 2$, then no strongly connected… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **92.** [Hamiltonicity of directed Toeplitz graphs $T_n\langle 1,3,7;t\rangle$ (Malik–Qureshi, Conjecture 5.1)](results/malik-qureshi-toeplitz-hamiltonian/) | Proved. For every even $t \ge 16$ and every $n \ge t+1$, $T_n\langle 1,3,7;t\rangle$ is Hamiltonian unless $t \equiv 0 \pmod 4$ and $n = t+2$. With the paper's Theorem 5.1 (that exception is non-Hamiltonian), this… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **93.** [Proof of Ng–Chia–Ong Conjectures 1.3 and 2.4 (Skewness of Odd Grids, `AJC` 96(3), 2026)](results/ng-chia-ong-skewness-odd-grids/) | Proved. The paper's Theorems 1.2 and 2.3(ii) give $\mathrm{sk} \le \mu + 1$. We prove $\mathrm{sk} \ge \mu + 1$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **94.** [Second Gonality of Crown Graphs (Cenek et al., `AJC` 96(3), 2026)](results/cenek-crown-second-gonality/) | It uses standard axioms only and no `native_decide`. The case $n = 4$ is one `decide +kernel` computation. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **95.** [Skew irredundance parameters coincide on forests (Curtis–Flagg–Hogben Question 3.47)](results/curtis-flagg-hogben-skew-irredundance/) | Let $K=\ker A$. For $Y\subseteq V$, let $\mathrm{Lin}(Y)$ be the set of vertices $w$ such that every $x\in K$ vanishing on $Y$ also vanishes at $w$. Write $\mathrm{cl}(Y)$ for the skew closure of $Y$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **96.** [Proof of Bozeman's tree cover conjecture and the sharp girth bound](results/bozeman-tree-cover-girth/) | Proved. More generally, every connected graph on $n\ge 1$ vertices with girth at least $g\ge 3$ satisfies $T(G)\le\lceil n/(g-1)\rceil$. This bound is attained for every $g\ge 3$ and every $n\ge 1$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **97.** [Disproof of the Imrich–Kalinowski–Lehner–Pilśniak–Stawiski Conjecture 4.3](results/imrich-infinite-tree-distinguishing/) | Lean 4. The [formal proof](../../lean/Conjectures/ImrichInfiniteTreeDistinguishing.lean) defines distinguishing sets, branches as components of $T-w$, $\mu$ as a cardinal count of neighbours with rooted-isomorphic… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **98.** [Last letter of 123-avoiding Jacobi permutations (Henke–Hoffman–Stephens–Yuan–Zhuang, Problem 9.1)](results/jacobi-123-last-letter/) | Resolved. Let $F(x) = \sum_n j_n(123)\,x^n$ and $a(n, \ell) = \#\{\sigma \in J_n(123) : \sigma_n = \ell\}$. Then $(1 - x^2F^2)(F - 1) = xF$, $a(n, 1) = j_{n-1}(123)$ for $n \ge 1$, and for $\ell \ge 2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **99.** [Disproof of Akhlaghi–Madanha Conjecture 1 (common non-zero graph)](results/akhlaghi-madanha-common-nonzero-graph/) | An infinite family of $2$-groups $G_k$ of order $2^{2k+3}$, built from three alternating forms with distinct radicals, has $\Gamma_{\mathrm{nv}}(G_k) = 3K_2$. The smallest counterexamples have order 32. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **100.** [Doubly Eulerian graphs $\Gamma(a, b, c)$ (Erskine–Griggs–Lewis–Tuite, Problem 6.8)](results/erskine-doubly-eulerian-gamma/) | Resolved. For $a, b, c \ge 1$, $\Gamma(a, b, c)$ is doubly Eulerian iff $a, b, c$ are even, $\min(a, b, c) \ge 4$ and $\max(a, b, c) - \min(a, b, c) \le 2$. Hence a doubly Eulerian $\Gamma$ of order $n$ exists iff… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **101.** [Thomas–Tung Conjecture 6.1 (non-injectivity of $\mathrm{pre}_k$)](results/thomas-tung-pre-k-injectivity/) | Outcome: Proved for all $k \ge 4$ ($k = 3$ open). The proof is formalized in Lean 4 with Mathlib. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **102.** [Dyck paths with first sojourn highest (Blecher–Knopfmacher, CDM 20(2), p. 106)](results/blecher-knopfmacher-dyck-sojourns/) | Proved for all $n, r \ge 1$ with $(n, r) \ne (1, 1)$, by an explicit bijection that lowers the height of the first sojourn by exactly $1$. At $(n, r) = (1, 1)$ the counts are $1$ (the path $ud$) and $0$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **103.** [Disproof of Bickle's 2-tone uniqueness conjecture](results/bickle-two-tone-unique/) | Disproved under both readings of "unique": | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **104.** [One-Hole Domino Tilings Modulo 4 (Byun–Goddard, `BICA` 107, 2026)](results/byun-goddard-domino-mod4/) | Proved, with the exceptions identified exactly. For an even white hole $h = (2i, 2j)$, | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **105.** [Linear coefficient of the logarithmic Eulerian EGF (Zhang, CDM 21(1), Conjecture 3.1)](results/zhang-eulerian-log-egf/) | Proved for all $n \ge 0$. Both sides equal $B_{n+2} - 2B_{n+1} - nB_n$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **106.** [Uncertainty principles on posets: Goh's Conjecture 4.3 and Sahay's §6 speculation](results/goh-sahay-poset-uncertainty/) | Outcome 1: Disproved (the "if" direction; "only if" is Goh's Prop. 4.2). Counterexamples on the chain $(\mathbb N, \le)$ and on Goh's divisibility lattice with a multiplicative kernel. On the chain, the uncertainty… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **107.** [A representable cyclic matroid that is not a cyclic-code matroid (Alfarano–Khathuria–Tinani, BICA 104)](results/alfarano-cyclic-matroid-code/) | Both answered negatively. The rank-3 cyclic matroid $C_3(9)$ on $\mathbb{Z}_9$, whose dependent triples are $\{j, j+1, j+3\}$, is representable over $\mathbb{F}_5$. It is not the matroid of any cyclic code over any… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **108.** [Multiplex juggling card sequences: Problems 6.1–6.3 (Cho–Kim–Kim–Lee, ECA 6:2 #S2R12)](results/cho-juggling-irrationality/) | Problems 6.1 and 6.3 are answered no. Neither trivariate series is rational, and neither is its $\ell = 1$ slice $\sum_{b,k} J(b,k,1)x^by^k$ or $\sum_{b,k} J_0(b,k,1)x^by^k$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **109.** [Disproof of Kimura–Matsumoto–Sato Conjecture 2.1](results/kimura-eternal-domination-critical/) | $G_{15}$ has minimum order. Every counterexample is connected, factor-critical, of odd order and has $\delta\ge2$. An exhaustive search of the 10,237,567 connected triangle-free graphs with $n=13$ and $\delta\ge2$… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **110.** [Flattened Fubini rankings: Conjectures 4.3 and 4.4 of Barrese–Elder–Harris–Simpson](results/barrese-flat-fubini-rankings/) |  Both printed conjectures are false because of index shifts. The corrected statements are proved, together with an exact bivariate generating function for $s(n,m)$. Everything is formalized in Lean 4… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **111.** [Whirling $m$-surjections: proof of Joseph–Propp–Roby Conjecture 2.11](results/joseph-propp-roby-whirling-surjections/) |  Proved for all $m,n,k\ge1$ and for every whirling order. Formalized in Lean 4 in [`lean/Conjectures/JosephProppRobyWhirlingSurjections.lean`](../../lean/Conjectures/JosephProppRobyWhirlingSurjections.lean). | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **112.** [Groups of singular ASMs: the minimal size for $S_n$ (O'Brien–Quinlan, Conjecture 8.2)](results/obrien-quinlan-asm-group/) | Proved for every $n \ge 3$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **113.** [Disproof of the 3221 half of Dejter's edge-girth colouring conjecture](results/dejter-girth-regular-egc/) | Infinitely many counterexamples: $K_2\,\square\,T(H)$ for every connected bipartite 4-regular multigraph $H$ with a proper 4-edge-colouring in which no two parallel edges have cyclically adjacent colours, on… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **114.** [Resolution of Kok's Conjecture 1 on Marcello's completion](results/kok-marcello-completion/) | Counterexample to (a). $G_7$ with edges $04,06,15,16,25,26,36,46$ is connected, has one | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **115.** [Ivančo's supermagic torus conjecture: all $C_n\square C_m$ with $\min(n,m)\le5$, and $C_7\square C_{4k}$](results/ivanco-supermagic-torus/) | The base labelings are checked in the kernel by `checkGood` and `checkTwoType` with `decide +kernel`. Every case with $\min(n,m)\le5$ is proved inside Lean, with no appeal to the earlier theorems of Ivančo or… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **116.** [Whirling noncrossing RG-words: proof of Joseph–Propp–Roby Conjecture 3.19](results/joseph-propp-roby-whirling-rgnc/) |  Proved for $\mathrm{RG}_{nc}(n)$ and every $\mathrm{RG}_{nc}(n,k)$, for every whirling order. Formalized in Lean 4 in… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **117.** [Hadamard products of the K-species of Baolahy and Randrianirina](results/baolahy-hadamard-species/) | the exact criterion of Theorem 4 (proved in `PROOF.md`, checked on all intersections for $n \le 7$ in `verify.py`); | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **118.** [Inagaki–Pramatarova Open Problem 6.1 (Duck words and 3D Balanced ballot paths by peaks)](results/inagaki-duck-words-bijection/) | Outcome: Resolved. The bijection is an explicit involution. It works in every dimension $d \ge 2$. The proof | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **119.** [Proof of the Joseph–Propp–Roby piecewise-linear toggling conjecture](results/joseph-propp-roby-pl-toggle-homomesy/) | M. Joseph, J. Propp, T. Roby, Whirling injections, surjections, and other functions between finite | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **120.** [Convex subgraphs of k-median graphs are 1-median graphs](results/hellmuth-k-median-convex/) | A separate scan of all connected bipartite graphs with $5\le n\le12$ found no counterexample. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **121.** [Nonnegativity of $e^{-ax}B_r(x)$ and the sharp threshold $a \le \frac{1}{r+1}$ (Canfield–Helton–Hughes, CDM 21(1), Conjecture 3.2)](results/canfield-truncated-exp-positivity/) | Proved, with the sharp threshold: for $r \ge 1$ and real $a$, all coefficients of $e^{-ax}B_r(x)$ are nonnegative if and only if $a \le \frac{1}{r+1}$. At $a = \frac{1}{r+1}$ the sign pattern is determined exactly. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **122.** [Balanced trees and the signless Laplacian permanental polynomial](results/khan-balanced-tree-permanental/) | Source: A. Khan, P. Panigrahi, S. K. Panda, *Some results on the signless Laplacian permanental polynomial and star degree of balanced trees*, Bull. Inst. Combin. Appl. 106 (2026), 95–112. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **123.** [Sum-equals-product blocks over $\mathbb{Z}_n$: the square-free case $c = -1$ (Bialostocki–Oles)](results/bialostocki-oles-zero-sum-product/) | Resolved. For $c = -1$ a block vanishes iff its sum equals its product (a *bad block*). Let $n > 1$ be square-free with $\omega(n)$ prime factors. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **124.** [Recurrence for Schreier-type multisets (Chu–Geng–King–Miller–Tresch–Vasseur, Problem 2)](results/chu-schreier-multiset-recurrence/) | Resolved for all $s, p, q \ge 1$. An explicit integer recurrence of order $q + ps$, given by a determinant, holds from $n = q + ps$ on. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **125.** [Finite relations with $\delta(A)=\delta(A^\perp)=n$ below order $n!$](results/barton-coskey-tukey-order/) | lemma are proved without enumeration. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **126.** [svtla(P_n) for every path](results/pawar-super-total-antimagic-path/) | The $P_7$ lower bound is proved by the hand argument, not by search. The families are proved | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **127.** [Polynomials of small range sum (Kiss–Markó–Nagy–Somlai, Problem 5.2)](results/kiss-polynomial-range-sum/) | Disproved for every $k \ge 2$. Theorems B–D add degree bounds for range sum $kp$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **128.** [Disproof of the "only if" direction of Hafidh–Primaskun–Baskoro Conjecture 1](results/hafidh-infinite-tree-locating-chromatic/) | Lean 4. The [formal proof](../../lean/Conjectures/HafidhInfiniteTreeLocatingChromatic.lean) defines proper and locating colourings, with every colour class required to be nonempty and `colorDist` as the infimum of… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **129.** [One chord completes the labelled n-cycle: mEC(n) = 1 for n ≥ 8](results/marotti-needleman-cycle-completion/) | $\mathrm{mEC}(n)=o(n)$. trureturing proved $\mathrm{mEC}(n)<\sqrt{2n+8}$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **130.** [Rank-Raising Rank-$k$ Preservers over $\mathbb{F}_2$: All Shapes Except Square $(k+1) \times (k+1)$, $k \ge 4$](results/huang-rank-preserving-f2/) |  Resolved for every shape except one. For $k \ge 2$, $m, n \ge k$, $p, q \ge k+1$, | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **131.** [Fourth differences of A005773 are log-convex from $n=3$](results/zhao-motzkin-fourth-diff-log-convex/) | Every step is proved by `linear_combination`, `ring`, `linarith` and `positivity` on explicit | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **132.** [Partition dimension of Möbius ladders and burger graphs (Fredlina–Putri–Baskoro, Problem 1, *EJGTA* 14(2) 2026)](results/fredlina-mobius-partition-dim/) | `partitionDim G` is the least `k` such that some surjective `π : V → Fin k` is resolving, where `classDist G π v j` is the infimum of `G.dist v u` over `π u = j` and resolving means `v ↦ (classDist G π v j)_j` is… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **133.** [Disproof of Pereira–Campos Conjecture 3.1 on LP0-snarks (*Ars Math. Contemp.* 25 (2025) #P3.01)](results/pereira-campos-lp0-snark-domination/) | Disproved by an infinite family. For every $j \ge 1$ there is an LP0-snark with $k = 6j + 7$, | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **134.** [Polluted 2-Percolation in Grids: $m_k^{\max}(P_m \square P_n, 2) \ne m(P_m \square P_n, 2) + k$, with Unbounded Gap](results/bresar-polluted-grid-percolation/) |  Answered negatively. The paper's lower bound $m_k^{\max} \ge m + k$ is not the exact | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **135.** [4-regular graphs without a cut vertex that are not doubly Eulerian (Erskine–Griggs–Lewis–Tuite, Problem 6.9)](results/erskine-doubly-eulerian-no-cut-vertex/) | Answered affirmatively for every $n \ge 15$. An explicit infinite family of simple 4-regular graphs without a cut vertex that are not doubly Eulerian covers every order $n \ge 15$. The single order $n = 14$ remains open. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **136.** [1,2-Efficiency in Grid Graphs: Conjectures 7.2, 7.3, 7.6 Proved, Conjectures 7.4 and 7.5 False as Stated](results/hedetniemi-grid-12-efficiency/) | Conjectures 7.2 and 7.3 are proved. This answers Problem 6.1 (yes) and Problem 5.10 | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **137.** [Fractional 2-extendable but not $2\tfrac12$-extendable Abelian Cayley graphs (Kuzman–Šparl Question 21)](results/kuzman-fractional-extendable-cayley/) |  Resolved. Yes, and the smallest $t$ is $t = 2$. The example | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **138.** [The integer cp-rank of a 2 × 2 matrix is at most 9](results/berman-levy-integer-cp-rank-9/) | Legendre's theorem. Mathlib (toolchain v4.33.1) contains Lagrange's four-square theorem but not Legendre's three-square theorem (Legendre 1798, Gauss 1801). Its "if" direction is the explicit proposition… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **139.** [Neighbor-isolated scattering number (Wei–Fu, Conjecture 2.10)](results/wei-fu-neighbor-isolated-scattering/) | Disproved. The windmill of hexagons $W_q = K_1 \vee qC_6$ (a hub joined to every vertex of $q$ disjoint hexagons, $n = 6q + 1$) has $NIS(W_q) = -q$. This is below the conjectured bound for every $q \ge 3$, and the… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **140.** [2-Domination of the Even Bishop's Graph: Burchett's Conjecture 5.1 Proved](results/burchett-bishop-two-domination/) |  Proved for every even $n \ge 2$. The proof is formalized in Lean 4 with standard | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **141.** [Identification index of non-symmetric caterpillars (Wang, Problem 2.8)](results/wang-caterpillar-id-index/) | Resolved. Every non-symmetric caterpillar has $IDI(G) = L = \max_i L_i$. The value is attained by ranking every spine vertex $1$ and the leaves on $s_i$ as $1, 2, \dots, L_i$. With Theorem 2.7 of the paper (the… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **142.** [Super edge-magic deficiency of 2C₄ ∪ Cₙ for n ≡ 0, 4 (mod 16)](results/ngurah-super-edge-magic-deficiency/) | classes of graphs, Electron. J. Graph Theory Appl. 13(1) (2025) 43–56, doi:10.5614/ejgta.2025.13.1.4, | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **143.** [Matrix Waring Problem with $\mathrm{GL}(2, \mathbb{F}_p)$ Coefficients: All Odd Primes](results/datta-matrix-waring-gl2/) |  Resolved in uniform form for every odd prime. Formalized in Lean 4 with standard | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **144.** [Morphisms from a finite relation to its dual: Question 5.1 of Barton–Coskey–Ellis](results/barton-coskey-tukey-dual/) | no counterexample, so 7 appears to be the least order; this minimality claim is not formalized. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **145.** [Integral Graphs Below the Diameter Bound $D(D+3)/4$ (da Fonseca–Saraiva, DML 16, 2025)](results/da-fonseca-integral-graph-diameter/) | Answered affirmatively. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **146.** [Periodic points of the $\{213, 231\}$-avoiding stack-sorting map (Berlow Conj. 5.1, Zhang Conj. 4.2)](results/berlow-zhang-stack-sorting-213-231/) | the $s_{213,231}$ half is proved for all $n \ge 1$. The periodic points of $s_{213,231}$ on $S_n$ are exactly $\mathrm{id}_n$ and $\mathrm{rev}_n$, and for $n \ge 2$ the map swaps them. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **147.** [Hall numbers of $k$-trees](results/allagan-hall-number-k-trees/) | Resolved for every $k\ge2$. The optimal threshold is $n_0(k)=2k+1$. The Hall number of every $k$-tree is determined: $h=1$ for $K_{k+1}$, $h=k$ for the $k$-stars $S_{k,s}=K_k\vee sK_1$ with $2\le s\le k$, and… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **148.** [Disproof of Gao's Conjecture 5.1(2) on $R + RR$ of uniform hypergraphs](results/gao-hypergraph-randic-reciprocal/) | Part (2) is false for every $k \ge 2$ and every $n \ge k+1$, with $m = \binom nk + 1$. Let $G^* = K_n^{(k)}$ plus one edge through $k-1$ old vertices and a new vertex. $G^*$ is connected and not almost regular, and… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **149.** [S-magic constants of K(n,r) × C₄ and K(n,r) □ C₄](results/almeida-s-magic-products/) | defined in closed form, and their properties are proved by `omega`. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **150.** [Bootstrap Percolation in Direct Products: Problems 3 and 4 of Brešar–Hedžet–Herrman Are False](results/bresar-direct-product-percolation/) |  Both answered negatively, with unbounded gaps. Formalized in Lean 4 with standard | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **151.** [$D_4(C_3)$ has no absolute mean graceful labeling](results/jani-kaneria-amg-shadow/) | The answer for the shadow graphs is no in general. $D_4(C_3)=K_{4,4,4}$ has no absolute mean graceful (AMG) labeling, and it is the smallest counterexample among the $D_m(C_3)$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **152.** [Ascending Ramsey indexes of 2-galaxies](results/chatterjee-zhang-galaxy-ramsey-index/) | Resolved for all $1\le x\le y$. With $T_k=k(k+1)/2$ and $m=x+y$, $T_k\le m<T_{k+1}$, $k\ge4$: $AR(S_x+S_y)=k-1$ if $m=T_k$ and $x\le k-2$, and $AR(S_x+S_y)=k$ otherwise. This proves JCMCC Conjecture 4.1 and EJM… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **153.** [Outer-Independent Roman Domination of Cacti: the Equality Clause of Jafari Rad–Khodkar–Kamarulhaili Conjecture 6.1 Is False](results/jafari-rad-cactus-oi-roman/) |  Equality characterization disproved for every order $12k$, $k \ge 2$. The inequality | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **154.** [Irregular domination graphs of diameter at least 4](results/mays-zhang-irregular-domination/) | Proved. A general sufficient condition also covers some graphs of diameter 3, which gives a partial answer to Contrib. Math. Problem 5.1. The condition holds for the prism $C_5\square K_2$. That prism is therefore… | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **155.** [Maximum strong diameter of products of cycles exceeds $mn$](results/zhou-li-strong-diameter-torus/) | The smallest counterexamples are $C_3\,\square\,C_4$ and $C_3\boxtimes C_4$, each with $\mathrm{SDIAM}=13>12$. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **156.** [Geometric multi-chains of t-filters (Krattenthaler–Mühle, ALCO 5(3), Conjecture 5.2)](results/krattenthaler-muhle-multi-chains/) | Proved for all $m \ge 0$, $n \ge 1$ and $1 \le t \le n$, by an explicit bijection with $m$-Dyck paths that begin with at least $t$ north steps. | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **157.** [Odd Facial Total-Coloring of Connected Outerplane Graphs: Czap's Problem 2.1 Has a Negative Answer](results/czap-odd-facial-total-coloring/) |  Answered (no). Every connected outerplane graph with only triangular internal faces | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -148,6 +239,97 @@ python3 results/choudhry-sumset-squares/verify.py
 python3 results/benjamini-kozma-tzalik-tiles/verify.py
 python3 results/hart-rowley-coxeter-involution-length/verify.py
 python3 results/li-twin-practical/verify.py
+python3 results/dimitrov-psi-quadratic-triples/verify.py
+python3 results/proper-total-domination-triples/verify.py
+python3 results/curtis-hogben-roux-zir/verify.py
+python3 results/snort-response-pairs/verify.py
+python3 results/basak-doem-nahak-pseudomanifold/verify.py
+python3 results/miotk-certified-domination/verify.py
+python3 results/berikkyzy-antivdw-cartesian/verify.py
+python3 results/narke-path-matrix/verify.py
+python3 results/bera-paul-subramanian-stepwise-irregular/verify.py
+python3 results/blanco-zeilberger-bz/verify.py
+python3 results/godin-grisot-togni-sep/verify.py
+python3 results/bickel-hong-contact-order/verify.py
+python3 results/braun-park-hermite-snf/verify.py
+python3 results/pancahayani-asd-antimagic/verify.py
+python3 results/li-kitaev-baxter-king/verify.py
+python3 results/lyu-wang-mycielskian-dominator/verify.py
+python3 results/buckley-waldron-quaternionic/verify.py
+python3 results/atanassov-cyclic-inequality/verify.py
+python3 results/low-kapbasov-ramsey-c6k/verify.py
+python3 results/baker-curtis-apportionment/verify.py
+python3 results/pain-odd-power-max/verify.py
+python3 results/tout-goupil-involution-class/verify.py
+python3 results/danai-ellis-thanatipanonda-oooooob/verify.py
+python3 results/cavers-cycle-allow-sequence/verify.py
+python3 results/budden-connected-ramsey-stars/verify.py
+python3 results/malik-qureshi-toeplitz-hamiltonian/verify.py
+python3 results/ng-chia-ong-skewness-odd-grids/verify.py
+python3 results/cenek-crown-second-gonality/verify.py
+python3 results/curtis-flagg-hogben-skew-irredundance/verify.py
+python3 results/bozeman-tree-cover-girth/verify.py
+python3 results/imrich-infinite-tree-distinguishing/verify.py
+python3 results/jacobi-123-last-letter/verify.py
+python3 results/akhlaghi-madanha-common-nonzero-graph/verify.py
+python3 results/erskine-doubly-eulerian-gamma/verify.py
+python3 results/thomas-tung-pre-k-injectivity/verify.py
+python3 results/blecher-knopfmacher-dyck-sojourns/verify.py
+python3 results/bickle-two-tone-unique/verify.py
+python3 results/byun-goddard-domino-mod4/verify.py
+python3 results/zhang-eulerian-log-egf/verify.py
+python3 results/goh-sahay-poset-uncertainty/verify.py
+python3 results/alfarano-cyclic-matroid-code/verify.py
+python3 results/cho-juggling-irrationality/verify.py
+python3 results/kimura-eternal-domination-critical/verify.py
+python3 results/barrese-flat-fubini-rankings/verify.py
+python3 results/joseph-propp-roby-whirling-surjections/verify.py
+python3 results/obrien-quinlan-asm-group/verify.py
+python3 results/dejter-girth-regular-egc/verify.py
+python3 results/kok-marcello-completion/verify.py
+python3 results/ivanco-supermagic-torus/verify.py
+python3 results/joseph-propp-roby-whirling-rgnc/verify.py
+python3 results/baolahy-hadamard-species/verify.py
+python3 results/inagaki-duck-words-bijection/verify.py
+python3 results/joseph-propp-roby-pl-toggle-homomesy/verify.py
+python3 results/hellmuth-k-median-convex/verify.py
+python3 results/canfield-truncated-exp-positivity/verify.py
+python3 results/khan-balanced-tree-permanental/verify.py
+python3 results/bialostocki-oles-zero-sum-product/verify.py
+python3 results/chu-schreier-multiset-recurrence/verify.py
+python3 results/barton-coskey-tukey-order/verify.py
+python3 results/pawar-super-total-antimagic-path/verify.py
+python3 results/kiss-polynomial-range-sum/verify.py
+python3 results/hafidh-infinite-tree-locating-chromatic/verify.py
+python3 results/marotti-needleman-cycle-completion/verify.py
+python3 results/huang-rank-preserving-f2/verify.py
+python3 results/zhao-motzkin-fourth-diff-log-convex/verify.py
+python3 results/fredlina-mobius-partition-dim/verify.py
+python3 results/pereira-campos-lp0-snark-domination/verify.py
+python3 results/bresar-polluted-grid-percolation/verify.py
+python3 results/erskine-doubly-eulerian-no-cut-vertex/verify.py
+python3 results/hedetniemi-grid-12-efficiency/verify.py
+python3 results/kuzman-fractional-extendable-cayley/verify.py
+python3 results/berman-levy-integer-cp-rank-9/verify.py
+python3 results/wei-fu-neighbor-isolated-scattering/verify.py
+python3 results/burchett-bishop-two-domination/verify.py
+python3 results/wang-caterpillar-id-index/verify.py
+python3 results/ngurah-super-edge-magic-deficiency/verify.py
+python3 results/datta-matrix-waring-gl2/verify.py
+python3 results/barton-coskey-tukey-dual/verify.py
+python3 results/da-fonseca-integral-graph-diameter/verify.py
+python3 results/berlow-zhang-stack-sorting-213-231/verify.py
+python3 results/allagan-hall-number-k-trees/verify.py
+python3 results/gao-hypergraph-randic-reciprocal/verify.py
+python3 results/almeida-s-magic-products/verify.py
+python3 results/bresar-direct-product-percolation/verify.py
+python3 results/jani-kaneria-amg-shadow/verify.py
+python3 results/chatterjee-zhang-galaxy-ramsey-index/verify.py
+python3 results/jafari-rad-cactus-oi-roman/verify.py
+python3 results/mays-zhang-irregular-domination/verify.py
+python3 results/zhou-li-strong-diameter-torus/verify.py
+python3 results/krattenthaler-muhle-multi-chains/verify.py
+python3 results/czap-odd-facial-total-coloring/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\tr}{^{\mathsf t}}
+\newtheorem{theorem}{Theorem}
+\title{A maximal reducible subgroup fixing infinitely many quaternionic lines}
+\author{Salem Levinstein}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Three mutually unbiased basis reflections in quaternionic dimension two generate an irreducible unitary group of order sixteen. Its diagonal subgroup has index two and fixes a real projective line of quaternionic lines. This disproves both forms of Conjecture~1 of Buckley and Waldron. The same fixed set occurs in an infinite family of finite irreducible matrix groups.
+\end{abstract}
+
+\section{The reflection group}
+Buckley and Waldron conjectured in Section~6 of \cite{BW} that the maximal reducible subgroups of a quaternionic reflection group, or of a finite irreducible quaternionic matrix group, fix finitely many lines. We use right lines $v\HH$ for nonzero columns $v\in\HH^2$. An invertible matrix $g$ preserves this line precisely when $gv=v\alpha$ for some quaternion $\alpha$, as in \cite[(5.28)]{BW}.
+
+Write $D(q)=qI_2$ and put
+\[
+ S=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad
+ A(q)=D(q)S=\begin{pmatrix}0&q\\-q&0\end{pmatrix},\qquad
+ Q_8=\{\pm1,\pm i,\pm j,\pm k\}.
+\]
+
+\begin{theorem}
+The group $G=\langle A(i),A(j),A(k)\rangle$ is an irreducible unitary quaternionic reflection group of order $16$. Its subgroup $K=D(Q_8)$ is maximal reducible and its fixed lines form a copy of $\RR\mathbb P^1$.
+\end{theorem}
+\begin{proof}
+For $q=i,j,k$ the matrix $A(q)$ is one of the reflections in \cite[(2.4)]{BW}. Indeed $A(q)^*=A(q)$, $A(q)^2=I_2$, and its diagonal vanishes, so $A(q)$ is unitary of order two. The difference from the identity satisfies
+\[
+  (I_2-A(q))(x,y)\tr=(1,q)\tr(x-qy).
+\]
+The coefficient on the right runs through $\HH$ when $y=0$. Thus the image has right dimension one and the kernel is the pointwise fixed hyperplane $(q,1)\tr\HH$.
+
+The matrix $S$ commutes with $D(q)$ and $S^2=D(-1)$, so $A(a)A(b)=D(-ab)$. The three products $A(k)A(j),A(i)A(k),A(j)A(i)$ yield $D(i),D(j),D(k)$ respectively. Hence $K\le G$, and $D(i)^{-1}A(i)=S\in G$. Conversely $K\cup KS$ is a subgroup containing all three generators. The two forms have different diagonal entries, and within each form the first row determines the coefficient. Thus $G=K\sqcup KS$ has order $16$ and $[G:K]=2$.
+
+Every nonvertical right line has a unique representative $(1,c)\tr$. Comparing the first and second coordinates of $D(q)(1,c)\tr=(1,c)\tr\alpha$ gives $\alpha=q$ and $qc=cq$. For $c=a+bi+dj+ek$, commutation with $i$ forces $d=e=0$, and commutation with $j$ then forces $b=0$. Since real quaternions commute with all $q$, the fixed set of $K$ is exactly
+\[
+ \{(0,1)\tr\HH\}\ \cup\ \{(1,r)\tr\HH:r\in\RR\}.
+\]
+Distinct slopes give distinct lines because the first coordinate determines the right multiplier. The matrix $S$ exchanges the coordinate lines and sends $(1,r)\tr$ to $(r,-1)\tr$. Invariance at a finite real slope would force $r^2=-1$. No right line is therefore invariant under $G$. Since every proper nonzero right subspace of $\HH^2$ has dimension one, $G$ is irreducible. Its reducible subgroup $K$ has index two and is maximal.
+\end{proof}
+
+This group is imprimitive: its two coordinate lines are permuted as a pair. The matrices $D(q)$ act by left multiplication in each coordinate, so they can fail to commute even with each other. For instance, $D(i)D(j)=D(k)$ and $D(j)D(i)=D(-k)$.
+
+\section{Finite subgroups of the quaternion units}
+\begin{theorem}
+Let $T\le\HH^\times$ be finite and contain $i,j$. Then
+\[
+ K_T=D(T),\qquad G_T=D(T)\sqcup D(T)S
+\]
+are finite groups of orders $|T|$ and $2|T|$. The group $G_T$ is irreducible, and $K_T$ is a maximal reducible subgroup fixing exactly the real projective line of slopes above.
+\end{theorem}
+\begin{proof}
+Since $i^2=-1\in T$, the square $S^2$ belongs to $D(T)$. Commutation of $S$ with $D(T)$ and disjointness of the two matrix forms give the subgroup and order claims. The centralizer of $T$ in $\HH$ is $\RR$ by the same two commutator equations. Thus $K_T$ fixes precisely the vertical line and the real slopes, and $S$ fixes none of them. Irreducibility follows as before, and the index is two.
+\end{proof}
+
+For example, for each integer $n\ge1$ let $u=\cos(\pi/(2n))+i\sin(\pi/(2n))$. Then $u$ has order $4n$, $u^n=i$, $j^2=u^{2n}$, and $juj^{-1}=u^{-1}$. The group $\langle u,j\rangle=\langle u\rangle\sqcup\langle u\rangle j$ has order $8n$, giving examples of unbounded order.
+
+\begin{thebibliography}{1}
+\bibitem{BW} Z. Buckley and S. Waldron, Quaternionic MUBs in $\HH^2$ and their reflection symmetries, \emph{Electronic Journal of Linear Algebra} \textbf{42} (2026), 1--20.
+\href{https://doi.org/10.13001/ela.2026.9905}{doi:10.13001/ela.2026.9905}.
+\href{https://arxiv.org/abs/2509.01859}{arXiv:2509.01859}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}{Conjecture}
+\title{A Bounded-Degree Non-Prunable Tree with Finite Locating Chromatic Number}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Hafidh, Primaskun and Baskoro conjectured that an infinite tree has a finite
+locating chromatic number if and only if it has bounded degree and is
+prunable, and they proved the ``if'' direction. We give a countable tree of
+maximum degree~3 with no leaves and no end-paths, so that every pruning leaves
+it unchanged, and we give a locating $5$-colouring of it. This refutes the
+``only if'' direction and hence the conjecture. The construction and all proofs
+are verified in Lean~4.
+\end{abstract}
+
+\section{The conjecture}
+Let $c$ be a proper $k$-colouring of a connected graph $G$ with colour classes
+$X_1,\dots,X_k$. It is \emph{locating} if the codes
+$(d(v,X_1),\dots,d(v,X_k))$ of the vertices are pairwise distinct. The locating
+chromatic number $\chi_L(G)$ is the least such $k$, or $\infty$ if there is none.
+
+In a tree, an \emph{end-path} is a path from a leaf to its nearest branch, that
+is, its nearest vertex of degree at least~3. For infinite trees an end-path may
+also be a ray with exactly one branch, its starting vertex. A \emph{pruning}
+removes vertices of degree one or two so that a tree remains. A \emph{maximal
+pruning} removes all end-paths except their branch vertices. A tree is
+\emph{prunable} if finitely many prunings reduce it to a single vertex, and it
+suffices to iterate maximal prunings~\cite{HPB}.
+
+\begin{conjecture}[{\cite[Conjecture~1]{HPB}}]
+An infinite tree $T$ has a finite locating chromatic number if and only if $T$
+has bounded degree and is prunable.
+\end{conjecture}
+
+The ``if'' direction is Theorem~3.1 of~\cite{HPB}, and bounded degree is
+necessary by Theorem~2.7 of~\cite{HPB}. As evidence that prunability is
+necessary, the authors show that certain non-prunable trees with exponential
+growth have infinite locating chromatic number. We show that prunability is
+not necessary.
+
+\begin{theorem}\label{thm:main}
+There is a countable tree $T$ in which every vertex has degree $2$ or $3$, every
+pruning step leaves $T$ unchanged, and $\chi_L(T)\le 5$.
+\end{theorem}
+
+\section{The tree}
+Let $L_j=2^{j+3}$ and $D_j=\sum_{i<j}L_i=8\cdot2^j-8$. The vertices are the branch
+vertices $\beta(j,n)$ ($j\ge0$, $0\le n<2^j$) at depth $D_j$, and the vertices
+$x(j,n,b,t)$ ($b\in\{0,1\}$, $1\le t\le L_j-1$) at depth $D_j+t$. These lie on a
+path $P(j,n,b)$ of length $L_j$ from $\beta(j,n)$ to $\beta(j+1,2n+b)$, with
+$x(j,n,b,t)$ at distance $t$ from $\beta(j,n)$. Each vertex other than
+$\beta(0,0)$ is joined to a unique parent of depth one less, so $T$ is a tree.
+The root and the vertices $x(j,n,b,t)$ have degree~2, and every $\beta(j,n)$ with
+$j\ge1$ has degree~3.
+
+\section{Pruning}
+\begin{lemma}\label{lem:endpath}
+$T$ has no end-paths. Hence its maximal pruning is $T$.
+\end{lemma}
+\begin{proof}
+There are no leaves. Two adjacent degree-$2$ vertices lie in the same finite
+segment: either the root together with the interiors of $P(0,0,0)$ and
+$P(0,0,1)$, or the interior of some $P(j,n,b)$ with $j\ge1$. An injective ray
+whose vertices after the first have degree~$2$ would stay in one finite
+segment, which is impossible.
+\end{proof}
+
+\begin{lemma}\label{lem:prune}
+Let $S\subseteq V(T)$ induce a nonempty connected subgraph, and suppose every
+vertex outside $S$ has degree at most~$2$. Then $S=V(T)$.
+\end{lemma}
+\begin{proof}
+All branch vertices lie in $S$. Suppose $v\notin S$, and write $T_w$ for the
+descendants of $w$. A walk that starts in $T_w$ and avoids the parent of $w$
+stays in $T_w$. A vertex cannot descend from two distinct vertices of equal
+depth. If $v=x(j,n,b,t)$, let $w$ be its child, so that
+$\beta(j+1,2n+b)\in T_w\cap S$. For $j\ge1$, the branch vertex $\beta(j,n)\in S$
+is shallower than $w$, so it is not in $T_w$. For $j=0$, the branch vertex
+$\beta(1,1-b)\in S$ descends from the child of $x(0,0,1-b,t)$, which has the same
+depth as $w$, so again it is not in $T_w$. In either case a walk in $T[S]$
+between the two branch vertices would avoid $v$ and stay in $T_w$, a
+contradiction. If $v$ is the root, apply the same argument to its children
+$x(0,0,0,1)$ and $x(0,0,1,1)$ with $\beta(1,0)$ and $\beta(1,1)$.
+\end{proof}
+
+So no sequence of prunings, and no iterate of the maximal pruning, ever
+changes~$T$. In particular $T$ is not prunable. No iterate is a path either,
+which also excludes the phrasing of the conjecture on arXiv.
+
+\section{The colouring}
+Set $c(\beta(0,0))=3$ and $c(x(j,n,b,n+1))=4+b$; the offset $n+1\le 2^j<L_j$ is
+valid. Every other vertex gets colour $1$ or $2$ according to whether its depth
+is even or odd. Adjacent vertices differ in depth by one and no two of the
+special vertices are adjacent, so $c$ is proper. All five colours occur.
+
+\begin{lemma}\label{lem:cert}
+Let $G$ be connected, $X\subseteq V(G)$ and $F:V(G)\to\mathbb N$. Suppose that
+$F$ vanishes exactly on $X$, that $|F(u)-F(w)|\le1$ on every edge, and that every
+$u$ with $F(u)>0$ has a neighbour $w$ with $F(w)=F(u)-1$. Then $F(u)=d(u,X)$.
+\end{lemma}
+\begin{proof}
+Along any walk $F$ drops by at most one per step, so $F(u)\le d(u,X)$. Following
+the descending neighbours gives a walk of length $F(u)$ into $X$.
+\end{proof}
+
+For $X_3$ take $F$ to be the depth. For $X_{4+c}$ with $c\in\{0,1\}$, put $p=n+1$
+and $q=2n+b+1$. On $P(j,n,b)$ at distance $0\le t\le L_j$ from $\beta(j,n)$, set
+\[
+F_c=\begin{cases}\min(|t-p|,\;L_j-t+q), & b=c,\\
+\min(t+p,\;L_j-t+q), & b\ne c.\end{cases}
+\]
+At $t=0$ this is $n+1$ and at $t=L_j$ it is $q$, for every $b$ and~$c$, so the
+definition is consistent at the branch vertices. Every edge joins consecutive
+positions on one path, and the three conditions of Lemma~\ref{lem:cert} reduce
+to linear inequalities in $t$, $n$, $b$ and $2^j$ under $n<2^j$. Hence
+$d(v,X_{4+c})=F_c(v)$ and $d(v,X_3)$ is the depth of~$v$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The depth ranges $[D_j,D_{j+1})$ are disjoint, so $d(v,X_3)$ determines the
+level $j$ and the offset $t$. At $t=0$ the code $(n+1,n+1)$ determines $n$. For
+$1\le t<L_j$, let $A=|t-p|$, $B=t+p$ and $C=L_j-t+q$, so that $A<B$. If $C\le A$
+the code is $(C,C)$, and $C$ determines $2n+b$. Otherwise the coordinate for
+colour $4+b$ is the smaller one, which determines $b$, and it equals $A$. If two
+indices share $b$, $A$ and the other coordinate while $p\ne p'$, then $p+p'=2t$,
+so $t\le 2^j$. Then $C\ge 7\cdot2^j>2^{j+1}\ge B$ for both, so the other
+coordinate is $B$ for both, which forces $p=p'$. Thus all codes are distinct.
+Together with Lemmas~\ref{lem:endpath} and~\ref{lem:prune} this proves the
+theorem.
+\end{proof}
+
+The ball of radius $R$ in $T$ has $O(R^2)$ vertices, so the counting arguments
+of~\cite{HPB}, which compare the number of available codes with exponential
+growth, do not apply.
+
+\section{Formal verification}
+A Lean~4 file, \texttt{HafidhInfiniteTreeLocatingChromatic.lean}, formalizes
+locating colourings, with nonempty classes and distances given as infima. It
+also formalizes end-paths, maximal pruning, arbitrary pruning steps and three
+notions of prunability. It proves Lemmas~\ref{lem:endpath}--\ref{lem:cert}, the
+closed forms, Theorem~\ref{thm:main} and the negation of the conjecture, using
+only the standard axioms of Lean and Mathlib.
+
+{\raggedright
+\begin{thebibliography}{9}
+\bibitem{HPB} Y.~Hafidh, D.~I.~D.~Primaskun and E.~T.~Baskoro, On the locating
+chromatic number of infinite trees, \emph{Electron.\ J.\ Graph Theory Appl.}
+\textbf{14}(2) (2026) 291--302, doi:10.5614/ejgta.2026.14.2.3;
+arXiv:2104.04914.
+\end{thebibliography}
+}
+\end{document}

@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+
+\title{Complete Realizability of Proper Total Domination Triples in Connected Graphs}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a connected graph $G$, a total dominating set $S \subseteq V(G)$ is \emph{proper} (a pt-dominating set) if $\sigma_S(u) := |N_G(u) \cap S| \neq \sigma_S(v)$ for every edge $uv \in E(G)$. Let $\gamma_t(G)$, $\gamma_{pt}(G)$, and $\Gamma_{pt}(G)$ denote the total domination number, proper total domination number, and upper proper total domination number of $G$. Chartrand, Salehi, and Zhang (\emph{Discrete Mathematics Letters} \textbf{17}, 2026, pp.\ 37--44, Problem~3.1) asked whether any triple $(a, b, c)$ in $\{(3, 4, 4), (3, 4, 5), (4, 5, 5), (4, 5, 6)\}$ or with $5 \le a \le b \le 2a - 2$ ($b \le c$) fails to be realizable as $(\gamma_t(G), \gamma_{pt}(G), \Gamma_{pt}(G))$. We resolve Problem~3.1 in the negative: every such triple (and indeed every triple with $5 \le a \le b \le c$) is realizable by an explicit connected graph. Combined with the known necessary conditions, a triple $(a, b, c)$ with $2 \le a \le b \le c$ is realizable if and only if either $2 \le a \le 4$ and $b \ge a + 1$, or $a \ge 5$. All constructions and proofs are formally machine-checked in Lean~4 (\texttt{v4.33.1} + Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple connected graph of order at least $2$. A subset $S \subseteq V$ is a \emph{total dominating set} (TD set) if $\sigma_S(v) := |N_G(v) \cap S| \ge 1$ for every $v \in V$. It is a \emph{proper total dominating set} (pt-dominating set) if additionally $\sigma_S(u) \neq \sigma_S(v)$ for every edge $uv \in E$. Let $\gamma_t(G)$ be the minimum size of a TD set, and let $\gamma_{pt}(G)$ and $\Gamma_{pt}(G)$ be the minimum and maximum sizes of a pt-dominating set of $G$.
+
+A triple $(a, b, c)$ of integers with $2 \le a \le b \le c$ is \emph{realizable} if there exists a connected graph $G$ with $(\gamma_t(G), \gamma_{pt}(G), \Gamma_{pt}(G)) = (a, b, c)$. In \cite{CSZ2026}, Chartrand, Salehi, and Zhang note that by their earlier Theorem~1.3, $(\gamma_t, \gamma_{pt}) = (a, b)$ is realizable only if $a \in \{2, 3, 4\}$ with $b \ge a + 1$, or $5 \le a \le b$. They realize all triples with $a = 2$ ($3 \le b \le c$), all triples with $a \in \{3, 4\}$ outside four exceptional cases, and all triples with $a \ge 5$ and $b \ge 2a - 1$, leaving open:
+
+\begin{problem}[Chartrand--Salehi--Zhang \cite{CSZ2026}, Problem~3.1]\label{prob:csz}
+Does there exist a triple $a, b, c$ with $(a, b, c) \in \{(3, 4, 4), (3, 4, 5), (4, 5, 5), (4, 5, 6)\}$ or $5 \le a \le b \le 2a - 2$ ($b \le c$) that is not realizable?
+\end{problem}
+
+\begin{theorem}\label{thm:main}
+The answer to Problem~\ref{prob:csz} is \emph{No}: every triple in $\{(3, 4, 4), (3, 4, 5), (4, 5, 5), (4, 5, 6)\}$ and every triple $(a, b, c)$ with $5 \le a \le b \le c$ is realizable by a connected graph. Consequently, a triple $(a, b, c)$ with $2 \le a \le b \le c$ is realizable if and only if either $2 \le a \le 4$ and $b \ge a + 1$, or $a \ge 5$.
+\end{theorem}
+
+\section{Support and Blade Lemmas}
+
+A \emph{support} is a vertex adjacent to a degree-$1$ vertex (\emph{leaf}). A \emph{blade} at $h$ is a pair of adjacent vertices $\{u, w\}$ with $N(u) = \{w, h\}$ and $N(w) = \{u, h\}$.
+
+\begin{lemma}\label{lem:sb}
+Let $G$ be a graph without isolated vertices.
+\begin{enumerate}
+\item Every TD set $S$ contains every support vertex of $G$.
+\item Every pt-dominating set $S$ contains $h$ and satisfies $|S \cap \{u, w\}| = 1$ for every blade $\{u, w\}$ at $h$. Inside the blade, the vertex in $S$ has $\sigma_S = 1$ and its twin outside $S$ has $\sigma_S = 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A leaf has a unique neighbor, which must lie in $S$. (2) If $|S \cap \{u, w\}| \in \{0, 2\}$, then $\sigma_S(u) = \sigma_S(w)$, contradicting $uw \in E$. Hence $|S \cap \{u, w\}| = 1$; if $u \in S$ and $w \notin S$, then $\sigma_S(u) = [h \in S] \ge 1$ forces $h \in S$, giving $\sigma_S(u) = 1$ and $\sigma_S(w) = 2$.
+\end{proof}
+
+For a leaf $\ell_v$ attached to $v$, we write $\lambda_v = [\ell_v \in S] \in \{0, 1\}$.
+
+\section{Four Exceptional Triples}
+
+Direct enumeration over all $2^n$ vertex subsets verifies that the following four connected graphs realize the four exceptional triples of Problem~\ref{prob:csz}:
+\begin{itemize}
+\item $(3, 4, 4)$ ($n = 8$): edges $04, 14, 24, 05, 15, 35, 06, 26, 36, 07, 47, 57, 67$;
+\item $(3, 4, 5)$ ($n = 9$): edges $04, 14, 05, 25, 06, 16, 26, 07, 37, 47, 57, 08, 38, 48, 58, 68$;
+\item $(4, 5, 5)$ ($n = 8$): edges $04, 15, 06, 16, 26, 07, 17, 37, 67$;
+\item $(4, 5, 6)$ ($n = 8$): edges $04, 14, 05, 25, 16, 26, 36, 37, 47, 57$.
+\end{itemize}
+
+\section{Infinite Families for All $5 \le a \le b \le c$}
+
+Every family below is built on a complete bipartite core $K_{k-1, k}$ ($k \ge 3$) with parts $A = \{x_1, \dots, x_{k-1}\}$ and $B = \{m_1, \dots, m_k\}$.
+
+\subsection{Odd rigid triples $(2k-1, 2k-1, 2k-1)$ ($k \ge 3$): $O(k)$}
+
+Let $F = A \cup B$ ($|F| = 2k - 1$), attach one leaf $\ell_v$ to every $v \in F$, add $t$ with $N(t) = B$, and add $z$ with $N(z) = A \cup \{m_1, m_2\}$. Then $O(k)$ is connected of order $4k$. By Lemma~\ref{lem:sb}(1), every TD set contains $F$, and $F$ itself is a TD set, so $\gamma_t = 2k - 1$.
+
+Let $S$ be any pt-dominating set, so $F \subseteq S$. Write $\tau = [t \in S]$ and $\zeta = [z \in S]$. Since $N(t), N(z) \subseteq F$, $\sigma_S(t) = k$ and $\sigma_S(z) = k + 1$. Moreover, $\sigma_S(x) = k + \lambda_x + \zeta$ for $x \in A$, and $\sigma_S(m) = k - 1 + \lambda_m + \tau + \zeta \cdot [m \in \{m_1, m_2\}]$ for $m \in B$. Edge $xz$ forces $\lambda_x = \zeta$ for all $x \in A$. If $\zeta = 1$, then $\sigma_S(x_1) = k + 2$ and $\sigma_S(m_1) = k + \lambda_{m_1} + \tau \in \{k, k + 1, k + 2\}$, contradicting $m_1 t, m_1 z, m_1 x_1 \in E$. Hence $\zeta = 0$, $\lambda_x = 0$, and $\sigma_S(x) = k$. Every $m \in B$ is adjacent to $t$ ($\sigma = k$), forcing $\lambda_m = \tau$; then $m_1 z \in E$ forces $k - 1 + 2\tau \neq k + 1$, so $\tau = 0$ and $\lambda_m = 0$. Thus $S = F$ is the unique candidate, and it is proper ($\sigma_F(x) = k$, $\sigma_F(m) = k - 1$, $\sigma_F(t) = k$, $\sigma_F(z) = k + 1$, $\sigma_F(\ell_v) = 1 < 2 \le k - 1$).
+
+\subsection{Odd non-rigid triples $(2k-1, 2k-1+p, 2k-1+p+q)$ ($k \ge 3$, $p + q \ge 1$): $H(k, p, q)$}
+
+Let $F_0 = (A \setminus \{x_1\}) \cup B$ ($|F_0| = 2k - 2$), attach one leaf to every $v \in F_0$, add $t$ with $N(t) = B$ and $w$ with $N(w) = (A \setminus \{x_1\}) \cup \{m_1, m_2, m_3\}$, and attach $p$ blades and $q$ leaves to $x_1$. By Lemma~\ref{lem:sb}(1), $F_0$ lies in every TD set, the blades/leaves at $x_1$ require at least one more vertex, and $F_0 \cup \{x_1\}$ is a TD set, so $\gamma_t = 2k - 1$.
+
+For any pt-dominating set $S$, $F_0 \cup \{x_1\} \subseteq S$ (Lemma~\ref{lem:sb}) and $S$ picks one vertex per blade. Let $\tau = [t \in S]$, $\omega = [w \in S]$, $W = \{m_1, m_2, m_3\}$, and $j \in \{0, \dots, q\}$ be the number of $x_1$'s leaves in $S$. Then $\sigma_S(t) = k$, $\sigma_S(w) = k + 1$, $\sigma_S(x_i) = k + \lambda_{x_i} + \omega$ ($i \ge 2$), $\sigma_S(m) = k - 1 + \lambda_m + \tau + \omega \cdot [m \in W]$, and $\sigma_S(x_1) = k + p + j$. Edge $x_i w$ gives $\lambda_{x_i} = \omega$, and edges $m t, m w$ for $m \in W$ force $\lambda_m + \tau + \omega \in \{0, 3\}$. If $\omega = 1$, then $\sigma_S(m_1) = k + 2 = \sigma_S(x_2)$ ($k \ge 3$), contradicting $m_1 x_2 \in E$. Hence $\omega = \tau = \lambda_{x_i} = \lambda_m = 0$. Conversely, every set $S = F_0 \cup \{x_1\} \cup (\text{one vertex per blade}) \cup L$ ($L$ a subset of $x_1$'s leaves) is proper ($\sigma_S(x_1) = k + p + j \ge k \ge 3$ exceeds $\sigma_S(m) = k - 1$ and the blade/leaf counts $1, 2$). Thus $(\gamma_t, \gamma_{pt}, \Gamma_{pt}) = (2k - 1, 2k - 1 + p, 2k - 1 + p + q)$.
+
+\subsection{Even non-rigid triples $(2k, 2k+p, 2k+p+q)$ ($k \ge 3$, $p + q \ge 1$): $\mathrm{Ev}(k, p, q)$}
+
+Start from $K_{k-1, k}$ with $F = A \cup B$ and one leaf per vertex of $F$, add $t$ with $N(t) = B$ and $z$ with $N(z) = A \cup \{m_1, m_2, m_3\}$, and add a hub $h$ joined to $A \cup B \cup \{t\}$ (not $z$) carrying $p$ blades and $q$ leaves. By Lemma~\ref{lem:sb}(1), $\gamma_t = 2k$ (achieved by $F \cup \{h\}$). For any pt-dominating set $S$, $F \cup \{h\} \subseteq S$, $\sigma_S(t) = k + 1$, $\sigma_S(z) = k + 2$, $\sigma_S(x) = k + 1 + \lambda_x + \zeta$, $\sigma_S(m) = k + \lambda_m + \tau + \zeta \cdot [m \in W]$, and $\sigma_S(h) = 2k - 1 + \tau + p + j$. Edge $x z$ forces $\lambda_x = \zeta$; edges $m t, m z$ ($m \in W$) force $\lambda_m + \tau + \zeta \in \{0, 3\}$; $\zeta = 1$ gives $\sigma_S(m_1) = k + 3 = \sigma_S(x_1)$, impossible. Thus $\zeta = \tau = \lambda_x = \lambda_m = 0$, and every $S = F \cup \{h\} \cup (\text{one vertex per blade}) \cup L$ is proper ($\sigma_S(h) = 2k - 1 + p + j \ge k + 2$, adjacent only to $k + 1, k, 1, 2$). This realizes $(2k, 2k + p, 2k + p + q)$.
+
+\subsection{Even rigid triples $(a, a, a)$ ($a \ge 6$ even)}
+
+\begin{itemize}
+\item \textbf{$a \ge 10$ even ($a = 2k + 4$, $k \ge 3$): $J(3, k)$.} Join disjoint copies of $O(k_1)$ ($k_1 = 3$) and $O(k_2)$ ($k_2 = k \ge 3$) by the single edge $t_1 z_2$. By Lemma~\ref{lem:sb}(1), $\gamma_t = |F_1| + |F_2| = 2k_1 + 2k_2 - 2 = a$. In any pt-dominating set $S \supseteq F_1 \cup F_2$, $\sigma_S(z_1) = k_1 + 1$, $\sigma_S(t_2) = k_2$, $\sigma_S(t_1) = k_1 + \zeta_2$, and $\sigma_S(z_2) = k_2 + 1 + \tau_1$. In Block~1, $\lambda_x = \zeta_1$; if $\zeta_1 = 0$, then $\sigma_S(m_1) = k_1 - 1 + \lambda_{m_1} + \tau_1$ avoids $k_1$ ($x_1$) and $k_1 + 1$ ($z_1$ if $\zeta_2 = 0$, or $t_1$ if $\zeta_2 = 1$), forcing $\tau_1 = 0$; if $\zeta_1 = 1$, then $\sigma_S(m_1) = k_1 + \lambda_{m_1} + \tau_1$ avoids $k_1 + 1$ ($z_1$) and $k_1 + 2$ ($x_1$), again forcing $\tau_1 = 0$. With $\tau_1 = 0$, Block~2 has $\sigma_S(z_2) = k_2 + 1$ and $\sigma_S(t_2) = k_2$, so the $O(k_2)$ argument forces all extras/leaves of Block~2 (including $\zeta_2$) to be $0$, and then $O(k_1)$ forces Block~1 to be $0$. For $S = F_1 \cup F_2$, $\sigma_S(t_1) = 3 \neq k_2 + 1 = \sigma_S(z_2)$, so $S = F_1 \cup F_2$ is the unique pt-dominating set.
+\item \textbf{$a = 6$ ($E_2$, order $15$):} $\mathrm{Ev}(3, 0, 1)$ plus a vertex $y$ with $N(y) = A \cup B \cup \{t, h\}$. Exhaustive checking over all $2^9 = 512$ supersets of the $6$-vertex support set $F \cup \{h\}$ proves $(\gamma_t, \gamma_{pt}, \Gamma_{pt}) = (6, 6, 6)$.
+\item \textbf{$a = 8$ ($R_8$, order $18$):} Core on $\{0, \dots, 7\}$ with edges $05, 15, 25, 06, 36, 46, 17, 27, 37, 47$, a leaf on every vertex $0, \dots, 7$, plus $y_1 \sim \{0, 1, 5, 6\}$ and $y_2 \sim \{0, 1, 2, 5, 7\}$. Exhaustive checking over all $2^{10} = 1024$ supersets of $\{0, \dots, 7\}$ proves $(\gamma_t, \gamma_{pt}, \Gamma_{pt}) = (8, 8, 8)$.
+\end{itemize}
+
+This covers every triple in Problem~\ref{prob:csz} and every $(a, b, c)$ with $5 \le a \le b \le c$, completing the proof of Theorem~\ref{thm:main}.
+
+\section{Formal Verification in Lean~4}
+
+All constructions and proofs of Theorem~\ref{thm:main}---covering all four exceptional witnesses, $E_2$, $R_8$, and the four infinite families $O(k)$, $H(k, p, q)$, $\mathrm{Ev}(k, p, q)$, and $J(3, k)$---are formally machine-checked in Lean~4 (\texttt{v4.33.1} + Mathlib) in the module \texttt{ProperTotalDominationTriples.lean}. Every theorem uses only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}.
+
+\begin{thebibliography}{1}
+\bibitem{CSZ2026}
+G. Chartrand, E. Salehi, and P. Zhang,
+\emph{Realizability in Proper Total Domination in Graphs},
+\emph{Discrete Mathematics Letters} \textbf{17} (2026), 37--44,
+doi:10.47443/dml.2026.029.
+\end{thebibliography}
+
+\end{document}

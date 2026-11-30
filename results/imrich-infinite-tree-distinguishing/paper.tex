@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{claim}{Claim}
+\newtheorem{conjecture}{Conjecture}
+\renewcommand{\theconjecture}{4.3}
+\newcommand{\Aut}{\mathrm{Aut}}
+\title{A Countable Counterexample to a Conjecture on Distinguishing Trees}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A conjecture of Imrich, Kalinowski, Lehner, Pilśniak and Stawiski states that a
+tree is 2-distinguishable if and only if, at every vertex $w$ and neighbour $x$, the
+multiplicity of $x$ is at most $a(T_x)$ when the branch $T_x$ is finite and at
+most $2^{|T_x|}$ when it is infinite. We give a countable tree that satisfies
+this condition but is not 2-distinguishable. The inequality
+$\mu(w,x)\le a(T_x)$ is necessary for every branch of every tree. It is
+sufficient when the automorphism group fixes a vertex or leaves an edge invariant. In particular
+the conjecture holds for finite trees. The counterexample, the necessity
+lemma and the corrected statement are verified in Lean~4.
+\end{abstract}
+
+\section{The conjecture}
+A set $S$ of vertices \emph{distinguishes} a graph $T$ if the identity is the
+only automorphism $\varphi$ with $\varphi(S)=S$. The graph is
+\emph{2-distinguishable} if such a set exists. For a rooted tree $(T,w)$, $S$
+distinguishes $(T,w)$ if only the identity of $\Aut(T,w)$ preserves $S$. Two
+such sets are equivalent if an element of $\Aut(T,w)$ maps one onto the other.
+We write $a(T,w)$ for the number of classes. For adjacent $w,x$ let $T_x$ be
+the component of $T-w$ containing $x$, rooted at $x$, and write
+$a(T_x)=a(T_x,x)$. The multiplicity $\mu(w,x)$ is the number of neighbours $y$
+of $w$ with $(T_y,y)\cong(T_x,x)$, counting $x$ itself.
+
+\begin{conjecture}[{\cite[Conjecture~4.3]{IKLPS}}]
+A tree $T$ is 2-distinguishable if and only if for every vertex $w$ and every
+neighbour $x$ of $w$, $\mu(w,x)\le a(T_x)$ if $T_x$ is finite and
+$\mu(w,x)\le 2^{|T_x|}$ if $T_x$ is infinite.
+\end{conjecture}
+
+The accompanying Lean~4 file formalizes these definitions. It proves
+Lemma~\ref{lem:nec}, the counterexample (Claims~\ref{cl:B} and~\ref{cl:C}),
+the negation of the conjecture, and Theorem~\ref{thm:corr}. Claim~\ref{cl:A}
+and the invariance of the centre of a finite tree are proved here only.
+
+\section{Gluing branches}
+Let $w$ be a vertex of a tree $T$ with neighbours $x,y$. If $x\ne y$ then
+$T_x\cap T_y=\emptyset$, and $xw$ is the only edge between $T_x$ and the rest
+of $T$. Either failure would produce a cycle through $w$. Given a rooted
+isomorphism $\varphi:(T_x,x)\to(T_y,y)$, let $\sigma$ be $\varphi$ on $T_x$,
+$\varphi^{-1}$ on $T_y\setminus T_x$, and the identity elsewhere. Then
+$\sigma\in\Aut(T)$. When $x=y$ this extends a rooted automorphism of $T_x$ by
+the identity.
+
+\begin{lemma}\label{lem:nec}
+If a tree $T$ is 2-distinguishable, then $\mu(w,x)\le a(T_x)$ for every vertex
+$w$ and neighbour $x$, whether $T_x$ is finite or infinite.
+\end{lemma}
+
+\begin{proof}
+Fix a distinguishing set $S$ and, for each twin $y$ of $x$ at $w$, a rooted
+isomorphism $\iota_y:T_x\to T_y$. Put $S_y=\iota_y^{-1}(S\cap T_y)$. If
+$\psi\in\Aut(T_x,x)$ preserves $S_y$, then $\iota_y\psi\iota_y^{-1}$ extended
+by the identity preserves $S$, so $\psi=\mathrm{id}$. Thus $S_y$ distinguishes
+$(T_x,x)$. Suppose $\chi\in\Aut(T_x,x)$ maps $S_y$ onto $S_{y'}$. Then the
+glued automorphism built from $\iota_{y'}\chi\iota_y^{-1}:T_y\to T_{y'}$
+preserves $S$ and maps $y$ to $y'$, so $y=y'$. Hence $y\mapsto[S_y]$ is
+injective.
+\end{proof}
+
+Since $a(T_x)\le 2^{|T_x|}$, Lemma~\ref{lem:nec} gives the ``only if''
+direction of the conjecture.
+
+\section{The counterexample}
+Let $Y$ be the rooted tree whose root $x$ carries, for each $n\ge1$, exactly
+$2^n$ paths on $n$ vertices attached at an end. Let $T$ be a vertex $w$ joined
+to the roots $x_1,x_2,x_3$ of three copies $Y_1,Y_2,Y_3$ of $Y$. Then $T$ is a
+countable tree. For a set $S$ and a path $P$ on $n$ vertices, record $S\cap P$
+as a word in $\{0,1\}^n$.
+
+\begin{claim}\label{cl:A}
+$a(Y,x)=2$.
+\end{claim}
+
+\begin{proof}
+Rooted paths are rigid, and paths of different lengths are not isomorphic. Hence
+$\Aut(Y,x)$ is the unrestricted product of the symmetric groups on the paths of
+each length. A set distinguishes $(Y,x)$ if and only if, for each $n$, the $2^n$
+words are distinct. If two words coincide, the transposition of the two paths
+preserves the set. If all are distinct, every preserving automorphism fixes
+every path. So each word of length $n$ occurs exactly once. Matching equal words
+shows that two distinguishing sets with the same root membership are equivalent,
+and the fixed root separates the two memberships.
+\end{proof}
+
+\begin{claim}\label{cl:B}
+$T$ is not 2-distinguishable.
+\end{claim}
+
+\begin{proof}
+Let $S$ distinguish $T$. Swapping two paths of the same length in one copy is
+an automorphism of $T$, so within each copy each word of length $n$ occurs on
+exactly one path. Two roots $x_a\ne x_b$ have the same membership in $S$. Send
+$x_a$ to $x_b$ and each path of $Y_a$ to the path of $Y_b$ of the same length
+carrying the same word, use the inverse on $Y_b$, and fix the rest. This is a
+nontrivial automorphism of $T$ preserving $S$.
+\end{proof}
+
+\begin{claim}\label{cl:C}
+$T$ satisfies the condition of the conjecture at every vertex $u$ and neighbour
+$x'$.
+\end{claim}
+
+\begin{proof}
+If $T_{x'}$ is infinite then $\mu(u,x')\le|V(T)|=\aleph_0\le|T_{x'}|<2^{|T_{x'}|}$.
+The branch $T_{x'}$ is infinite when $u=w$, when $x'=w$, and when $x'$ is the
+neighbour of a path vertex $u$ towards its root. In the remaining cases $T_{x'}$
+is a path on $k\ge1$ vertices, and $a(T_{x'})=2^k$ by rigidity. If $u=x_i$ and
+$x'$ starts a path on $k$ vertices, every twin has a branch with $k$ vertices. It
+is therefore one of the $2^k$ paths of that length, and $\mu\le2^k$. If $u$ is a
+path vertex, its other neighbour has an infinite branch, so $\mu=1$.
+\end{proof}
+
+Claims~\ref{cl:B} and~\ref{cl:C} disprove the conjecture. The infinite clause
+fails because an infinite branch can have $a(T_x)=2$ (Claim~\ref{cl:A}).
+
+\section{The corrected statement}
+
+\begin{theorem}\label{thm:corr}
+Let $T$ be a tree such that $\Aut(T)$ fixes a vertex or leaves an edge
+invariant. Then $T$ is 2-distinguishable if and only if $\mu(w,x)\le a(T_x)$
+for every vertex $w$ and neighbour $x$.
+\end{theorem}
+
+Every finite tree qualifies through its centre, and for finite trees the
+condition is exactly the conjecture's. Rayless trees also qualify.
+
+\begin{proof}
+Necessity is Lemma~\ref{lem:nec}. Suppose $\Aut(T)$ fixes $c$. For each twin
+class at $c$ with representative $x_0$, choose an injection from the class into
+the classes of distinguishing sets of $(T_{x_0},x_0)$. For $y$ in the class,
+transport a representative of its assigned class to $T_y$ along a rooted
+isomorphism. Let $S$ be the union. An automorphism preserving $S$ fixes $c$ and
+maps $T_y$ onto $T_{\varphi(y)}$. It thereby makes the two assigned classes
+equal, so $\varphi(y)=y$. Its restriction to $T_y$ then preserves a
+distinguishing set, so it is the identity.
+
+Suppose instead that $\Aut(T)$ leaves the edge $uv$ invariant and fixes no
+vertex. Let $A$ and $B$ be the branches at $uv$ containing $u$ and $v$. The
+condition gives $a(A),a(B)\ge1$. Complementation pairs distinguishing sets with
+inequivalent ones, because the root lies in exactly one of $S$ and its
+complement. Hence $a(A),a(B)\ge2$. If $(A,u)\cong(B,v)$, take inequivalent
+distinguishing sets on the two sides. A swapping automorphism preserving the
+union would make them equivalent, and a non-swapping one is the identity. If
+$(A,u)\not\cong(B,v)$, any distinguishing sets on the two sides work.
+\end{proof}
+
+Whether $\mu(w,x)\le a(T_x)$ for all $w,x$ is sufficient when $\Aut(T)$ fixes
+an end or contains translations remains open.
+
+\section*{Verification}
+The Lean~4 proof uses only the standard axioms. A Python script checks
+Theorem~\ref{thm:corr} by brute force on all 95 trees with at most nine
+vertices. It also checks the Polat--Sabidussi product formula on every rooting,
+and checks $a(Y_N)=2$ and $a(T_N,w)=0$ for truncations of $Y$ and $T$.
+
+\begin{thebibliography}{1}
+\bibitem{IKLPS}
+W.~Imrich, R.~Kalinowski, F.~Lehner, M.~Pilśniak and M.~Stawiski,
+Distinguishing finite and infinite trees of arbitrary cardinality,
+\emph{Ars Math.\ Contemp.}, \href{https://doi.org/10.26493/1855-3974.3485.2c5}{doi:10.26493/1855-3974.3485.2c5};
+arXiv:2506.14402.
+\end{thebibliography}
+\end{document}

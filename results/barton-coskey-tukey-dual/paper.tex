@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Morphisms from a Finite Relation to Its Dual}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Barton, Coskey and Ellis asked whether $\delta(A)\ge\delta(A^\perp)$ implies the existence of a
+morphism $A\to A^\perp$ for finite binary relations. We show that the answer is negative. The
+co-Fano relation of order~$7$ has $\delta=\delta^\perp=3$ and no morphism to its dual, and for
+every $k\ge3$ there is a counterexample with $\delta=\delta^\perp=k$. In contrast, every relation
+with $\delta(A^\perp)\le2$ admits a morphism $A\to A^\perp$. The obstruction is a counting lemma.
+All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+A binary relation is a triple $A=(A^-,A^+,A)$ with $A\subseteq A^-\times A^+$. A morphism $A\to B$
+is a pair of maps $\varphi^-:B^-\to A^-$ and $\varphi^+:A^+\to B^+$ such that
+$\varphi^-(b)\,A\,a$ implies $b\,B\,\varphi^+(a)$. A set $Y\subseteq A^+$ is \emph{dominating}
+if every $x\in A^-$ satisfies $x\,A\,y$ for some $y\in Y$, and the \emph{dominating number}
+$\delta(A)$ is the least size of a dominating set. The \emph{dual} is
+$A^\perp=(A^+,A^-,\neg\check A)$, where $c\,A^\perp\,r$ if and only if $r\,A\,c$ fails. These
+definitions are those of~\cite{BCE}. If $A\to B$, then $\delta(A)\ge\delta(B)$
+\cite[Corollary~1.5]{BCE}; in particular $A\to A^\perp$ implies $\delta(A)\ge\delta(A^\perp)$.
+After listing the relations of order at most~$5$, Barton, Coskey and Ellis ask for the converse.
+
+\begin{quote}
+\textbf{Question 5.1} \cite{BCE}. If $\delta(A)\ge\delta(A^\perp)$, then is it necessarily the
+case that $A\to A^\perp$?
+\end{quote}
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item If $\delta(A^\perp)\le2$, then $A\to A^\perp$.
+\item For every $k\ge3$ there is a finite relation $A$ with $\delta(A)=\delta(A^\perp)=k$ and no
+morphism $A\to A^\perp$. For $k=3$ one can take the co-Fano relation, of order~$7$.
+\end{enumerate}
+\end{theorem}
+
+For $r\in A^-$ write $N(r)=\{c\in A^+ : r\,A\,c\}$ and $Z(r)=A^+\setminus N(r)$. Since
+$(A^\perp)^-=A^+$ and $(A^\perp)^+=A^-$, a morphism $A\to A^\perp$ is a pair $f,g:A^+\to A^-$ with
+\begin{equation}\label{eq:star}
+f(b)\,A\,a\ \Longrightarrow\ \neg\, g(a)\,A\,b\qquad\text{for all }a,b\in A^+.
+\end{equation}
+A set $Y\subseteq A^-$ is dominating for $A^\perp$ if and only if $\bigcup_{r\in Y}Z(r)=A^+$.
+
+\section{The obstruction and the threshold}
+
+\begin{lemma}\label{lem:count}
+Let $A$ be finite with $A^-\ne\emptyset$ and $m=|A^+|$. If $2|N(r)|>m$ for every $r\in A^-$,
+then there is no morphism $A\to A^\perp$.
+\end{lemma}
+
+\begin{proof}
+Any row gives $m<2|N(r)|\le2m$, so $m\ge1$. Suppose $f,g$ satisfy~\eqref{eq:star}, and let
+$P=\{(a,b) : f(b)\,A\,a\}$ and $Q=\{(a,b) : g(a)\,A\,b\}$ in $(A^+)^2$. By~\eqref{eq:star} these
+sets are disjoint, so $|P|+|Q|\le m^2$. On the other hand $|P|=\sum_b|N(f(b))|$ with $m\ge1$
+terms, each exceeding $m/2$, so $2|P|>m^2$. Similarly $2|Q|>m^2$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:two}
+If $\delta(A^\perp)\le2$, then $A\to A^\perp$.
+\end{proposition}
+
+\begin{proof}
+Let $Y\subseteq A^-$ be dominating for $A^\perp$ with $|Y|\le2$. For $b\in A^+$ pick $f(b)\in Y$
+with $b\in Z(f(b))$. For $a\in A^+$ let $g(a)$ be an element of $Y\setminus\{f(a)\}$ if this set
+is nonempty, and $g(a)=f(a)$ otherwise. As $|Y|\le2$, every element of $Y$ other than $f(a)$ is
+$g(a)$. Suppose $f(b)\,A\,a$. Since $a\in Z(f(a))$, we have $f(b)\ne f(a)$, so $g(a)=f(b)$. As
+$b\in Z(f(b))$, $g(a)\,A\,b$ fails.
+\end{proof}
+
+The case $\delta(A^\perp)=2$ of Proposition~\ref{prop:two} also appears in Barton's thesis
+(Corollary~3.4.7).
+
+\section{Counterexamples}
+
+\begin{proposition}\label{prop:fano}
+Let $\ell_i=\{i,i+1,i+3\}\subseteq\mathbb Z_7$ be the lines of the Fano plane, and let $\bar F$ be
+the relation with rows the lines, columns the points, and $\ell\,\bar F\,p$ if and only if
+$p\notin\ell$. Then $\delta(\bar F)=\delta(\bar F^\perp)=3$ and there is no morphism
+$\bar F\to\bar F^\perp$.
+\end{proposition}
+
+\begin{proof}
+A set of points is dominating for $\bar F$ if and only if it lies on no line. Any two points lie
+on a line, while $\{0,1,2\}$ does not, so $\delta(\bar F)=3$. A set of lines is dominating for
+$\bar F^\perp$ if and only if it covers the points. Two lines cover $5$ points, while
+$\ell_0,\ell_4,\ell_6$ cover all $7$, so $\delta(\bar F^\perp)=3$. Every line is related to
+$4>7/2$ points, and Lemma~\ref{lem:count} applies.
+\end{proof}
+
+The dual $\bar F^\perp$ is the point-line incidence relation of the Fano plane.
+
+\begin{proposition}\label{prop:family}
+Let $k\ge3$, $j=k-1$ and $m=j^2+1$. Let $A_k$ have rows the $j$-subsets $Z\subseteq[m]$, columns
+$[m]$, and $Z\,A_k\,c$ if and only if $c\notin Z$. Then $\delta(A_k)=\delta(A_k^\perp)=k$ and
+there is no morphism $A_k\to A_k^\perp$.
+\end{proposition}
+
+\begin{proof}
+A set $Y\subseteq[m]$ is dominating if and only if it is contained in no $j$-subset. Every set of
+at most $j$ points extends to a $j$-subset because $j\le m$, and any $(j+1)$-subset is
+dominating, so $\delta(A_k)=j+1$.
+
+A dominating set for $A_k^\perp$ is a family of $j$-subsets covering $[m]$. A family of $t$ such
+sets covers at most $tj$ points, and $m>j^2$, so $t\ge j+1$. Conversely, induction on $t$ shows
+that every set $S$ with $|S|\le tj$ is covered by at most $t$ of the $j$-subsets: choose
+$\min(j,|S|)$ points of $S$, extend them to a $j$-subset, and cover the remaining at most
+$(t-1)j$ points. As $m\le(j+1)j$, we get $\delta(A_k^\perp)=j+1$.
+
+Every row is related to $m-j$ columns, and $2(m-j)>m$ is equivalent to $(j-1)^2>0$. Since
+$j\ge2$, Lemma~\ref{lem:count} applies.
+\end{proof}
+
+Propositions~\ref{prop:two}, \ref{prop:fano} and~\ref{prop:family} prove
+Theorem~\ref{thm:main}.
+
+\begin{remark}
+The hypothesis of Lemma~\ref{lem:count} is not necessary. The $6\times7$ relation with rows
+$1011010$, $0000111$, $1100100$, $1110011$, $0101001$, $0011100$ has
+$\delta=\delta^\perp=3$ and no morphism to its dual, but some rows have only three ones. An
+exhaustive computer search over relations of order at most~$6$ found no counterexample, so $7$ is
+apparently the least order of a counterexample; this search is not formalized.
+\end{remark}
+
+\section{Formalization}
+\raggedright
+All statements are proved in Lean~4 with Mathlib in the file
+\texttt{BartonCoskeyTukeyDual.lean}, using only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The main theorems are:
+\begin{itemize}
+\item \texttt{no\_morphism\_to\_dual\_of\_row\_majority} (Lemma~\ref{lem:count});
+\item \texttt{morphism\_to\_dual\_of\_dual\_domNum\_le\_two} (Proposition~\ref{prop:two});
+\item \texttt{coFano\_domNum}, \texttt{coFano\_dual\_domNum},
+\texttt{coFano\_no\_morphism\_to\_dual} and
+\texttt{barton\_coskey\_ellis\_question\_5\_1\_false} (Proposition~\ref{prop:fano});
+\item \texttt{familyA\_domNum}, \texttt{familyA\_dual\_domNum} and
+\texttt{familyA\_no\_morphism\_to\_dual} (Proposition~\ref{prop:family});
+\item \texttt{barton\_coskey\_ellis\_question\_5\_1\_threshold} (Theorem~\ref{thm:main}).
+\end{itemize}
+The finite checks for the Fano plane use \texttt{decide}.
+
+\begin{thebibliography}{9}
+\bibitem{BCE} R.~Barton, S.~Coskey and P.~Ellis, Tukey morphisms between finite relations,
+\emph{Art Discrete Appl.\ Math.} \textbf{9} (2026) \#P3.08,
+\href{https://doi.org/10.26493/2590-9770.1621.bf9}{doi:10.26493/2590-9770.1621.bf9}.
+\end{thebibliography}
+\end{document}

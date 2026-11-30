@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\xy}{\mathrm{xy}}
+\newcommand{\xx}{\mathrm{xx}}
+\newcommand{\pk}{\mathrm{pk}}
+\newcommand{\duck}{\mathrm{duck}}
+\title{An involution between Duck words and three-dimensional ballot paths by peaks}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Inagaki and Pramatarova asked for a bijection between the $(n,\ell)$-Duck words of Axelrod-Freed and the three-dimensional Balanced ballot paths with $3n$ steps and $\ell$ peaks. We give an explicit involution on $d$-dimensional Balanced ballot paths, for every $d\ge2$. It exchanges the number of factors $12$ with one more than the number of factors $11$. For $d=3$ it maps the $(n,i)$-Duck words onto the paths with $i+1$ peaks; for $d=2$ it is a proof of Narayana symmetry. The index shift $\ell=i+1$ is forced, since the two triangles are indexed from $0$ and from $1$. The proof is formalized in Lean~4.
+\end{abstract}
+
+\section{Statement}
+Fix $d\ge2$ and $n\ge1$. Let $W_{d,n}$ be the set of words in the letters $1,\dots,d$ in which each letter occurs $n$ times and every prefix satisfies $\#1\ge\#2\ge\dots\ge\#d$. These are the $d$-dimensional Balanced ballot paths of~\cite{IP}, with the step $e_a$ written as the letter $a$. For $w\in W_{d,n}$ let $\xy(w)$ and $\xx(w)$ be the numbers of factors $12$ and $11$, and let $\pk(w)$ be the number of maximal runs of the letter $1$. A peak in the sense of~\cite[Def.~6.1]{IP} is the end of such a run, so $N_{3,\ell,n}=\#\{w\in W_{3,n}:\pk(w)=\ell\}$. Each $1$ ends a run or is followed by $1$, so $\pk(w)=n-\xx(w)$.
+
+For $d=3$ write $X,Y,Z$ for $1,2,3$. An \emph{$(n,i)$-Duck word}~\cite{AF} is a word of $W_{3,n}$ with exactly $i$ letters $Y$ not immediately preceded by $X$; call this number $\duck(w)$. Then $\duck(w)=n-\xy(w)$.
+
+\medskip\noindent\textbf{Open Problem 6.1}~\cite{IP}. Establish a bijection between the set of $(n,\ell)$-Duck words and the set of $3$-dimensional Balanced ballot paths with $3n$ steps and $\ell$ peaks.
+
+\medskip
+Duck words are indexed by $i\in\{0,\dots,n-1\}$ and peak counts by $\ell\in\{1,\dots,n\}$. The paper compares the two triangles row by row, so the intended pairing is $\ell=i+1$. With $\ell=i$ the statement fails for $n=1$: $XYZ$ is a $(1,0)$-Duck word and no path has $0$ peaks.
+
+\begin{theorem}\label{thm:main}
+There is an involution $\Phi$ of $W_{d,n}$ with $\xy(\Phi w)=\xx(w)+1$ and $\xx(\Phi w)+1=\xy(w)$. It preserves the subword of letters $\ge2$ and the set of letters $\ge3$ immediately preceded by $1$. Consequently $\pk(\Phi w)=n+1-\xy(w)$.
+\end{theorem}
+
+\begin{corollary}\label{cor}
+For $d=3$, $\Phi$ maps the $(n,i)$-Duck words bijectively onto the paths with $i+1$ peaks. In particular the number of $(n,i)$-Duck words is $N_{3,i+1,n}$. For $d=2$, $\pk(\Phi w)=n+1-\pk(w)$.
+\end{corollary}
+
+\section{Decomposition}
+Write $X=1$ and $Y=2$. Let $v$ be the subword of letters $\ge2$ of $w$, with positions $0,\dots,N-1$ where $N=(d-1)n$. Let $P$ be the set of positions of $Y$ in $v$, and let $c(t)$ be the number of $Y$s before position $t$. Then $c$ is an increasing bijection from $P$ onto $\{0,\dots,n-1\}$.
+
+\begin{lemma}\label{lem:shape}
+The first letter of $v$ is $Y$ and $w$ does not end with $X$. Hence $w$ is obtained from $v$ by inserting $g(t)\ge0$ letters $X$ just before position $t$, with $\sum_tg(t)=n$. With $G(k)=g(0)+\dots+g(k-1)$, $w\in W_{d,n}$ if and only if $v$ satisfies the ballot conditions on $2,\dots,d$ and $c(t)+1\le G(t+1)$ for all $t\in P$.
+\end{lemma}
+\begin{proof}
+If $v$ started with $a\ge3$, its first letter would violate $\#(a-1)\ge\#a$. If $w$ ended with $X$, the prefix before the last letter would have $n-1$ letters $X$ and $n$ letters $Y$. Prefixes of $w$ restricted to letters $\ge2$ are exactly the prefixes of $v$. The $X$/$Y$ condition is tightest right after each $Y$, where it reads $c(t)+1\le G(t+1)$.
+\end{proof}
+
+Let $T=\{t:g(t)>0\}$ and $B=\{G(t+1):t\in T\}$. Since $t\mapsto G(t+1)$ is strictly increasing on $T$, we have $|B|=|T|$, $B\subseteq[1,n]$ and $n\in B$. By Lemma~\ref{lem:shape}, $0\in T$.
+
+\begin{lemma}\label{lem:corners}
+The map $g\mapsto(T,B)$ is a bijection onto the pairs $T\subseteq[0,N)$, $B\subseteq[1,n]$ with $n\in B$ and $|T|=|B|$. The inverse is given by
+\[
+G(k)=\#\bigl\{a\in[1,n]:|B\cap[1,a-1]|<|T\cap[0,k-1]|\bigr\}.
+\]
+\end{lemma}
+\begin{proof}
+For $1\le r\le|B|$ the set $\{a\in[1,n]:|B\cap[1,a-1]|<r\}$ is $[1,b_r]$, where $b_r$ is the $r$-th smallest element of $B$. Hence $G(k)$ is the $|T\cap[0,k-1]|$-th element of $B$ (or $0$), the increments $G(t+1)-G(t)$ are positive exactly for $t\in T$, and their cumulative values at $T$ form $B$. Conversely, if $T,B$ come from $g$, then for $a\ge1$ the inequality $|B\cap[1,a-1]|<|T\cap[0,k-1]|$ holds if and only if $a\le G(k)$, so the formula returns $G$.
+\end{proof}
+
+Now split the corners by the letter that follows each run of $X$:
+\[
+Q=T\setminus P,\qquad A=B\setminus\{n\},\qquad J=\{c(t):t\in T\cap P\}\setminus\{0\}.
+\]
+Thus $Q$ is the set of positions of letters $\ge3$ preceded by $X$, $a\in A$ if and only if the $a$-th $X$ is followed by a letter other than $X$, and $j\in J$ if and only if the $(j+1)$-th $Y$ is preceded by $X$. For $s<n$ let $q(s+1)$ be the number of elements of $Q$ before the $(s+1)$-th $Y$.
+
+\begin{lemma}\label{lem:triple}
+The map $w\mapsto(v,Q,A,J)$ is a bijection from $W_{d,n}$ onto the tuples in which $v$ satisfies the ballot conditions on $2,\dots,d$, $Q\subseteq[0,N)\setminus P$, $A,J\subseteq[1,n-1]$, and
+\begin{align*}
+&\text{(S)}\quad |A|=|J|+|Q|,\\
+&\text{(C)}\quad |A\cap[1,s]|\le|J\cap[1,s]|+q(s+1)\qquad(0\le s\le n-1).
+\end{align*}
+\end{lemma}
+\begin{proof}
+We have $T=Q\cup\{t\in P:t=0\text{ or }c(t)\in J\}$ and $B=A\cup\{n\}$, so $(T,B)$ and $(Q,A,J)$ determine each other, and $|T|=|B|$ is (S). Let $t\in P$ and $s=c(t)$. By Lemma~\ref{lem:corners}, $s+1\le G(t+1)$ is equivalent to $|B\cap[1,s]|<|T\cap[0,t]|$. Here $|B\cap[1,s]|=|A\cap[1,s]|$ because $s<n$, and $|T\cap[0,t]|=q(s+1)+1+|J\cap[1,s]|$. As $t$ runs over $P$, $s$ runs over $0,\dots,n-1$. Lemma~\ref{lem:shape} completes the proof.
+\end{proof}
+
+\section{The involution}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Define $\Phi$ by fixing $v$ and $Q$ and replacing $(A,J)$ with $(A',J')=([1,n-1]\setminus J,\,[1,n-1]\setminus A)$. Condition (S) is preserved, since $|A'|=n-1-|J|=n-1-|A|+|Q|=|J'|+|Q|$. For $s\le n-1$, $|A'\cap[1,s]|=s-|J\cap[1,s]|$ and $|J'\cap[1,s]|=s-|A\cap[1,s]|$. So (C) for $(A',J')$ is $s-|J\cap[1,s]|\le s-|A\cap[1,s]|+q(s+1)$, which is (C) for $(A,J)$. Complementing twice is the identity.
+
+The runs of $X$ correspond to $T$, and a run is followed by $Y$ exactly when its position lies in $P$. Hence $\xy(w)=|T\cap P|=|J|+1$ and $\pk(w)=|T|=|A|+1$, so $\xx(w)=n-1-|A|$. It follows that $\xy(\Phi w)=|J'|+1=n-|A|=\xx(w)+1$ and $\xx(\Phi w)=n-1-|A'|=|J|=\xy(w)-1$. Since $1\le\xy(w)\le n$, we get $\pk(\Phi w)=n-\xx(\Phi w)=n+1-\xy(w)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor}]
+For $d=3$, $\duck(w)=n-\xy(w)$, so $\duck(w)=i$ if and only if $\pk(\Phi w)=i+1$. For $d=2$ every letter of $v$ is $Y$, so $Q=\emptyset$, $|A|=|J|$ and $\xy=\pk$.
+\end{proof}
+
+For example, with $d=3$ and $n=4$, $w=XYXXZYYZXZYZ$ has $v=YZYYZZYZ$, $A=\{1,3\}$, $J=\emptyset$ and $Q=\{1,5\}$. Then $\Phi w=XYXZYXYZXZYZ$, with $\xy$ going from $1$ to $2$ and $\pk$ from $3$ to $4$.
+
+\section{Verification}
+The Lean~4 file \texttt{InagakiDuckWordsBijection.lean} (Mathlib) defines ballot words as lists over \texttt{Fin d}, with the statistics defined literally. It proves Lemmas~\ref{lem:shape}--\ref{lem:triple} as an explicit equivalence, then Theorem~\ref{thm:main}, Corollary~\ref{cor}, and the failure of the unshifted indexing at $n=1$, using only the standard axioms. A standalone Python script checks $\Phi$ on all $120{,}588$ words with $d\le4$ and small $n$. It also confirms the equality of the Duck and Narayana triangles for $n\le11$ by dynamic programming, and reproduces Tables~3 and~4 of~\cite{IP}.
+
+\begin{thebibliography}{9}
+\bibitem{AF} I.~Axelrod-Freed, 312-avoiding reduced valid hook configurations and Duck words, \emph{Enumer.\ Combin.\ Appl.} \textbf{1} (2021), Article \#S2R14. arXiv:2010.11834.
+\bibitem{IP} R.~Inagaki and D.~Pramatarova, On weighted and bounded multidimensional Catalan numbers, \emph{Enumer.\ Combin.\ Appl.} \textbf{6}:2 (2026), Article \#S2R14. arXiv:2510.14956.
+\end{thebibliography}
+\end{document}

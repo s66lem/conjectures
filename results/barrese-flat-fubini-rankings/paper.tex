@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}
+
+\title{Flattened Fubini rankings: generating functions and the shortest words}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\begin{abstract}
+Barrese, Elder, Harris and Simpson conjectured a generating function for the number $s_n$ of flattened Fubini rankings of length $n$ and a formula for the number of shortest flattened rankings with a given number of runs. Both statements as printed are false because of index shifts. We prove the corrected statements, give the bivariate generating function of the numbers $s(n,m)$ of flattened Fubini rankings of length $n$ with $m$ runs, and give a self-contained proof of the identity (6.44) of Graham, Knuth and Patashnik that the second statement needs. All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{Fubini ranking} of length $n$ is a word $w_1\cdots w_n$ of positive integers in which every entry equals one plus the number of entries strictly smaller than it; these are the rankings of $n$ competitors with ties. The \emph{runs} of a word are its maximal strictly increasing factors, and a word is \emph{flattened} if the leading letters of its runs increase strictly. Let $s(n,m)$ be the number of flattened Fubini rankings of length $n$ with $m$ runs and $s_n=\sum_m s(n,m)$. The following appear in \cite{BEHS}.
+
+\begin{conjecture}[{\cite[Conj.~4.3]{BEHS}}]
+$\sum_{n\ge0}s_nx^n=\sum_{N\ge0}2^{-(N+1)}\prod_{i=1}^{N}\bigl(1+x(1+x)^i\bigr)$.
+\end{conjecture}
+
+\begin{conjecture}[{\cite[Conj.~4.4]{BEHS}}]
+$s(2j+1,j-1)=\sum_{i=0}^{j-1}E_2(2j+1,i)\,2^i$, where $E_2$ are the second-order Eulerian numbers.
+\end{conjecture}
+
+Here $E_2(n,k)$ is indexed as in OEIS A340556: $E_2(0,0)=1$ and $E_2(n+1,k)=k\,E_2(n,k)+(2n+2-k)\,E_2(n,k-1)$.
+
+\begin{proposition}\label{prop:false}
+Both conjectures fail as stated. We have $s_2=1$, while the coefficient of $x^2$ on the right of Conjecture~1 is $\sum_N N^2/2^{N+1}=3$. For $j=2$ in Conjecture~2, $s(5,1)=1$, while $E_2(5,0)+2E_2(5,1)=2$.
+\end{proposition}
+
+\begin{theorem}\label{thm:A}
+Coefficientwise in $x$,
+\[
+\sum_{n,m\ge0}s(n,m)\,x^ny^m=\sum_{j\ge0}\frac{(xy)^j(1+x)^{\binom j2}}{\prod_{q=1}^{j}\bigl(2-(1+x)^q+xy(1+x)^{q-1}\bigr)}.
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:43}
+$\sum_n s_nx^n=1+xA(x)$, where $A(x)=\sum_{j\ge0}x^j(1+x)^{\binom{j+1}2}\big/\prod_{i=1}^{j}(2-(1+x)^i)$ is the generating function of OEIS A338793. Hence $s_{n+1}=\mathrm{A338793}(n)$, and for every $n$
+\[
+s_{n+1}=\sum_{N\ge0}2^{-(N+1)}\,[x^n]\prod_{i=1}^{N}\bigl(1+x(1+x)^i\bigr).
+\]
+\end{corollary}
+
+\begin{theorem}\label{thm:B}
+Let $m\ge1$. Every flattened ranking with $m$ runs has length at least $2m-1$, and
+\[
+s(2m-1,m)=\sum_{i=0}^{m-1}E_2(m-1,i)\,2^i=\mathrm{A112487}(m-1)>0.
+\]
+\end{theorem}
+
+Corollary~\ref{cor:43} is Conjecture~1 with the index of $s$ shifted by one, which is the form in which the authors compare $s_n$ with A338793. Theorem~\ref{thm:B} is Conjecture~2 with $(2j+1,j-1)$ replaced by $(2j-1,j)$, matching the authors' comparison with A112487. Theorem~\ref{thm:A} answers their request for a formula for $s(n,k)$.
+
+\section{Packed words and run matrices}
+
+For a word $u$ let $\rho(u)_i=1+\#\{j:u_j<u_i\}$ and let $\pi(u)_i$ be the number of distinct letters of $u$ below $u_i$. Both act on letters by maps that preserve and reflect the order of the letters of $u$, and runs, leaders and flatness are invariant under such maps. The map $\rho$ produces Fubini rankings and fixes them, and $\pi$ fixes words that use exactly the letters $0,\dots,k-1$ (packed words). So
+\[
+s(n,m)=\sum_k p(n,m,k),
+\]
+where $p(n,m,k)$ counts flattened packed words on $k$ letters of length $n$ with $m$ runs.
+
+Encode a packed flattened word with runs $R_0,\dots,R_{m-1}$ by the set $P=\{(t,v):v\in R_t\}$. A finite set $P\subseteq\mathbb N^2$ with rows $0,\dots,m-1$ arises in this way, from a word on $k$ letters, if and only if: (L) every entry $(t,v)$ with $t\ge1$ has an entry $(t-1,u)$ with $u<v$; (C) every column $v<k$ is occupied; (M) for each $t<m-1$ there are entries $(t,v)$ and $(t+1,u)$ with $u\le v$. The inverse lists each row increasingly and concatenates. This rests on the fact that a factorization of a word into nonempty increasing factors is its run decomposition exactly when no two consecutive factors can be merged, which is condition (M).
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+Call row $t<m-1$ \emph{violated} if (M) fails at $t$. For $P$ satisfying (L) and (C), $[P\text{ satisfies (M)}]=\sum_{D}(-1)^{|D|}$ over sets $D$ of violated rows. So the weighted count of run matrices on $k$ columns equals the signed count of pairs $(P,D)$, with weight $(-1)^{|D|}x^{|P|}y^{\#\text{rows}}$.
+
+Remove the last column $k$ of such a pair. If the remaining matrix has $p$ rows, the entries of column $k$ lie in rows at most $p$. A row outside $D$ is \emph{open}; let $q=p-|D|$. Over a fixed pair on $k$ columns, the pairs on $k+1$ columns arise by one of three choices. First, a nonempty set of open rows receives the letter $k$ (weight $(1+x)^q-1$, and $q$ is unchanged). Second, a set of open rows receives $k$ and a new row $\{k\}$ opens (weight $xy(1+x)^q$, and $q$ increases by one). Third, if $p\ge1$, a set of open rows other than the last receives $k$, a new row opens and the last old row joins $D$ (weight $-xy(1+x)^{q-1}$, and $q$ is unchanged). A marked row receives no later letters, because it lies entirely to the left of the next row. Writing $G_k(q)$ for the signed weight of pairs on $k$ columns with $q$ open rows, we get $G_0(q)=[q=0]$, $G_{k+1}(0)=0$ and
+\[
+G_{k+1}(q+1)=w_{q+1}G_k(q+1)+xy(1+x)^qG_k(q),\qquad w_{q+1}=(1+x)^{q+1}-1-xy(1+x)^q.
+\]
+Since $x\mid w_{q+1}$, we have $x^k\mid G_k(q)$. Put $H_N(q)=\sum_{k<N}G_k(q)$ and let $T_q$ be the $q$-th summand in Theorem~\ref{thm:A}. The recursion gives
+\[
+H_N(q+1)\bigl(2-(1+x)^{q+1}+xy(1+x)^q\bigr)=xy(1+x)^qH_N(q)-G_N(q+1),
+\]
+and $T_{q+1}$ satisfies the same relation without the last term. Induction on $q$ shows $x^N\mid H_N(q)-T_q$. Comparing coefficients of $x^n$, and using that a matrix covering $k$ columns has at least $k$ entries, proves the theorem.
+
+At $y=1$ the $q$-th denominator factor is $2-(1+x)^{q-1}$, which is $1$ for $q=1$; shifting $j$ by one gives the first part of Corollary~\ref{cor:43}.
+
+For the second part write $q=1+x$ and $E_j(N)=e_j(q,q^2,\dots,q^N)$. Then $\prod_{i=1}^N(1+cq^i)=\sum_jc^jE_j(N)$ and $E_j(N+1)=q^j(E_j(N)+E_{j-1}(N))$. The coefficients of $E_j(N)$ are nonnegative integers, and for $j\ge1$ the coefficient $a_N=[x^n]E_j(N)$ satisfies $a_0=0$ and $a_{N+1}=a_N+R_N$, where $R_N\ge0$ is a fixed combination of coefficients of lower index. Since $\sum_{N<K}a_N2^{-(N+1)}+a_K2^{-K}=\sum_{N<K}R_N2^{-(N+1)}$, induction shows that every series $S_j=\sum_N2^{-(N+1)}E_j(N)$ converges coefficientwise. Shifting $N$ by one gives $S_j(2-q^j)=q^jS_{j-1}$ with $S_0=1$, so $S_j=q^{\binom{j+1}2}/\prod_{i=1}^j(2-q^i)$, and the claim follows from $\prod_{i=1}^N(1+xq^i)=\sum_jx^jE_j(N)$.
+
+\section{Proof of Theorem~\ref{thm:B}}
+
+If $R_t,R_{t+1}$ are consecutive runs of a flattened word, condition (M) gives $a\in R_t$ and $b\in R_{t+1}$ with $b\le a$, and (L) gives $a'\in R_t$ with $a'<b$. So $|R_t|\ge2$ for every non-final run, and the length is at least $2m-1$. Equality holds exactly for the words $l_1r_1l_2r_2\cdots r_{m-1}l_m$ with $l_t<r_t$, $l_{t+1}\le r_t$ and $l_t<l_{t+1}$.
+
+Let $F_N$ count these words with letters in $\{0,\dots,N-1\}$, and let $e_j(1,\dots,t)$ be the elementary symmetric polynomial. Removing the first two letters shows that the number of such words of length $2j+1$ starting with $l$ is $e_j(1,\dots,N-1-l)$, so $F_N=\sum_{t<N}e_{m-1}(1,\dots,t)$.
+
+\begin{lemma}[{GKP (6.44) \cite{GKP}}]
+For $n,t\ge0$, $e_n(1,\dots,t)=\sum_{k=0}^{n}E_2(n,k)\binom{t+k}{2n}$. Equivalently, the Stirling cycle numbers satisfy $\left[{x\atop x-n}\right]=\sum_kE_2(n,k)\binom{x+k-1}{2n}$ for $n<x$.
+\end{lemma}
+
+\begin{proof}
+Induct on $n$, then on $t$. Both sides satisfy $f(t+1,n+1)=f(t,n+1)+(t+1)f(t,n)$ and vanish at $t=0$ for $n\ge1$. For the right side, Pascal's rule turns the difference into $\sum_kE_2(n+1,k)\binom{t+k}{2n+1}$. Substituting the recurrence of $E_2$ reduces the claim to the termwise identity
+\[
+i\binom a{2n+1}+(2n+1-i)\binom{a+1}{2n+1}=(t+1)\binom a{2n},\qquad a=t+i,\ i\le n,
+\]
+which follows from $\binom{a+1}{2n+1}=\binom a{2n}+\binom a{2n+1}$ and $(2n+1)\binom a{2n+1}=(a-2n)\binom a{2n}$.
+\end{proof}
+
+Let $n=m-1$. The hockey-stick identity and Vandermonde's identity give
+\[
+F_N=\sum_kE_2(n,k)\binom{N+k}{2n+1}=\sum_{K=0}^{2n+1}\binom NK\gamma_K,\qquad\gamma_K=\sum_kE_2(n,k)\binom k{2n+1-K}.
+\]
+A word over $N$ letters amounts to a $K$-element set of letters together with a packed word on $K$ letters, so also $F_N=\sum_K\binom NKp(2n+1,n+1,K)$. Coefficients in the basis $\binom NK$ are unique, hence $p(2n+1,n+1,K)=\gamma_K$, and
+\[
+s(2m-1,m)=\sum_K\gamma_K=\sum_kE_2(n,k)\sum_{i\le2n+1}\binom ki=\sum_kE_2(n,k)\,2^k.
+\]
+The sum is positive since $E_2(n,n)=n!$.
+
+\section{Proof of Proposition~\ref{prop:false}}
+
+Of the Fubini rankings $11$, $12$, $21$ only $12$ is flattened, so $s_2=1$. The coefficient of $x^2$ in $\prod_{i=1}^N(1+x(1+x)^i)$ is $N^2$, and $\sum_NN^2/2^{N+1}=3$. A flattened word with one run is increasing, so $s(n,1)=1$ for $n\ge1$; in particular $s(5,1)=1$, while $E_2(5,0)=0$ and $E_2(5,1)=1$.
+
+\section{Formalization and computation}
+
+The Lean~4 file \texttt{BarreseFlatFubiniRankings.lean} defines Fubini rankings, runs and $s(n,m)$ from scratch and proves Proposition~\ref{prop:false}, Theorem~\ref{thm:A} (as an identity in $\mathbb Z[y][[x]]$), Corollary~\ref{cor:43}, the lemma above and Theorem~\ref{thm:B}, using only the standard axioms. A stdlib-only Python script checks the statements in exact arithmetic: brute force for $n\le8$ against Table~2 of \cite{BEHS}, $s_{n+1}=\mathrm{A338793}(n)$ for $n\le18$, and Theorem~\ref{thm:B} for $m\le10$.
+
+\begin{thebibliography}{9}
+\bibitem{BEHS} K.~Barrese, J.~Elder, P.~E.~Harris, A.~Simpson, Enumerating flat Fubini rankings, Art Discrete Appl.\ Math., accepted manuscript 1883 (2026); arXiv:2504.06466.
+\bibitem{GKP} R.~L.~Graham, D.~E.~Knuth, O.~Patashnik, \emph{Concrete Mathematics}, 2nd ed., Addison--Wesley, 1994.
+\end{thebibliography}
+
+\end{document}

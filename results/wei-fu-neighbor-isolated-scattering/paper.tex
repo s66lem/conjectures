@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\NIS}{\mathrm{NIS}}
+
+\title{A Counterexample Family for a Lower Bound on the Neighbor-Isolated Scattering Number}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Wei and Fu (\emph{Utilitas Math.}~126 (2026), 159--169) conjectured that every connected non-complete graph $G$ of order $n$ has neighbor-isolated scattering number $\NIS(G) \ge 2 - \lfloor\sqrt n\rfloor$ or $\NIS(G) \ge 2 - \lceil\sqrt n\rceil$, depending on the position of $n$ between consecutive squares (Conjecture~2.10). We show that the windmill of hexagons $W_q = K_1 \vee qC_6$, of order $6q + 1$, has $\NIS(W_q) = -q$. This is below the conjectured bound for every $q \ge 3$, and the gap is unbounded. The smallest counterexample in the family has order $19$, with $\NIS(W_3) = -3 < -2$. The definitions and all results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Definitions and the conjecture}
+
+Let $G = (V, E)$ be a graph and $S \subseteq V$. Write $N[S] = S \cup N(S)$ and let $G/S = G - N[S]$ be the survival subgraph. Following~\cite{WF}, $S$ is a \emph{cut strategy} if $G/S$ is disconnected, a clique, or empty, and for connected non-complete $G$,
+\[
+  \NIS(G) = \max\{\, i(G/S) - |S| \,\},
+\]
+where the maximum is over cut strategies $S$ such that every component of $G/S$ is a clique and $i(G/S) \ge 1$, and $i(\cdot)$ is the number of components. When every component of $G/S$ is a clique and $G/S$ is nonempty, $G/S$ is either a clique or disconnected. So $S$ is admissible exactly when $G/S$ is a nonempty disjoint union of cliques, that is, nonempty with no induced path on three vertices.
+
+\begin{conjecture}[{\cite[Conjecture~2.10]{WF}}]
+Let $G$ be a non-complete connected graph of order $n$. Then
+\[
+\NIS(G) \ge
+\begin{cases}
+2 - \lfloor\sqrt n\rfloor, & \lfloor\sqrt n\rfloor^2 \le n < \lfloor\sqrt n\rfloor\lceil\sqrt n\rceil,\\
+2 - \lceil\sqrt n\rceil, & \lfloor\sqrt n\rfloor\lceil\sqrt n\rceil \le n < \lceil\sqrt n\rceil^2.
+\end{cases}
+\]
+\end{conjecture}
+
+For a perfect square $n$ both ranges are empty and both formulas give $2 - \sqrt n$. The paper shows that the bound is attained by graphs consisting of about $\sqrt n$ cliques, any two joined by one edge.
+
+\section{The hexagon lemma}
+
+Identify $C_6$ with $\mathbb Z_6$. For $T \subseteq \mathbb Z_6$ let $R(T) = \mathbb Z_6 \setminus N[T]$.
+
+\begin{lemma}\label{lem:hex}
+Suppose $R(T)$ contains no three consecutive vertices $x, x+1, x+2$. Then $T \neq \emptyset$, any two distinct vertices of $R(T)$ are adjacent, and $|T| \ge 2$ if $R(T) \neq \emptyset$.
+\end{lemma}
+
+\begin{proof}
+$R(\emptyset) = \mathbb Z_6$, so $T \neq \emptyset$. Assume $R(T) \neq \emptyset$. Each maximal arc of $N[T]$ contains a vertex $v \in T$ together with $v \pm 1$, so it has at least three vertices. Arcs of $N[T]$ and runs of $R(T)$ alternate around the cycle, so with $k \ge 1$ runs, $6 \ge 3k + k$, and $k = 1$. The single run has at most two vertices by hypothesis, so its vertices are pairwise adjacent. If $T = \{a\}$, then $R(T) = \{a+2, a+3, a+4\}$ consists of three consecutive vertices, so $|T| \ge 2$.
+\end{proof}
+
+An induced $P_3$ in $C_6$ consists of three consecutive vertices, so the hypothesis says that $C_6[R(T)]$ has no induced $P_3$. Under it, $R(T)$ has at most $|T| - 1$ components. Equality holds for $T = \{0, 1\}$, where $R(T) = \{3, 4\}$.
+
+\section{The windmill of hexagons}
+
+For $q \ge 1$ let $W_q = K_1 \vee qC_6$ be the graph with a hub $h$ and disjoint hexagons $H_1, \dots, H_q$, where $h$ is adjacent to every other vertex. It is connected, non-complete, and has order $n = 6q + 1$.
+
+\begin{theorem}\label{thm:main}
+$\NIS(W_q) = -q$ for every $q \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Let $S$ be admissible and $R = V \setminus N[S]$. If $h \in S$ then $R = \emptyset$, so $h \notin S$. Let $T_j \subseteq \mathbb Z_6$ be the trace of $S$ on $H_j$. Vertices of $H_j$ have neighbors only in $H_j \cup \{h\}$ and $h \notin S$, so $R \cap H_j = R(T_j)$. Since $W_q[R]$ has no induced $P_3$, Lemma~\ref{lem:hex} applies to every $T_j$. In particular every $T_j$ is nonempty, so $h \in N(S)$ and $R = \bigcup_j R(T_j)$.
+
+There are no edges between different hexagons, and by Lemma~\ref{lem:hex} each $R(T_j)$ is contained in a single component. Let $J = \{j : R(T_j) \neq \emptyset\}$. Then $i(W_q/S) \le |J|$, and $|S| = \sum_j |T_j| \ge q + |J|$ because $|T_j| \ge 1$ for all $j$ and $|T_j| \ge 2$ for $j \in J$. Hence $i(W_q/S) - |S| \le -q$.
+
+For the lower bound take $S^* = \{(j, 0), (j, 1) : 1 \le j \le q\}$. Then $W_q/S^*$ is the disjoint union of the $q$ edges $\{(j, 3), (j, 4)\}$, so $S^*$ is admissible with value $q - 2q = -q$.
+\end{proof}
+
+\begin{corollary}
+Conjecture~2.10 is false. For every $q \ge 3$, $W_q$ is a connected non-complete graph of order $n = 6q + 1$ whose $\NIS$ lies below the conjectured bound, and the difference between the bound and $\NIS(W_q)$ is unbounded.
+\end{corollary}
+
+\begin{proof}
+For $n = 19$ we have $\lfloor\sqrt{19}\rfloor = 4$, $\lceil\sqrt{19}\rceil = 5$ and $16 \le 19 < 20$, so the bound is $-2 > -3 = \NIS(W_3)$. In general the bound is at least $2 - \lceil\sqrt n\rceil$. For $q \ge 4$ we have $6q + 1 \le (q+1)^2$, hence $\lceil\sqrt{6q+1}\rceil \le q + 1$ and the bound is at least $1 - q > -q$. For $q = 6(k+1)^2$ we have $6q + 1 \le (6k+7)^2$, so the bound exceeds $\NIS(W_q)$ by at least $6k^2 + 6k + 1 \ge k$.
+\end{proof}
+
+$W_1$ and $W_2$ attain the bound with equality ($-1$ at $n = 7$ and $-2$ at $n = 13$). Since $\NIS(W_q) = -(n-1)/6$, the family shows that no lower bound of order $-\sqrt n$ holds for all connected non-complete graphs.
+
+\section{Computational and formal verification}
+
+A standard-library Python script computes $\NIS(W_1)$, $\NIS(W_2)$ and $\NIS(W_3)$ exhaustively over all $2^n$ vertex subsets, checks Lemma~\ref{lem:hex} over all $64$ subsets of $\mathbb Z_6$, and checks the bound comparison for $q \le 60$.
+
+The Lean~4 file \texttt{WeiFuNeighborIsolatedScattering.lean} defines the survival subgraph as an induced subgraph, admissibility as ``nonempty, and every connected component is a clique'', and $\NIS$ as a supremum over admissible sets. It proves that this admissibility condition coincides with the paper's wording (cut strategy, clique components, at least one component). It proves Lemma~\ref{lem:hex} by kernel evaluation, Theorem~\ref{thm:main} for all $q \ge 1$, the corollary, and the failure of the literal conjecture for a graph on $\mathrm{Fin}\,19$ isomorphic to $W_3$. The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{WF} Z.~Wei and W.~Fu, Neighbor-isolated scattering number of graphs, \emph{Utilitas Math.} \textbf{126} (2026), 159--169, \href{https://doi.org/10.61091/um126-07}{doi:10.61091/um126-07}.
+\end{thebibliography}
+
+\end{document}

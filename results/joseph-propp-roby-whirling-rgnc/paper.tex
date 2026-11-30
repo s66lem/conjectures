@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\RGnc}{\mathrm{RG}_{nc}}
+
+\title{Whirling noncrossing restricted growth words in any order}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\begin{abstract}
+Joseph, Propp and Roby studied whirling on restricted growth words of noncrossing set partitions. They proved that, under left-to-right whirling of the words with exactly $k$ blocks, the statistic $[f(2)=1]-[f(n)=1]$ is $0$-mesic. They conjectured that the same holds for every whirling order and also for all noncrossing words. We prove this conjecture. The main step is a local identity: whirling position $i$ moves the property ``$i$ is in the block of $i-1$ or alone'' to the property ``$i$ is in the block of $i+1$ or alone''. A potential on one round of whirls then telescopes over every orbit. The argument is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+A restricted growth word (RG-word) of length $n$ is the word $f(1)\cdots f(n)$ of a set partition of $[n]$, where $f(i)=j$ when $i$ lies in the $j$-th block and blocks are ordered by their least elements \cite[Def.~3.1]{JPR}. It is noncrossing if it contains no subsequence $abab$ with $a\ne b$ \cite[Prop.~3.15]{JPR}. Let $\RGnc(n)$ be the set of noncrossing RG-words of length $n$, with codomain $[n]$, and let $\RGnc(n,k)$ be the subset with exactly $k$ blocks, with codomain $[k]$. For a family $F$ with codomain $[K]$ and $i\in[n]$, the \emph{whirl} $w_i(f)$ is obtained by repeatedly adding $1$ modulo $K$ to $f(i)$ until the word lies in $F$ again \cite[Def.~2.3]{JPR}. Since $f(1)=1$ always, $w_1$ is trivial. For a permutation $\sigma$ of $\{2,\dots,n\}$ put $w_\sigma=w_{\sigma(n)}\circ\cdots\circ w_{\sigma(2)}$. Let $I_{i1}(f)=[f(i)=1]$. A statistic is \emph{$c$-mesic} if its average over every orbit is $c$.
+
+\begin{conjecture}[{\cite[Conj.~3.19]{JPR}}]
+Fix $F$ to be either $\RGnc(n)$ or $\RGnc(n,k)$ for some $1\le k\le n$. Let $\sigma$ be a permutation of $\{2,3,\dots,n\}$. Under the action of $w_\sigma$ on $F$, $I_{21}-I_{n1}$ is $0$-mesic.
+\end{conjecture}
+
+The case $F=\RGnc(n,k)$, $\sigma=\mathrm{id}$ is \cite[Thm.~3.18]{JPR}. Its proof shows that $w$ maps the words with $f(2)=1$ bijectively onto those with $f(n)=1$. That argument depends on the order $\sigma=\mathrm{id}$.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge2$, let $F$ be $\RGnc(n)$ or $\RGnc(n,k)$, and let $\sigma$ be a permutation of $\{2,\dots,n\}$. Every $w_\sigma$-orbit $O$ satisfies $\#\{f\in O:f(2)=1\}=\#\{f\in O:f(n)=1\}$.
+\end{theorem}
+
+\section{The Key Lemma}
+
+Read position $n+1$ as position $1$, so $f(n+1)=1$. For $j\in[n]$ let $e_j(f)=[f(j)=f(j+1)]$; thus $e_1=I_{21}$ and $e_n=I_{n1}$. Let $s_i(f)=[\{i\}$ is a block of $f]$ and let $\kappa(f)$ be the number of blocks.
+
+\begin{lemma}[Key Lemma]\label{lem:key}
+For $f\in F$, $2\le i\le n$ and $g=w_i(f)$,
+\[
+e_i(g)+s_i(g)=e_{i-1}(f)+s_i(f),\qquad \kappa(g)-\kappa(f)=s_i(g)-s_i(f).
+\]
+\end{lemma}
+
+\begin{proof}
+The words $f$ and $g$ differ only at $i$. If $R$ is the set of values at positions other than $i$, then $\kappa(h)=|R|+s_i(h)$ for $h\in\{f,g\}$. This gives the second identity.
+
+For the first, let $x=f(i)$, $y=g(i)$, $a=f(i-1)$ and $b=f(i+1)$. Call a value $c$ \emph{allowed} if replacing $f(i)$ by $c$ gives a word of $F$. By definition, $y$ is the first allowed value after $x$ in the cyclic order $x+1,\dots,K,1,\dots,x$. A value is \emph{old} if it occurs before position $i$. The old values form an interval $\{1,\dots,N-1\}$, and $x\le N$. We use the following facts.
+(A)~No $c>N$ is allowed.
+(B)~Copying the value of a cyclic neighbour of $i$ into position $i$ keeps the word noncrossing.
+(C)~An old $c>a$ is not allowed: take $a$ at $q$ and $c$ at $p$ with $q<p<i-1$; then $a\,c\,a\,c$ appears at $q,p,i-1,i$.
+(D)~If $b$ is old, no $c<b$ is allowed: take $b$ at $p<i$ and $c$ at some $q<p$; then $c\,b\,c\,b$ appears at $q,p,i,i+1$.
+(E)~If $b$ is old and $c\ne b$ occurs after $i+1$, then $c$ is not allowed: $b\,c\,b\,c$ appears.
+(F)~Either $b\le N$ or $b=x+1$.
+(G)~A value $c\le N$ in the codomain is allowed once the result is noncrossing, provided the value $x$ keeps a witness at another position (for later occurrences of $x+1$, and for surjectivity onto $[k]$).
+
+\emph{Case $x<N$.} Here $s_i(f)=0$, every $c\le N$ in the codomain satisfies (G), and (C) gives $x\le a$.
+If $x=a$, the left side is $1$. If $N$ is allowed, then $y=N$. Either $b=N$, or $N$ occurs nowhere else by (E) and (F), in which case $\{i\}$ is a block of $g$. If $N$ is not allowed, then $b\ne N$ by (B), so $b$ is old and allowed. We have $b\le x$ by (C), and no smaller value is allowed by (D). Hence $y=b$. In every case the right side is $1$.
+If $x<a$, the left side is $0$. Since $a$ is allowed, $x<y\le a$. So $y$ is old and $s_i(g)=0$. Also $y\ne b$: by (D) applied to $f$, an old $b$ satisfies $b\le x$. The right side is $0$.
+
+\emph{Case $x=N$.} Here $a<x$, so the left side is $s_i(f)$, and $y\le N$ by (A).
+If $y=N$, then $g=f$. If $b=N$, then $a$ would be allowed by (B) and (G) and would come before $x$; so $b\ne N$, and the right side is $s_i(f)$.
+If $y<N$, then $s_i(g)=0$ and the witnesses in (G) are available. If $s_i(f)=1$, then $b$ is old, allowed, and minimal by (D), so $y=b$. If $s_i(f)=0$, then $N$ reappears after $i+1$, and (E) applied to $f$ forces $b\ge N>y$. Both sides agree.
+\end{proof}
+
+Each $w_i$ is a bijection of $F$. If two words have the same image, they agree off $i$ and have the same allowed values. Their values at $i$ then have the same cyclic successor among the allowed values, which forces the values to be equal.
+
+\section{A round potential}
+
+Let $\tau(p)\in\{0,\dots,n-2\}$ be the step of a round at which position $p\in\{2,\dots,n\}$ is whirled. After $s$ steps give bond $j$ the weight $\alpha_j(s)=D_j(s)-D_{j+1}(s)+C_j$. Here $D_1\equiv1$, $D_{n+1}\equiv0$, $D_p(s)=[\tau(p)<s]$ for $2\le p\le n$, and $C_j=[2\le j\le n-1,\ \tau(j+1)<\tau(j)]$. Put
+\[
+\Phi_s(h)=\kappa(h)+\sum_{j=1}^n\alpha_j(s)\,e_j(h).
+\]
+
+\begin{lemma}\label{lem:phi}
+If position $i$ is whirled at step $s$, then $\Phi_{s+1}(w_i h)=\Phi_s(h)$ for $h\in F$.
+\end{lemma}
+
+\begin{proof}
+Only $D_i$ changes, from $0$ to $1$. Hence $\alpha_{i-1}$ goes from $1$ to $0$, $\alpha_i$ goes from $0$ to $1$, and every other weight is unchanged. A whirl at $i$ changes only $e_{i-1}$, $e_i$ and $\kappa$. The change of $\Phi$ is therefore $\kappa(w_ih)-\kappa(h)+e_i(w_ih)-e_{i-1}(h)$, which is $0$ by Lemma~\ref{lem:key}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+After a full round every $D_p$ with $2\le p\le n$ equals $1$. So $\alpha_j(n-1)=\alpha_j(0)$ for $2\le j\le n-1$, while $\alpha_1$ drops from $1$ to $0$ and $\alpha_n$ rises from $0$ to $1$. With $\Psi=\Phi_0$, Lemma~\ref{lem:phi} gives $\Psi(w_\sigma f)=\Psi(f)+e_1(w_\sigma f)-e_n(w_\sigma f)$. Summing over an orbit $f_0,\dots,f_{L-1}$, the left side telescopes to $0$. Hence $\sum_r e_1(f_r)=\sum_r e_n(f_r)$.
+\end{proof}
+
+\begin{remark}
+The proof uses neither $\sigma=\mathrm{id}$ nor the enumeration of noncrossing partitions, and it reproves \cite[Thm.~3.18]{JPR}. It applies to any family whose whirls satisfy Lemma~\ref{lem:key}.
+\end{remark}
+
+\section{Verification}
+
+The argument is formalized in Lean~4 with Mathlib, using only the standard axioms. The whirl is defined literally as in Definition~2.3. The formal statements cover both families, every $k$, every order $\sigma$, and every $L$ with $w_\sigma^L(f)=f$, and also the orbit as a set of words. A standalone Python script checks the Key Lemma exhaustively for $n\le8$. It checks the potential for $n\le6$ and every order. It checks the theorem on every orbit for every order with $n\le6$, and for random orders with $n=7,8$.
+
+\begin{thebibliography}{1}
+\bibitem{JPR}
+M.~Joseph, J.~Propp, T.~Roby, Whirling injections, surjections, and other functions between finite sets, \emph{Discrete Math.\ Theor.\ Comput.\ Sci.} \textbf{27}:3 (2025); arXiv:1711.02411.
+\end{thebibliography}
+
+\end{document}

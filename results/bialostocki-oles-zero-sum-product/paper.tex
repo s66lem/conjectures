@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{Sum-Equals-Product Blocks over $\Z_n$:\\ The Square-Free Case of a Problem of Bialostocki and Oles}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+For $c \in \Z_n$ let $F_c$ be the family of maps $(b_1,\dots,b_l) \mapsto \sum b_i + c \prod b_i$, $l \ge 2$. Bialostocki and Oles (\emph{INTEGERS}~26 (2026) \#A25) call $F_c$ $m$-vanishing if every infinite sequence over $\Z_n$ contains $m$ consecutive blocks of a common length $l > 1$ on which the length-$l$ map vanishes. They classify $F_{-1}$ for all $n$ except square-free $n$. We settle that case. If $n$ is a product of two distinct primes, $F_{-1}$ is $1$-vanishing but not $2$-vanishing. If $n$ has at least three distinct prime factors, $F_{-1}$ is not $1$-vanishing; the witness is an explicit period-$3$ sequence. Together with the results of Bialostocki and Oles, $F_{-1}$ is vanishing iff $n$ is a prime power, and $1$-vanishing iff $n$ is a prime power or a product of two distinct primes. The new results are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Definitions and the open case}
+
+Let $A = (a_k)_{k \ge 1}$ be a sequence over $\Z_n$. Following~\cite[Section~2]{BO}, a block of length $l$ consists of $l > 1$ consecutive terms of $A$. Blocks $B_1, \dots, B_m$ are consecutive if the first term of $B_{j+1}$ follows the last term of $B_j$. A family $F = \{f^{(l)}\}$ is \emph{$m$-vanishing} if for every sequence $A$ there are $l > 1$ and consecutive blocks $B_1, \dots, B_m$, each of length $l$, with $f^{(l)}(B_1) = \dots = f^{(l)}(B_m) = 0$. It is \emph{vanishing} if it is $m$-vanishing for all $m \ge 1$. For $c \in \Z_n$,
+\[
+  F_c = \Bigl\{ (b_1, \dots, b_l) \mapsto \sum_{i=1}^l b_i + c \prod_{i=1}^l b_i : l = 2, 3, \dots \Bigr\}.
+\]
+For $c = -1$ a block vanishes iff its sum equals its product. We call such a block \emph{bad}.
+
+Bialostocki and Oles prove that $F_{-1}$ is vanishing for $n = p^k$ \cite[Theorem~4]{BO} and not $m$-vanishing for any $m$ if $pq^2 \mid n$ with $p \ne q$ primes \cite[Theorem~5]{BO}. For $n = 6$ they show that $F_{-1}$ is not $m$-vanishing for $m > 1$ \cite[Lemma~4]{BO}. Their abstract states that the answer is complete ``excluding only the case of square-free $n$ and $c = -1$''.
+
+Two facts are used below. First, $m$-vanishing implies $m'$-vanishing for $m' \le m$. Second, if $d \mid n$ and $F_{-1}$ is not $m$-vanishing modulo $d$, then it is not $m$-vanishing modulo $n$: lift a counterexample sequence from $\Z_d$ to $\Z_n$, and note that the reduction map $\Z_n \to \Z_d$ is a ring homomorphism, so it maps bad blocks to bad blocks. By the Chinese remainder theorem, for coprime $m$ and $n$ a block over $\Z_{mn}$ is bad iff it is bad modulo $m$ and modulo $n$.
+
+\begin{theorem}\label{thm:main}
+Let $n > 1$ be square-free and let $\omega(n)$ be its number of prime factors.
+\begin{enumerate}
+\item If $\omega(n) = 2$, then $F_{-1}$ is $1$-vanishing and not $m$-vanishing for any $m \ge 2$.
+\item If $\omega(n) \ge 3$, then $F_{-1}$ is not $m$-vanishing for any $m \ge 1$.
+\end{enumerate}
+Part~2 holds for every $n$ with at least three distinct prime factors.
+\end{theorem}
+
+\begin{corollary}
+For $n > 1$, $F_{-1}$ over $\Z_n$ is vanishing iff $n$ is a prime power. It is $1$-vanishing but not $2$-vanishing iff $n = pq$ with $p \ne q$ primes. In all other cases it is not $1$-vanishing.
+\end{corollary}
+
+\begin{proof}
+Combine Theorem~\ref{thm:main} with \cite[Theorems~4 and~5]{BO}. A non-square-free $n$ that is not a prime power is divisible by $pq^2$ for some primes $p \ne q$.
+\end{proof}
+
+\section{At least three prime factors}
+
+\begin{theorem}\label{thm:three}
+Let $A, B, C > 1$ be pairwise coprime with $C$ odd. Choose $w_1, w_2, w_3 \in \Z_{ABC}$ with
+\[
+  (w_1, w_2, w_3) \equiv (1, 0, -1) \pmod A,\quad (1, -1, 0) \pmod B,\quad (1, 1, -2) \pmod C.
+\]
+Then the periodic sequence $w_1 w_2 w_3 w_1 w_2 w_3 \dots$ has no bad block.
+\end{theorem}
+
+\begin{proof}
+Let $S(k)$ be the sum of the first $k$ terms. It depends only on $k \bmod 3$: for $k \equiv 0, 1, 2$ it is $0, 1, 1$ modulo $A$, $0, 1, 0$ modulo $B$ and $0, 1, 2$ modulo $C$. Suppose the block of length $L$ after the first $i$ terms is bad.
+
+If $L = 2$, then modulo $A$ the block is $(1, 0)$, $(0, -1)$ or $(-1, 1)$. The pairs (sum, product) are $(1, 0)$, $(-1, 0)$ and $(0, -1)$, which are unequal because $A > 1$.
+
+If $L \ge 3$, the block contains a term divisible by $A$ and a term divisible by $B$, so its product vanishes modulo $A$ and modulo $B$. Its sum $S(i+L) - S(i)$ must then vanish modulo $A$ and $B$. The pairs $(S \bmod A, S \bmod B)$ for the three residues are $(0,0)$, $(1,1)$, $(1,0)$, which are distinct. Hence $L = 3t$. Then the sum vanishes modulo $C$, while the product is $(1 \cdot 1 \cdot (-2))^t = (-2)^t$, a unit modulo the odd number $C$. So the block is not bad.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part 2]
+Among three distinct prime factors of $n$ at least two are odd. Take distinct primes $A, B, C \mid n$ with $C$ odd. Theorem~\ref{thm:three} shows that $F_{-1}$ is not $1$-vanishing modulo $ABC$. Divisor reduction and monotonicity finish the proof.
+\end{proof}
+
+\section{Two prime factors}
+
+Let $n = pq$ with $p \ne q$ primes.
+
+\begin{theorem}\label{thm:nottwo}
+Let $b \in \Z_{pq}$ with $b \equiv -1 \pmod p$ and $b \equiv 0 \pmod q$. The sequence $1, b, 1, b, \dots$ has no two consecutive bad blocks of equal length. Hence $F_{-1}$ is not $m$-vanishing for $m \ge 2$.
+\end{theorem}
+
+\begin{proof}
+Modulo $p$ the sequence is $1, -1, 1, -1, \dots$, and modulo $q$ it is $1, 0, 1, 0, \dots$. Consider consecutive blocks of length $L$.
+
+If $L$ is even, each block has sum $0$ and product $\pm 1$ modulo $p$, so neither is bad.
+
+If $L$ is odd, each block contains a term $\equiv 0 \pmod q$, so both products vanish modulo $q$. Modulo $q$ the sum of a block counts its terms with even index. For two consecutive blocks of odd length $L$ these counts are $(L+1)/2$ and $(L-1)/2$ in some order. They differ by $1$, so they do not both vanish modulo $q$.
+\end{proof}
+
+For $n = 6$ this gives the sequence $1, 2, 1, 2, \dots$, an alternative to the sequence $1, 3, 5, 3, \dots$ of \cite[Lemma~4]{BO}.
+
+\begin{theorem}\label{thm:one}
+Every sequence over $\Z_{pq}$ has a bad block. Hence $F_{-1}$ is $1$-vanishing.
+\end{theorem}
+
+\begin{proof}
+By the Chinese remainder theorem it suffices to find, for sequences $x$ over $\mathbb{F}_p$ and $y$ over $\mathbb{F}_q$ (indexed from $0$), a block $[k, k+L)$ with $L \ge 2$ that is bad for both. Let $u(z) = z$ for $z \ne 0$ and $u(0) = 1$. Define
+\[
+  S_x(k) = \sum_{t<k} x_t, \quad U_x(k) = \prod_{t<k} u(x_t),
+\]
+and $S_y$, $U_y$ likewise. The values of $U_x$ and $U_y$ are nonzero.
+
+Suppose $k < k + L$ have $S_x(k) = S_x(k+L)$ and $U_x(k) = U_x(k+L)$. Then the block $[k, k+L)$ has $x$-sum $0$. If it contains no zero of $x$, then $U_x(k+L) = U_x(k)$ times the $x$-product of the block, so that product is $1$. The same holds for $y$. Note also that if a block has sum $0$, appending a term $z$ gives sum $z$, and the product becomes $z$ if the old product was $1$, or $0$ if it was $0$.
+
+\emph{Case 1: $x$ has infinitely many zeros.} The data $(S_x, S_y, U_y)$ take finitely many values, so some value is attained at infinitely many zeros of $x$. Pick two of them, $k$ and $k + L$ with $L \ge 2$. The $x$-sum of $[k, k+L)$ is $0$ and its $x$-product is $0$ since $x_k = 0$. Its $y$-sum is $0$. If the block contains a zero of $y$, it is bad for both. Otherwise its $y$-product is $1$; appending $x_{k+L} = 0$ gives a block of length $L + 1$ whose $x$-sum and $x$-product are $0$ and whose $y$-sum and $y$-product are both $y_{k+L}$.
+
+\emph{Case 2: $y$ has infinitely many zeros.} This is symmetric.
+
+\emph{Case 3: otherwise.} Beyond some index $N$ all terms of $x$ and $y$ are nonzero. Some value of $(S_x, S_y, U_x, U_y)$ is attained at two indices $N < k < k + L$. Both blocks have sum $0$ and product $1$, and appending the next term gives a block of length $L + 1$ that is bad for both.
+\end{proof}
+
+Restricting to finite words, the same argument with the finite pigeonhole principle shows that every word over $\Z_{pq}$ of length at least an explicit bound $N_0(p,q)$ has a bad block. For $n = 6$ an exhaustive search shows that the longest word with no bad block has length $19$.
+
+\begin{remark}
+With three primes the argument of Case~1 fails: a block may have product $0$ modulo $pq$ and $1$ modulo $r$, and the appended term would need to vanish modulo $p$ and $q$ at once. The sequence of Theorem~\ref{thm:three} separates the zeros modulo $A$ and modulo $B$.
+\end{remark}
+
+\section{Formal verification}
+
+The file \texttt{lean/Conjectures/BialostockiOlesZeroSumProduct.lean} formalizes the definitions of~\cite{BO} for $F_c$ over $\Z_n$ and proves Theorems~\ref{thm:three}, \ref{thm:nottwo} and~\ref{thm:one}, Part~2 of Theorem~\ref{thm:main} for every $n$ with at least three distinct prime factors, and the combined statement: for square-free $n$ with $\omega(n) \ge 2$ and $m \ge 1$, $F_{-1}$ is $m$-vanishing iff $\omega(n) = 2$ and $m = 1$. The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A standard-library Python script checks the constructions numerically.
+
+\begin{thebibliography}{9}
+\bibitem{BO} A.~Bialostocki and V.~Oles, On generalizing the van der Waerden theorem to some symmetric functions, \emph{INTEGERS} \textbf{26} (2026), \#A25. arXiv:2502.07921v2.
+\end{thebibliography}
+
+\end{document}

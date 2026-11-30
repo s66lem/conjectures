@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{The Super Edge-Magic Deficiency of $2C_4\cup C_n$\\ for $n\equiv 0,4\pmod{16}$}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ngurah, Simanjuntak and Baskoro determined the super edge-magic deficiency
+$\mu_s(2C_4\cup C_n)$ for all $n\ge4$ except $4<n\equiv0,4\pmod{16}$, where they
+proved $\mu_s(2C_4\cup C_n)\le2$, and asked for the exact value (Open Problem~1).
+We prove $\mu_s(2C_4\cup C_n)=1$ for all these $n$. The lower bound is a parity
+argument; the upper bound is a grid labeling driven by two explicit families of
+sequences. The result is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+A graph $G$ of order $p$ and size $q$ is \emph{super edge-magic total} (SEMT) if
+there is a bijection $\phi:V\cup E\to\{1,\dots,p+q\}$ with
+$\phi(V)=\{1,\dots,p\}$ and $\phi(u)+\phi(uv)+\phi(v)$ constant over the edges.
+The \emph{super edge-magic deficiency} $\mu_s(G)$ is the least $k\ge0$ such that
+$G\cup kK_1$ is SEMT, or $+\infty$ if there is none. We use the following
+criterion.
+
+\begin{lemma}[Figueroa-Centeno et al.]\label{lem:fc}
+$G$ is SEMT if and only if there is a bijection $f:V\to\{1,\dots,p\}$ such that
+$\{f(u)+f(v):uv\in E\}$ consists of $q$ consecutive integers.
+\end{lemma}
+
+Ngurah, Simanjuntak and Baskoro~\cite{NSB} proved (Theorem~3.3) that for $n\ge4$,
+$\mu_s(2C_4\cup C_n)$ is $0$ for odd $n$, $1$ for $n=4$ and $n\equiv8,12\pmod{16}$,
+$+\infty$ for $n\equiv2\pmod4$, and at most $2$ for $4<n\equiv0,4\pmod{16}$.
+Their Open Problem~1 asks for the exact value in the last case, and for an upper
+bound on $\mu_s(lC_4(2r+1)\cup mC_n(2r+1))$.
+
+\begin{theorem}\label{thm:main}
+$\mu_s(2C_4\cup C_n)=1$ for every $n\equiv0,4\pmod{16}$ with $n>4$.
+\end{theorem}
+
+Together with Theorem~3.3 of~\cite{NSB}, $\mu_s(2C_4\cup C_n)$ is $0$ for odd $n$,
+$1$ for $n\equiv0\pmod4$ and $+\infty$ for $n\equiv2\pmod4$. The second question
+of Open Problem~1 is not addressed here.
+
+Throughout, $H=2C_4\cup C_n$, so $p=q=n+8$.
+
+\section{The lower bound}
+\begin{lemma}\label{lem:parity}
+A $2$-regular SEMT graph of order $p\ge1$ has $p$ odd.
+\end{lemma}
+\begin{proof}
+Here $q=p$. Let $f$ be as in Lemma~\ref{lem:fc}, with edge sums
+$s,s+1,\dots,s+p-1$. Every vertex lies on two edges, so the edge sums add up to
+$2(1+\dots+p)=p(p+1)$. Hence $ps+p(p-1)/2=p(p+1)$, that is, $2s=p+3$.
+\end{proof}
+For even $n$ the graph $H$ is $2$-regular of even order, so it is not SEMT and
+$\mu_s(H)\ge1$.
+
+\section{The grid labeling}
+Let $K=n/2$, which is even, and $X=K/2+3$. Write $u_1u_2u_3u_4$, $v_1v_2v_3v_4$ for the
+$4$-cycles, $w_1\cdots w_n$ for the $n$-cycle and $z$ for the isolated vertex of
+$H\cup K_1$. Given $\gamma_0,\dots,\gamma_{K-1}$, put $\rho_0=3$ and $\rho_j=j+5$
+for $1\le j<K$, and label
+\[
+\begin{array}{c|c|c|c|c}
+u_1,u_2,u_3,u_4 & v_1,v_2,v_3,v_4 & w_{2j+1} & w_{2j+2} & z\\\hline
+1,\ K+5,\ 2,\ K+7 & 4,\ K+6,\ 5,\ K+8 & \gamma_j+K+4 & \rho_j & X+K+4
+\end{array}
+\]
+for $0\le j<K$. Labels $r\le K+4$ are \emph{rows}; a label $c+K+4$ with $c\ge1$ is
+\emph{column}~$c$. Every edge joins a row $r$ to a column $c$, has sum $r+c+K+4$,
+and we call $r+c$ its \emph{diagonal}. The $4$-cycles use rows $\{1,2,4,5\}$,
+columns $\{1,2,3,4\}$ and diagonals $\{2,\dots,9\}$. The rows of $C_n$ are
+$\{3\}\cup\{6,\dots,K+4\}$, and its diagonals are $\rho_j+\gamma_j$ and
+$\rho_j+\gamma_{j+1}$, indices of $\gamma$ modulo $K$.
+
+\begin{lemma}\label{lem:grid}
+Suppose
+\begin{itemize}
+\item[(C)] $\{\gamma_0,\dots,\gamma_{K-1}\}\supseteq\{5,\dots,K+5\}\setminus\{X\}$, and
+\item[(D)] the diagonals $\rho_j+\gamma_j$, $\rho_j+\gamma_{j+1}$ ($0\le j<K$)
+cover $\{10,\dots,2K+9\}$.
+\end{itemize}
+Then the labeling above makes $H\cup K_1$ SEMT.
+\end{lemma}
+\begin{proof}
+By (C) the labels cover $\{1,\dots,2K+9\}$, a set of size $|V(H\cup K_1)|$, so they
+form a bijection. By (D) and the $4$-cycle diagonals the edge sums cover
+$\{K+6,\dots,3K+13\}$, a set of size $|E|=2K+8$, so each sum occurs exactly once.
+Apply Lemma~\ref{lem:fc}.
+\end{proof}
+
+\section{Two families}
+\paragraph{Family Z: $n=16R+32$, $K=8R+16$, $X=4R+11$.}
+Let $\gamma_0,\gamma_1,\gamma_2=7,8,6$; for $0\le t<R$ let positions $3+4t,\dots,6+4t$
+hold $4t+10,4t+11,4t+12,4t+5$; positions $4R+3,\dots,4R+8$ hold
+$4R+12$, $4R+9$, $4R+14$, $4R+5$, $4R+10$, $4R+13$; and $\gamma_j=j+6$ for $j\ge4R+9$.
+
+(C): the values $4t+5$ ($t<R$) and $4R+5$ are those $\equiv1\pmod4$ in $[5,4R+5]$;
+the blocks give those $\not\equiv1\pmod4$ in $[10,4R+8]$; adding $6,7,8$,
+$4R+9,4R+10,4R+12,4R+13,4R+14$ and the tail $[4R+15,8R+21]$ gives
+$[5,8R+21]\setminus\{4R+11\}$.
+
+(D): rows $3,6,7$ give $10,11,14,12,13$. Block $t$ (rows $8+4t,\dots,11+4t$) gives
+$8t+18$, $8t+19$, $8t+20$, $8t+21$, $8t+22$, $8t+15$, $8t+16$, and the link $8t+17$ into block $t$
+comes from row $7$ ($t=0$) or from block $t-1$; so the blocks cover $[15,8R+14]$ and
+the last link is $8R+19$. Rows $4R+8,\dots,4R+13$ give
+$8R+20$, $8R+17$, $8R+18$, $8R+23$, $8R+24$, $8R+15$, $8R+16$, $8R+21$, $8R+22$, $8R+25$, $8R+26$, $8R+28$.
+Rows $4R+14+i$ ($0\le i\le4R+5$) give $8R+29+2i$ and $8R+30+2i$; the last row gives
+$16R+41$ and, through the closing edge to $\gamma_0=7$, also $8R+27$. Hence (D)
+holds on $[10,16R+41]$.
+
+\paragraph{Family F: $n=16R+36$, $K=8R+18$, $X=4R+12$.}
+For $0\le t\le R$ let positions $4t,\dots,4t+3$ hold $4t+7,4t+8,4t+9,f_t$, where
+$f_0=5$ and $f_t=4t+2$ for $t\ge1$; positions $4R+4,\dots,4R+9$ hold
+$4R+13$, $4R+10$, $4R+15$, $4R+6$, $4R+11$, $4R+14$; and $\gamma_j=j+6$ for $j\ge4R+10$.
+
+(C): the blocks give the values $\not\equiv2\pmod4$ in $[7,4R+9]$, the $f_t$ give $5$
+and the values $\equiv2\pmod4$ in $[6,4R+2]$; adding
+$4R+6,4R+10,4R+11,4R+13,4R+14,4R+15$ and $[4R+16,8R+23]$ gives
+$[5,8R+23]\setminus\{4R+12\}$.
+
+(D): block $0$ (rows $3,6,7,8$) gives $10,11,14,15,16,12,13$. Block $t\ge1$ (rows
+$4t+5,\dots,4t+8$) gives $8t+12,\dots,8t+16$, $8t+9$, $8t+10$, and the link $8t+11$
+into block $t$ comes from block $t-1$; the link out of block $R$ is $8R+21$. Rows
+$4R+9,\dots,4R+14$ give
+$8R+22$, $8R+19$, $8R+20$, $8R+25$, $8R+26$, $8R+17$, $8R+18$, $8R+23$, $8R+24$, $8R+27$, $8R+28$, $8R+30$. Rows
+$4R+15+i$ ($0\le i\le4R+6$) give $8R+31+2i$ and $8R+32+2i$; the last row gives
+$16R+45$ and, through the closing edge, $8R+29$. Hence (D) holds on $[10,16R+45]$.
+
+\paragraph{Small cases.}
+For $n=20$ use the grid labeling with $\gamma=(11,7,5,10,13,6,9,12,14,15)$. For
+$n=16$ label $z$ with $7$ and the cycles, in order, with
+\[
+u=(3,21,14,20),\quad v=(17,19,11,8),\quad
+w=(24,5,22,10,23,15,1,25,6,9,12,16,2,18,4,13);
+\]
+the edge sums are $15,\dots,38$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Every $n\equiv0,4\pmod{16}$ with $n>4$ is $16$, $20$, $16R+32$ or $16R+36$ with
+$R\ge0$. In each case $H\cup K_1$ is SEMT, so $\mu_s(H)\le1$, and
+$\mu_s(H)\ge1$ by Lemma~\ref{lem:parity}.
+\end{proof}
+
+\section{Formalization and computation}
+The definitions of~\cite{NSB} and Theorem~\ref{thm:main} are formalized in
+Lean~4 with Mathlib, in the file
+\begin{center}
+\texttt{lean/Conjectures/NgurahSuperEdgeMagicDeficiency.lean}.
+\end{center}
+The main statement is \texttt{ngurah\_open\_problem\_1}. Lemmas~\ref{lem:fc},
+\ref{lem:parity} and~\ref{lem:grid} are proved in general (\texttt{isSEMT\_iff},
+\texttt{two\_regular\_semt\_odd\_card}, \texttt{grid\_semt\_of\_valid}). The
+families are proved symbolically by case analysis and linear arithmetic, and
+$n=16,20$ are checked by kernel evaluation. The proofs use only the standard
+axioms. A standalone Python script checks all labelings above for $n\le4000$.
+
+\begin{thebibliography}{9}
+\bibitem{NSB}
+A.~A.~G.~Ngurah, R.~Simanjuntak and E.~T.~Baskoro,
+On (super) edge-magic deficiency of some classes of graphs,
+\emph{Electron. J. Graph Theory Appl.} \textbf{13}(1) (2025) 43--56,
+doi:10.5614/ejgta.2025.13.1.4.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,96 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\aw}{\mathrm{aw}}
+\title{Rainbow-free colorings of stars times an edge}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For every $k\ge4$, we construct a surjective $k$-coloring of
+$K_{1,k}\square K_2$ with no rainbow $k$-term arithmetic progression.
+This disproves Conjecture~5.1 of Berikkyzy, Miller, Sprangel, Walker, and
+Warnberg for each such $k$. The obstruction also excludes progressions defined
+by all pairwise distances. For the consecutive-distance definition, exhaustive
+enumeration gives $\aw(K_{1,4}\square K_2,4)=5$.
+\end{abstract}
+
+\section{The conjecture}
+A rainbow $k$-term arithmetic progression in a colored graph $H$ is a sequence
+$v_1,\ldots,v_k$ of vertices with distinct colors for which
+$d_H(v_i,v_{i+1})=\delta$ for $1\le i<k$ and some $\delta\ge1$.
+The anti-van der Waerden number $\aw(H,k)$ is the least positive $r$ such that
+every surjective $r$-coloring of $H$ contains a rainbow $k$-term progression.
+A tree is $k$-peripheral if it has $k$ distinct vertices whose pairwise
+distances equal its diameter. Berikkyzy et al.\ conjectured
+$\aw(T\square G,k)=k$ for every $k$-peripheral tree $T$ and every nontrivial
+connected graph $G$~\cite[Conjecture~5.1]{BMSWW}.
+
+\begin{theorem}\label{main}
+For every $k\ge4$, $\aw(K_{1,k}\square K_2,k)>k$.
+\end{theorem}
+\begin{proof}
+Label the star center $0$ and its leaves $1,\ldots,k$. The leaves are pairwise
+at distance $2$, the diameter. In the product write a vertex as $(x,a)$,
+where $a\in\{0,1\}$. Its distance to $(y,b)$ is
+$d_{K_{1,k}}(x,y)+[a\ne b]$. Each step changes one coordinate, and traversing
+shortest paths in the two coordinates attains the sum.
+
+Give color $1$ to $A$ and color $2$ to $B$, where
+\[
+ A=\{(0,1),(1,0),(2,0)\},\qquad
+ B=\{(0,0)\}\cup\{(j,1):1\le j\le k\}.
+\]
+Give $(i,0)$ color $i$ for $3\le i\le k$. These classes partition the vertices
+and each is nonempty. Any rainbow ordering must use each color once. Thus it
+has exactly one vertex $\beta\in B$. The remaining vertices are distinct
+lower-layer leaves, possibly together with the upper-layer center. Every pair
+among them has distance $2$. A lower-layer center is adjacent to each of them.
+An upper-layer leaf is adjacent to the upper-layer center and has distance
+$1$ or $3$ to a lower-layer leaf according as the leaf labels agree or differ.
+
+An edge incident to the position of $\beta$ in the ordering therefore has
+length $1$ or $3$. At least one of the disjoint pairs of positions $(1,2)$
+and $(3,4)$ avoids $\beta$, and that edge has length $2$. The consecutive
+distances cannot all agree. Merging classes gives an exact rainbow-free
+coloring with any smaller positive number of colors as well.
+\end{proof}
+
+The factors meet both hypotheses of the conjecture, since the star is a
+$k$-peripheral tree and $K_2$ is nontrivial and connected. Under the
+all-pairs definition, $d_H(v_i,v_j)=|i-j|\delta$ implies the consecutive
+condition by taking $j=i+1$. The same coloring therefore works for that
+definition.
+
+\section{Exact value for four terms}
+Under the consecutive-distance definition, $\aw(K_{1,4}\square K_2,4)=5$.
+Theorem~\ref{main} gives the lower bound. For the upper bound we used
+\texttt{verify.py} to enumerate the partitions of the ten vertices into five
+nonempty classes. The program orders the vertices and labels each class by
+order of first appearance. Each subsequent vertex may join any existing
+class or start the next class, so each partition occurs once.
+For each of the $42{,}525$ partitions, the program finds a four-vertex path
+with distinct colors among pairs at a fixed graph distance. Shortest-path
+distances are computed by breadth-first search in the product graph.
+
+\section{Verification}
+The Lean~4 module \texttt{AntiVanDerWaerdenCartesian} proves
+Theorem~\ref{main} using Mathlib's shortest-path distance, diameter, tree
+predicate, and Cartesian product. It proves surjectivity of the coloring and
+the implication from all-pairs to consecutive-distance progressions.
+The exact upper bound for four terms is verified separately by the
+standard-library Python enumeration described above.
+
+\begin{thebibliography}{1}
+\bibitem{BMSWW}
+Z.~Berikkyzy, J.~Miller, E.~Sprangel, S.~Walker, and N.~Warnberg,
+Anti-van der Waerden numbers of graph products with trees,
+\emph{Electron. J. Graph Theory Appl.} \textbf{14}(2) (2026), 273--290.
+\href{https://doi.org/10.5614/ejgta.2026.14.2.2}{doi:10.5614/ejgta.2026.14.2.2}.
+\href{https://arxiv.org/abs/2310.20462}{arXiv:2310.20462}.
+\end{thebibliography}
+\end{document}

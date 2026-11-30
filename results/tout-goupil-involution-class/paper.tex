@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{The diagonal structure coefficient of the class $(1^a,2^{2b})$ and a counterexample to a conjecture of Tout, Goupil and Al-Ayyoub}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\lambda=(1^a,2^{2b})\vdash a+4b$. We compute the coefficient of $C_\lambda$ in the square of the class sum $C_\lambda$ in the center of $\mathbb{Z}[S_{a+4b}]$:
+\[
+c^{\lambda}_{\lambda\lambda}=\sum_{r=0}^{\min(b,\lfloor a/2\rfloor)}(2b-1)!!\,2^{b-r}\binom{a}{2r}\binom{b}{r}\binom{2r}{r}.
+\]
+As a consequence, the conjectured formula of Tout, Goupil and Al-Ayyoub holds if and only if $a\le7$ or $b\le3$. The smallest counterexample is $(a,b)=(8,4)$ in $S_{24}$, where the coefficient is $1\,725\,990$ and the conjecture predicts $1\,724\,520$. The proof has been formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Statement}
+For $\lambda\vdash n$ let $C_\lambda$ be the conjugacy class of cycle type $\lambda$ in $S_n$, and also its formal sum in $\mathbb{Z}[S_n]$. The structure coefficients are defined by $C_\mu C_\nu=\sum_\lambda c^\lambda_{\mu\nu}C_\lambda$. For any fixed $\sigma\in C_\lambda$,
+\[
+c^\lambda_{\mu\nu}=\#\{p\in C_\mu:\ p^{-1}\sigma\in C_\nu\}
+\]
+(\cite[eq.~(4)]{TGA}). For $\lambda=(1^a,2^{2b})$, Tout, Goupil and Al-Ayyoub conjectured \cite[Conjecture~4.1, eq.~(14)]{TGA} that for $a\ge0$ and $b>0$
+\begin{equation}\label{conj}
+c^{\lambda}_{\lambda\lambda}=\frac{(2b)!}{2\,b!}\Big(2+a(a-1)b+\sum_{i=2}^{\lfloor a/2\rfloor}\binom{a}{2i}\binom{b}{i}(2i-1)\Big).
+\end{equation}
+We read the printed prefactor ``$(2b)!/(2b!)$'' as $(2b)!/(2\cdot b!)$. This is the only reading that matches direct enumeration on all small cases. For example, $(2b)!/(2^bb!)$ already fails at $(a,b)=(0,2)$, where the true value is $12$.
+
+\begin{theorem}\label{main}
+For all $a,b\ge0$,
+\[
+c^{(1^a,2^{2b})}_{(1^a,2^{2b})(1^a,2^{2b})}=\sum_{r=0}^{\min(b,\lfloor a/2\rfloor)}(2b-1)!!\,2^{b-r}\binom{a}{2r}\binom{b}{r}\binom{2r}{r}=\frac{(2b)!}{b!}\sum_{r}\binom{a}{2r}\binom{b}{r}\frac{\binom{2r}{r}}{2^r}.
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor}
+Let $b\ge1$. Then \eqref{conj} holds if and only if $a\le7$ or $b\le3$. For $a\ge8$ and $b\ge4$, the right side of \eqref{conj} is strictly smaller than $c^\lambda_{\lambda\lambda}$. At $(a,b)=(8,4)$ the values are $1\,725\,990$ and $1\,724\,520$.
+\end{corollary}
+
+\section{Proof of Theorem~\ref{main}}
+Let $X=F\sqcup(B\times\{0,1\})$ with $|F|=a$ and $|B|=2b$, and let $\sigma$ fix $F$ pointwise and swap $(j,0)$ with $(j,1)$ for every $j\in B$. Then $\sigma$ has type $\lambda$. On a set of size $a+4b$, a permutation has type $\lambda$ if and only if it is an involution with exactly $a$ fixed points.
+
+\begin{lemma}\label{comm}
+If $p^2=\sigma^2=1$ in a group, then $(p\sigma)^2=1$ if and only if $p\sigma=\sigma p$.
+\end{lemma}
+\begin{proof}
+$(p\sigma)^2=1$ means $p\sigma=(p\sigma)^{-1}=\sigma^{-1}p^{-1}=\sigma p$.
+\end{proof}
+
+For $p\in C_\lambda$ we have $p^{-1}=p$. So by Lemma~\ref{comm}, every $p$ counted by $c^\lambda_{\lambda\lambda}$ commutes with $\sigma$. For $q\in\mathrm{Sym}(F)$, $\pi\in\mathrm{Sym}(B)$ and $E\subseteq B$ define
+\[
+L(q,\pi,E):\quad x\mapsto q(x)\ (x\in F),\qquad (j,t)\mapsto(\pi(j),\,t\oplus[j\in E]).
+\]
+
+\begin{lemma}\label{cent}
+The map $(q,\pi,E)\mapsto L(q,\pi,E)$ is a bijection onto the centralizer of $\sigma$. Moreover:
+\begin{itemize}
+\item $L(q,\pi,E)^2=1$ if and only if $q^2=1$, $\pi^2=1$ and $\pi(E)=E$;
+\item $L(q,\pi,E)\,\sigma=L(q,\pi,B\setminus E)$;
+\item $L(q,\pi,E)$ has $\mathrm{fix}(q)+2\,\#(\mathrm{Fix}(\pi)\setminus E)$ fixed points.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Injectivity and the three formulas are direct computations. For surjectivity, let $p$ commute with $\sigma$. Then $p$ preserves $F=\mathrm{Fix}(\sigma)$. Write $p(j,0)=(\pi(j),e_j)$. Then $p(j,1)=p\sigma(j,0)=\sigma p(j,0)=(\pi(j),1-e_j)$, and $\pi$ is injective because $p$ is. Hence $p=L(q,\pi,E)$ with $q=p|_F$ and $E=\{j:e_j=1\}$.
+\end{proof}
+
+Put $u=\#(\mathrm{Fix}(\pi)\setminus E)$ and $v=\#(\mathrm{Fix}(\pi)\cap E)$. By Lemma~\ref{cent}, $p=L(q,\pi,E)$ is counted exactly when $q$ and $\pi$ are involutions, $E$ is $\pi$-invariant, and $\mathrm{fix}(q)+2u=a=\mathrm{fix}(q)+2v$. Then $u=v=:r$, so $\mathrm{fix}(\pi)=2r\le2b$ and $q$ has $r$ transpositions. Recall that an $m$-set has $\binom{m}{2k}(2k-1)!!$ involutions with exactly $k$ transpositions. Hence there are $\binom{a}{2r}(2r-1)!!$ choices of $q$, and $\binom{2b}{2b-2r}(2b-2r-1)!!$ choices of $\pi$.
+
+\begin{lemma}\label{inv}
+Let $\pi$ be an involution of $B$ with $2r$ fixed points, and $M=\{j:j<\pi(j)\}$ for some linear order on $B$. Then $E\mapsto(E\cap\mathrm{Fix}(\pi),E\cap M)$ is a bijection. It maps the $\pi$-invariant $E$ with $|E\cap\mathrm{Fix}(\pi)|=r$ onto the pairs $(A,D)$ with $A$ an $r$-subset of $\mathrm{Fix}(\pi)$ and $D\subseteq M$. In particular there are $\binom{2r}{r}2^{b-r}$ such $E$.
+\end{lemma}
+\begin{proof}
+The moved points split as $M\sqcup\pi(M)$, so $|M|=b-r$. The inverse map is $(A,D)\mapsto A\cup D\cup\pi(D)$.
+\end{proof}
+
+Therefore
+\[
+c^\lambda_{\lambda\lambda}=\sum_{r=0}^{b}\binom{a}{2r}(2r-1)!!\binom{2b}{2b-2r}(2b-2r-1)!!\binom{2r}{r}2^{b-r}.
+\]
+Using $(2k)!=2^kk!\,(2k-1)!!$, both sides of
+\[
+(2r-1)!!\binom{2b}{2r}(2b-2r-1)!!=(2b-1)!!\binom{b}{r}
+\]
+equal $(2b)!$ after multiplication by $2^br!(b-r)!$. This gives Theorem~\ref{main}. Terms with $2r>a$ vanish, and $(2b)!/b!=2^b(2b-1)!!$. \qed
+
+\section{Proof of Corollary~\ref{cor}}
+Let $K=(2b)!/(2\,b!)=2^{b-1}(2b-1)!!$. In \eqref{conj}, the term $2K$ equals the $r=0$ term of Theorem~\ref{main}. The term $Ka(a-1)b$ equals the $r=1$ term, because $2\binom{a}{2}=a(a-1)$. For $2\le i\le b$, the $i$-th term of \eqref{conj} is $(2b-1)!!\,2^{b-i}\binom{a}{2i}\binom{b}{i}\cdot(2i-1)2^{i-1}$. The corresponding term of Theorem~\ref{main} has $\binom{2i}{i}$ in place of $(2i-1)2^{i-1}$. For $i>b$ both terms vanish.
+
+\begin{lemma}
+$\binom{2i}{i}=(2i-1)2^{i-1}$ for $i=2,3$, and $\binom{2i}{i}>(2i-1)2^{i-1}$ for $i\ge4$.
+\end{lemma}
+\begin{proof}
+We have $\binom42=6$, $\binom63=20$ and $\binom84=70>56$. Passing from $i$ to $i+1$ multiplies the left side by $2(2i+1)/(i+1)$ and the right side by $2(2i+1)/(2i-1)$, and $2i-1\ge i+1$.
+\end{proof}
+
+Hence each term of \eqref{conj} is at most the corresponding term of the true value. Equality of the sums fails if and only if some $i$ satisfies $4\le i\le b$ and $2i\le a$, that is, if and only if $a\ge8$ and $b\ge4$. At $(8,4)$ only $i=4$ contributes to the difference, which is $K(70/8-7)=840\cdot 7/4=1470$. \qed
+
+\section{Verification}
+The complete argument has been formalized in Lean~4 with Mathlib, using only the standard axioms. The formalization defines $c^\lambda_{\lambda\lambda}$ literally as a cardinality over $S_{a+4b}$ and proves that it does not depend on the choice of $\sigma\in C_\lambda$. It proves Theorem~\ref{main} for all $a,b$ and Corollary~\ref{cor} for all $a$ and all $b\ge1$. The accompanying script checks the following:
+\begin{itemize}
+\item Theorem~\ref{main} against brute-force enumeration for $n\le14$;
+\item Theorem~\ref{main} against the Frobenius formula
+\[
+c^\lambda_{\lambda\lambda}=\frac{|C_\lambda|^2}{n!}\sum_{\chi}\frac{\chi(\lambda)^3}{\chi(1)},
+\]
+with characters computed by the Murnaghan--Nakayama rule, at $(6,3)$, $(8,4)$ and $(9,4)$, which gives $13920$, $1\,725\,990$ and $3\,626\,070$;
+\item the failure set of \eqref{conj} for $a\le16$ and $b\le8$.
+\end{itemize}
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{TGA} O.~Tout, A.~Goupil and I.~Al-Ayyoub, Explicit expression for the product of the classes of fixed-point free involutions, \emph{Discrete Math. Lett.} \textbf{16} (2025), 100--107. \href{https://doi.org/10.47443/dml.2025.140}{doi:10.47443/dml.2025.140}.
+\end{thebibliography}
+\end{document}

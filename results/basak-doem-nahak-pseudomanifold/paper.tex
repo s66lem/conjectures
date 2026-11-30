@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Unbounded Chromatic Number of Discrete $d$-Pseudomanifolds for All $d \ge 2$}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Basak, Doem, and Nahak (\emph{Electron.\ J.\ Graph Theory Appl.}~14(1), 2026, pp.\ 127--137; \texttt{arXiv:2601.03592v1}) conjectured that every discrete $d$-pseudomanifold $K$ satisfies $\chi(K) \le 2d + 1$ (Conjecture~1) and $\chi(K) \le \lceil 3(d + 1)/2 \rceil$ (Conjecture~2), and claimed the general upper bound $\chi(K) \le 2d + 2$ (Theorem~3.1). We prove that for every integer $d \ge 2$, finite discrete $d$-pseudomanifolds have unbounded chromatic number, refuting Conjectures~1 and~2 as well as Theorems~3.1, 5.1, and~5.2. For $d = 2$, thickening triangle-free Mycielski graphs along an orientable rotation system yields closed orientable discrete $2$-manifolds $T(M_m)$ with $\chi(T(M_m)) \ge m$, also answering negatively Knill's open question on whether every discrete $2$-manifold is $5$-colorable and refuting Knill's Theorem~1 at $d = 2$. Concrete verified witnesses include $T_6$ ($522$ vertices, $2124$ edges, $1416$ triangles, $\chi \ge 6$) and $T_7$ ($1609$ vertices, $\chi \ge 7$). While Newman's 2023 flag $3$-spheres implicitly give partial prior art for $d \ge 3$ via suspension, the $d = 2$ surface construction is new. The full unbounded theorem for all $d \ge 2$ is formally machine-checked in Lean~4 (\texttt{v4.33.1} + Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Definitions and Main Result}
+
+Following Basak, Doem, and Nahak \cite{BDN2026}, a finite simple graph $K$ is a \emph{discrete $1$-pseudomanifold} if it is a cycle $C_n$ with $n \ge 4$ (a connected $2$-regular finite simple graph on at least $4$ vertices). Inductively, for $d \ge 2$, a finite simple graph $K$ is a \emph{discrete $d$-pseudomanifold} if for every vertex $x \in V(K)$, the induced unit link $L_K(x) = K[N_K(x)]$ is a discrete $(d - 1)$-pseudomanifold.
+
+\begin{theorem}\label{thm:unbounded}
+For every integer $d \ge 2$ and every integer $M \ge 1$, there exists a finite discrete $d$-pseudomanifold $K$ with $\chi(K) \ge M$.
+\end{theorem}
+
+\section{Thickening of Triangle-Free Graphs ($d = 2$)}
+
+Let $G$ be a finite triangle-free simple graph with minimum degree $\delta(G) \ge 2$. At each vertex $v \in V(G)$, choose a cyclic permutation $\pi_v$ of $N_G(v)$ (a \emph{rotation system}). On the set of oriented darts $\{(u, v) : uv \in E(G)\}$, define $\phi(u, v) = (v, \pi_v(u))$. Each cycle (face walk) $F = (v_0, \dots, v_{r-1})$ of $\phi$ satisfies $v_{i-1} \ne v_{i+1}$ (since $\deg_G(v_i) \ge 2$ implies $\pi_{v_i}$ has no fixed points) and $r \ge 4$ (since $G$ is simple and triangle-free and has no degree-$1$ vertices).
+
+Form the \emph{thickening} $T(G)$ from $G$ by adding, for each face walk $F = (v_0, \dots, v_{r-1})$, ring vertices $w_0^F, \dots, w_{r-1}^F$ and a face center $c_F$, with new edges $w_i^F v_{i-1}$, $w_i^F v_i$, $w_i^F w_{i+1}^F$, and $w_i^F c_F$ (indices modulo $r$).
+
+\begin{lemma}\label{lem:thickening}
+For every finite triangle-free simple graph $G$ with $\delta(G) \ge 2$ and every rotation system on $G$, the thickening $T(G)$ is a discrete $2$-pseudomanifold containing $G$ as an induced subgraph. In particular, $\chi(T(G)) \ge \chi(G)$.
+\end{lemma}
+
+\begin{proof}
+We check that every unit link in $T(G)$ is an induced cycle of length at least $4$.
+\begin{enumerate}
+\item For a face center $c_F$, $N(c_F) = \{w_0^F, \dots, w_{r-1}^F\}$ induces the cycle $C_r$ with $r \ge 4$.
+\item For a ring vertex $w_i^F$, $N(w_i^F) = \{v_{i-1}, v_i, w_{i+1}^F, c_F, w_{i-1}^F\}$ forms the $5$-cycle $v_{i-1} - v_i - w_{i+1}^F - c_F - w_{i-1}^F - v_{i-1}$. No chords occur: $v_{i-1} \notin \{v_i, v_{i+1}\}$ and $v_i \notin \{v_{i-1}, v_{i-2}\}$ exclude $v_{i-1} w_{i+1}^F$ and $v_i w_{i-1}^F$; $r \ge 4$ excludes $w_{i-1}^F w_{i+1}^F$; and $c_F$ has no neighbors in $V(G)$.
+\item For $v \in V(G)$ with $\pi_v$-cycle $(u_1, \dots, u_m)$ ($m \ge 2$), each corner $(u_j, v, u_{j+1})$ lies on a unique face walk $F$ at some position $i$ with $(v_{i-1}, v_i, v_{i+1}) = (u_j, v, u_{j+1})$ and contributes adjacent ring vertices $w_i^F$ (adjacent to $u_j, v$) and $w_{i+1}^F$ (adjacent to $v, u_{j+1}$). Together these form a cycle of length $3m \ge 6$. It is induced because $G$ is triangle-free (no $u_j u_{j'}$ edges), $v_{i-1} \ne v_{i+1}$ prevents cross-corner edges between ring vertices and $u_j$, distinct faces have no inter-ring edges, and two ring vertices of the same face at distinct positions of $v$ would require $v_{i+1}$ to have degree $1$ in order to be adjacent.
+\end{enumerate}
+Since no edges are added inside $V(G)$, $G$ is an induced subgraph of $T(G)$, so $\chi(T(G)) \ge \chi(G)$.
+\end{proof}
+
+\section{Mycielski Graphs and Suspension}
+
+For a graph $G$, its Mycielskian $\mu(G)$ adds a shadow $v'$ for each $v \in V(G)$ adjacent to $N_G(v)$ and an apex $a$ adjacent to all shadows. Starting from $M_2 = K_2$ and setting $M_{m+1} = \mu(M_m)$, each $M_m$ ($m \ge 3$) is triangle-free with $\delta(M_m) \ge 2$. Recoloring every $v \in V(G)$ that receives the apex's color in a proper $(k+1)$-coloring of $\mu(G)$ with the color of $v'$ produces a proper $k$-coloring of $G$, so $\chi(M_m) \ge m$.
+
+\begin{lemma}\label{lem:suspension}
+If $L$ is a discrete $j$-pseudomanifold ($j \ge 1$), then its Zykov join $L + S^0$ with two non-adjacent vertices is a discrete $(j + 1)$-pseudomanifold with $\chi(L + S^0) = \chi(L) + 1$.
+\end{lemma}
+
+\begin{proof}
+Induct on $j$: each pole of $L + S^0$ has link $L$, while each $x \in V(L)$ has link $L_L(x) + S^0$ (with $S^0 + S^0 = C_4$ in the base case $j = 1$). Because every vertex of $L$ is adjacent to both poles, the poles must receive a color disjoint from the colors used on $L$, giving $\chi(L + S^0) = \chi(L) + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+Take $m = \max(3, M)$ and set $K = T(M_m) + (d - 2) S^0$. By Lemma~\ref{lem:thickening} and $d - 2$ applications of Lemma~\ref{lem:suspension}, $K$ is a finite discrete $d$-pseudomanifold with $\chi(K) \ge m + d - 2 \ge M$.
+\end{proof}
+
+\section{Consequences, Explicit Witnesses, and Prior Art}
+
+\begin{corollary}
+Conjectures~1 and~2 ($\chi \le 2d + 1$ and $\chi \le \lceil 3(d + 1)/2 \rceil$) and Theorem~3.1 ($\chi \le 2d + 2$) of Basak, Doem, and Nahak \cite{BDN2026} are false for every $d \ge 2$. Theorems~5.1 and~5.2 of \cite{BDN2026} are also false (at $d = 4$, $C_4 + T_m$ has $\chi \ge m + 2$, violating both bounds for $m = 7, 8$). At $d = 2$, $T(M_m)$ is a closed orientable discrete $2$-manifold, refuting Knill's claimed $2d + 2$ bound \cite{Knill2021} and answering negatively Knill's open question on whether every discrete $2$-manifold is $5$-colorable.
+\end{corollary}
+
+The accompanying verifier constructs and checks explicit small witnesses:
+\begin{itemize}
+\item $T_6 = T(M_6)$ has $522$ vertices, $2124$ edges, $1416$ triangles, Euler characteristic $-186$, and $\chi(T_6) \ge 6 > 5$, directly refuting Conjectures~1 and~2 and Knill's $5$-coloring question at $d = 2$;
+\item $T_7 = T(M_7)$ has $1609$ vertices and $\chi(T_7) \ge 7 > 6 = 2d + 2$, directly refuting Theorem~3.1 and Knill's Theorem~1 at $d = 2$;
+\item $T_6 + S^0$ ($524$ vertices, $d = 3$, $\chi \ge 7 > 6$) and $T_6 + C_5$ ($527$ vertices, $d = 4$, $\chi \ge 9 > 8$) directly refute Conjecture~2 in dimensions $3$ and $4$.
+\end{itemize}
+
+\paragraph{Prior-art disclosure.}
+Newman \cite{Newman2023} constructed flag $3$-spheres with unbounded chromatic number; since edge graphs of flag normal pseudomanifolds are discrete pseudomanifolds, suspending Newman's examples implicitly refutes the $d \ge 3$ bounds. The $d = 2$ discrete surface thickening construction here is new.
+
+\section{Lean 4 Formalization}
+
+The Lean~4 module \texttt{Conjectures.PseudomanifoldChromatic} (Lean \texttt{v4.33.1} + Mathlib, standard axioms only) formalizes \texttt{IsDiscretePseudomanifold}, \texttt{mycielskian}, \texttt{RotationSystem}, \texttt{thickening}, and \texttt{suspension}, proving:
+\begin{itemize}
+\item \texttt{mycielskian\_not\_colorable} and \texttt{triangleFree\_unbounded};
+\item \texttt{thickening\_isDiscretePseudomanifold};
+\item \texttt{suspension\_isDiscretePseudomanifold} and \texttt{suspension\_chromaticNumber};
+\item \texttt{pseudomanifold\_unbounded} (Theorem~\ref{thm:unbounded}).
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{BDN2026}
+B.~Basak, V.~Doem, and C.~Nahak,
+\emph{Coloring discrete pseudomanifolds},
+Electron.\ J.\ Graph Theory Appl.\ \textbf{14}(1) (2026), 127--137,
+doi:10.5614/ejgta.2026.14.1.8, \texttt{arXiv:2601.03592v1}.
+
+\bibitem{Knill2021}
+O.~Knill,
+\emph{Coloring graphs using topology},
+\texttt{arXiv:2106.14374} (2021).
+
+\bibitem{Newman2023}
+A.~Newman,
+\emph{Chromatic numbers of flag $3$-spheres},
+\texttt{arXiv:2311.08499} (2023).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Sharp Log-Convexity of the Fourth Differences\\ of a Motzkin-Type Sequence}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $A_0=A_1=1$ and $(n+1)A_{n+1}=2(n+1)A_n+3(n-1)A_{n-1}$ for $n\ge1$
+(OEIS A005773). Zhao conjectured that $\{\Delta^4A_n\}_{n\ge N}$ is log-convex
+for some positive integer $N$. We prove this with $N=3$, with strict
+inequality at every index, and show that $N=3$ is the least admissible value.
+The proof combines a closed form for $\Delta^4A_n$, two-sided bounds for
+$A_{n+1}/A_n$, and an explicit polynomial certificate. All results are
+formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Let $\{A_n\}_{n\ge0}$ be defined by $A_0=A_1=1$ and
+\begin{equation}\label{eq:rec}
+  (n+1)A_{n+1}=2(n+1)A_n+3(n-1)A_{n-1}\qquad(n\ge1).
+\end{equation}
+This is the sequence A005773 of the OEIS, related to Motzkin paths and
+directed animals; its first terms are $1,1,2,5,13,35,96,267,750,2123,6046$.
+Write $\Delta f_n=f_{n+1}-f_n$.
+A positive sequence $\{z_n\}_{n\ge0}$ is \emph{log-convex} if
+$z_n^2\le z_{n-1}z_{n+1}$ for each $n\ge1$.
+
+Zhao~\cite{Zhao} studied the log-behavior of $A_n$ and its differences. Liu
+and Wang~\cite{LW} proved that $\{A_n\}$ is log-convex, and Zhao proved
+results for $\Delta A_n$, $\Delta^2A_n$ and $\Delta^3A_n$. Zhao then posed the
+following.
+
+\begin{conjecture}[Zhao~\cite{Zhao}, Conjecture~1]
+There exists a positive integer $N$ such that $\{\Delta^4A_n\}_{n\ge N}$ is
+log-convex.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+Let $z_n=\Delta^4A_n$. Then $z_n>0$ for all $n\ge0$ and
+$z_k^2<z_{k-1}z_{k+1}$ for every $k\ge4$. Hence $\{\Delta^4A_n\}_{n\ge3}$ is
+log-convex. Moreover $z_3^2=2116>2096=z_2z_4$, so $\{\Delta^4A_n\}_{n\ge N}$
+is log-convex if and only if $N\ge3$.
+\end{theorem}
+
+Hou and Zhang~\cite{HZ} gave criteria for the asymptotic log-convexity of
+P-recursive sequences. Since $\Delta^4A_n$ is P-recursive, their framework
+could in principle give eventual log-convexity. It does not give an explicit
+threshold, let alone the sharp value $N=3$, and we are not aware of any
+application of it to $\Delta^4A_n$.
+
+\section{Proof}
+Shifting \eqref{eq:rec} gives, for all $n\ge0$,
+\begin{equation}\label{eq:shift}
+  (n+2)A_{n+2}=2(n+2)A_{n+1}+3nA_n .
+\end{equation}
+By induction $A_n>0$ for all $n$.
+
+\begin{lemma}\label{lem:d2}
+$(n+2)\Delta^2A_n=2(2n+1)A_n$ and
+\[
+  (n+2)(n+3)(n+4)\,z_n=4\bigl[(4n^3+24n^2+38n+6)A_n+3(n+2)A_{n+1}\bigr].
+\]
+In particular $z_n>0$ for all $n$.
+\end{lemma}
+
+\begin{proof}
+The first identity is $(n+2)(A_{n+2}-2A_{n+1}+A_n)=3nA_n+(n+2)A_n$, by
+\eqref{eq:shift}. For the second, write
+$z_n=A_{n+4}-4A_{n+3}+6A_{n+2}-4A_{n+1}+A_n$ and eliminate $A_{n+4}$,
+$A_{n+3}$ and $A_{n+2}$ with \eqref{eq:shift} at $n+2$, $n+1$ and $n$; the
+multipliers are $(n+2)(n+3)$, $-2(n+2)(n+4)$ and $(n+3)(5n+14)$.
+\end{proof}
+
+\begin{lemma}\label{lem:ratio}
+For all $n\ge0$,
+\[
+  U_n:=(2n+1)A_{n+1}-6nA_n\ge0,\qquad V_n:=3(2n+1)A_n-2(n+1)A_{n+1}\ge0,
+\]
+that is, $6n/(2n+1)\le A_{n+1}/A_n\le 3(2n+1)/(2n+2)$.
+\end{lemma}
+
+\begin{proof}
+At $n=0$ both are $\ge0$. By \eqref{eq:shift},
+$3(2n+3)A_{n+1}-2(n+2)A_{n+2}=U_n$ and
+$(n+1)(n+2)U_{n+1}=n(n+2)V_n+3nA_n$. Induction on $n$ gives both bounds.
+\end{proof}
+
+The lower bound is due to Liu and Wang~\cite{LW} and the upper bound is
+Lemma~1 of~\cite{Zhao}; the joint induction above proves both.
+
+\begin{lemma}\label{lem:gap}
+Let $D_n=(n+2)^2(n+3)^2(n+4)^2(n+5)^2(n+6)$. Then
+\[
+  D_n\,(z_nz_{n+2}-z_{n+1}^2)=Q_n:=\alpha_nA_{n+1}^2+\beta_nA_nA_{n+1}+\gamma_nA_n^2,
+\]
+where
+\begin{align*}
+  \alpha_n&=-16(n+2)^2(16n^7+384n^6+3832n^5+20496n^4+62725n^3+107478n^2\\
+  &\qquad+91485n+27000),\\
+  \beta_n&=32(n+2)(n+3)(16n^7+368n^6+3496n^5+17576n^4+49645n^3+76133n^2\\
+  &\qquad+53250n+7200),\\
+  \gamma_n&=48n(n+3)^2(16n^6+320n^5+2536n^4+9968n^3+19597n^2+16226n+2340).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:d2} at $n$, $n+1$ and $n+2$, and \eqref{eq:shift} to write
+$A_{n+2}$ and $A_{n+3}$ in terms of $A_n$ and $A_{n+1}$, each of
+$(n+2)(n+3)(n+4)z_n$, $(n+2)(n+3)(n+4)(n+5)z_{n+1}$ and
+$(n+2)(n+3)(n+4)(n+5)(n+6)z_{n+2}$ is an explicit linear form in
+$A_n,A_{n+1}$. Expanding gives the identity.
+\end{proof}
+
+\begin{lemma}\label{lem:cert}
+With $U_n,V_n$ as in Lemma~\ref{lem:ratio},
+\[
+  9(2n+1)^2Q_n=48(2n+1)^2p(n)\,U_n^2+96(2n+1)^2q(n)\,U_nV_n
+  +432n(2n+1)^2r(n)\,V_n^2,
+\]
+where
+\begin{align*}
+  p(n)&=80n^9+960n^8+3672n^7-3120n^6-84615n^5-377286n^4-875171n^3\\
+  &\qquad-1110468n^2-693180n-151200,\\
+  q(n)&=112n^9+1792n^8+13448n^7+62800n^6+191411n^5+361822n^4+390199n^3\\
+  &\qquad+226716n^2+95220n+43200,\\
+  r(n)&=16n^8+288n^7+2488n^6+13248n^5+45173n^4+95888n^3+119813n^2\\
+  &\qquad+79546n+21540.
+\end{align*}
+Moreover $p(n)>0$ for every $n\ge5$.
+\end{lemma}
+
+\begin{proof}
+The identity follows from $3A_n=2(n+1)U_n+(2n+1)V_n$ and
+$A_{n+1}=(2n+1)U_n+2nV_n$ by expansion. For the last claim,
+\begin{align*}
+  p(m+5)&=80m^9+4560m^8+114072m^7+1637400m^6+14769585m^5\\
+  &\qquad+85902339m^4+315950359m^3+680125317m^2\\
+  &\qquad+693874440m+128374200
+\end{align*}
+has positive coefficients. (Note $p(4)<0$.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Positivity is Lemma~\ref{lem:d2}. Let $n\ge5$. By Lemma~\ref{lem:ratio},
+$U_n,V_n\ge0$, and they are not both zero because
+$2(n+1)U_n+(2n+1)V_n=3A_n>0$. The coefficients $p(n)$, $q(n)$ and $nr(n)$
+are positive, so Lemma~\ref{lem:cert} gives $Q_n>0$, and
+Lemma~\ref{lem:gap} gives $z_{n+1}^2<z_nz_{n+2}$. This covers every $k=n+1\ge6$.
+
+For the remaining cases, $z_0,\dots,z_6=2,6,16,46,131,376,1082$, and
+\[
+  131^2=17161<17296=46\cdot376,\qquad 376^2=141376<141742=131\cdot1082,
+\]
+which are $k=4$ and $k=5$. Finally $46^2=2116>2096=16\cdot131$ shows that the
+inequality fails at $k=3$, so $\{z_n\}_{n\ge2}$ is not log-convex. Since a
+tail of a log-convex sequence is log-convex, $\{z_n\}_{n\ge N}$ is log-convex
+exactly when $N\ge3$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:cert} is equivalent to checking that the concave quadratic
+$x\mapsto Q_n/A_n^2$ (with $x=A_{n+1}/A_n$) is positive at both ends of the
+interval of Lemma~\ref{lem:ratio}. The form in $U_n,V_n$ turns this into a
+positive combination, which is convenient for formal verification.
+Numerically, the only failures of $z_k^2\le z_{k-1}z_{k+1}$ with $k<2999$ are
+$k=1$ and $k=3$.
+\end{remark}
+
+\section{Formal verification}
+All statements above are formalized in Lean~4 with Mathlib in the file
+\begin{center}
+\texttt{ZhaoMotzkinFourthDiffLogConvex.lean}.
+\end{center}
+The sequence is defined by the
+recurrence over $\mathbb{Q}$, $z_n$ is the fourth iterate of Mathlib's forward
+difference, and the main theorems are the existence statement of Conjecture~1,
+strict log-convexity from $n=3$, and the equivalence
+$(\forall n\ge N,\ z_{n+1}^2\le z_nz_{n+2})\iff N\ge3$. The proofs use only
+polynomial identities, linear arithmetic and positivity, and depend only on the
+standard axioms. A standalone Python script checks every identity and
+certificate with exact rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{HZ}
+Q.-H. Hou and Z.-R. Zhang,
+Asymptotic $r$-log-convexity and P-recursive sequences,
+\href{https://arxiv.org/abs/1609.07840}{arXiv:1609.07840}.
+
+\bibitem{LW}
+L.~L. Liu and Y. Wang,
+On the log-convexity of combinatorial sequences,
+\emph{Adv. in Appl. Math.} \textbf{39} (2007), 453--476;
+\href{https://arxiv.org/abs/math/0602672}{arXiv:math/0602672}.
+
+\bibitem{Zhao}
+F.-Z. Zhao,
+The log-behavior of some sequences related to a linear recurrence sequence,
+\emph{Integers} \textbf{25} (2025), \#A100;
+\href{https://doi.org/10.5281/zenodo.17535297}{doi:10.5281/zenodo.17535297}.
+\end{thebibliography}
+
+\end{document}

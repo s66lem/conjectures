@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Star Tuples That Are Not Ramsey-Connected}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Budden, Moun, Jakhar and Prange (\emph{Australas.\ J.\ Combin.}~95(2), 2026, pp.\ 364--380) conjectured that every tuple of stars $(K_{1,n_1},\dots,K_{1,n_t})$ with $t \ge 2$ and all $n_i \ge 3$ is Ramsey-connected, that is, that its connected Ramsey number $rc$ equals the Ramsey number $r$ (Conjecture~4.1). We disprove this for every $t \ge 3$. Let $p = r - 1$, let $\delta = \sum_i (n_i - 1) - (p - 1)$, and let $s$ be the number of indices with $n_i = 3$. If $p \ge 2t + 2$ and $s \ge \delta + 2$, then no strongly connected $t$-coloring of $K_p$ avoids the stars. This covers $(3,\dots,3,m)$ for $m \ge 4$ and $(3,\dots,3,4,4)$ for $t \ge 5$. The smallest case gives $rc(K_{1,3},K_{1,3},K_{1,4}) = 8 < 9 = r(K_{1,3},K_{1,3},K_{1,4})$. The definitions, the Burr--Roberts theorem, the obstruction, the families and the exact values for $(3,3,4)$ are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Definitions and the conjecture}
+
+A $t$-coloring of $K_p$ is \emph{connected} if each color class is a connected spanning subgraph. For $p \ge 2t$, a connected $t$-coloring is \emph{strongly connected} if there are distinct vertices $x_1, \dots, x_{p-2t}$ such that every color class remains connected after deleting $x_1, \dots, x_\ell$, for every $\ell \le p - 2t$~\cite{BMJP}. The \emph{connected Ramsey number} $rc(G_1, \dots, G_t)$ is the least $p \ge 2t$ such that every strongly connected $t$-coloring of $K_p$ contains $G_c$ in color $c$ for some $c$. Since $rc \le r$, a tuple is called \emph{Ramsey-connected} when $rc = r$.
+
+\begin{conjecture}[{\cite[Conjecture~4.1]{BMJP}}]
+For $t \ge 2$ and $n_i \ge 3$ $(1 \le i \le t)$, the tuple $(K_{1,n_1}, \dots, K_{1,n_t})$ is Ramsey-connected.
+\end{conjecture}
+
+The paper proves the diagonal case and the tuple $(3,4,4)$.
+
+Write $a_c = n_c - 1$. A coloring contains no $K_{1,n_c}$ in color $c$ exactly when every vertex has color-$c$ degree $\deg_c(v) \le a_c$. In $K_p$, every vertex satisfies $\sum_c \deg_c(v) = p - 1$.
+
+\section{The Burr--Roberts theorem}
+
+\begin{theorem}[Burr--Roberts~\cite{BR}]\label{thm:br}
+Let $t \ge 1$ and $n_i \ge 1$. Let $N = \sum_i n_i$, and let $k$ be the number of even $n_i$. Then $r(K_{1,n_1}, \dots, K_{1,n_t}) = N - t + 1$ if $k \ge 2$ is even, and $N - t + 2$ otherwise.
+\end{theorem}
+
+\begin{proof}
+Since $N \equiv t - k \pmod 2$, we have $\sum_c a_c \equiv k \pmod 2$.
+
+\emph{Upper bound.} Let $p$ be the claimed value and suppose a coloring of $K_p$ avoids the stars. If $k = 0$ or $k$ is odd, then $p - 1 = \sum_c a_c + 1$, which exceeds $\sum_c \deg_c(v)$. Otherwise $p - 1 = \sum_c a_c$, so $\deg_c(v) = a_c$ for every $v$ and $c$. Choose $c$ with $a_c$ odd. Then $p$ is odd, so $\sum_v \deg_c(v) = p\,a_c$ is odd, contradicting the handshake lemma.
+
+\emph{Lower bound.} Let $p$ be the claimed value minus one. It suffices to color $K_p$ with $\deg_c \le a_c$, since deleting vertices does not raise degrees.
+
+If $p = 2m$ is even, use the round-robin $1$-factorization of $K_{2m}$ on $\mathbb{Z}_{2m-1} \cup \{\infty\}$. Put $\{u, v\}$ in matching $j$ when $2j \equiv u + v \pmod{2m - 1}$, and put $\{\infty, v\}$ in matching $v$. Since $2m - 1 \le \sum_c a_c$, at most $a_c$ matchings can be given to each color $c$.
+
+If $p = 2m + 1$ is odd, then $k = 0$, every $a_c$ is even, and $m = \sum_c a_c / 2$. Use the $m$ length classes of $\mathbb{Z}_{2m+1}$, each of which is $2$-regular, and give $a_c / 2$ of them to color $c$.
+\end{proof}
+
+\section{The obstruction}
+
+\begin{lemma}\label{lem:key}
+Let $c$ be a color with $\deg_c \le 2$ everywhere, and let $x_1 \ne x_2$ be vertices such that $G_c - \{x_1, x_2\}$ is connected. Let $e_c = 1$ if $x_1x_2$ has color $c$, and $e_c = 0$ otherwise. Then $\deg_c(x_1) + \deg_c(x_2) \le 2 + 2e_c$.
+\end{lemma}
+
+\begin{proof}
+Let $H = G_c - \{x_1, x_2\}$. Since $H$ is connected on $p - 2$ vertices, $|E(H)| \ge p - 3$. The edges of $H$ and the edges at $x_1$ or $x_2$ are distinct edges of $G_c$, except that the edge $x_1x_2$ is counted at both $x_1$ and $x_2$ when $e_c = 1$. Hence $|E(G_c)| \ge |E(H)| + \deg_c(x_1) + \deg_c(x_2) - e_c$. By the handshake lemma, $2|E(G_c)| \le 2(p - 2) + \deg_c(x_1) + \deg_c(x_2)$. Combining the two bounds gives the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:obs}
+Let $p \ge 2t + 2$, let $\delta = \sum_c a_c - (p - 1)$, and let $s = \#\{c : n_c = 3\}$. If $s \ge \delta + 2$, then no strongly connected $t$-coloring of $K_p$ avoids the stars $K_{1,n_c}$.
+\end{theorem}
+
+\begin{proof}
+Let $x_1, x_2$ be the first two vertices of the removal sequence. They exist because $p - 2t \ge 2$. Apply Lemma~\ref{lem:key} with $\ell = 2$ to each of the $s$ colors with $a_c = 2$, and sum. Since $\sum_c e_c \le 1$,
+\[ \sum_{n_c = 3} \bigl(\deg_c(x_1) + \deg_c(x_2)\bigr) \le 2s + 2. \]
+For each vertex $x$, the bounds $\deg_c(x) \le a_c$ for the other colors give
+\[ \sum_{n_c = 3} \deg_c(x) \ge (p - 1) - \Bigl(\sum_c a_c - 2s\Bigr). \]
+Applying this to $x_1$ and $x_2$ and comparing with the first bound gives $s \le \delta + 1$, a contradiction.
+\end{proof}
+
+At $p = r - 1$, Theorem~\ref{thm:br} gives $\delta = 1$ in the first case ($k \ge 2$ even) and $\delta = 0$ in the second. Hence:
+
+\begin{corollary}\label{cor:main}
+If $r - 1 \ge 2t + 2$ and $s \ge \delta + 2$, then $rc \le r - 1 < r$, so $(K_{1,n_1}, \dots, K_{1,n_t})$ is not Ramsey-connected. This holds in particular for
+\begin{itemize}
+\item $(3, \dots, 3, m)$ with $t \ge 3$ and $m \ge 4$, where $r = 2t + m - 1$, $\delta = 0$ and $s = t - 1$;
+\item $(3, \dots, 3, 4, 4)$ with $t \ge 5$, where $r = 2t + 3$, $\delta = 1$ and $s = t - 2$.
+\end{itemize}
+Conjecture~4.1 therefore fails for every $t \ge 3$.
+\end{corollary}
+
+For $(3,3,4)$ the argument reads as follows. Colors $1$ and $2$ would be Hamiltonian cycles of $K_8$. After $x_1$ is deleted, both become Hamiltonian paths, so $x_2$ must be a neighbor of $x_1$ in both colors. This is impossible, because the edge $x_1x_2$ has only one color.
+
+\begin{theorem}\label{thm:334}
+$rc(K_{1,3}, K_{1,3}, K_{1,4}) = 8$ and $r(K_{1,3}, K_{1,3}, K_{1,4}) = 9$.
+\end{theorem}
+
+\begin{proof}
+The value of $r$ comes from Theorem~\ref{thm:br}, and Theorem~\ref{thm:obs} gives $rc \le 8$. For the lower bound, $K_6$ is colored by three Walecki Hamiltonian paths. $K_7$ has an explicit coloring in which colors $1$ and $2$ are Hamiltonian cycles and color $3$ has maximum degree $3$. This coloring stays connected in every color after vertex $0$ is deleted, so it is strongly connected.
+\end{proof}
+
+\section{Verification}
+
+\paragraph{Formal proofs.} The following are proved in Lean~4 (Lean \texttt{v4.33.1} with Mathlib) and checked by the kernel, using only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}:
+\begin{itemize}
+\item Theorem~\ref{thm:br} in full generality;
+\item Lemma~\ref{lem:key} and Theorem~\ref{thm:obs};
+\item Corollary~\ref{cor:main}, including both families and the negation of Conjecture~4.1;
+\item Theorem~\ref{thm:334}.
+\end{itemize}
+The witnesses on $K_6$ and $K_7$ are checked by kernel \texttt{decide}, with connectivity certified by explicit spanning trees. No \texttt{native\_decide} is used. Strong connectivity follows the definition in~\cite{BMJP} verbatim, with an injective removal sequence $\mathrm{Fin}(p - 2t) \hookrightarrow \mathrm{Fin}\,p$.
+
+\paragraph{Independent computation.} A standalone Python script recomputes the following without a SAT solver:
+\begin{itemize}
+\item the calibration colorings of~\cite[Theorems~2.1 and~2.2]{BMJP};
+\item the exhaustive refutation of strongly connected avoiding colorings of $K_8$ for $(3,3,4)$ and of $K_9$ for $(3,3,5)$;
+\item the $K_6$ and $K_7$ witnesses.
+\end{itemize}
+
+\paragraph{Computational evidence (not formalized).} An exact SAT encoding gives
+\begin{gather*}
+rc(3,3,5) = 9,\quad rc(3,3,6) = 10,\quad rc(3,3,3,4) = 10,\\
+rc(3,3,4,5) = 12,\quad rc(3,3,3,5) = 10 = r - 2.
+\end{gather*}
+These values rest on the solver and are not formal proofs. The encoding fixes the removal order to the reverse vertex order, which loses no generality.
+
+\begin{conjecture}
+For $t \ge 3$ and $n_i \ge 3$, the tuple $(K_{1,n_1}, \dots, K_{1,n_t})$ is Ramsey-connected if and only if $s \le \delta + 1$ or all $n_i = 3$.
+\end{conjecture}
+
+This refined conjecture agrees with the SAT model for all tuples with $t = 3$ and $n_i \le 7$, and all tuples with $t = 4$ and $n_i \le 6$. Its ``if'' direction is not proved.
+
+\begin{thebibliography}{9}
+\bibitem{BMJP} M.~Budden, M.~Moun, J.~Jakhar and R.~Prange, Multicolor connected Ramsey numbers, \emph{Australas.\ J.\ Combin.} \textbf{95}(2) (2026), 364--380.
+\bibitem{BR} S.~A.~Burr and J.~A.~Roberts, On Ramsey numbers for stars, \emph{Utilitas Math.} \textbf{4} (1973), 217--220.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}_p}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\comp}{comp}
+
+\title{The matrix Waring problem with $\GL(2,\mathbb{F}_p)$ coefficients for every odd prime}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Datta, Ghosh, Maji and Manik (arXiv:2611.16651) ask whether a matrix $C \in M_2(\F)$ can be written
+as $AX^k + BY^k$ with $X, Y \in \GL_2(\F)$, for fixed $A, B \in \GL_2(\F)$. They prove that the
+answer is yes for all $B, C$ (with $A = I$) when $\gcd(k, p-1) = 1$ and $p$ is sufficiently large,
+using non-abelian Gauss sums. We show that for every odd prime $p$ and every $k \ge 1$, every $C$
+is of this form for all $A, B$ if and only if $\gcd(k, p-1) = 1$. The proof is elementary: an
+explicit construction for $p \ge 11$ and a finite check for $p = 3, 5, 7$. The result is formalized
+in Lean~4.
+\end{abstract}
+
+\section{Result}
+
+\begin{theorem}\label{thm:main}
+Let $p$ be an odd prime and $k \ge 1$. For all $A, B \in \GL_2(\F)$ and $C \in M_2(\F)$ there are
+$X, Y \in \GL_2(\F)$ with $AX^k + BY^k = C$ if and only if $\gcd(k, p-1) = 1$.
+\end{theorem}
+
+\begin{remark}
+Question~1 of the paper is phrased for fixed $k, A, B, C$. Read pointwise, it has trivial negative
+instances once $\gcd(k,p-1) > 1$; for instance, if $k$ is a multiple of the exponent of $\GL_2(\F)$
+then only $C = A + B$ is reachable. Theorem~\ref{thm:main} concerns the uniform form, which is the
+form of the paper's main theorem.
+\end{remark}
+
+Throughout, $F = \F$, $\disc(M) = (\tr M)^2 - 4\det M$, and
+$\comp(t, d) = \begin{pmatrix} 0 & -d \\ 1 & t \end{pmatrix}$. Let $T$ be the set of invertible
+$M$ that are scalar or have $\disc(M)$ a nonzero square. For $S \subseteq M_2(F)$ call $B$
+\emph{$S$-good} if every $C$ is $N_1 + BN_2$ with $N_1, N_2 \in S$.
+
+\section{Lemmas}
+
+\begin{lemma}\label{lem:root}
+If $\gcd(k, p-1) = 1$, every $M \in T$ equals $X^k$ for some $X \in \GL_2(F)$.
+\end{lemma}
+
+\begin{proof}
+Take $u$ with $ku \equiv 1 \pmod{p-1}$, so $(x^u)^k = x$ for $x \in F^\times$. For $M = cI$ take
+$X = c^u I$. Otherwise $\disc(M) = s^2$, $s \ne 0$, and $\lambda_{1,2} = (\tr M \pm s)/2$ are distinct
+and nonzero, with sum $\tr M$ and product $\det M$. By Lemma~\ref{lem:comp},
+$Mh = h \comp(\lambda_1 + \lambda_2, \lambda_1\lambda_2)$ for an invertible $h$, and with
+$V = \begin{pmatrix} \lambda_2 & \lambda_1 \\ -1 & -1 \end{pmatrix}$ we have
+$\comp(\lambda_1 + \lambda_2, \lambda_1\lambda_2) V = V \diag(\lambda_1, \lambda_2)$. So
+$M = H \diag(\lambda_1, \lambda_2) H^{-1}$ with $H = hV$, and
+$X = H \diag(\lambda_1^u, \lambda_2^u) H^{-1}$ works.
+\end{proof}
+
+\begin{lemma}\label{lem:comp}
+If $B = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ is not scalar, then
+$Bh = h \comp(a+d, ad-bc)$, where $h$ is $\begin{pmatrix} 1 & a \\ 0 & c \end{pmatrix}$ if $c \ne 0$,
+$\begin{pmatrix} 0 & b \\ 1 & d \end{pmatrix}$ if $c = 0 \ne b$, and
+$\begin{pmatrix} 1 & a \\ 1 & d \end{pmatrix}$ if $b = c = 0$ (then $a \ne d$). In each case
+$\det h \ne 0$.
+\end{lemma}
+
+\begin{lemma}\label{lem:inv}
+Let $S$ be closed under nonzero scalars and conjugation. If $B$ is $S$-good, so are $cB$
+($c \ne 0$) and $gBg^{-1}$. Moreover
+$\comp(t, d) = \ell^{-1} g \comp(\ell t, \ell^2 d) g^{-1}$ with $g = \diag(\ell^{-1}, 1)$. Hence,
+if $I$ and every $\comp(t,d)$ with $(t,d)$ in a set of representatives of
+$(t, d) \sim (\ell t, \ell^2 d)$, $d \ne 0$, are $S$-good, then every $B \in \GL_2(F)$ is $S$-good.
+If in addition $S \subseteq \{X^k : X \in \GL_2(F)\}$, the equation $AX^k + BY^k = C$ is solvable
+for all $A, B, C$.
+\end{lemma}
+
+\begin{proof}
+$C = N_1 + (cB)(c^{-1}N_2)$; and if $g^{-1}Cg = N_1 + BN_2$ then
+$C = gN_1g^{-1} + (gBg^{-1})(gN_2g^{-1})$. The companion identity is a direct computation. The
+reduction uses Lemma~\ref{lem:comp}. For the last claim, write $A^{-1}C = N_1 + A^{-1}BN_2$.
+\end{proof}
+
+\section{Primes \texorpdfstring{$p \ge 11$}{p >= 11}}
+
+\begin{lemma}\label{lem:generic}
+Let $p \ge 11$, $e = s_0^2 \ne 0$, $E = \begin{pmatrix} 0 & e \\ 1 & 0 \end{pmatrix}$, and
+$D \in T$ with $BD = E$. Then $B$ is $T$-good.
+\end{lemma}
+
+\begin{proof}
+Let $C = (c_{ij})$, $N_2 = \mu D$ and $N_1 = C - \mu E$ for $\mu \ne 0$. Then
+$\det N_1 = -e\mu^2 + (c_{12} + ec_{21})\mu + c_{11}c_{22} - c_{12}c_{21}$ and, with
+$\beta = (c_{12} + ec_{21})/s_0$, $\delta = \beta^2 - (c_{11}-c_{22})^2 - 4c_{12}c_{21}$ and
+$w = 2s_0\mu - \beta$, $\disc(N_1) = w^2 - \delta$. Let $R$ be the at most two roots of
+$\det N_1$ in $\mu$ and $W = \{-\beta\} \cup \{2s_0\mu - \beta : \mu \in R\}$. Choose $t \ne 0$
+with $t^2 \ne \delta$ and $t^2 - 2w_0t + \delta \ne 0$ for $w_0 \in W$; at most $1 + 2 + 6 = 9 < p$
+values are excluded. Put $w = (t + \delta/t)/2$, so $w \notin W$ and
+$w^2 - \delta = ((t - \delta/t)/2)^2 \ne 0$. The corresponding $\mu$ is nonzero, $\det N_1 \ne 0$,
+and $N_1 \in T$.
+\end{proof}
+
+For $B = I$ take $D = E$ with $e = 1$. For $B = \comp(t, d)$ take $e = 1$ if $d \ne -1$ and $e = 4$
+if $d = -1$, and $D = \begin{pmatrix} 1 & te/d \\ 0 & -e/d \end{pmatrix}$. Then $BD = E$,
+$\det D = -e/d$, and $\disc(D) = (1 + e/d)^2 \ne 0$ because $d + e \ne 0$ (for $d = -1$ this is
+$3 \ne 0$). With Lemmas~\ref{lem:root} and~\ref{lem:inv}, this proves sufficiency for $p \ge 11$.
+
+\section{Primes \texorpdfstring{$p = 3, 5, 7$}{p = 3, 5, 7}}
+
+For $p = 5, 7$ and each representative $B$ (that is, $I$ and $6$ resp.\ $8$ companion matrices),
+a list of at most $11$ matrices $N \in T$ satisfies: every $C \in M_2(F)$ has $C - BN \in T$ for some
+listed $N$. So $T + BT = M_2(F)$, independently of $k$.
+
+For $p = 3$ this fails, and we use $S = \{Z : Z^{16} = I\}$, the set of cubes in $\GL_2(\mathbb{F}_3)$
+(which has order $48$). If $k$ is odd and $ku \equiv 1 \pmod{16}$, then $(Z^u)^k = Z$ for $Z \in S$,
+so $S$ consists of $k$-th powers; it is closed under scalars and conjugation. Lists of at most $6$
+elements of $S$ cover all $81$ matrices $C$ for each of the $5$ representatives.
+
+These lists, and the orbit claim for the representatives, are checked in Lean by kernel reduction.
+
+\section{Necessity}
+
+Let $q$ be a prime dividing $\gcd(k, p-1)$. By Cauchy's theorem some $y \ne 1$ in $F^\times$ has
+$y^q = 1$, so $x \mapsto x^k$ is not injective on $F^\times$, hence not surjective; let $g$ be a
+non-$k$-th power. For $A = I$, $B = \diag(g,1)$, $C = 0$, a solution gives $X^k = -BY^k$ and
+$(\det X/\det Y)^k = g$, a contradiction.
+
+\section{Formalization}
+
+The Lean~4 file \texttt{DattaMatrixWaringGL2.lean} (namespace \texttt{DattaMatrixWaringGL2}) proves
+\begin{itemize}
+\item \texttt{waring\_gl2\_iff}: Theorem~\ref{thm:main};
+\item \texttt{waring\_gl2\_necessity}: the necessity direction;
+\item \texttt{waring\_gl2\_sufficient\_ge\_eleven}: sufficiency for $p \ge 11$;
+\item \texttt{waring\_gl2\_sufficient\_small}: sufficiency for $p = 3, 5, 7$.
+\end{itemize}
+All declarations use only the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The finite checks use \texttt{decide +kernel}.
+
+\begin{thebibliography}{1}
+\bibitem{dgmm}
+S.~Datta, S.~Ghosh, A.~Maji, A.~Manik,
+\emph{Matrix Waring Problem in finite fields with coefficients from $\GL(2, \mathbb{F}_p)$},
+arXiv:2611.16651v1, 2026.
+\end{thebibliography}
+
+\end{document}

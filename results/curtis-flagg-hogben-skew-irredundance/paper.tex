@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cl}{\mathrm{cl}}
+\newcommand{\Lin}{\mathrm{Lin}}
+\newcommand{\zir}{z_{-}\mathrm{ir}}
+\newcommand{\ZIR}{Z_{-}\mathrm{IR}}
+\title{Skew irredundance parameters of forests}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Curtis, Flagg and Hogben asked whether the four skew forcing parameters $\zir$, $Z_-$, $\bar Z_-$ and $\ZIR$ coincide on every forest. We prove that they do, and that their common value is the nullity of the adjacency matrix. The key step shows that on a forest the skew closure of a vertex set equals the set of coordinates determined by it on the null space. Consequently the skew forcing irredundant sets are the independent sets of a linear matroid whose spanning sets are the skew forcing sets. The results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+Let $G=(V,E)$ be a finite simple graph with adjacency matrix $A$ over $\mathbb{Q}$, and write $N(v)$ for the neighbourhood of $v$. Under the \emph{skew colour change rule}, a vertex $z$ of either colour whose only white neighbour is $w$ turns $w$ blue. Starting from a blue set $Y$, the final blue set is denoted $\cl(Y)$, and $Y$ is a \emph{skew forcing set} if $\cl(Y)=V$. A \emph{skew fort} is a nonempty set $F$ with $|N(v)\cap F|\neq 1$ for every $v\in V$. A set $S$ is a \emph{$Z_-\mathrm{Ir}$-set} if each $u\in S$ has a skew fort $F$ with $F\cap S=\{u\}$.
+
+Curtis, Flagg and Hogben~\cite{CFH} defined $Z_-(G)$ as the minimum size of a skew forcing set and $\bar Z_-(G)$ as the maximum size of an inclusion-minimal skew forcing set. They defined $\ZIR(G)$ and $\zir(G)$ as the maximum and minimum sizes of an inclusion-maximal $Z_-\mathrm{Ir}$-set. They showed $Z_-=\bar Z_-$ on forests and asked~\cite[Question~3.47]{CFH} whether all four parameters are equal for every forest, reporting a computer search through eleven vertices.
+
+\begin{theorem}\label{thm:main}
+Let $T$ be a finite forest with adjacency matrix $A$. Every inclusion-maximal $Z_-\mathrm{Ir}$-set and every inclusion-minimal skew forcing set of $T$ has $\dim\ker A$ elements. Hence
+\[
+\zir(T)=Z_-(T)=\bar Z_-(T)=\ZIR(T)=\dim\ker A .
+\]
+\end{theorem}
+
+For forests, $\dim\ker A=n-2\nu(T)$, where $\nu$ is the matching number~\cite{CG}. This identity is not used.
+
+Let $K=\ker A$. Call $C\subseteq V$ \emph{closed} if $w\in C$ whenever some $z$ adjacent to $w$ satisfies $N(z)\setminus\{w\}\subseteq C$. Then $\cl(Y)$ is the least closed set containing $Y$. Define
+\[
+\Lin(Y)=\{w\in V : x_w=0 \text{ for every } x\in K \text{ with } x|_Y=0\}.
+\]
+
+\section{Forts and the closure}
+
+\begin{lemma}\label{lem:forts}
+In every graph:
+\begin{enumerate}
+\item[(a)] a skew fort disjoint from $Y$ is disjoint from $\cl(Y)$;
+\item[(b)] if $w\notin\cl(Y)$, every vertex adjacent to $w$ has another neighbour outside $\cl(Y)$, so $V\setminus\cl(Y)$ is a skew fort when nonempty;
+\item[(c)] $S$ is a $Z_-\mathrm{Ir}$-set if and only if $u\notin\cl(S\setminus\{u\})$ for every $u\in S$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $F$ is a skew fort, then $V\setminus F$ is closed. Indeed, a vertex $z$ adjacent to $w\in F$ with $N(z)\setminus\{w\}$ disjoint from $F$ would satisfy $|N(z)\cap F|=1$. (b) Otherwise closedness of $\cl(Y)$ gives $w\in\cl(Y)$. (c) If $F\cap S=\{u\}$, apply (a) with $Y=S\setminus\{u\}$. Conversely, $V\setminus\cl(S\setminus\{u\})$ is a skew fort by (b) and meets $S$ exactly in $u$.
+\end{proof}
+
+\begin{lemma}\label{lem:easy}
+In every graph, $\cl(Y)\subseteq\Lin(Y)$.
+\end{lemma}
+\begin{proof}
+$\Lin(Y)$ contains $Y$. It is closed: if $z$ is adjacent to $w$, $N(z)\setminus\{w\}\subseteq\Lin(Y)$, and $x\in K$ vanishes on $Y$, then $0=(Ax)_z=\sum_{y\in N(z)}x_y=x_w$.
+\end{proof}
+
+\section{The reverse inclusion on forests}
+
+\begin{lemma}\label{lem:core}
+Let $G$ be acyclic, $U\subseteq V$ nonempty and $w\in V$. It is impossible that every $v\in U\setminus\{w\}$ has two neighbours in $U$ and, when $w\in U$, $w$ has a neighbour in $U$.
+\end{lemma}
+\begin{proof}
+We construct paths in $G[U]$ of every length. Each path ends at a vertex other than $w$ and contains $w$ if $w\in U$. Start from an edge $wc$ with $c\in U$ if $w\in U$, and from any vertex of $U$ otherwise. If a path ends at $b$, then $b$ has a neighbour $c\in U$ other than the penultimate vertex. Were $c$ on the path, $G$ would contain a cycle, so $c$ extends the path. Moreover $c\neq w$. This contradicts the finiteness of $G$.
+\end{proof}
+Taking $w\in U$ shows that in an acyclic graph no nonempty $U$ has every vertex with two neighbours in $U$.
+
+\begin{lemma}\label{lem:vector}
+Let $G$ be acyclic and let $W\subseteq U\subseteq V$ with $W$ independent. Suppose every $v\in U$ adjacent to a vertex $a\in W$ has a neighbour in $W\setminus\{a\}$. Then for each $w\in W$ there is $x\in\mathbb{Q}^V$ supported in $W$ with $x_w\neq0$ and $\sum_{u\in N(v)}x_u=0$ for all $v\in U$.
+\end{lemma}
+\begin{proof}
+Induction on $|U|$. A vector supported in $W$ has neighbourhood sum $0$ at every vertex without neighbours in $W$, in particular at every vertex of $W$. If $w$ has no neighbour in $U$, take $x=e_w$. If some $u\in U\setminus W$ has no neighbour in $W$, remove $u$ from $U$. If some $w'\in W\setminus\{w\}$ has no neighbour in $U$, remove it from $U$ and $W$. Suppose some $w'\in W\setminus\{w\}$ has a unique neighbour $z$ in $U$, so that $z\notin W$. Apply induction to $(U\setminus\{w',z\},W\setminus\{w'\})$ to get $x'$, and set $x=x'+t e_{w'}$ with $t=-\sum_{u\in N(z)}x'_u$. This corrects the sum at $z$ and leaves the other sums and $x_w$ unchanged. In the remaining case every vertex of $U$ other than $w$ has two neighbours in $U$, and $w$ has one. This contradicts Lemma~\ref{lem:core}.
+\end{proof}
+
+\begin{lemma}\label{lem:hard}
+If $G$ is a forest, then $\Lin(Y)\subseteq\cl(Y)$.
+\end{lemma}
+\begin{proof}
+Let $w\notin\cl(Y)$ and $W=V\setminus\cl(Y)$. By Lemma~\ref{lem:forts}(b), every vertex of $W$ with a neighbour in $W$ has two. The remark after Lemma~\ref{lem:core} then shows that $W$ is independent. Lemma~\ref{lem:vector} with $U=V$ yields $x\in K$ vanishing on $\cl(Y)\supseteq Y$ with $x_w\neq0$, so $w\notin\Lin(Y)$.
+\end{proof}
+
+On the triangle, $V$ is a skew fort, so $\cl(\emptyset)=\emptyset$, whereas $K=0$ gives $\Lin(\emptyset)=V$. Hence Lemma~\ref{lem:hard} needs acyclicity.
+
+\section{Proof of Theorem~\ref{thm:main}}
+By Lemmas~\ref{lem:forts}(c), \ref{lem:easy} and~\ref{lem:hard}, on a forest $S$ is a $Z_-\mathrm{Ir}$-set if and only if each $u\in S$ has $x^u\in K$ vanishing on $S\setminus\{u\}$ with $x^u_u\neq0$. Such vectors are linearly independent, so $|S|\le\dim K$. Likewise $S$ is skew forcing if and only if the restriction map $K\to\mathbb{Q}^S$ is injective, which implies $\dim K\le|S|$.
+
+Let $S$ be an inclusion-maximal $Z_-\mathrm{Ir}$-set, and suppose $x\in K$ vanishes on $S$ with $x_w\neq0$. Then $w\notin S$, and $S\cup\{w\}$ is a $Z_-\mathrm{Ir}$-set. This is witnessed by $x$ at $w$ and by $x^u-(x^u_w/x_w)x$ at each $u\in S$. This contradicts maximality. So $S$ is forcing and $|S|=\dim K$.
+
+Let $S$ be an inclusion-minimal skew forcing set and $u\in S$. Some nonzero $x\in K$ vanishes on $S\setminus\{u\}$. Since $S$ is forcing, $x_u\neq0$. Hence $S$ is a $Z_-\mathrm{Ir}$-set and $|S|=\dim K$.
+
+Every forcing set has at least $\dim K$ elements, and one of minimum size is inclusion-minimal. Both families are nonempty, since $V$ is forcing and $\emptyset$ is a $Z_-\mathrm{Ir}$-set. Therefore all four parameters equal $\dim K$. \qed
+
+\section{Verification}
+The Lean~4 module \texttt{CurtisFlaggHogbenSkewIrredundance} formalizes the definitions above and proves Theorem~\ref{thm:main} for every finite acyclic \texttt{SimpleGraph}, using only the standard axioms. A standalone Python script computes all four parameters by brute force from the definitions. It covers all labelled forests on at most six vertices and random forests on up to ten vertices, and confirms equality with the nullity.
+
+\begin{thebibliography}{9}
+\bibitem{CFH} B.~Curtis, M.~Flagg and L.~Hogben, Universal perspectives on irredundance for $X$-set parameters, \emph{Australas. J. Combin.} \textbf{96}(2) (2026), 335--373. arXiv:2509.18486.
+\bibitem{CG} D.~Cvetkovi\'c and I.~Gutman, The algebraic multiplicity of the number zero in the spectrum of a bipartite graph, \emph{Mat. Vesnik} \textbf{9} (1972), 141--150.
+\end{thebibliography}
+\end{document}

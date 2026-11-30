@@ -1,0 +1,123 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Counterexamples to a Conjecture on Stepwise Irregular Degree Sequences}
+\author{Salem Levinstein}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Bera, Paul and Subramanian conjectured sufficient conditions for a sequence
+of positive integers to be the degree sequence of a stepwise irregular graph.
+We give two infinite families of counterexamples. The second satisfies the
+additional leaf inequality and has nonnegative integral solutions to all
+the edge-count equations between consecutive degree classes. A third
+counterexample has minimum degree two. Exhaustive enumeration finds that
+exactly two sequences attain the minimum counterexample order of thirteen
+when disconnected realizations are allowed. Under the authors' connected
+convention the minimum is six.
+\end{abstract}
+
+\section{The conjecture}
+A finite simple graph is \emph{stepwise irregular} (SI) if the degrees of the
+endpoints of every edge differ by one. Write $n_i$ for the multiplicity of
+degree $i$. Bera, Paul and Subramanian \cite[p.~223, Conjecture~1]{BPS}
+propose the following conditions for the existence of an SI graph with the
+given degree sequence. Every degree between the minimum $m$ and maximum $M$
+occurs, $n_{M-1}\ge\max\{M,n_M\}$, and
+\[
+  \sum_{\substack{m\le i\le M\\ M-i\ \text{even}}} i n_i
+  =
+  \sum_{\substack{m\le i\le M\\ M-i\ \text{odd}}} i n_i .
+\]
+The last condition counts edge ends on the two sides of the partition by
+degree parity. The paper assumes connectedness unless otherwise specified.
+
+\section{Counterexamples}
+\begin{theorem}
+For every integer $k\ge1$, the sequences
+\[
+ A_k=\{4^{4k},3^{5k},2^k,1^{3k}\},\qquad
+ B_k=\{5^{4k},4^{5k},3,2^2,1\}
+\]
+satisfy all the conjectured conditions and have no SI realization, even
+allowing disconnected graphs.
+\end{theorem}
+\begin{proof}
+In $A_k$ every degree from 1 to 4 occurs, $5k\ge\max\{4,4k\}$, and
+$4(4k)+2k=18k=3(5k)+3k$. Every leaf in an SI graph must have a neighbor
+of degree 2, so $n_1\le2n_2$. Here $3k>2k$.
+
+In $B_k$ every degree from 1 to 5 occurs, $5k\ge\max\{5,4k\}$, and
+$5(4k)+3+1=20k+4=4(5k)+2\cdot2$. Every degree-5 vertex has all its
+neighbors in the degree-4 class. These edges use all $20k$ incidences of
+that class. Thus the vertex of degree 3 must find three distinct neighbors
+of degree 2, but there are only two.
+\end{proof}
+
+The second family satisfies $n_1\le n_2$, an additional hypothesis in
+\cite[Lemmas~4.1 and~4.2]{BPS}. Let $e_i$ be the required number of edges
+between degrees $i$ and $i+1$. With $e_0=e_5=0$, the equations
+$e_{i-1}+e_i=i n_i$ have the nonnegative integral solution
+$(e_1,e_2,e_3,e_4)=(1,3,0,20k)$. The three required edges in the second
+layer exceed the number of available pairs.
+
+\begin{theorem}
+The sequence $C=\{5^5,4^6,3,2^2\}$ satisfies the hypotheses and has no SI
+realization. The sequence $D=\{2^2,1^4\}$ satisfies the hypotheses and has
+no connected SI realization.
+\end{theorem}
+\begin{proof}
+In $C$ every degree from 2 to 5 occurs, $6\ge\max\{5,5\}$, and
+$5\cdot5+3=28=4\cdot6+2\cdot2$. The degree-5 vertices need 25 incidences
+at degree 4, whose vertices supply only 24.
+
+In $D$ both degrees occur, $4\ge\max\{2,2\}$, and $2\cdot2=1\cdot4$.
+The degree sum gives four edges on six vertices, fewer than the five edges
+of a spanning tree. In an SI realization the two degree-2 vertices must
+each take two leaves. Hence the unique realization up to isomorphism is
+the disjoint union of two three-vertex paths.
+\end{proof}
+
+\section{Finite enumeration and verification}
+For order $n$ we enumerate all positive compositions of $n$ indexed by an
+interval $1\le m<M<n$. The bound $M<n$ follows from $n_{M-1}\ge M$ and
+$n_M\ge1$. We retain the sequences satisfying the hypotheses. To decide
+realizability, split each degree $i$ into the numbers of neighbors below
+and above it. Within a degree class it suffices to enumerate multisets of
+splits, since vertices may be relabelled. For each pair of consecutive
+classes let $L$ be the upward degrees of the lower class in decreasing order
+and let $R$ be the downward degrees of the upper class. The Gale--Ryser
+criterion \cite{Ryser} requires equal totals and
+\[
+ \sum_{j=1}^t L_j\le\sum_{r\in R}\min(t,r)
+ \qquad(1\le t\le |L|).
+\]
+Any SI realization gives such splits. Conversely, assign the splits to fixed
+vertices in each class and realize each passing layer as a simple bipartite
+graph. Their union has the prescribed degrees, and different layers cannot
+repeat an edge.
+
+The accompanying Python verifier finds 29 eligible sequences of order at
+most 12, all realizable. At order 13 it finds 12 eligible sequences, of
+which precisely $A_1$ and $B_1$ fail. A separate enumeration of all
+labelled simple graphs through order 6 cross-checks the layer test and gives
+the connected minimum of 6. The universal proofs for both families, their
+order-13 instances, $C$, and the connected obstruction for $D$ are formalized
+in Lean~4 (v4.33.1) with Mathlib. The finite minimality and uniqueness counts
+are verified by Python.
+
+\begin{thebibliography}{2}
+\bibitem{BPS}
+S. Bera, P. Paul and K.~G. Subramanian,
+Some properties of stepwise irregular graphs,
+\emph{Electron. J. Graph Theory Appl.} \textbf{14}(1) (2026), 215--230.
+\href{https://doi.org/10.5614/ejgta.2026.14.1.14}{doi:10.5614/ejgta.2026.14.1.14}.
+\bibitem{Ryser}
+H.~J. Ryser, Combinatorial properties of matrices of zeros and ones,
+\emph{Canad. J. Math.} \textbf{9} (1957), 371--377.
+\end{thebibliography}
+\end{document}

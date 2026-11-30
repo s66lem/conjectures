@@ -1,0 +1,70 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{corollary}{Corollary}
+\title{Super antimagic total labelings for edge partitions}
+\author{Salem Levinstein}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Every prescribed numbering of the vertices of a finite simple graph extends to a
+super total labeling giving distinct weights to the parts of any fixed partition
+of its edges. This proves Conjecture~3.1 of Pancahayani et al.\ for every
+ascending subgraph decomposition.
+\end{abstract}
+
+Write $p=|V(G)|$ and $q=|E(G)|$. For a set $A$ of edges let $V(A)$ be the
+set of their endpoints. A total labeling is a bijection
+$f:V(G)\sqcup E(G)\to\{1,\ldots,p+q\}$. It is super if the vertices receive
+the labels $1,\ldots,p$. The weight of $A$ is
+\[
+ w_f(A)=\sum_{v\in V(A)}f(v)+\sum_{e\in A}f(e).
+\]
+\begin{theorem}
+Let $A_1,\ldots,A_t$ partition the edges of a finite simple graph into nonempty
+parts. Every bijection $g:V(G)\to\{1,\ldots,p\}$ extends to a super total
+labeling for which the weights of the parts are pairwise distinct.
+\end{theorem}
+\begin{proof}
+Give each vertex its prescribed label. Reserve an edge $r_i\in A_i$ in each
+part. These edges are distinct. Assign the $q-t$ other edges the labels from
+$p+1$ through $p+q-t$ in any order. For each $i$, put
+\[
+ s_i=\sum_{v\in V(A_i)}g(v)+\sum_{e\in A_i\setminus\{r_i\}} f(e).
+\]
+All endpoints of $A_i$ contribute, including those incident only to $r_i$.
+Choose a permutation $\sigma$ with
+$s_{\sigma(1)}\le\cdots\le s_{\sigma(t)}$. Give $r_{\sigma(k)}$ the label
+$p+q-t+k$ for $1\le k\le t$. This uses every label exactly once.
+Each part contains precisely its own reserved edge. Thus for $k<\ell$,
+\[
+ w_f(A_{\sigma(\ell)})-w_f(A_{\sigma(k)})
+ =s_{\sigma(\ell)}-s_{\sigma(k)}+\ell-k\ge\ell-k>0.
+\]
+\end{proof}
+\begin{corollary}[Conjecture 3.1 of {\cite[p.~391]{asd}}]
+Every graph with an ascending subgraph decomposition is super ASD-antimagic
+and hence ASD-antimagic.
+\end{corollary}
+\begin{proof}
+Fix an ascending subgraph decomposition. Its $t$ parts satisfy
+$\binom{t+1}{2}\le q<\binom{t+2}{2}$, have no isolated vertices, and
+each is isomorphic to a proper subgraph of its successor. Their edge sets
+partition $E(G)$, and their vertex sets are exactly the corresponding endpoint
+sets. The theorem therefore gives the distinct weights required by
+Definition~1.2 of \cite[p.~385]{asd} for this decomposition. If the null
+graph is allowed as a part, it can occur only first. Omit it in the construction
+and reinstate it with weight zero, since every other weight is positive.
+\end{proof}
+\begin{thebibliography}{1}
+\bibitem{asd}
+S.~Pancahayani, R.~Simanjuntak, M.~Ba\v ca, A.~Semani\v cov\'a-Fe\v nov\v c\'ikov\'a,
+and S.~Uttunggadewa, On the relations among edge magic total, edge antimagic
+total, and ASD-antimagic graphs, \emph{Electronic Journal of Graph Theory and
+Applications} \textbf{13}(2) (2025), 383--393.
+\href{https://doi.org/10.5614/ejgta.2025.13.2.11}{doi:10.5614/ejgta.2025.13.2.11}.
+\end{thebibliography}
+\end{document}

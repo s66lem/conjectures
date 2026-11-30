@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Allow Sequences of Cycle Patterns with Loops}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Cavers, Charette, Colvin and Vander Meulen (\emph{Electron.\ J.\ Linear Algebra}~41, 2025, pp.\ 669--693) determined, for $n \le 6$, which numbers of distinct eigenvalues occur among real matrices whose digraph is a directed $n$-cycle with $\ell$ loops, and asked for the answer when $n \ge 7$ (Question~6.1). We answer it for all $n \ge 2$: the number of distinct eigenvalues ranges exactly over $[\,n - N(n, \ell),\, n\,]$, where $N(n, 0) = 0$ and $N(n, \ell) = \min(\lfloor n/2 \rfloor, \lfloor (\ell + 1)/2 \rfloor + [n, \ell \text{ even}])$ for $\ell \ge 1$. In particular, for odd $n$ and $\ell = 2$ the value $n - 2$ never occurs, as the authors expected. The upper bound comes from a parity and interlacing count of critical points; the lower bound from a realization lemma showing that the critical values of a real-rooted polynomial with prescribed root multiplicities can be prescribed arbitrarily within their sign pattern, proved by an open--closed--connected argument. The result is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+A \emph{cycle pattern} $\mathcal{A}$ of order $n \ge 2$ has digraph $1 \to 2 \to \cdots \to n \to 1$ with loops at a set $S$ of $\ell$ vertices; $Q(\mathcal{A})$ is the set of real matrices with exactly this zero--nonzero pattern, and $q(A)$ is the number of distinct complex eigenvalues of $A$.
+
+\begin{theorem}\label{thm:main}
+Let $n \ge 2$ and $0 \le \ell \le n$. There is $A \in Q(\mathcal{A})$ with $q(A) = k$ if and only if $n - N(n, \ell) \le k \le n$.
+\end{theorem}
+
+For $1 \le \ell \le n - 2$ this reads $N = \lfloor \ell/2 \rfloor + 1$ for even $n$ and $N = \lceil \ell/2 \rceil$ for odd $n$; for $\ell \ge n - 1$, $N = \lfloor n/2 \rfloor$. It reproduces Theorem~4.12 of~\cite{CCCV} for $n \le 6$. For $n = 7$ the allow sequences for $\ell = 0, \dots, 7$ are
+$0000001$, $0000011$, $0000011$, $0000111$, $0000111$, $0001111$, $0001111$, $0001111$.
+
+\begin{corollary}
+For odd $n \ge 3$ and $\ell = 2$, no $A \in Q(\mathcal{A})$ has $q(A) = n - 2$.
+\end{corollary}
+
+\section{Reduction and repeated eigenvalues}
+
+Write $d_i = a_{ii}$ and $w = \prod_i a_{i,i+1} \ne 0$. In the permutation expansion of $\det(zI - A)$ only permutations with $\sigma(i) \in \{i, i - 1\}$ contribute, and these are the identity and the backward rotation. Hence
+\[
+\det(zI - A) = h(z) - w, \qquad h(z) = \prod_{i=1}^{n} (z - d_i) = z^{n-\ell} \prod_{i \in S} (z - d_i),
+\]
+and conversely every choice of real $d_i$ (nonzero exactly on $S$) and real $w \ne 0$ is realized.
+
+\begin{lemma}\label{lem:rep}
+Every root of $h - w$ has multiplicity at most $2$, and the roots of multiplicity $2$ are exactly the points of $C_w = \{\zeta \in \mathbb{R} : h'(\zeta) = 0,\ h(\zeta) = w\}$. Consequently $q(A) = n - |C_w|$.
+\end{lemma}
+
+\begin{proof}
+At a non-root $z$ of $h$, $h'/h = \sum_a (z - d_a)^{-1}$ and $h''/h = (\sum_a (z - d_a)^{-1})^2 - \sum_a (z - d_a)^{-2}$. A multiple root $\zeta$ satisfies $h(\zeta) = w \ne 0$ and $h'(\zeta) = 0$, so $\sum_a (\zeta - d_a)^{-1} = 0$; the imaginary part of this sum is $-\mathrm{Im}\,\zeta \sum_a |\zeta - d_a|^{-2}$, so $\zeta$ is real, and then $h''(\zeta)/h(\zeta) = -\sum_a (\zeta - d_a)^{-2} < 0$.
+\end{proof}
+
+At a real critical non-root $\zeta$: (L) some $d_a < \zeta < d_b$, since otherwise the terms of $\sum_a(\zeta - d_a)^{-1}$ share a sign; and (S) two such points $\zeta < \zeta'$ are separated by some $d_a$, since otherwise each term $(z - d_a)^{-1}$ decreases strictly on $[\zeta, \zeta']$.
+
+\section{Upper bound}
+
+For $\zeta \in C_w$ let $\pi(\zeta) = \#\{a : d_a < \zeta\}$. By (S) $\pi$ is injective on $C_w$; by (L) $1 \le \pi \le n - 1$; since $\mathrm{sgn}\, h(\zeta) = (-1)^{n - \pi(\zeta)}$ and $h(\zeta) = w$, all values of $\pi$ have one parity; and with $a_0 = \#\{a : d_a < 0\}$, $m = n - \ell$, no value lies in $(a_0, a_0 + m)$. A set of integers of one parity $c$ in $[lo, hi]$ has at most $\lfloor (hi + 2 - c)/2 \rfloor - \lfloor (lo + 1 - c)/2 \rfloor$ elements. Applying this to $[1, a_0]$, $[a_0 + m, n - 1]$ and $[1, n - 1]$ and checking parities gives $|C_w| \le N(n, \ell)$.
+
+\section{Realization lemma}
+
+Let $\kappa$ map the $n$ root slots onto positions $0, \dots, D$, so position $k$ has multiplicity $\mu_k = |\kappa^{-1}(k)| \ge 1$. For $x_0 < \cdots < x_D$ put $h_x(z) = \prod_a (z - x_{\kappa(a)})$, let $\sigma_i = (-1)^{\#\{a : \kappa(a) > i\}}$ be the sign of $h_x$ on the gap $(x_i, x_{i+1})$, and let $O = \{y \in \mathbb{R}^D : \sigma_i y_i > 0\}$.
+
+\begin{lemma}\label{lem:real}
+For every $y \in O$, every position $k_0$ and every $t \in \mathbb{R}$ there are $x_0 < \cdots < x_D$ with $x_{k_0} = t$ and $u_i \in (x_i, x_{i+1})$ with $h_x'(u_i) = 0$ and $h_x(u_i) = y_i$.
+\end{lemma}
+
+\begin{proof}
+Let $W = \{(x, u) : x_i < u_i < x_{i+1}\}$ and $\Phi(x, u) = ((h_x'(u_i))_i, (h_x(u_i))_i, x_{k_0})$, a polynomial map $\mathbb{R}^{2D+1} \to \mathbb{R}^{2D+1}$. Let $I = \{y : (0, y, t) \in \Phi(W)\} \subseteq O$.
+
+\emph{Open.} At $(x, u) \in W$ with $h_x'(u_i) = 0$, suppose $D\Phi(\delta x, \delta u) = 0$. Then $\delta x_{k_0} = 0$, and, since $h_x'(u_i) = 0$ and $h_x(u_i) \ne 0$, $\sum_k c_k/(u_i - x_k) = 0$ with $c_k = \mu_k \delta x_k$, while also $\sum_k \mu_k/(u_i - x_k) = 0$. For a vector $f$ let $Q_f(z) = \sum_k f_k \prod_{r \ne k}(z - x_r)$; it has degree at most $D$, leading coefficient $\sum_k f_k$, and vanishes at every $u_i$ when $f \in \{c, \mu\}$. Hence $(\sum \mu) Q_c - (\sum c) Q_\mu$ has degree below $D$ and $D$ distinct roots, so it is zero; evaluating at $x_k$ gives $(\sum\mu) c_k = (\sum c)\mu_k$, so $\delta x$ is constant and therefore $0$. Then $h_x''(u_i)\,\delta u_i = 0$ with $h_x''(u_i) \ne 0$ (Lemma~\ref{lem:rep}), so $\delta u = 0$. The inverse function theorem shows $I$ is open.
+
+\emph{Closed in $O$.} With $l = u_i - x_i$ and $r = x_{i+1} - u_i$, splitting $0 = \sum_a (u_i - x_{\kappa(a)})^{-1}$ into the roots left and right of the gap yields $r \le n l$ and $l \le n r$, hence $((x_{i+1} - x_i)/(n+1))^n \le |h_x(u_i)|$. So bounded critical values bound all gaps; with $x_{k_0} = t$, a sequence in $I$ converging to $y \in O$ has realizing configurations in a compact set, and a limit configuration satisfies the closed conditions; $y_i \ne 0$ makes the gap inequalities strict.
+
+\emph{Nonempty.} Take $x_k = k - k_0 + t$ and Rolle points $u_i$.
+
+Since $O$ is convex, $I = O$.
+\end{proof}
+
+In a realized configuration, (L) and (S) show that every real critical non-root is one of the $u_i$, so $C_w = \{u_i : y_i = w\}$.
+
+\section{Lower bound}
+
+Use the multiplicity patterns $m, 2, \dots, 2\,[, 1]$ (zero root at the left end) when $\ell < n$ and not both $n, \ell$ are even with $\ell \ge 2$; $1, m, 2, \dots, 2, 1$ when $\ell < n$, $n$ and $\ell$ are even and $\ell \ge 2$; and $1, 2, \dots, 2\,[, 1]$ when $\ell = n$. All interior multiplicities are even, so all gaps have one sign $\sigma$, and there are at least $N(n, \ell)$ gaps. For $j \le N(n, \ell)$, Lemma~\ref{lem:real} with $w = \sigma$, $y_i = w$ for $i < j$ and $y_i = 2w$ otherwise, and the zero root placed at $0$ (or all roots positive when $\ell = n$), yields loop entries with $|C_w| = j$, i.e.\ $q(A) = n - j$. This proves Theorem~\ref{thm:main}.
+
+\section{Formal verification}
+
+The Lean~4 file \path{lean/Conjectures/CaversCycleAllowSequence.lean} proves, using only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}:
+\begin{itemize}
+\item the main theorem: \path{allow_sequence_iff};
+\item the corollary: \path{odd_n_two_loops_forbids_n_sub_2};
+\item the determinant formula: \path{charpoly_cyclePattern};
+\item Lemma~\ref{lem:rep}: \path{card_roots_toFinset_add};
+\item the upper bound: \path{upper_bound_distinct};
+\item Lemma~\ref{lem:real}: \path{critical_values_surjective}.
+\end{itemize}
+
+\begin{thebibliography}{1}
+\bibitem{CCCV}
+M.~Cavers, C.~Charette, E.~Colvin, K.~N.~Vander Meulen,
+Combinatorial considerations for the number of distinct eigenvalues of a matrix,
+\emph{Electron.\ J.\ Linear Algebra} \textbf{41} (2025), 669--693,
+\href{https://doi.org/10.13001/ela.2025.9507}{doi:10.13001/ela.2025.9507}.
+\end{thebibliography}
+
+\end{document}

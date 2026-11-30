@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\lev}{lev}
+
+\title{Counterexamples to Two Uncertainty Principles for Incidence Algebras}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Goh (\emph{Contrib.\ Discrete Math.}\ 21(1), 2026) conjectured that a locally finite join-semilattice with bottom element satisfies the uncertainty principle with respect to a pair of mutually inverse incidence functions $(\alpha, \beta)$ if and only if every row of $\alpha$ and of $\beta$ has infinite support. We show that the ``if'' direction fails on the chain $(\mathbb N, \le)$ and on the divisibility lattice with a multiplicative kernel. On the chain, a shift-invariant kernel satisfies the principle exactly when its generating function is irrational. Sahay (arXiv:2603.01018) suggested that a poset with a typing has the reduced uncertainty property if and only if its M\"obius function is not finitely supported on types. A binomial poset consisting of a bottom element followed by antichains of size $c \ge 2$ refutes this; for binomial posets in general, the reduced property holds if and only if the zeta series $\sum t^n/B(n)$ is irrational. We also show that a locally finite join-semilattice with bottom element has the M\"obius uncertainty property if and only if every element has infinitely many upper covers. The counterexamples, the chain characterization and the covering criterion are formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Setting}
+
+Let $P$ be a locally finite poset with bottom element $\hat 0$ and $K$ a field. For incidence functions put $(\alpha * \beta)(x, y) = \sum_{x \le z \le y} \alpha(x, z)\beta(z, y)$ and $\delta(x, y) = [x = y]$. For $g \colon P \to K$ write $(\alpha g)(y) = \sum_{x \le y} \alpha(x, y) g(x)$. Goh~\cite{goh} says that $P$ \emph{adheres to the uncertainty principle with respect to $(\alpha, \beta)$} if $\alpha * \beta = \beta * \alpha = \delta$ and whenever $f = \alpha g$ and $g = \beta f$ with $f, g$ not both zero, at most one of $f$ and $g$ is finitely supported. Let $S_x = \{y : \alpha(x, y) \ne 0\}$ and $T_x = \{y : \beta(x, y) \ne 0\}$.
+
+\begin{conjecture}[Goh~\cite{goh}, Conjecture 4.3]
+Let $P$ be a locally finite join-semilattice with bottom element and let $\alpha, \beta$ be inverse to one another in the incidence algebra. Then $P$ adheres to the uncertainty principle with respect to $(\alpha, \beta)$ if and only if $S_x$ and $T_x$ are infinite for all $x$.
+\end{conjecture}
+
+The ``only if'' direction is Goh's Proposition~4.2.
+
+\begin{lemma}\label{lem:inv}
+If $\alpha * \beta = \delta$ then $\beta(\alpha g) = g$. Hence for an inverse pair the principle says that no nonzero finitely supported $g$ has finitely supported $\alpha g$.
+\end{lemma}
+
+\begin{proof}
+$\sum_{x \le y} \beta(x, y) \sum_{w \le x} \alpha(w, x) g(w) = \sum_{w \le y} g(w) (\alpha * \beta)(w, y) = g(y)$. If $g = 0$ then $f = \alpha g = 0$.
+\end{proof}
+
+\section{The chain and the divisibility lattice}
+
+On $(\mathbb N, \le)$ let $\alpha(x, y) = [t^{y-x}]\, a(t)$ for a power series $a$. Such kernels multiply like power series, and $(\alpha g)(y) = [t^y]\, a(t) G(t)$ with $G = \sum g_k t^k$.
+
+\begin{theorem}\label{thm:chain}
+The kernel of $a$ satisfies the uncertainty principle if and only if there are no polynomials $F, G$ with $G \ne 0$ and $aG = F$.
+\end{theorem}
+
+\begin{proof}
+A nonzero finitely supported $g$ with finitely supported $\alpha g$ is a pair of polynomials $G \ne 0$, $F = aG$.
+\end{proof}
+
+\begin{example}\label{ex:chain}
+Let $a = (1 + 2t)/(1 - t) = 1 + 3t + 3t^2 + \cdots$ and $b = 1/a = (1 - t)/(1 + 2t)$, so $b_k = -3(-2)^{k-1}$ for $k \ge 1$. All coefficients of $a$ and $b$ are nonzero, so $S_x = T_x = \{y : y \ge x\}$. For $g = \delta_0 - \delta_1$ we get $\alpha g = \delta_0 + 2\delta_1$, and $\beta(\alpha g) = g$ by Lemma~\ref{lem:inv}. This contradicts the ``if'' direction of Goh's conjecture. Any rational $a$ that is neither a polynomial nor the reciprocal of a polynomial gives a counterexample.
+\end{example}
+
+\begin{example}\label{ex:div}
+On $(\mathbb Z_{>0}, \mid)$ let $\alpha(x, y) = a(y/x)$ where $a(1) = 1$, $a(2^k) = 3$ for $k \ge 1$ and $a(n) = 0$ when $n$ is not a power of $2$. The function $a$ is multiplicative. If two arithmetic functions are supported on powers of $2$, so is their Dirichlet convolution, and on $2^m$ it is the Cauchy product of the coefficient sequences. Hence the Dirichlet inverse of $a$ is $b(2^k) = [t^k](1 - t)/(1 + 2t)$ (zero off powers of $2$), and $\beta(x, y) = b(y/x)$ is the inverse of $\alpha$. Every $S_x$ and $T_x$ contains $\{x 2^k : k \ge 0\}$. For $g = \delta_1 - \delta_2$ we have $(\alpha g)(y) = a(y) - [2 \mid y]\, a(y/2)$, which is $1$ at $y = 1$, $2$ at $y = 2$ and $0$ elsewhere. So the conjecture fails on Goh's divisibility lattice even for multiplicative kernels.
+\end{example}
+
+\section{The M\"obius case}
+
+For $(\alpha, \beta) = (\mu, \zeta)$ the principle is Sahay's property M~\cite{sahay}: no nonzero finitely supported $f$ has finitely supported $g(y) = \sum_{x \le y} f(x)$.
+
+\begin{theorem}\label{thm:covers}
+For a locally finite join-semilattice $P$ with $\hat 0$ the following are equivalent: (a) $P$ has property M; (b) every row $\mu(x, \cdot)$ has infinite support; (c) every element has infinitely many upper covers.
+\end{theorem}
+
+Sahay~\cite[Theorem 1.10]{sahay} proved (a)$\Leftrightarrow$(b) for lattices, which settles Goh's Conjecture~1.9.
+
+\begin{proof}
+(c)$\Rightarrow$(a): Let $f \ne 0$ have finite support $S$ and let $u$ be minimal in $S$, so $g(u) = f(u) \ne 0$. Put $m = u \vee \bigvee S$. Since $\{z : z \le m\}$ is finite, infinitely many covers $z$ of $u$ satisfy $z \not\le m$. For such $z$ and $w \in S$ with $w \le z$: if $w \not\le u$ then $u < w \vee u \le z$, so $w \vee u = z \le m$, a contradiction. Thus $\{w \in S : w \le z\} = \{w \in S : w \le u\}$ and $g(z) = g(u) \ne 0$.
+
+(a)$\Rightarrow$(c): If $x$ has a finite set $C$ of upper covers, let $f = \sum_{I \subseteq C} (-1)^{|I|} \delta_{x \vee \bigvee I}$. Then $g(y) = \sum_{I \subseteq C,\, x \vee \bigvee I \le y} (-1)^{|I|}$, which is $0$ if $x \not\le y$ and $[C_y = \emptyset]$ with $C_y = \{c \in C : c \le y\}$ otherwise. Every $y > x$ lies above a cover of $x$, so $g = \delta_x$ and both $f$ and $g$ are finitely supported.
+
+(b)$\Leftrightarrow$(c): $\mu(x, z) = -1$ for each cover $z$ of $x$. Conversely, the $f$ above satisfies $\sum_{x \le w \le y} f(w) = \delta(x, y)$ and vanishes off $\{w \ge x\}$, so $f = \mu(x, \cdot)$.
+\end{proof}
+
+This answers Goh's questions on p.~148: his hypothesis~(ii) can be dropped, and the covering condition is necessary.
+
+\section{Sahay's speculation}
+
+A \emph{typing} on $P$ is a map $t \colon P \times P \to \mathbb N$ with $t(x, y) = 0$ exactly when $x \not\le y$, such that the convolution of two type-dependent incidence functions is again type-dependent~\cite[\S1]{sahay}. The type-dependent functions form the reduced incidence algebra $R$. Property R says that for nonzero $f \in R$, at most one of $\supp_R f$ and $\supp_R(\zeta * f)$ is finite, where $\supp_R$ is the set of types on which a function is nonzero. At the end of \S6 Sahay writes: ``I think it may be the case that $P$ has property R precisely when $\mu_P \in R$ is not finitely supported as a function on the natural numbers.''
+
+\begin{example}\label{ex:blown}
+Fix $c \ge 2$ and let $P = \{\hat 0\} \sqcup A_1 \sqcup A_2 \sqcup \cdots$ where each $A_i$ is a $c$-element antichain and $x < y$ if and only if $\lev(x) < \lev(y)$. This is a binomial poset with factorial function $B(n) = c^{n-1}$~\cite[\S3.18]{ec1}. An interval of length $n$ has one element at height $0$ and at height $n$, and $c$ elements at each height in between. With $w_{n,d} = 1$ for $d \in \{0, n\}$ and $w_{n,d} = c$ otherwise,
+\[
+\sum_{x \le z \le y} F_1(t(x, z)) F_2(t(z, y)) = \sum_{d=0}^{n} w_{n,d}\, F_1(d + 1) F_2(n - d + 1)
+\]
+for $t(x, y) = \lev(y) - \lev(x) + 1$, so $t$ is a surjective typing. Let $M(0) = 1$ and $M(n) = -(1 - c)^{n-1}$ for $n \ge 1$. For $n = k + 1$,
+\[
+\sum_{d=0}^{n} w_{n,d} M(d) = 1 - c \sum_{i < k} (1 - c)^i - (1 - c)^k = 0,
+\]
+so by induction $\mu(x, y) = M(\lev(y) - \lev(x))$. Since $c \ne 1$, $\mu$ is nonzero on every interval and is not finitely supported in $R$. Now let $f$ take the value $c$ on type $1$, $-1$ on type $2$ and $0$ elsewhere. On an interval of length $n \ge 2$, $(\zeta * f)(x, y) = \sum_{x \le z \le y} f(z, y) = c + c \cdot (-1) = 0$. So $\zeta * f$ is supported on types $1, 2$, property R fails, and the speculation is false.
+\end{example}
+
+\begin{remark}
+As a function on $P$, $f = c\,\delta_{\hat 0} - 1_{A_1}$ has $\sum_{w \le y} f(w) = 0$ for $\lev(y) \ge 2$. Every row of $\mu$ is infinitely supported, so $P$ has Sahay's property G but not property M. This is a two-level witness for~\cite[Theorem 1.7]{sahay}, which disproves Goh's general-poset Conjecture~1.6.
+\end{remark}
+
+\begin{theorem}\label{thm:binomial}
+Let $P$ be a binomial poset with factorial function $B$, typed by length, and let $Z(t) = \sum_{n \ge 0} t^n/B(n)$. Then $P$ has property R if and only if $Z$ is irrational, and $\mu$ is finitely supported if and only if $1/Z$ is a polynomial.
+\end{theorem}
+
+\begin{proof}
+The map $f \mapsto \sum_n f(n) t^n / B(n)$ is an algebra isomorphism $R \cong K[[t]]$~\cite[Theorem 3.18.4]{ec1}. It sends finitely supported functions to polynomials, $\zeta$ to $Z$ and $\mu$ to $1/Z$. A nonzero finitely supported $f$ with finitely supported $\zeta * f$ is a pair of polynomials $F \ne 0$, $G$ with $ZF = G$.
+\end{proof}
+
+Thus Sahay's equivalence holds for a binomial poset exactly when $Z$ rational implies $1/Z$ polynomial. For the chain $Z = 1/(1 - t)$; for the Boolean and subspace lattices $Z$ is $e^t$ or its $q$-analogue; for Example~\ref{ex:blown}, $Z = (1 + (c - 1)t/c)/(1 - t/c)$.
+
+\section{Formalization}
+
+The Lean~4 file \texttt{GohSahayPosetUncertainty.lean} defines incidence convolution, Goh's two-sided uncertainty principle, Sahay's properties M and R and typings, and states Goh's Conjecture~4.3 and Sahay's speculation as propositions. It proves:
+\begin{itemize}
+\item the negations of both propositions;
+\item Examples~\ref{ex:chain}, \ref{ex:div} and~\ref{ex:blown}, including the closed form of $\mu$;
+\item Theorem~\ref{thm:chain} over any commutative ring;
+\item the equivalence (a)$\Leftrightarrow$(c) of Theorem~\ref{thm:covers}.
+\end{itemize}
+Theorem~\ref{thm:binomial} and the equivalence with~(b) in Theorem~\ref{thm:covers} are not formalized.
+
+\begin{thebibliography}{9}
+\bibitem{goh} M.~K. Goh, An uncertainty principle for M\"obius inversion on posets, \emph{Contrib.\ Discrete Math.}\ \textbf{21}(1) (2026), 142--148; arXiv:2302.02466.
+\bibitem{sahay} A.~Sahay, A note on the M\"obius uncertainty principle for posets, arXiv:2603.01018 (2026).
+\bibitem{ec1} R.~P. Stanley, \emph{Enumerative Combinatorics}, Vol.~1, 2nd ed., Cambridge University Press, 2012.
+\end{thebibliography}
+
+\end{document}

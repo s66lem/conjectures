@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\svtla}{svtla}
+\title{The Super Vertex Total Local Antimagic\\ Chromatic Number of Paths}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pawar, Singh and Bagga asked to show that the super vertex total local
+antimagic chromatic number of the path $P_n$ is $3$ for $n\equiv1,2\pmod 4$
+and $4$ for $n\ge7$, $n\equiv3\pmod4$. We determine it for every path:
+$\svtla(P_7)=4$ and $\svtla(P_n)=3$ for all other $n\ge3$. The first claim
+is therefore true, and the second holds only for $n=7$. The lower bound for
+$P_7$ is a parity argument; the upper bound uses explicit labelings and four
+period-$4$ families. All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Let $G=(V,E)$ be a graph. For $v\in V$ let $N_T(v)$ be the set of neighbours
+of $v$ together with the edges incident with $v$. Following
+Pawar, Singh and Bagga~\cite{PSB}, a bijection
+$f:V\cup E\to\{1,\dots,|V|+|E|\}$ is a \emph{total local antimagic labeling}
+if $w(u)\ne w(v)$ for every edge $uv$, where
+\[
+  w(v)=\sum_{x\in N_T(v)} f(x).
+\]
+It is \emph{super vertex} if $f(V)=\{1,\dots,|V|\}$. The weights define a
+proper vertex colouring, and $\svtla(G)$ is the minimum number of colours over
+all super vertex total local antimagic labelings of $G$.
+
+For paths, \cite[Theorem~2.4]{PSB} gives $3\le\svtla(P_n)\le5$ for $n\ge3$,
+with $\svtla(P_n)=3$ for $n\equiv0\pmod4$, and \cite[Problem~2.5]{PSB} asks
+to show that $\svtla(P_n)=3$ for $n\equiv1,2\pmod4$ and $\svtla(P_n)=4$ for
+$n\ge7$, $n\equiv3\pmod4$.
+
+\begin{theorem}\label{thm:main}
+For $n\ge3$, $\svtla(P_n)=4$ if $n=7$ and $\svtla(P_n)=3$ otherwise.
+\end{theorem}
+
+\begin{corollary}
+The first claim of Problem~2.5 holds. The second claim holds for $n=7$ and
+fails for every $n\ge11$ with $n\equiv3\pmod4$.
+\end{corollary}
+
+\paragraph{Notation.} $P_n$ has vertices $v_1,\dots,v_n$ and edges
+$e_i=v_iv_{i+1}$. Write $a_i=f(v_i)$, a permutation of $1,\dots,n$, and
+$b_i=f(e_i)$, a permutation of $n+1,\dots,2n-1$. Then
+\[
+  w_1=a_2+b_1,\qquad w_n=a_{n-1}+b_{n-1},\qquad
+  w_i=a_{i-1}+a_{i+1}+b_{i-1}+b_i\quad(1<i<n).
+\]
+
+\section{Lower bounds}
+
+\begin{lemma}[{\cite[Eq.~(1)]{PSB}}]\label{lem:three}
+For $n\ge3$ the weights $w_1,w_2,w_3$ are pairwise distinct. Hence
+$\svtla(P_n)\ge3$.
+\end{lemma}
+
+\begin{proof}
+$w_1\ne w_2$ and $w_2\ne w_3$ by adjacency. For $n=3$,
+$w_3-w_1=b_2-b_1\ne0$. For $n\ge4$,
+\[
+  w_3-w_1=a_4+b_2+b_3-b_1\ge1+(n+1)+(n+2)-(2n-1)=5.
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:seven}
+$\svtla(P_7)\ge4$.
+\end{lemma}
+
+\begin{proof}
+Let $n=7$. Each interior weight satisfies $w_i\ge(1+2)+(8+9)=20$, since the
+two neighbour labels are distinct and so are the two edge labels. The end
+weights satisfy $w_1,w_7\le7+13=20$. Each edge has exactly one endpoint of
+odd index, and each even-index vertex has two odd-index neighbours, so
+\begin{equation}\label{eq:parity}
+  w_1+w_3+w_5+w_7=2(a_2+a_4+a_6)+\sum_{i=1}^6 b_i=2(a_2+a_4+a_6)+63
+\end{equation}
+is odd.
+
+Suppose a labeling has at most three weights. By Lemma~\ref{lem:three} they
+are $w_1,w_2,w_3$.
+
+\emph{Case 1: no interior weight equals $w_1$.} Then $w_4\ne w_3$ gives
+$w_4=w_2$, and similarly $w_5=w_3$ and $w_6=w_2$. Since $w_7\ne w_6$, either
+$w_7=w_1$ or $w_7=w_3$. If $w_7=w_1$, the left side of~\eqref{eq:parity} is
+$2w_1+2w_3$, which is even. If $w_7=w_3=w_5$, then $w_5\ge20\ge w_7$ forces
+$w_7=20$, hence $a_6=7$ and $w_5=a_4+a_6+b_4+b_5\ge1+7+17=25$, a
+contradiction.
+
+\emph{Case 2: some interior weight equals $w_1$.} Then $w_1\ge20$, so
+$a_2=7$ and $b_1=13$. Hence $w_2\ge3+13+8=24$ and $w_3\ge7+1+17=25$. As
+$w_7\le20$, $w_7=w_1=20$, which forces $a_6=7=a_2$, a contradiction.
+\end{proof}
+
+The labeling of $P_7$ given by
+\[
+  a=(1,3,6,4,5,2,7),\qquad b=(8,12,13,10,11,9)
+\]
+has weights $(11,27,32,34,27,32,11)$, so $\svtla(P_7)=4$.
+
+\section{Labelings with three weights}
+
+Table~\ref{tab:small} lists labelings with three weights for
+$n\in\{3,5,6,11\}$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rll}
+$n$ & $(a\mid b)$ & weights\\\hline
+3 & $(1,2,3\mid4,5)$ & $\{6,7,13\}$\\
+5 & $(1,4,2,5,3\mid7,9,8,6)$ & $\{11,19,26\}$\\
+6 & $(1,6,2,3,4,5\mid8,11,7,9,10)$ & $\{14,22,27\}$\\
+11 & $(1,11,9,3,5,2,8,4,6,10,7\mid19,15,18,12,13,21,17,16,14,20)$ &
+$\{30,44,47\}$
+\end{tabular}
+\caption{Small paths.}\label{tab:small}
+\end{table}
+
+The other values of $n$ are covered by four families. Each family has a
+\emph{middle} where
+\[
+  a_i=i+\delta(i\bmod4)+t,\qquad b_i=2n-i+\varepsilon(i\bmod4)+s,
+\]
+and fixed \emph{windows} at both ends whose labels are affine in $n$. The
+vectors $\delta,\varepsilon$ are listed for residues $(0,1,2,3)$.
+
+\begin{itemize}
+\item[F0] $n\equiv0\pmod4$, $n\ge4$: $\delta=(-1,0,0,1)$, $t=0$, $b_i=2n-i$,
+  no windows. Weights $w_1=w_n=2n+1$; interior weights $4n$ ($i$ odd) and
+  $4n+2$ ($i$ even). This is the labeling of \cite[Theorem~2.4]{PSB}.
+\item[F1] $n\equiv1\pmod4$, $n\ge9$: $\delta=(-2,0,1,1)$, $t=0$,
+  $b_i=2n-i$ in the middle;
+  $(a_1,\dots,a_4)=(1,n-3,n-1,2)$, $(a_{n-3},\dots,a_n)=(n-2,4,3,n)$,
+  $(b_1,\dots,b_4)=(n+3,2n-1,n+2,2n-4)$,
+  $(b_{n-4},\dots,b_{n-1})=(n+4,2n-2,n+1,2n-3)$.
+  Weights $w_1=w_n=2n$; interior $4n$ (odd) and $4n+2$ (even).
+\item[F2] $n\equiv2\pmod4$, $n\ge10$: $\delta=(-2,-2,-1,1)$, $t=0$,
+  $b_i=2n-i+2$ in the middle;
+  $(a_1,\dots,a_4)=(n-4,1,n,n-3)$, $(a_{n-3},\dots,a_n)=(n-1,n-2,2,4)$,
+  $(b_1,\dots,b_4)=(n+2,n+6,2n-2,n+3)$,
+  $(b_{n-4},\dots,b_{n-1})=(n+5,n+4,2n-1,n+1)$.
+  Weights $w_1=w_n=n+3$; interior $4n+2$ (odd) and $4n+4$ (even).
+\item[F3] $n\equiv3\pmod4$, $n\ge15$: $\delta=(0,1,-1,0)$, $t=-1$,
+  $b_i=2n-i+1$ in the middle;
+  $(a_1,\dots,a_6)=(5,n,n-6,n-7,n-2,2)$,
+  $(a_{n-6},\dots,a_n)=(n-3,n-4,3,1,n-5,n-1,4)$,
+  $(b_1,\dots,b_6)=(2n-2,n+3,n+6,n+2,n+1,2n-3)$,
+  $(b_{n-7},\dots,b_{n-1})=(n+5,n+7,2n-5,n+8,2n-4,n+4,2n-1)$.
+  Weights $w_1=w_5=w_n=3n-2$, $(w_2,w_3,w_4)=(4n,4n+2,4n)$, and for
+  $6\le i\le n-1$: $4n+2$ ($i$ even), $4n$ ($i$ odd).
+\end{itemize}
+
+\begin{lemma}\label{lem:families}
+Each family is a super vertex total local antimagic labeling with three
+weights for every $n$ in its class.
+\end{lemma}
+
+\begin{proof}
+If $i-1,i,i+1$ are in the middle, then
+$w_i=4n+1+2s+2t+\delta(i-1)+\delta(i+1)+\varepsilon(i-1)+\varepsilon(i)$,
+which depends only on the parity of $i$ and gives the stated interior values.
+Every other weight is a sum of four labels at fixed offsets from an end; since
+$n$ has a fixed residue mod $4$, each such label is a fixed affine function of
+$n$, and the sum equals the stated value. For example, in F3,
+$w_5=a_4+a_6+b_4+b_5=(n-7)+2+(n+2)+(n+1)=3n-2$.
+
+The map $i\mapsto i+\delta(i\bmod4)+t$ is a bijection of $\mathbb Z$ because
+$\{j+\delta(j)\}$ meets every residue class mod $4$. Hence the middle vertex
+labels are distinct, and together with the window labels they are
+$\{1,\dots,n\}$; the edge labels are $\{n+1,\dots,2n-1\}$ in the same way.
+
+The three weight values are distinct: the interior values differ by $2$, and
+the end value is less than $4n$. Adjacent weights differ, because the interior
+alternates and the end value occurs only at positions $1$, $n$ and, in F3,
+$5$, whose neighbours carry interior values.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bounds are Lemmas~\ref{lem:three} and~\ref{lem:seven}. For $n\ne7$
+the upper bound $3$ comes from Table~\ref{tab:small} or from F0--F3, which
+cover every $n\ge3$ with $n\notin\{3,5,6,7,11\}$.
+\end{proof}
+
+\begin{remark}
+Write $n=2k+1$. Then $\sum_{i\text{ odd}}w_i=2\sum_{j\text{ even}}a_j+\sum_ib_i$
+and $\sum_i b_i=3k(2k+1)$, which is odd when $k$ is odd, that is, when
+$n\equiv3\pmod4$. In a three-weight labeling in which the end weight does not
+occur in the interior, the interior alternates between two values and the
+parity rules out $w_n=w_1$. So for $n\equiv3\pmod4$ the end weight must occur
+at an interior vertex where the alternation changes phase (as in F3 and the
+labeling for $n=11$), or $w_n$ must equal an interior value. The labelings
+in~\cite{PSB} alternate in the interior, which explains why they need four
+or five colours for this class.
+\end{remark}
+
+\section{Formalization and computation}
+The file \texttt{PawarSuperTotalAntimagicPath.lean} formalizes
+Theorem~\ref{thm:main} in Lean~4 with Mathlib. The path is Mathlib's
+\texttt{pathGraph n}, a labeling consists of injective vertex labels in
+$\{1,\dots,n\}$ and injective edge labels in $\{n+1,\dots,2n-1\}$, and the
+weight is shown to equal the sum over $N_T(v)$. The headline statement is
+\texttt{pawar\_problem\_2\_5\_complete}:
+$\svtla(P_n)=4$ if $n=7$ and $3$ otherwise, for all $n\ge3$. The proof of
+Lemma~\ref{lem:seven} follows the argument above. The families are verified
+for all $n$ in their classes by case analysis on positions and linear
+arithmetic; only finitely many explicit labelings are checked by evaluation.
+The proofs use only the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+A standalone Python script checks the explicit labelings, the families for
+$n\le1200$, and, by exhaustive search, that $P_7$ has no labeling with three
+weights.
+
+\begin{thebibliography}{1}
+\bibitem{PSB}
+R.~Pawar, T.~Singh and J.~Bagga, Super total local antimagic coloring of
+graphs, \emph{Bull. Inst. Combin. Appl.} \textbf{103} (2025), 82--113;
+arXiv:2303.14019.
+\end{thebibliography}
+
+\end{document}

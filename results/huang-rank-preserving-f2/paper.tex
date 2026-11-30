@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}_2}
+\DeclareMathOperator{\rk}{rank}
+
+\title{Rank-raising rank-$k$ preservers over $\mathbb{F}_2$}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+H.~Huang (arXiv:2611.31807, \S7.4, Open Question~1) asks, for $k \ge 2$ and $p, q \ge k+1$, for
+which $m, n \ge k$ there is an $\F$-linear map $\varphi : M_{m,n}(\F) \to M_{p,q}(\F)$ that
+preserves rank $k$ and sends some matrix of rank less than $k$ to a matrix of rank greater than $k$.
+We show that such a map exists for $(m,n) = (k,k), (k,k+1), (k+1,k)$ and every $p, q \ge k+1$, and
+does not exist when $\max(m,n) \ge k+2$ (for any $p, q$), nor for $(m,n,k) = (3,3,2)$ and $(4,4,3)$.
+This answers the question for every shape except $m = n = k+1$ with $k \ge 4$, which remains open.
+The non-existence proofs rest on a vanishing theorem: a polynomial over $\F$ of degree less than $n$
+in the entries of a $k \times n$ matrix that vanishes on all rank-$k$ matrices vanishes identically.
+All results are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Call $\varphi$ \emph{exceptional} if (P) $\rk X = k$ implies $\rk \varphi(X) = k$, and (R)
+$\rk \varphi(X) > k$ for some $X$ with $\rk X < k$. Huang's Example~3.6 gives exceptional maps for
+$m = n = k$. The question also asks for a classification up to equivalence; we do not address it.
+
+\begin{theorem}\label{thm:main}
+Let $k \ge 2$, $m, n \ge k$, $p, q \ge k+1$, and assume $(m,n) \ne (k+1,k+1)$ if $k \ge 4$. An
+exceptional map $M_{m,n}(\F) \to M_{p,q}(\F)$ exists if and only if
+$(m,n) \in \{(k,k),(k,k+1),(k+1,k)\}$.
+\end{theorem}
+
+The case $m = n = k+1$, $k \ge 4$, is not settled here.
+
+\section{Tools}
+
+Write $F = \F$. A \emph{flat} of dimension $d$ is a family $C + D(t)$, $t \in F^d$, with $D$ linear.
+
+\begin{lemma}[flat sums]\label{lem:flat}
+If $f$ is a polynomial in the entries of the matrices with $\deg f < d$, then
+$\sum_{t \in F^d} f(C + D(t)) = 0$.
+\end{lemma}
+\begin{proof}
+$g(t) = f(C + D(t))$ is a polynomial of degree at most $\deg f$ in $t$. By the summation lemma behind
+Chevalley--Warning, $\sum_{t \in F^d} g(t) = 0$ when $\deg g < (|F| - 1) d = d$.
+\end{proof}
+
+Two matrices of the same shape and rank are equivalent, $X = PYQ$ with $P, Q$ invertible.
+Combining this with Lemma~\ref{lem:flat}:
+
+\begin{lemma}[step]\label{lem:step}
+Let $\deg f < d$ and $\rk C = s$. Suppose $f$ vanishes on every matrix whose rank is $\rk(C + D(t))$
+for some $t \ne 0$. Then $f$ vanishes on all matrices of rank $s$.
+\end{lemma}
+\begin{proof}
+For $\rk X = s$ write $X = PCQ$; the flat $P(C + D(t))Q$ has the same ranks, so
+$0 = \sum_t f(P(C+D(t))Q) = f(X)$.
+\end{proof}
+
+\begin{lemma}[minors]\label{lem:minor}
+Suppose that for every linear $L : M_{m,n}(F) \to M_{k+1}(F)$, if $\det L$ vanishes on rank-$k$
+matrices then it vanishes on all matrices of rank less than $k$. Then no exceptional map exists on
+$M_{m,n}(F)$.
+\end{lemma}
+\begin{proof}
+If $\rk \varphi(X_0) \ge k+1$, there are $A, B$ with $A\varphi(X_0)B = I_{k+1}$. Put
+$L = A\varphi(\cdot)B$. Under (P), $\rk L(X) \le k$ for $\rk X = k$, so $\det L(X) = 0$; but
+$\det L(X_0) = 1$.
+\end{proof}
+
+Note that $X \mapsto \det L(X)$ is a polynomial of degree at most $k+1$ in the entries of $X$.
+
+\section{Existence}
+
+Let $L = \mathrm{GF}(2^{k+1})$ with an $F$-basis $b_0, \dots, b_k$, and for $X \in M_{k,n}(F)$ with
+$n \le k+1$ let $r_i(X) = \sum_j X_{ij} b_j$. Let $\Phi(X)$ be the matrix of
+$u \mapsto r_k(X)\,u + r_1(X)\,u^2$; it is $F$-linear in $X$.
+
+\begin{lemma}\label{lem:L}
+For $\alpha, \beta \in L$, the map $u \mapsto \alpha u + \beta u^2$ has rank $k$ if $\alpha\beta \ne 0$
+and rank $k+1$ if $\alpha \ne 0 = \beta$.
+\end{lemma}
+\begin{proof}
+If $\alpha\beta \ne 0$, $u(\alpha + \beta u) = 0$ has the solutions $0$ and $\alpha/\beta$, and both
+are in the kernel. If $\beta = 0$ the map is multiplication by $\alpha$.
+\end{proof}
+
+\begin{theorem}
+For $k \ge 2$ and $p, q \ge k+1$ exceptional maps exist for $(m,n) = (k,k+1), (k,k), (k+1,k)$.
+\end{theorem}
+\begin{proof}
+If $\rk X = k$ the rows of $X$ are independent, so $r_1(X), r_k(X) \ne 0$ and $\rk \Phi(X) = k$.
+The matrix $E$ whose row $k$ is $e_1$ and whose other rows vanish has rank $1 < k$, and
+$r_k(E) = b_0$, $r_1(E) = 0$, so $\rk \Phi(E) = k+1$. Padding by zeros reaches every $p, q \ge k+1$.
+Take $n = k+1$ or $n = k$; for $(k+1,k)$ precompose with transposition.
+\end{proof}
+
+\section{Vanishing on full rank}
+
+\begin{lemma}\label{lem:R}
+Let $0 \le s < n$. Let $R(t) \in M_{s+1,n}(F)$ have row $i$ equal to $e_i + e_{i-1} + t_i e_i$ for
+$1 \le i < s$, row $0$ equal to $e_0 + e_s + t_0 e_0$ (if $s \ge 1$), and row $s$ equal to $t$.
+Then $\rk R(0) = s$ and $\rk R(t) = s+1$ for $t \ne 0$.
+\end{lemma}
+\begin{proof}
+Take $\sum_{i<s} x_i \,\mathrm{row}_i + \delta t = 0$ and put $x_j = 0$ for $j \ge s$. Coordinate $j$
+gives $x_j(1+t_j) + x_{j+1} + [j = s]\,x_0 + \delta t_j = 0$ for $0 \le j < n$. If $\delta = 0$,
+coordinate $s$ gives $x_0 = 0$ and coordinate $j$ gives $x_{j+1} = x_j(1 + t_j)$, so $x = 0$. If
+$\delta = 1$, then $x(1+t) + t = 0$ over $F$ forces $x = t = 0$; descending from $j = s-1$ gives
+$x_j = t_j = 0$ for $j < s$, coordinate $s$ gives $t_s = 0$, and the remaining coordinates give
+$t_j = 0$. Hence $t \ne 0$ makes all $s+1$ rows independent, and at $t = 0$ the first $s$ rows are
+independent and row $s$ is zero.
+\end{proof}
+
+\begin{theorem}\label{thm:vanish}
+Let $k \le n$ and let $f$ be a polynomial over $F$ in the entries of a $k \times n$ matrix with
+$\deg f < n$. If $f$ vanishes on every rank-$k$ matrix, then $f$ vanishes on every matrix.
+\end{theorem}
+\begin{proof}
+Downward induction on $s = k-1, \dots, 0$. Placing $R(t)$ in the top $s+1$ rows of a $k \times n$
+matrix gives an $n$-dimensional flat through a rank-$s$ matrix with all other points of rank $s+1$;
+apply Lemma~\ref{lem:step}.
+\end{proof}
+
+The degree bound is sharp: on $M_{2,3}(F)$ the degree-$3$ polynomials vanishing on rank $2$ form a
+$3$-dimensional space of functions that do not vanish on rank $1$.
+
+\begin{corollary}
+If $m, n \ge k$ and $\max(m,n) \ge k+2$, no exceptional map exists, for any $p, q$.
+\end{corollary}
+\begin{proof}
+By transposition assume $n \ge k+2$. Let $\det L$ vanish on rank $k$ and $\rk X_0 = s < k$. Write
+$X_0 = P\iota(Y_0)Q$ where $\iota$ adds zero rows to a $k \times n$ matrix and $\rk Y_0 = s$. The
+polynomial $Y \mapsto \det L(P\iota(Y)Q)$ on $M_{k,n}$ has degree $\le k+1 < n$ and vanishes on rank
+$k$, so it vanishes at $Y_0$ by Theorem~\ref{thm:vanish}. Conclude by Lemma~\ref{lem:minor}.
+\end{proof}
+
+\section{The squares $M_3$, $k=2$ and $M_4$, $k=3$}
+
+Here $\det L$ has degree up to $k+1$, so flats of dimension $k+2$ are required. We use five explicit
+flats $C + \sum_{j} t_j G_j$ with $k+2$ generators, listed in the Lean file:
+in $M_3$, one through a rank-$1$ matrix with all other points of rank $2$, and one through $0$ with
+other points of rank $1$ or $2$; in $M_4$, one through a rank-$2$ matrix with all other points of rank
+$3$, one through a rank-$1$ matrix with other points of rank $2$ or $3$, and one through $0$ with
+other points of rank $1$ to $3$. Applying Lemma~\ref{lem:step} at ranks $k-1, \dots, 0$ and then
+Lemma~\ref{lem:minor} shows that no exceptional map exists for $(3,3,2)$ and $(4,4,3)$, for any
+$p, q$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $\max(m,n) \ge k+2$ use the corollary. Otherwise $m, n \in \{k, k+1\}$: the three shapes other
+than $(k+1,k+1)$ admit exceptional maps, and $(k+1,k+1)$ admits none for $k = 2, 3$.
+\end{proof}
+
+\begin{remark}[the open case]
+For $m = n = k+1$ and $k \ge 4$, the same argument would apply given a $(k+2)$-dimensional flat in
+$M_{k+1}(F)$ through a rank-$(k-1)$ matrix all of whose other points have rank $k$. Flats for the
+lower ranks $s \le k-2$ exist for every $k$ (add one free entry to the flat of Lemma~\ref{lem:R}).
+\end{remark}
+
+\section{Formalization}
+
+The Lean~4 file \texttt{HuangRankPreservingF2.lean} (with Mathlib, \texttt{Matrix.rank} over
+\texttt{ZMod 2}) proves:
+\begin{itemize}
+\item \texttt{exists\_k\_k\_succ}, \texttt{exists\_k\_succ\_k}, \texttt{exists\_k\_k} (existence);
+\item \texttt{f2\_poly\_vanishing\_full\_rank} (Theorem~\ref{thm:vanish});
+\item \texttt{no\_preserver\_of\_max\_ge\_k\_add\_two} (the corollary);
+\item \texttt{no\_preserver\_square\_two}, \texttt{no\_preserver\_square\_three};
+\item \texttt{huang\_open\_question\_1\_resolved\_cases} (Theorem~\ref{thm:main}).
+\end{itemize}
+Lemma~\ref{lem:flat} uses Mathlib's \texttt{MvPolynomial.sum\_eval\_eq\_zero}. The explicit ranks in
+the square case are certified by counting kernel vectors with \texttt{decide}.
+
+\begin{thebibliography}{1}
+\bibitem{huang}
+H.~Huang, \emph{Linear rank-$k$ nonincreasing and preserving maps}, arXiv:2611.31807v1, 2026.
+\end{thebibliography}
+
+\end{document}

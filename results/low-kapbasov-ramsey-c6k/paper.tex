@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}
+\renewcommand{\theconjecture}{4.\arabic{conjecture}}
+\title{The Ramsey Number of a Hexagon with Pendant Edges:\\
+$R(C_6^k)=2k+5$ for All $k\ge 6$}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $C_6^k$ denote a $6$-cycle with $k$ pendant edges at one cycle vertex.
+Low and Kapbasov conjectured that the diagonal Ramsey number satisfies
+$R(C_6^k)=2k+6$ for every even $k\ge2$, and, more generally, that
+$R(C_n^k)=R(K_{1,k+n/2})$ for even $n\ge6$ and $k\ge n/2$. We prove that
+$R(C_6^k)=2k+5$ for every $k\ge6$. Since $R(K_{1,k+3})=2k+6$ for even $k$,
+both conjectures fail for every even $k\ge6$. The proof is elementary and has
+been formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+All graphs are finite and simple. For a graph $G$, the diagonal Ramsey number
+$R(G)$ is the least $N$ such that every red/blue colouring of the edges of
+$K_N$ contains a monochromatic copy of $G$. Let $C_n^k$ be the cycle $C_n$
+with $k$ pendant edges attached at one cycle vertex. Low and
+Kapbasov~\cite{LK} determined several of these numbers. For $n=6$ they proved
+$R(C_6^k)\ge2k+5$ for all $k$, $R(C_6^2)=10$, and $R(C_6^k)=2k+5$ for odd
+$k\ge3$. They also proved $R(C_6^k)\le2k+6$ for even $k$. On p.~232 of~\cite{LK}
+they state:
+
+\begin{conjecture}
+Let $k\ge2$ be even. Then $R(C_6^k)=2k+6$.
+\end{conjecture}
+
+\begin{conjecture}
+Let $n\ge6$ be even and $k\in\mathbb{N}$. Then $R(C_n^k)=R(K_{1,k+n/2})$ if
+$k\ge n/2$, and $R(C_n^k)=R(C_n)+k$ if $1\le k\le n/2-1$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:main}
+For every $k\ge6$, $R(C_6^k)=2k+5$.
+\end{theorem}
+
+By a theorem of Burr and Roberts~\cite{BR}, $R(K_{1,m})=2m$ for odd $m$, so
+$R(K_{1,k+3})=2k+6$ for even $k$. Section~\ref{sec:conj} gives a direct proof
+of this case.
+
+\begin{corollary}
+Conjecture~4.1 is false for every even $k\ge6$, and Conjecture~4.2 with $n=6$
+is false for every even $k\ge6$.
+\end{corollary}
+
+The upper bound for odd $k$ in~\cite{LK} starts from a monochromatic star
+$K_{1,k+3}$. Such a star is guaranteed in $K_{2k+5}$ only when $k$ is odd, so
+for even $k$ a different argument is needed. Our argument chooses a vertex of
+maximum monochromatic degree and splits into cases according to that degree.
+
+For $k=4$ the same case analysis works except when some vertex has
+monochromatic degree at least~$9$. That sub-case was settled by a SAT solver,
+which gives $R(C_6^4)=13$. This value is computational and is not used below.
+
+\section{Lower bound and two small lemmas}
+A red $C_6^k$ \emph{at} $v$ is a red cycle $v\,a\,x\,y\,z\,b\,v$ on six
+distinct vertices together with $k$ further red neighbours of $v$ off the
+cycle (the pendants).
+
+\begin{lemma}[\cite{LK}]\label{lem:lower}
+For every $k$, $R(C_6^k)\ge2k+5$.
+\end{lemma}
+\begin{proof}
+Colour $K_{2k+4}$ with red $2K_{k+2}$ and blue $K_{k+2,k+2}$. A red $C_6^k$ is
+connected with $k+6$ vertices, so it does not fit in a red component. In a blue
+$C_6^k$ at $v$, the vertices $a$, $b$, $y$ and the $k$ pendants are at odd
+distance from $v$ in the copy. They are $k+3$ distinct vertices in the part
+of $K_{k+2,k+2}$ not containing $v$, which is impossible.
+\end{proof}
+
+\begin{lemma}[$R(P_5,P_5)\le6$, \cite{GG}]\label{lem:p5}
+In every $2$-colouring of a complete graph on a set $S$ with $|S|\ge6$ there is
+a monochromatic path on five vertices of $S$.
+\end{lemma}
+\begin{proof}
+Some vertex has three neighbours of one colour in $S$, so there is a
+monochromatic triangle, say a red triangle $abc$. Suppose first that some
+$d\in S\setminus\{a,b,c\}$ has a red edge to the triangle, say $da$. Choose
+distinct $e,f\in S\setminus\{a,b,c,d\}$. If one of $ce,cf,be,bf,de,df$ is red,
+then one of $dabce$, $dabcf$, $dacbe$, $dacbf$, $edabc$, $fdabc$ is a red
+path. Otherwise $debfc$ is a blue path. If no vertex outside the triangle has a
+red edge to it, take three such vertices $d,e,f$; then $daebf$ is a blue path.
+\end{proof}
+
+\begin{lemma}\label{lem:ham}
+Let $|S|=5$ and suppose every vertex of $S$ is non-adjacent to at most one
+other vertex of $S$. Then for every $u\in S$ there is a Hamiltonian path of
+$S$ starting at $u$.
+\end{lemma}
+\begin{proof}
+Let $w$ be a neighbour of $u$ and $p,q,r$ the other vertices. If $pqr$ is a
+triangle, $w$ is adjacent to $p$ or $q$, giving $uwpqr$ or $uwqpr$. If
+$p\not\sim q$, then $p\sim r$, $q\sim r$ and $p\sim w$, giving $uwprq$. The
+cases $q\not\sim r$ and $p\not\sim r$ are symmetric.
+\end{proof}
+
+\section{The upper bound}
+Fix $k\ge6$ and a $2$-colouring of $K_{2k+5}$. Every vertex has $2k+4$ edges.
+Choose a vertex $v$ and a colour, red after relabelling, such that the red
+degree of $v$ is the largest monochromatic degree in the colouring. Put
+$A=N_{\mathrm{red}}(v)$ and $B=N_{\mathrm{blue}}(v)$, and write
+$|A|=k+2+e$ with $e\ge0$, so that $|B|=k+2-e$. Assume there is no red
+$C_6^k$; we find a blue one. For $w\in B$ let $R(w)$ be the set of red
+neighbours of $w$ in $A$ and let $N_b(w)=A\setminus R(w)$.
+
+\begin{lemma}[Lemma P]\label{lem:P}
+There is no red path $a\,x\,y\,z\,b$ with $a\ne b$ in $A$,
+$v\notin\{x,y,z\}$ and $|\{x,y,z\}\cap A|\le e$.
+\end{lemma}
+\begin{proof}
+Otherwise $v\,a\,x\,y\,z\,b\,v$ is a red cycle, and the set
+$A\setminus\{a,b,x,y,z\}$ provides at least $(k+2+e)-2-e=k$ pendants.
+\end{proof}
+
+\begin{claim}\label{cl:1}
+Let $e\ge1$. There is no red path $a\,w\,a'\,w'\,a''$ with $a,a',a''\in A$ and
+$w,w'\in B$. Consequently, if $w\ne w'\in B$ and $|R(w)|,|R(w')|\ge3$, then
+$R(w)\cap R(w')=\emptyset$.
+\end{claim}
+\begin{proof}
+The first statement is Lemma~\ref{lem:P}, since only $a'$ is an interior
+vertex in $A$. If $a'\in R(w)\cap R(w')$, choose $a\in R(w)\setminus\{a'\}$ and
+$a''\in R(w')\setminus\{a',a\}$ to obtain such a path.
+\end{proof}
+
+\begin{claim}\label{cl:2}
+There is no red path $x\,y\,z$ in $B$ with distinct $a\in R(x)$ and
+$b\in R(z)$.
+\end{claim}
+\begin{proof}
+This is Lemma~\ref{lem:P} with no interior vertex in $A$.
+\end{proof}
+
+\subsection{The case $e=0$}
+By the choice of $v$, every vertex has red and blue degree exactly $k+2$. For
+$x\in B$ the red neighbours of $x$ lie in $A\cup(B\setminus\{x\})$, so
+$R(x)\ne\emptyset$. We show $|R(x)|\ge k+1$. Otherwise $x$ has red neighbours
+$y_1\ne y_2$ in $B$. By Claim~\ref{cl:2} applied to $y_1xy_2$, every element of
+$R(y_1)$ equals every element of $R(y_2)$, so $R(y_1)=R(y_2)=\{a\}$. Then
+$y_1$ is red to all of $B\setminus\{y_1\}$. For $w\in B\setminus\{y_1,y_2\}$,
+Claim~\ref{cl:2} applied to $wy_1y_2$ gives $R(w)=\{a\}$. Hence $a$ is red to
+$B\cup\{v\}$, so its red degree is at least $k+3$, a contradiction.
+
+If there were no blue $C_6^k$ either, the same argument with the colours
+exchanged would give every $w\in A$ at least $k+1$ blue neighbours in $B$.
+Counting the edges between $A$ and $B$ would then give
+$2(k+2)(k+1)\le(k+2)^2$, which is false.
+
+\subsection{The case $1\le e\le k-2$}
+Here $|B|\ge4$.
+
+\emph{(a) Some $u\in B$ has $|R(u)|\le e$.} If two distinct $w,w'\in B$ had
+$|R(w)|,|R(w')|\ge k+1$, these sets would be disjoint by Claim~\ref{cl:1}, so
+$|A|\ge2k+2>2k\ge|A|$. Hence there are distinct
+$u_1,u_2\in B\setminus\{u\}$ with $|R(u_i)|\le k$. Then $|N_b(u)|\ge k+2$ and
+$|N_b(u_i)|\ge e+2$, so
+\[
+|N_b(u)\cap N_b(u_i)|\ge(k+2)+(e+2)-(k+2+e)=2 .
+\]
+Choose distinct $a_1\in N_b(u)\cap N_b(u_1)$ and
+$a_3\in N_b(u)\cap N_b(u_2)$. The cycle $u\,a_1\,u_1\,v\,u_2\,a_3\,u$ is blue,
+and $N_b(u)\setminus\{a_1,a_3\}$ provides at least $k$ blue pendants at $u$.
+
+\emph{(b) Every $|R(w)|\ge e+1$ and $e\ge2$.} By Claim~\ref{cl:1} the sets
+$R(w)$ are pairwise disjoint, so $(e+1)|B|\le|A|$. Since $|B|+e=k+2$, this
+gives $e|B|\le2e$, contradicting $|B|\ge4$.
+
+\emph{(c) Every $|R(w)|\ge2$ and $e=1$.} Now $|A|=k+3$ and $|B|=k+1$. If all
+$|R(w)|\ge4$, Claim~\ref{cl:1} gives $4(k+1)\le k+3$, which is false. So some
+$u\in B$ has $|R(u)|\le3$. Take a $5$-set $S\subseteq B$ containing $u$. By
+Claim~\ref{cl:2}, no vertex of $S$ has two red neighbours in $S$. By
+Lemma~\ref{lem:ham} applied to the blue graph, there is a blue path
+$u\,w_1\,w_2\,w_3\,w_4$ in $S$. The cycle $u\,w_1\,w_2\,w_3\,w_4\,v\,u$ is
+blue, and $N_b(u)$ provides at least $k$ blue pendants at $u$.
+
+\subsection{The case $e\ge k-1$}
+Here $|A|\ge2k+1$, $|B|\le3$ and $e\ge5$. Call a red path on five vertices of
+$V\setminus\{v\}$ with both ends in $A$ an \emph{$A$-path}. By
+Lemma~\ref{lem:P} there is no $A$-path. For $w\in A$, let $d_A(w)$ and $d_B(w)$
+be the numbers of red neighbours of $w$ in $A$ and $B$. The red degree of $w$
+is $1+d_A(w)+d_B(w)$.
+
+\begin{claim}\label{cl:low}
+Some $w\in A$ has red degree at most $k-1$.
+\end{claim}
+\begin{proof}
+Let $Y=\{w\in A:d_B(w)\ge2\}$ and $A'=A\setminus Y$.
+
+First, $|Y|\le3$. Suppose $|Y|\ge4$, and let $y_1\in Y$ have red neighbours
+$b\ne b'$ in $B$. Since $|B\setminus\{b,b'\}|\le1$, every $y\in Y$ is red to
+$b$ or $b'$. There are no distinct $p,q\in Y\setminus\{y_1\}$ with $p$ red to
+$b$ and $q$ red to $b'$, for then $p\,b\,y_1\,b'\,q$ is an $A$-path. Hence all
+vertices of $Y\setminus\{y_1\}$ are red to one $\beta\in\{b,b'\}$ and not to
+the other, $\beta'$. Each of them has a further red neighbour in
+$B\setminus\{\beta,\beta'\}$, which has at most one element $c$. Three such
+vertices $p_1,p_2,p_3$ give the $A$-path $p_1\,\beta\,p_2\,c\,p_3$.
+
+Now suppose every $w\in A$ has red degree at least $k$. For $w\in A'$ we have
+$d_A(w)\ge k-2\ge4$. If $w\in A'$ had red neighbours $n_1\ne n_2$ in $A'$,
+choose $z\in N_A(n_1)\setminus\{w,n_2\}$ and then
+$x\in N_A(n_2)\setminus\{w,n_1,z\}$; $x\,n_2\,w\,n_1\,z$ would be an
+$A$-path. So every $w\in A'$ has at least $k-3\ge3$ red neighbours in $Y$.
+As $|Y|\le3$, every $w\in A'$ is red to all of $Y$ and $|Y|=3$. Since
+$|A'|\ge3$, distinct $w_1,w_2,w_3\in A'$ and $y_1\ne y_2\in Y$ give the
+$A$-path $w_1\,y_1\,w_2\,y_2\,w_3$.
+\end{proof}
+
+Let $w\in A$ have red degree $d\le k-1$ and let $W$ be its blue
+neighbourhood, so $|W|=2k+4-d\ge k+5$. The set $U=W\cap A$ has
+$|U|\ge|A|-d\ge k+2\ge6$. By Lemma~\ref{lem:p5}, $U$ contains a monochromatic
+path on five vertices. A red one would be an $A$-path, so there is a blue path
+$p\,q\,r\,s\,t$ in $U$. The cycle $w\,p\,q\,r\,s\,t\,w$ is blue, and
+$W\setminus\{p,q,r,s,t\}$ provides at least $k$ blue pendants at $w$.
+
+This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Stars and the conjectures}\label{sec:conj}
+\begin{lemma}
+For even $k$, $R(K_{1,k+3})=2k+6$.
+\end{lemma}
+\begin{proof}
+In $K_{2k+6}$ every vertex has $2k+5$ edges, so at least $k+3$ of one colour.
+For the lower bound, write $k=2t$ and colour the edge $ij$ of $K_{4t+5}$ red
+when the cyclic distance of $i$ and $j$ in $\mathbb{Z}_{4t+5}$ is at most
+$t+1$. Every vertex then has exactly $2t+2=k+2$ red and $k+2$ blue edges.
+\end{proof}
+
+For even $k\ge6$, Theorem~\ref{thm:main} gives
+$R(C_6^k)=2k+5\ne2k+6=R(K_{1,k+3})$. This refutes Conjecture~4.1 and the case
+$n=6$, $k\ge3$ of Conjecture~4.2.
+
+\section{Verification}
+The argument is formalized in Lean~4 with Mathlib. The formal proof covers
+the lower bound for all $k$, Lemmas~\ref{lem:p5}, \ref{lem:ham}
+and~\ref{lem:P}, the upper bound for all $k\ge6$, the value of
+$R(K_{1,k+3})$ for even $k$, and the negations of both conjectures. It uses no
+computational decision procedures, and its theorems depend only on the
+standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. A Python script checks the finite facts used above and
+tests the theorem on structured colourings of $K_{17}$.
+
+\begin{thebibliography}{9}
+\bibitem{BR} S.~A. Burr and J.~A. Roberts, On Ramsey numbers for stars,
+\emph{Utilitas Math.} \textbf{4} (1973), 217--220.
+\bibitem{GG} L.~Gerencs\'er and A.~Gy\'arf\'as, On Ramsey-type problems,
+\emph{Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math.} \textbf{10} (1967),
+167--170.
+\bibitem{LK} R.~M. Low and A.~Kapbasov, Diagonal graph Ramsey numbers of even
+cycles with pendant edges, \emph{Australas. J. Combin.} \textbf{94}(1) (2026),
+221--234.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,96 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\dist}{\mathrm{dist}}
+\title{Induced tree covers of graphs with large girth}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The tree cover number $T(G)$ of a graph is the minimum number of vertex-disjoint induced trees covering its vertex set. Bozeman conjectured that $T(G)\le\lceil n/3\rceil$ for every connected triangle-free graph on $n$ vertices. We prove the more general bound $T(G)\le\lceil n/(g-1)\rceil$ for connected graphs of girth at least $g\ge 3$, and show that it is attained for every $g$ and $n$. The proof cuts short branches from a normal spanning tree. The results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+All graphs are finite and simple. A \emph{tree cover} of $G=(V,E)$ is a partition of $V$ into sets $U_1,\dots,U_p$ such that each induced subgraph $G[U_i]$ is a tree. The \emph{tree cover number} $T(G)$ is the least $p$ for which a tree cover exists. A graph has \emph{girth at least $g$} if each of its cycles has length at least $g$. Forests have girth at least $g$ for every $g$.
+
+Bozeman~\cite{B} proved that $T(G)\le\lceil n/2\rceil$ for connected graphs on $n$ vertices, and that $T(G)\le\lceil n/3\rceil$ for connected graphs with $n\ge 6$ and without $3$- or $4$-cycles~\cite[Theorem~3.1]{B}. Bozeman conjectured the following.
+
+\begin{theorem}[{\cite[Conjecture~3.3]{B}}]\label{conj}
+Every connected triangle-free graph $G$ on $n$ vertices satisfies $T(G)\le\lceil n/3\rceil$.
+\end{theorem}
+
+We prove Theorem~\ref{conj} as the case $g=4$ of the following result.
+
+\begin{theorem}\label{main}
+Let $g\ge 3$ and let $G$ be a connected graph on $n\ge 1$ vertices with girth at least $g$. Then $T(G)\le\lceil n/(g-1)\rceil$. For every $g\ge 3$ and $n\ge 1$, some connected graph on $n$ vertices with girth at least $g$ attains equality.
+\end{theorem}
+
+The case $g=5$ improves Theorem~3.1 of~\cite{B} to $\lceil n/4\rceil$. The case $g=3$ recovers the bound $\lceil n/2\rceil$.
+
+\section{Normal spanning trees}
+Fix a vertex $r$. A \emph{rooted spanning tree} consists of a parent map $\pi\colon V\to V$ and a depth map $d\colon V\to\mathbb N$ with the following properties: $\pi(r)=r$ and $d(r)=0$, and every $v\ne r$ satisfies $v\pi(v)\in E$ and $d(\pi(v))=d(v)-1$. We write $x\preceq y$ if $\pi^k(y)=x$ for some $k\ge 0$. One checks that $d(\pi^k(v))=\max(d(v)-k,0)$, and that $r$ is the only vertex of depth zero. Consequently $r\preceq v$ for every $v$. The tree is \emph{normal} if the ends of every edge of $G$ are comparable under $\preceq$.
+
+\begin{lemma}\label{normal}
+Every connected graph has a normal spanning tree rooted at any vertex.
+\end{lemma}
+\begin{proof}
+Breadth-first search gives a rooted spanning tree with $d(v)=\dist(v,r)$. Since the vertices $\pi^k(v)$ for $0\le k\le d(v)$ have distinct depths, every depth is less than $n$. We may therefore choose a rooted spanning tree that maximises $\sum_v d(v)$.
+
+Suppose that some edge $xy$ has incomparable ends with $d(x)\le d(y)$. Then $x\ne r$. Put $\pi'(x)=y$ and leave $\pi'$ equal to $\pi$ elsewhere. Let $\delta=d(y)+1-d(x)\ge 1$. Define $d'(v)=d(v)+\delta$ when $x\preceq v$ and $d'(v)=d(v)$ otherwise. Since $y$ is not a descendant of $x$, we get $d'(x)=d(y)+1=d'(y)+1$. For $v\ne x$, the vertex $v$ is a descendant of $x$ exactly when $\pi(v)$ is, so $d'(\pi(v))=d'(v)-1$. Thus $(\pi',d')$ is a rooted spanning tree with a larger depth sum, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{branch}
+Let $(\pi,d)$ be a normal spanning tree of a graph of girth at least $g$. Let $u\in U\subseteq V$ satisfy three conditions: every vertex of $U$ is a descendant of $u$; $\pi(v)\in U$ for $v\in U\setminus\{u\}$; and $d(v)\le d(u)+g-2$ for $v\in U$. Then every edge of $G[U]$ has the form $v\pi(v)$, and $G[U]$ is a tree.
+\end{lemma}
+\begin{proof}
+Let $x,y\in U$ be adjacent with $x\preceq y$. Write $x=\pi^k(y)$, where $k=d(y)-d(x)$. Then $1\le k\le g-2$. If $k\ge 2$, the path $y,\pi(y),\dots,\pi^k(y)=x$ does not use the edge $xy$. Together with that edge it forms a cycle of length $k+1<g$, which is impossible. Hence $x=\pi(y)$.
+
+Every $v\in U\setminus\{u\}$ is adjacent to $\pi(v)\in U$, which has smaller depth, so $G[U]$ is connected. A vertex of maximal depth on a cycle of $G[U]$ would have two distinct neighbours on the cycle. Each of these neighbours would equal its parent, since a child is deeper. Hence $G[U]$ is acyclic.
+\end{proof}
+
+\section{The upper bound}
+A set $A\ni r$ is \emph{closed} if $\pi(v)\in A$ for all $v\in A\setminus\{r\}$.
+
+\begin{lemma}\label{cut}
+Every closed set $A$ admits a tree cover by $p$ sets with $p(g-1)\le|A|+g-2$.
+\end{lemma}
+\begin{proof}
+We use induction on $|A|$. If all depths in $A$ are at most $g-2$, then $A$ induces a tree by Lemma~\ref{branch} with $u=r$, and $p=1$.
+
+Otherwise, choose $\ell\in A$ of maximal depth $D>g-2$ and set $u=\pi^{g-2}(\ell)$. Let $U$ consist of the descendants of $u$ in $A$. The set $U$ satisfies Lemma~\ref{branch}. It contains the $g-1$ vertices $\pi^j(\ell)$ for $0\le j\le g-2$. The set $A\setminus U$ is closed and contains $r$, because $d(u)\ge 1$. By induction, $A\setminus U$ has a tree cover by $p'$ sets with $p'(g-1)\le|A\setminus U|+g-2$. Adding $U$ to this cover proves the claim.
+\end{proof}
+
+Applying Lemma~\ref{normal} and then Lemma~\ref{cut} with $A=V$ gives a tree cover with $p(g-1)\le n+g-2$. Hence $T(G)\le\lfloor(n+g-2)/(g-1)\rfloor=\lceil n/(g-1)\rceil$.
+
+\section{Sharpness}
+Let $m=g-1$ and write $n-1=km+s$ with $0\le s<m$. The bouquet $B$ has a hub $w$, petal vertices $(i,t)$ for $i<k$ and $t<m$, and path vertices $j<s$. Its edges are $(i,t)(i,t+1)$, $w(i,0)$, $w(i,m-1)$, $j(j+1)$, and $w0$. Each petal and $w$ span a cycle of length $g$. Then $B$ is connected, has $n$ vertices, and $\lceil n/(g-1)\rceil=k+1$.
+
+Edges between non-hub vertices keep the petal (or the path) fixed and change the position by one. A cycle avoiding $w$ is therefore impossible: at a vertex of maximal position, both cycle neighbours would be the same vertex. A cycle through $w$ leaves $w$ to a hub neighbour $a$ and returns from a hub neighbour $b\ne a$ along a path avoiding $w$. These two neighbours lie in one petal at positions $0$ and $m-1$. The cycle therefore has length at least $(m-1)+2=g$.
+
+Let $\mathcal P$ be a tree cover and let $R\in\mathcal P$ contain $w$. Suppose that $R$ contains a whole petal $i$. Then that petal and $w$ induce a connected subgraph of the forest $G[R]$, hence a tree, in which every vertex has degree two. This is impossible. Choose $(i,t_i)\notin R$ for each petal $i$, and let $Q_i\in\mathcal P$ contain it. The parts $Q_i$ avoid $w$ and are connected, so each $Q_i$ lies inside a single petal. They are therefore distinct and differ from $R$. Hence $|\mathcal P|\ge k+1$, and $T(B)=k+1$ by the upper bound.
+
+\section{Formal verification}
+All definitions and results of this note are formalized in Lean~4 with Mathlib, in the module
+\begin{center}\texttt{Conjectures.BozemanTreeCoverGirth},\end{center}
+which depends only on the standard axioms. The main statements are:
+\begin{itemize}
+\item \texttt{exists\_normalTree}, which formalizes Lemma~\ref{normal};
+\item \texttt{NormalTree.induce\_isTree}, which formalizes Lemma~\ref{branch};
+\item \texttt{treeCoverNumber\_le\_ceil}, which formalizes the upper bound;
+\item \texttt{bozeman\_conjecture\_3\_3}, which formalizes Theorem~\ref{conj};
+\item \texttt{treeCoverNumber\_sharp}, which formalizes the sharpness statement.
+\end{itemize}
+The formal girth hypothesis requires every cycle to have length at least $g$. For $g=4$ it is proved equivalent to Mathlib's \texttt{CliqueFree 3}.
+
+\begin{thebibliography}{1}
+\bibitem{B} C.~Bozeman, On the tree cover number and the positive semidefinite maximum nullity of a graph, \emph{Australas. J. Combin.} \textbf{92}(2) (2025), 96--115. \href{https://arxiv.org/abs/1810.09728}{arXiv:1810.09728}.
+\end{thebibliography}
+\end{document}

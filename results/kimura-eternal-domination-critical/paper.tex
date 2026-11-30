@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\title{A Counterexample to a Conjecture of Kimura, Matsumoto and Sato\\ on Eternal Domination of Vertex-Critical Graphs}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Kimura, Matsumoto and Sato conjectured that a vertex-critical triangle-free
+graph $G$ of order $n$ with at most $2n-3$ edges satisfies
+$\gamma_\infty(G)=\theta(G)$ if and only if $\gamma_\infty(G-v)=\theta(G-v)$
+for every vertex $v$. We give a counterexample $G_{15}$ on $15$ vertices
+with $27=2n-3$ edges: $\gamma_\infty(G_{15}-v)=\theta(G_{15}-v)=7$ for every
+$v$, while $\gamma_\infty(G_{15})=7<8=\theta(G_{15})$. The proof combines
+perfect matchings, a closed family of $2196$ guard configurations and
+attacker rank certificates, and is formalized in Lean~4. A computer search
+shows that $15$ is the least order of a counterexample.
+\end{abstract}
+
+\section{Introduction}
+Graphs are finite and simple. In the eternal domination game, guards occupy
+a dominating set of $G$, at most one guard per vertex. In each round the
+attacker selects a vertex $v$, and the defender moves a guard from a
+neighbour of $v$ to $v$. The defender wins if the guards dominate $G$ after
+every round. The \emph{eternal domination number} $\gamma_\infty(G)$ is the
+least number of guards with which the defender wins. The \emph{clique
+covering number} $\theta(G)$ is the least number of pairwise disjoint cliques
+covering $V(G)$. Placing one guard on each clique of a cover shows
+$\gamma_\infty(G)\le\theta(G)$. A graph is \emph{vertex-critical} if
+$\theta(G-v)<\theta(G)$ for every vertex $v$.
+
+Kimura, Matsumoto and Sato~\cite{KMS} proved that if $G$ is vertex-critical
+and $\gamma_\infty(G)=\theta(G)$, then $\gamma_\infty(G-v)=\theta(G-v)$ for
+every $v$, and conjectured a converse.
+
+\begin{conjecture}[{\cite[Conjecture 2.1]{KMS}}]
+Let $G$ be a vertex-critical triangle-free graph of order $n$. If
+$|E(G)|\le2n-3$, then $\gamma_\infty(G)=\theta(G)$ if and only if
+$\gamma_\infty(G-v)=\theta(G-v)$ for any vertex $v\in V(G)$.
+\end{conjecture}
+
+They checked the converse for triangle-free vertex-critical graphs with at
+most $11$ vertices. MacGillivray, Mynhardt and Virgile~\cite{MMV} found that
+the smallest triangle-free graph with $\gamma_\infty<\theta$ has $13$
+vertices.
+
+\section{The counterexample}
+Let $K_{13}$ be the graph on $\{0,\dots,12\}$ with edges
+\begin{gather*}
+04,\ 08,\ 0\,11,\ 15,\ 18,\ 1\,10,\ 1\,12,\ 26,\ 28,\ 29,\ 2\,12,\ 37,\
+38,\ 39,\ 3\,10,\\
+49,\ 4\,10,\ 4\,12,\ 59,\ 5\,11,\ 6\,10,\ 6\,11,\ 7\,11,\ 7\,12.
+\end{gather*}
+It is triangle-free and $3$-connected, with degree sequence $3^44^9$,
+$\alpha=5$, $\gamma_\infty=6$ and $\theta=7$. Let $G_{15}$ be $K_{13}$ with the
+path $0,13,14,1$ added on two new vertices. Then $G_{15}$ is connected and
+triangle-free, with $15$ vertices and $27=2\cdot15-3$ edges.
+
+\begin{theorem}\label{thm:main}
+$G_{15}$ is vertex-critical, $\gamma_\infty(G_{15}-v)=\theta(G_{15}-v)=7$
+for every vertex $v$, and $\gamma_\infty(G_{15})=7<8=\theta(G_{15})$.
+Hence Conjecture~2.1 of~\cite{KMS} is false.
+\end{theorem}
+
+\begin{lemma}\label{lem:theta}
+$\theta(G_{15})=8$ and $\theta(G_{15}-v)=7$ for every $v$.
+\end{lemma}
+
+\begin{proof}
+Cliques of a triangle-free graph have at most two vertices, so a clique
+cover of a graph with $N$ vertices has at least $\lceil N/2\rceil$ cliques.
+This gives the lower bounds $8$ and $7$. For each $v$, the graph
+$G_{15}-v$ has a perfect matching; the matchings are listed in the
+accompanying \texttt{PROOF.md}. Its $7$ edges form a clique cover. The
+matching of $G_{15}-14$ together with $\{14\}$ is a clique cover of
+$G_{15}$ with $8$ cliques.
+\end{proof}
+
+In particular $G_{15}$ is vertex-critical. We use the standard description of
+the game by families of configurations. Call a nonempty family $\mathcal F$
+of $k$-subsets of $V(H)$ \emph{closed} if each member dominates $H$ and, for
+each $D\in\mathcal F$ and $a\notin D$, some $u\in D$ adjacent to $a$ has
+$D-u+a\in\mathcal F$. Then $k$ guards defend $H$ if and only if a closed
+family of $k$-sets exists: the configurations reachable under a winning
+strategy form a closed family, and a closed family is a positional winning
+strategy.
+
+\begin{lemma}\label{lem:upper}
+$\gamma_\infty(G_{15})\le7$ and $\gamma_\infty(G_{15}-v)\le7$ for every $v$.
+\end{lemma}
+
+\begin{proof}
+The second bound is $\gamma_\infty\le\theta$. For the first, start from all
+dominating $7$-subsets of $V(G_{15})$ and repeatedly delete sets that
+violate the closure condition. The result is a closed family with $2196$
+sets. Alternatively, one guard shuttles on the edge $13\,14$ and six guards
+follow a $6$-guard strategy for $K_{13}$.
+\end{proof}
+
+\begin{lemma}\label{lem:lower}
+$\gamma_\infty(G_{15}-v)\ge7$ for every $v$.
+\end{lemma}
+
+\begin{proof}
+Let $M=V(G_{15})\setminus\{v\}$. If a closed family of $k$-sets exists for
+some $k\le6$, then the $6$-subsets of $M$ containing one of its members also
+form a closed family, since supersets of dominating sets dominate and a
+response for $S\subseteq T$ is a response for $T$. Rank the $6$-subsets of
+$M$: non-dominating sets have rank $0$, and $T$ has rank $r$ if some attack
+$a\in M\setminus T$ leaves only responses $T-u+a$ of rank less than $r$. By
+induction no ranked set belongs to a closed family. For each of the $15$
+vertices $v$ every $6$-subset of $M$ is ranked; the certificates list the
+$14159$ dominating $6$-sets with one attack each.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Lemmas~\ref{lem:theta}, \ref{lem:upper} and~\ref{lem:lower}.
+\end{proof}
+
+The bound $\gamma_\infty\ge\alpha$ does not suffice for
+Lemma~\ref{lem:lower}, since $\alpha(G_{15}-v)=6$.
+
+\section{Minimality and families}
+\begin{proposition}
+Every counterexample to Conjecture~2.1 of~\cite{KMS} is connected,
+factor-critical, of odd order, and has minimum degree at least $2$.
+\end{proposition}
+
+\begin{proof}
+If $G=G_1\sqcup G_2$ and $\gamma_\infty(G)<\theta(G)$, additivity over
+components gives a component $G_i$ with $\gamma_\infty<\theta$, and deleting
+a vertex of another component keeps $\gamma_\infty<\theta$. A connected
+triangle-free vertex-critical graph has $\theta=n-\nu$, so it is
+factor-critical by Gallai's lemma. Minimum degree at least $2$ is
+Observation~2.3 of~\cite{KMS}.
+\end{proof}
+
+An exhaustive computer search over the $10{,}237{,}567$ connected
+triangle-free graphs with $13$ vertices and minimum degree at least $2$
+finds $13$ factor-critical graphs with $\gamma_\infty<\theta$. All satisfy
+$\gamma_\infty(G-v)=\theta(G-v)$ for every $v$, but each has between $24$ and
+$28$ edges, more than $2n-3=23$. With the check of~\cite{KMS} for $n\le11$,
+$15$ is the least order of a counterexample.
+
+Adding an ear $a,x,y,b$ to a triangle-free factor-critical graph with
+$\gamma_\infty<\theta$ gives another such graph, by the shuttle argument of
+Lemma~\ref{lem:upper}. Every tested ear extension of the $13$-vertex graphs
+was a counterexample: $2028$ graphs with $15$ vertices, $11089$ with $17$,
+and $61$ with $19$. These graphs have $(3n+9)/2$ edges.
+
+\section*{Verification}
+Theorem~\ref{thm:main} is formalized in Lean~4 with Mathlib, using only the
+standard axioms; the certificates are checked by the kernel. A standalone
+Python script recomputes every step. The minimality search and the ear
+families are computer results and are not formalized.
+
+\begin{thebibliography}{9}
+\bibitem{KMS}
+K.~Kimura, N.~Matsumoto, T.~Sato, Note on the eternal domination number of
+planar graphs and vertex-critical graphs, \emph{Discrete Math. Lett.}
+\textbf{17} (2026) 45--50, doi:10.47443/dml.2025.208.
+\bibitem{MMV}
+G.~MacGillivray, C.~M.~Mynhardt, V.~Virgile, Eternal domination and clique
+covering, \emph{Electron. J. Graph Theory Appl.} \textbf{10} (2022) 603--624.
+\end{thebibliography}
+\end{document}

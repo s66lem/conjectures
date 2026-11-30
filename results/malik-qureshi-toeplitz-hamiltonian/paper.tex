@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Hamiltonicity of the Directed Toeplitz Graphs $T_n\langle 1,3,7;t\rangle$}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Malik and Qureshi (\emph{Discrete Math.\ Lett.}~16, 2025, pp.\ 35--42) conjectured that for even $t \ge 16$ the directed Toeplitz graph $T_n\langle 1,3,7;t\rangle$ is Hamiltonian for all $n \equiv 1,2 \pmod 4$, and, when $t \equiv 2 \pmod 4$, for all $n \equiv 3 \pmod 4$ (Conjecture~5.1). We prove that for every even $t \ge 16$ and every $n \ge t+1$ the graph is Hamiltonian unless $t \equiv 0 \pmod 4$ and $n = t+2$. Together with their Theorem~5.1 this gives the complete characterization anticipated in their paper. The proof combines 210 base Hamiltonian cycles with two local subdivision lifts and the extension of their Remark~2.1. Everything is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only), with the certificates checked by the kernel.
+\end{abstract}
+
+\section{The conjecture}
+
+The digraph $T_n\langle 1,3,7;t\rangle$ has vertices $1,\dots,n$, with $n > \max(7,t)$, and arcs $v \to v+1$, $v \to v+3$, $v \to v+7$ and $v \to v-t$~\cite{MQ}.
+
+\begin{conjecture}[{\cite[Conjecture~5.1]{MQ}}]
+Let $t \ge 16$ be even. (i) $T_n\langle 1,3,7;t\rangle$ is Hamiltonian for all $n \equiv 1,2 \pmod 4$. (ii) If $t \equiv 2 \pmod 4$, then $T_n\langle 1,3,7;t\rangle$ is Hamiltonian for all $n \equiv 3 \pmod 4$.
+\end{conjecture}
+
+\begin{remark}
+If $t \equiv 0 \pmod 4$, then $n = t+2 \equiv 2 \pmod 4$, while \cite[Theorem~5.1]{MQ} shows that $T_{t+2}\langle 1,3,7;t\rangle$ is non-Hamiltonian. The earlier form of the conjecture quoted in~\cite{MQ} and its concluding characterization both exclude this point, so part~(i) is meant for $n \ne t+2$ when $t \equiv 0 \pmod 4$.
+\end{remark}
+
+\begin{theorem}\label{thm:main}
+Let $t \ge 16$ be even and $n \ge t+1$. Then $T_n\langle 1,3,7;t\rangle$ is Hamiltonian unless $t \equiv 0 \pmod 4$ and $n = t+2$.
+\end{theorem}
+
+With \cite[Theorem~5.1]{MQ}, $T_n\langle 1,3,7;t\rangle$ is Hamiltonian if and only if $n \ne t+2$ or $t \equiv 2 \pmod 4$. Below vertices are $0,\dots,n-1$, and $d = n - t$.
+
+\section{Subdivision}
+
+A Hamiltonian cycle is described by its successor function $s$.
+
+\begin{lemma}\label{lem:sub}
+Let $s$ trace a single cycle through $\{0,\dots,N-1\}$, and let $s'$ map $\{0,\dots,N'-1\}$ into itself. Suppose $\rho(0) = 0$, that for every $x < N$ some $\ell \ge 1$ satisfies $s'^{\ell}(\rho x) = \rho(sx)$, and that every $u < N'$ has the form $s'^{m}(\rho x)$. Then $s'$ traces a single cycle through $\{0,\dots,N'-1\}$.
+\end{lemma}
+
+\begin{proof}
+By induction, $s'^{m_k}(0) = \rho(s^k 0)$ with $m_k \ge k$. Hence $0$ is $s'$-periodic and its orbit covers $\{0,\dots,N'-1\}$, so the orbit is one $N'$-cycle.
+\end{proof}
+
+\begin{lemma}[{\cite[Remark~2.1]{MQ}}]\label{lem:A}
+If a Hamiltonian cycle of $T_n\langle 1,3,7;t\rangle$ uses $(n-3,n-2)$, then replacing that arc by $n-3 \to n \to n+1 \to \dots \to n+t-2 \to n-2$ gives a Hamiltonian cycle of $T_{n+t-1}\langle 1,3,7;t\rangle$ that uses $(n+t-4,n+t-3)$.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:sub} with $\rho = \mathrm{id}$.
+\end{proof}
+
+\paragraph{The lift.} Fix a cut $c$ with $6 \le c \le N-8$, a word $w \in \{1,3,7\}^S$, and $\rho(x) = x$ for $x \le c$, $\rho(x) = x+S$ otherwise. Put $s'(v) = s(v)$ for $v \le c$, $s'(v) = v + w_{v-c-1}$ for $c < v \le c+S$, and $s'(v) = \rho(s(v-S))$ for $v > c+S$. Suppose vertices $c-6,\dots,c$ step forward by $p_0,\dots,p_6$, and the walks through the block from the offsets $r$ with $r + p_r > 6$ exit at offset $r + p_r + S$ and cover the block. Since forward arcs have length at most $7$, Lemma~\ref{lem:sub} shows that $s'$ is again a Hamiltonian cycle.
+
+A backward arc $(v,u)$ becomes $(\rho v, \rho u)$. It gains length $S$ exactly when $u \le c < v$. An \emph{M-lift} is a cut crossed by every backward arc; it maps $(t,d)$ to $(t+a,d)$. A \emph{D-lift} is a pair of cuts $c_1 + 7 \le c_2$ such that each backward arc crosses exactly one of them, with words of equal length $b$; it maps $(t,d)$ to $(t+b,d+b)$. Both preserve the cut data and the top arc, so a base cycle at $(t_0,d_0)$ yields cycles on the cone $\{(t_0+ai+bj,\,d_0+bj)\}$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+We use four certificate families: $24$ M-rays for $2 \le d \le 5$ (excluding $d = 2$ with $4 \mid t$), $70$ certificates for even $6 \le d \le t$, $97$ for odd $7 \le d \le t+3$, and $19$ for $d \in \{t+2,t+4\}$. All certificates of the last three families use the arc $(n-3,n-2)$.
+
+For each family, a finite window $16 \le t \le T$ is checked, and each witness near the top of the window carries the lifts needed to reduce any $(t,d)$ with $t > T$ into the window by steps $(A,0)$ or $(B,B)$. This covers all targets. For $d = 1$ the cycle $0 \to 1 \to \dots \to t \to 0$ works. For $d > t+4$, Lemma~\ref{lem:A} applied to $(t, d-(t-1))$ and induction finish the proof.
+
+\section{Formalization}
+
+The Lean~4 module \texttt{Conjectures.MalikQureshiToeplitzHamiltonian} defines \texttt{IsHamiltonian n t} as the existence of \texttt{cyc : Fin n \(\simeq\) Fin n} whose consecutive vertices are joined by arcs. It proves Lemma~\ref{lem:sub}, the lift, Lemma~\ref{lem:A} and the coverage reduction. Certificates are stored as decimal numerals of step digits and checked by a Boolean function proved sound, evaluated by the kernel without \texttt{native\_decide}. The main theorem is \texttt{toeplitz\_hamiltonian\_of\_even}; the two parts of the conjecture are \texttt{conjecture\_5\_1\_part\_i} and \texttt{conjecture\_5\_1\_part\_ii}.
+
+\begin{thebibliography}{1}
+\bibitem{MQ} S.~Malik and A.~M.~Qureshi, Hamiltonicity in directed Toeplitz graphs with $s_1 = 1$ and $s_2 = 3$, \emph{Discrete Math.\ Lett.} \textbf{16} (2025) 35--42, \url{https://doi.org/10.47443/dml.2025.109}.
+\end{thebibliography}
+
+\end{document}

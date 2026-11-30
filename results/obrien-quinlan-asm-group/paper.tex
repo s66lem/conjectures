@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Fix}{\mathrm{Fix}}
+
+\title{The Smallest Singular Alternating Sign Matrix Groups Containing $S_n$}
+\author{Salem Levinstein}
+\date{November 28, 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+O'Brien and Quinlan (\emph{Electron.\ J.\ Linear Algebra}~41, 2025, pp.\ 288--303) showed that the set $SA_k$ of singular $k \times k$ alternating sign matrices contains a multiplicative group isomorphic to the symmetric group $S_n$ when $k = n + 4$, and conjectured that $n + 4$ is the least such $k$ for all $n > 2$ (Conjecture~8.2). We prove the conjecture. More generally, if $SA_k$ contains a group isomorphic to a finite group $G$, then $G$ has a faithful rational representation of degree at most $k - 4$. The proof combines a fixed-vector argument for the permutation action on unit columns, a corrected proof of the authors' classification of nullity-two idempotent ASMs, and an elementary proof over $\mathbb{Q}$ that faithful representations of $S_n$ have degree at least $n - 1$. Everything is formalized in Lean~4 (\texttt{v4.33.1} with Mathlib, standard axioms only).
+\end{abstract}
+
+\section{Statement}
+
+A vector $v \in \mathbb{Q}^k$ is an \emph{ASM vector} if each initial sum $v_1 + \dots + v_j$ lies in $\{0, 1\}$ and $v_1 + \dots + v_k = 1$; a matrix is an \emph{alternating sign matrix} (ASM) if all its rows and columns are ASM vectors. $SA_k$ \emph{contains a group isomorphic to} $G$ if there is an injective map $f : G \to SA_k$ with $f(gh) = f(g) f(h)$; its image is then a group under matrix multiplication with identity $E = f(1)$, an idempotent with $E f(g) = f(g) = f(g) E$.
+
+\begin{theorem}\label{thm:main}
+For every $n \ge 3$, the least $k$ such that $SA_k$ contains a group isomorphic to $S_n$ is $k = n + 4$.
+\end{theorem}
+
+\begin{theorem}\label{thm:general}
+If $SA_k$ contains a group isomorphic to a finite group $G$, then $G$ has a faithful representation over $\mathbb{Q}$ of degree $d$ with $d + 4 \le k$.
+\end{theorem}
+
+The upper bound in Theorem~\ref{thm:main} is Theorem~5.4 of~\cite{OQ}; we recall the construction in Section~\ref{sec:upper}.
+
+\section{Faithful representations of $S_n$ over $\mathbb{Q}$}
+
+\begin{lemma}[unipotence]\label{lem:unip}
+Let $T$ be an endomorphism of a rational vector space with $T^m = 1$, $m \ge 1$, and let $X \le Y$ with $Tx = x$ on $X$ and $Ty - y \in X$ on $Y$. Then $T$ is the identity on $Y$.
+\end{lemma}
+
+\begin{proof}
+Writing $N = T - 1$, induction gives $T^j y = y + j N y$, and $j = m$ gives $m N y = 0$.
+\end{proof}
+
+\begin{theorem}\label{thm:deg}
+Let $|\alpha| = n \ge 4$ and let $\rho$ be a representation of $\Sym(\alpha)$ on a rational vector space $W$ in which every product of two disjoint transpositions acts nontrivially. Then $\dim W \ge n - 1$.
+\end{theorem}
+
+For a transposition $t$ let $W_\pm(t)$ be the $\pm 1$-eigenspaces of $\rho(t)$; then $W = W_+(t) \oplus W_-(t)$ and $x - \rho(t) x \in W_-(t)$.
+
+\begin{lemma}\label{lem:refl}
+If $\dim W_-(t_0) \le 1$ for one transposition $t_0$, then $\dim W \ge n - 1$.
+\end{lemma}
+
+\begin{proof}
+By conjugacy, $\dim W_-(t) \le 1$ for all transpositions $t$, and $W_-(t) \ne 0$ (otherwise all transpositions act trivially). First, two disjoint transpositions $s, t$ cannot negate a common vector $v \ne 0$: writing $x - \rho(t)x = a v$ and $x - \rho(s)x = b v$, the vector $y = \rho(st)x - x = (a - b) v$ satisfies $\rho(st) y = y$ and $\rho(st) y = -y$, so $\rho(st) = 1$. Fix $t = (o\,p)$ and $v$ with $W_-(t) = \mathbb{Q} v$.
+
+(i) A transposition $(x\,y)$ with $x, y \notin \{o, p\}$ commutes with $t$, so it maps $v$ to $\pm v$, and $-v$ is excluded; hence it fixes $v$.
+
+(ii) Let $u_y = \rho((p\,y)) v$. For $y \notin \{o, p\}$ write $\rho(t) u_y = u_y + c v$. From $(o\,y) = (p\,y)(o\,p)(p\,y)$ and $(o\,p)(p\,y) = (o\,y)(o\,p)$ we get $\rho(t) u_y = -v - c u_y$, so $(1 + c)(u_y + v) = 0$. If $u_y = -v$, choose $w \notin \{o, p, y\}$; then by (i) both $(o\,y)$ and $(p\,w) = (y\,w)(p\,y)(y\,w)$ negate $v$, which is impossible. Hence $\rho(t) u_y = u_y - v$.
+
+(iii) Combining (i) and (ii): $\rho((o\,y)) u_y = -u_y$, and $\rho((o\,y)) u_x = u_x - u_y$ for $x \ne y$ (both different from $o$).
+
+(iv) If $\sum_{x \ne o} c_x u_x = 0$, apply $1 - \rho((o\,y))$: $(S + c_y) u_y = 0$ with $S = \sum_x c_x$. So $c_y = -S$ for all $y$, whence $S = -(n - 1) S$, $S = 0$ and all $c_y = 0$. The $n - 1$ vectors $u_x$ are independent.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg}]
+Induct on $n$ and suppose $\dim W \le n - 2$. Fix $\tau = (p\,q)$. If $n \le 5$ then $\dim W \le 3$, so $W_+(\tau)$ or $W_-(\tau)$ has dimension at most $1$. If $n \ge 6$, the group $H = \Sym(\alpha \setminus \{p, q\})$ commutes with $\tau$ and preserves $W_\pm(\tau)$. Double transpositions are conjugate in $H$, so if one of them were trivial on $W_+$ and one trivial on $W_-$, a single one would be trivial on $W$. Hence the induction hypothesis applies to $W_+$ or to $W_-$, giving dimension at least $n - 3$ there and at most $1$ on the other. If $\dim W_-(\tau) \le 1$, Lemma~\ref{lem:refl} contradicts $\dim W \le n - 2$; if $\dim W_+(\tau) \le 1$, apply it to $\mathrm{sgn} \otimes \rho$, which exchanges $W_+$ and $W_-$ and agrees with $\rho$ on double transpositions.
+\end{proof}
+
+For $n = 3$: if a $3$-cycle acts nontrivially then $\dim W \ge 2$, since on a space of dimension at most one all endomorphisms commute and $(0\,1)(1\,2)(0\,1)(1\,2)$ would act trivially.
+
+\begin{corollary}\label{cor:subquot}
+Let $n \ge 3$, and let $z \in S_n$ be a $3$-cycle ($n = 3$) or a double transposition ($n \ge 4$). If $A \le B$ are invariant subspaces of a rational representation of $S_n$ and $z$ moves some vector of $B$ modulo $A$, then $\dim B - \dim A \ge n - 1$. In particular, faithful representations of $S_n$ have degree at least $n - 1$, and those of degree exactly $n - 1$ are irreducible.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:deg} (or the case $n = 3$) to $B / A$. For irreducibility, an invariant $U$ on which $z$ acts trivially has $z$ moving some vector modulo $U$ by Lemma~\ref{lem:unip}, so $\dim U = 0$.
+\end{proof}
+
+\section{Groups of singular ASMs}
+
+Let $f : G \to SA_k$ be as above, $E = f(1)$ and $V = \{x : E x = x\}$. Then $g \mapsto f(g)|_V$ is a faithful representation, since $f(g) y = f(g) E y$. Let $C''$ be the set of indices $c$ such that column $c$ of every $f(g)$ is a unit vector and $E e_c = e_c$; write $f(g) e_c = e_{\gamma_g(c)}$.
+
+\begin{lemma}\label{lem:C}
+Each $\gamma_g$ permutes $C''$; $C''$ is nonempty and proper. The vectors $\mathbf{1}$ and $t = \sum_{c \in C''} e_c$ lie in $V$, are fixed by $G$ and are linearly independent.
+\end{lemma}
+
+\begin{proof}
+For $c \in C''$, $f(h) e_{\gamma_g(c)} = f(hg) e_c$ and $E e_{\gamma_g(c)} = f(g) e_c$, so $\gamma_g(c) \in C''$; and $\gamma_{g^{-1}} \gamma_g = \mathrm{id}$ because $f(g^{-1}) f(g) = E$. The first column of an ASM is a unit vector; if $E e_1 = e_i$ then $i \in C''$. If $C''$ were everything, $E$ would be the identity, which is not singular. Row sums of ASMs equal $1$, so $\mathbf{1}$ is fixed; $t$ is fixed because the $\gamma_g$ permute $C''$.
+\end{proof}
+
+Let $F = \mathrm{span}(\mathbf{1}, t)$. By Lemma~\ref{lem:unip} with $X = F$, $Y = V$, the group acts faithfully on $V / F$, which has dimension $\dim V - 2$.
+
+\section{Idempotent ASMs}
+
+Let $E \ne I$ be an idempotent ASM. An index $i$ is \emph{trivial} if row $i$ and column $i$ of $E$ equal $e_i$; let $a$ and $b$ be the smallest and largest nontrivial indices. Since the indices before $a$ are trivial, each entry of row $a$ is an initial column sum, so row $a$ is a unit row $e_{j_1}^T$; similarly row $b$ is $e_{j_2}^T$, column $a$ is $e_{i_1}$ and column $b$ is $e_{i_2}$. One checks $a < j_1, j_2, i_1, i_2 < b$, and the identities $(E^2)_{xy} = E_{xy} = 0$ for $x, y \in \{a, b\}$ give $\{i_1, i_2\} \cap \{j_1, j_2\} = \emptyset$.
+
+\begin{lemma}[{\cite[Lemma~3.2]{OQ}}]\label{lem:32}
+$\dim V \le k - 2$.
+\end{lemma}
+
+\begin{proof}
+For $x \in V$, $x_a = (E x)_a = x_{j_1}$ and $x_b = x_{j_2}$. The subspace $K$ cut out by these two equations meets $\mathrm{span}(e_a, e_b)$ trivially.
+\end{proof}
+
+For $s_1 < s_2 < s_3 < s_4 < s_5$ let $E_1(s)$ be the matrix whose column $s_1$ is $e_{s_4}$, column $s_5$ is $e_{s_2}$, column $s_3$ is $e_{s_1} - e_{s_2} + e_{s_3} - e_{s_4} + e_{s_5}$, and every other column $c$ is $e_c$: the matrix $E_1$ of~\cite[Example~2.1]{OQ} placed at $s_1, \dots, s_5$.
+
+\begin{theorem}[{\cite[Theorem~3.3]{OQ}}]\label{thm:33}
+If $\mathrm{rank}, E = k - 2$, then $E$ or $E^T$ equals $E_1(s)$ for some $s_1 < \dots < s_5$.
+\end{theorem}
+
+\begin{proof}
+Now $V = K$, so $E x = x$ on $K$. This gives column $c = e_c$ for $c \notin \{a, b, j_1, j_2\}$. If $j_1 = j_2 = j$, column $j$ equals $e_a + e_b + e_j - e_{i_1} - e_{i_2}$, so $i_1 \ne i_2$ (no entry $-2$); row $i_1$ equals $e_a + e_{i_1} - e_j$, whose alternation forces $j < i_1$, and then column $j$ forces $i_2 < j$, giving $E = E_1(a, i_2, j, i_1, b)$. If $j_1 \ne j_2$, column $j_1$ equals $e_a + e_{j_1} - e_{i_1}$; if moreover $i_1 \ne i_2$, row $i_1$ equals $e_a + e_{i_1} - e_{j_1}$, and the two alternation conditions $j_1 < i_1$ and $i_1 < j_1$ are incompatible. So $i_1 = i_2$, and $E^T$ falls under the first case.
+\end{proof}
+
+\begin{remark}
+The printed proof of~\cite[Theorem~3.3]{OQ} is garbled; the argument above is self-contained.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+$G$ acts faithfully on $V/F$, and $\dim V/F = \dim V - 2 \le k - 4$ by Lemma~\ref{lem:32}.
+\end{proof}
+
+\section{The lower bound $k \ge n + 4$}
+
+Let $G = S_n$ with $n \ge 3$. By Corollary~\ref{cor:subquot} and Theorem~\ref{thm:general}, $\dim V \ge n + 1$ and $k \ge n + 3$. Suppose $k = n + 3$, so $\dim V = n + 1$.
+
+\begin{lemma}\label{lem:card}
+$|C''| \in \{1, n\}$.
+\end{lemma}
+
+\begin{proof}
+Let $U' = \mathrm{span}(\mathbf{1}, e_x : x \in C'')$, an invariant subspace of dimension $c + 1$ containing $F$, where $c = |C''|$. If $z$ moves a vector of $U'$ modulo $F$, Corollary~\ref{cor:subquot} gives $c + 1 - 2 \ge n - 1$, so $c = n$. Otherwise Lemma~\ref{lem:unip} shows that $z$ is trivial on $U'$ and moves a vector modulo $U'$, so $n + 1 - (c + 1) \ge n - 1$ and $c = 1$.
+\end{proof}
+
+By Theorem~\ref{thm:33} and passing to the group $g \mapsto f(g^{-1})^T$ if necessary, $E = E_1(s)$. Columns $s_1, s_3, s_5$ of $E$ are not $e_{s_1}, e_{s_3}, e_{s_5}$, so $C''$ lies in the $n$-element complement $R$ of $\{s_1, s_3, s_5\}$.
+
+If $|C''| = 1$: the first column of $E$ is $e_{s_4}$ or $e_1$, the last is $e_{s_2}$ or $e_k$, and both indices lie in $C''$ (proof of Lemma~\ref{lem:C}); in all four cases they differ.
+
+If $|C''| = n$, then $C'' = R \ni s_2, s_4$. For $B = f(g)$, $B = B E$ gives column $s_1$ of $B$ equal to $e_{\gamma_g(s_4)}$ and column $s_5$ equal to $e_{\gamma_g(s_2)}$, and the row sums, together with $\sum_{c \in C''} B_{rc} = t_r$, give
+\[
+B e_{s_3} = e_{s_1} + e_{s_3} + e_{s_5} - e_{\gamma_g(s_2)} - e_{\gamma_g(s_4)}.
+\]
+So $B$ is determined by $\gamma_g$, and $g \mapsto \gamma_g$ is a bijection onto $\Sym(C'')$, both groups having order $n!$. Pick $z \in C'' \setminus \{s_2, s_4\}$ and choose $g$ with $\gamma_g = (s_4\,z)$ if $z < s_3$ and $\gamma_g = (s_2\,z)$ if $z > s_3$. Then $\gamma_g(s_2)$ and $\gamma_g(s_4)$ lie on the same side of $s_3$, and column $s_3$ of $f(g)$ has an initial sum equal to $-1$ or $2$, a contradiction. Hence $k \ge n + 4$.
+
+\section{The upper bound}\label{sec:upper}
+
+Index $\{1, \dots, n + 4\}$ as $T_0, T_1, m_1, \dots, m_n, B_0, B_1$, fix $i_0$, and put $w = e_{T_0} - e_{T_1} - e_{B_0} + e_{B_1}$. Let $\theta(\sigma)$ have columns $e_{B_0}$ (at $T_0$, $B_0$), $e_{T_1}$ (at $T_1$, $B_1$), and $e_{m_{\sigma x}} + [\sigma x = i_0]\, w$ at $m_x$. Then $\theta(\sigma) w = 0$, so $\theta$ is a homomorphism; it is injective; rows $T_0$ and $B_1$ coincide, so $\theta(\sigma)$ is singular; and every row and column is $e_c$, $e_x - e_y + e_z$ with $x < y < z$, or the alternating five-term column at $m_{\sigma^{-1} i_0}$. This is the group $H_i$ of~\cite[Theorem~5.4]{OQ}. Together with the previous section, this proves Theorem~\ref{thm:main}.
+
+\section{Formal verification}
+
+The file \texttt{lean/Conjectures/OBrienQuinlanASMGroup.lean} formalizes all statements above in Lean~4 with Mathlib; the main theorem reads \texttt{sInf \{k | HasASMGroup k (Perm (Fin n))\} = n + 4} for $n \ge 3$, and depends only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A standalone Python script checks Lemma~\ref{lem:32} and Theorem~\ref{thm:33} for all ASMs of size at most $7$, the construction of Section~\ref{sec:upper} for $n \le 5$, and the absence of $S_3$ and $S_4$ among the two-generated subgroups of nullity-two groups of size $6$ and $7$.
+
+\begin{thebibliography}{9}
+\bibitem{OQ} C.~O'Brien and R.~Quinlan, Groups of singular alternating sign matrices, \emph{Electron.\ J.\ Linear Algebra} \textbf{41} (2025), 288--303. arXiv:2405.13611.
+\end{thebibliography}
+
+\end{document}

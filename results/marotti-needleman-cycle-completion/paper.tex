@@ -1,0 +1,192 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\mEC}{mEC}
+\title{One Chord Completes the Labelled Cycle}
+\author{Salem Levinstein}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Label the vertices of an $n$-cycle $1,\dots,n$ in order. Marotti and Needleman call a graph
+containing this cycle complete if every integer from $1$ to $n(n+1)/2$ is the label sum of a
+vertex set inducing a connected subgraph. They proved that the cycle itself is incomplete for
+$n\ge 8$, and asked how many edges must be added to make it complete. We show that for every
+$n\ge 8$ a single chord from the vertex labelled $1$ suffices, so the minimum edge completion
+number is $\mEC(n)=1$. The upper bound is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Let $T_n=n(n+1)/2$. For a graph $G$ whose Hamiltonian cycle carries the labels $1,\dots,n$ in
+order, a set $C$ of labels is \emph{connected} if it induces a connected subgraph, and
+$C^*=\sum_{i\in C}i$. Marotti and Needleman~\cite{MN} call $G$ \emph{complete} if every integer
+$1,\dots,T_n$ equals $C^*$ for some connected $C$. Their Theorem~1 states that the bare $n$-cycle
+is incomplete for every $n\ge8$. Its proof uses explicit prime-counting estimates of
+Dusart~\cite{D} for $n\ge 599$ and a computer check below.
+
+In Section~5 of~\cite{MN} the minimum edge completion number $\mEC(n)$ is defined as the
+least number of edges that must be added to the $n$-cycle to make it complete. They prove
+$\mEC(n)\le n/2-1$ and ask whether $\mEC(n)=o(n)$. The trureturing project~\cite{TR} proved
+$\mEC(n)<\sqrt{2n+8}$ with a hub of chords at the vertex labelled $1$, leaving the exact value
+open.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge 8$ there is $c$ with $3\le c\le n-1$ such that the $n$-cycle plus the chord
+$\{1,c\}$ is complete. Consequently $\mEC(n)=1$ for every $n\ge 8$.
+\end{theorem}
+
+The lower bound $\mEC(n)\ge1$ is Theorem~1 of~\cite{MN}. Computationally (checked in the accompanying
+Python verifier), each fixed chord $\{1,c\}$ with $3\le c\le 11$ fails for some $n<150$; for
+instance $\{1,7\}$ fails for $n=36$.
+
+\section{Witness sets}
+Write $G(n,c)$ for the cycle plus $\{1,c\}$ and $V_t=T_n-T_{n-t}$ for the sum of the top $t$
+labels. Every interval of labels is connected, and the interval $[x+1,x+L]$ has sum
+$L(2x+L+1)/2$.
+
+\begin{lemma}\label{lem:witness}
+If $1\le i\le i'<c\le b$ and $b+t\le n$, then $S=[1,i]\cup[i'+1,b]\cup[n-t+1,n]$ is connected
+in $G(n,c)$ and $S^*=T_b-(T_{i'}-T_i)+V_t$.
+\end{lemma}
+
+\begin{proof}
+The set $[1,i]\cup[n-t+1,n]$ is a path through the cycle edge $\{n,1\}$, the set $[i'+1,b]$ is
+a path containing $c$, and the chord joins $1$ and $c$.
+\end{proof}
+
+Let $V(c)$ be the set consisting of $0$ and all sums of runs of consecutive integers inside
+$[2,c-1]$, and $Y_B=\{T_b-g: c\le b\le B,\ g\in V(c)\}$. By Lemma~\ref{lem:witness} with
+$t=0$, every element of $Y_B$ with $B\le n$ is a connected sum.
+
+\begin{lemma}\label{lem:arc}
+If $m\le 2n$ and $m=2^vq$ with $q\ge3$ odd, then $m$ is a sum of consecutive integers in
+$[1,n]$.
+\end{lemma}
+
+\begin{proof}
+Write $q=2r+1$ and $w=2^v$. If $v=0$, then $m=r+(r+1)$. If $v\ge1$ and $r<w$, take the $q$
+integers centred at $w$; if $r\ge w$, take the $2w$ integers centred at $q/2$. The largest term
+is $w+r$ in both cases, and $2(w+r)\le w(2r+1)=m\le 2n$ since $(w-2)(r-1)\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:Y}
+If $[2,B+1]\subseteq V(c)$, then $[T_{c-1}+1,T_B-2]\subseteq Y_B$.
+\end{lemma}
+
+\begin{proof}
+Let $b\ge c$ be least with $T_b\ge r$. Then $T_{b-1}<r$, so $g=T_b-r\le b-1$. If $g\ne1$ then
+$g\in V(c)$. If $g=1$ then $b<B$, and $T_{b+1}-r=b+2\in[2,B+1]$.
+\end{proof}
+
+\begin{lemma}[Row lemma]\label{lem:row}
+Let $c\le B\le n$ with $n+T_{c-1}+2\le T_B$ and $[T_{c-1}+1,T_B-2]\subseteq Y_B$. Then every
+$m$ with $T_{c-1}<m\le T_n-2$ is a connected sum of $G(n,c)$.
+\end{lemma}
+
+\begin{proof}
+Let $t\le n-B$ be largest with $V_t+T_{c-1}<m$ and set $r=m-V_t$. If $t<n-B$, maximality
+gives $r\le T_{c-1}+n-t\le T_B-2$; if $t=n-B$, then $r=m-T_n+T_B\le T_B-2$. Hence
+$r=T_b-g$ with $b\le B\le n-t$ and $g\in V(c)$, and Lemma~\ref{lem:witness} applies.
+\end{proof}
+
+\begin{proposition}\label{prop:main}
+Under the hypotheses of Lemma~\ref{lem:row}, suppose that $T_{c-1}\le 2n$ and that every power
+of two in $(n,T_{c-1}]$ lies in $Y_B$. Then $G(n,c)$ is complete.
+\end{proposition}
+
+\begin{proof}
+Values $m\le n$ are single labels. Values in $(n,T_{c-1}]$ are handled by
+Lemma~\ref{lem:arc} or the hypothesis on powers of two, values in $(T_{c-1},T_n-2]$ by
+Lemma~\ref{lem:row}, and $T_n-1$, $T_n$ are the sums of $[2,n]$ and $[1,n]$.
+\end{proof}
+
+\section{Large \texorpdfstring{$n$}{n}}
+
+\begin{lemma}\label{lem:V}
+Let $P=2^p$, $c\ge5$, $P+2\le 2c$ and $B+2\le P$, and suppose that no number
+$2^v(2^{v+1}\pm1)$ lies in $[c,B+1]$. Then $[2,B+1]\subseteq V(c)$.
+\end{lemma}
+
+\begin{proof}
+Values $d<c$ are single terms, and odd $d\ge c$ equal $\frac{d-1}{2}+\frac{d+1}{2}$ with
+$\frac{d+1}{2}\le c-1$. For even $d\ge c$ write $d=wq$ with $w=2^v\ge2$ and $q=2r+1$. As
+$P/2<d<P$, $d$ is not a power of two, so $q\ge3$. If $r\ge w+1$, the $2w$ integers centred at
+$q/2$ lie in $[2,c-1]$, since $q+2w-1<2q\le d<P$. If $r+2\le w$, the $q$ integers centred at
+$w$ lie in $[2,c-1]$, since $3w\le d<P$ forces $4w\le P$. The remaining cases $q=2w\pm1$ are
+excluded by hypothesis.
+\end{proof}
+
+Let $m=2^a$ with $a\ge2$ and $X=m^2$. Define two regimes:
+\begin{align*}
+O(m)&: c=4X+1,\quad B=8X-2m-2,\quad P=8X;\\
+E(m)&: c=8X+3m,\quad B=16X-2,\quad P=16X.
+\end{align*}
+In both, the excluded values of Lemma~\ref{lem:V} avoid $[c,B+1]$, because $2^v\le m$ makes
+them smaller than $c$, $2^v=2m$ in $E(m)$ gives $8X\pm2m<c$, and $2^v\ge 2m$ in $O(m)$ (or
+$2^v\ge 4m$ in $E(m)$) makes them larger than $B+1$. For $n\ge T_{c-1}/2$ the only power of two
+in $(n,T_{c-1}]$ is $8X^2$ in $O(m)$ and $32X^2$ in $E(m)$, and
+\[
+8X^2=T_{4X+1}-\bigl(3X+(3X+1)\bigr),\qquad
+32X^2=T_{u+5m}-\textstyle\sum_{j=u+1}^{u+4m}j\quad(u=8X-m-1)
+\]
+put them in $Y_B$. By Lemmas~\ref{lem:Y}, \ref{lem:V} and Proposition~\ref{prop:main},
+$G(n,c)$ is complete whenever $T_{c-1}\le 2n$ and $n+T_{c-1}+2\le T_B$.
+
+With $m=t+4$, the identities
+\begin{align*}
+2z(z+1)&=y(y+1)+8X(4X+1)+4+(32t^4+400t^3+1679t^2+2439t+300),\\
+2z'(z'+1)&=16X(16X+1)+2y(y+1)+4+(128t^4+1952t^3+11022t^2+27254t+24824),
+\end{align*}
+where $y=8X+3m-1$, $z=8X-2m-2$ and $z'=16X-2$, show that the window of $O(m)$ reaches the
+first $n$ of $E(m)$, and the window of $E(m)$ reaches the first $n$ of $O(2m)$. The window of
+$O(4)$ starts at $n=T_{64}/2=1040$, so every $n\ge1040$ is covered.
+
+\section{Small \texorpdfstring{$n$}{n}}
+For $8\le n\le1039$ we use Proposition~\ref{prop:main} with
+$(c,B)=(5,6),(7,8),(11,14),(17,28),(33,56)$ on $n\in[8,9],[11,13],[28,48],[68,268],[269,1039]$.
+For $n=10$, $[16,17]$, $[18,27]$ and $[49,67]$ we use Lemma~\ref{lem:row} with
+$(c,B)=(7,8),(9,10),(11,13),(17,20)$ and check the range $(n,T_{c-1}]$ directly. For $n=14,15$
+the graph $G(n,5)$ is checked directly. All these finite conditions depend on at most a few
+thousand integers.
+
+\section{The lower bound}
+A number $s$ is a sum of consecutive labels in $[1,n]$ exactly when $2s=LM$ with $L,M$ of
+opposite parity and $L+M\le 2n+1$. On the bare cycle the connected sets are the arcs, so the
+cycle misses $s$ exactly when neither $s$ nor $T_n-s$ has this form. Marotti and Needleman
+prove that such an $s$ exists for every $n\ge8$ by showing that more than half of $[1,T_n]$
+has a prime factor exceeding $2n$; this step needs explicit prime-counting bounds.
+
+\begin{remark}
+Computationally (checked in the Python verifier for $6\le j\le22$, not formalized in Lean), for
+$n=N=2^j$ and $n=N-1$ the candidate $s=(N/8)q$ with $q$ odd in $(7N/4+7,\,9N/4-3)$ and both $q$
+and $4(n+1)-q$ coprime to $15$ is missed by the bare cycle. We know no elementary witness for
+general $n$.
+\end{remark}
+
+\section{Verification}
+The Lean~4 file \texttt{MarottiNeedlemanCycleCompletion.lean} defines the labelled cycle on
+$\mathrm{Fin}\,n$, completeness via induced connected subgraphs, and $\mEC$ as an infimum over
+supergraphs of the cycle. It proves Theorem~\ref{thm:main} in the form $\mEC(n)\le1$ for all
+$n\ge8$, and $\mEC(n)=1$ if and only if the bare $n$-cycle is incomplete. The finite checks of
+Section~4 are evaluated by the Lean kernel. Only the standard axioms are used. Theorem~1
+of~\cite{MN} is cited, not formalized. A Python script checks the same certificates, exhaustive
+completeness for $8\le n\le80$, the failure of fixed chords $3\le c\le11$ below $n=150$, and the
+$2^j$ / $2^j-1$ candidates for $6\le j\le22$.
+
+\begin{thebibliography}{9}
+\bibitem{MN} J.~Marotti and J.~Needleman, \emph{Consecutive cycle sums},
+arXiv:2610.08889, 2026.
+\bibitem{D} P.~Dusart, Explicit estimates of some functions over primes,
+\emph{Ramanujan J.} \textbf{45} (2018).
+\bibitem{TR} The Omega Institute, trureturing, problem file on the Marotti--Needleman
+consecutive cycle sums, \url{https://github.com/the-omega-institute/trureturing}, 2026.
+\end{thebibliography}
+\end{document}
