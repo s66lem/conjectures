@@ -1,0 +1,548 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\p}{\mathfrak{p}}
+\newcommand{\wY}{w^{\mathrm{Yas}}}
+\newcommand{\wW}{w^{\mathrm{WY}}}
+\newcommand{\bv}{\mathbf{v}}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\length}{length}
+\DeclareMathOperator{\diag}{diag}
+
+\title{The two definitions of the $w$-function\\ in the wild McKay correspondence differ}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the wild McKay correspondence for a linear action of a finite group $G$ on
+$\A^n_{\cO_K}$, the weight of a $G$-\'etale $K$-algebra $M$ has two definitions: the
+Wood--Yasuda weight $\wW(M)=\codim (V_k)^{H_0}-\bv_V(M)$ and Yasuda's modified weight
+$\wY(M)=\dim\eta_k^{-1}(o)-\bv_V(M)$. Yasuda asked whether they coincide. They do not. We show
+that $\wY(M)-\wW(M)$ equals the dimension of the cokernel of the reduction map from the tuning
+module to $(V_k)^{H_0}$, equivalently of a kernel between first cohomology groups; in particular
+$\wY\ge\wW$. Explicit examples with arbitrary positive difference exist over $\Q_2$, over
+$\Q_p(\zeta_p)$ and over $\F_p((t))$ for every prime $p$. Over $k((t))$ the two weights agree
+for all $M$ if and only if $V(\cO_K)^P\to(V_k)^P$ is surjective for every $p$-subgroup $P$; an
+example for $(\Z/2)^2$ over $\F_4[[t]]$ shows that cyclic subgroups do not suffice. In mixed
+characteristic this criterion is not necessary: for the cyclotomic representation of $\Z/p$ of
+rank $p-1$ the two weights agree on all of $(\Z/p)$-$\mathrm{Et}(K)$ if and only if
+$\zeta_p\notin K$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $K$ be a complete discretely valued field with valuation ring $\cO_K$, maximal ideal
+$\p_K=(\varpi_K)$ and perfect residue field $k$ of characteristic $p>0$. Let $G$ be a finite
+group acting faithfully and $\cO_K$-linearly on $V=\A^n_{\cO_K}$ through
+$\rho\colon G\to\GL_n(\cO_K)$. For a $G$-\'etale $K$-algebra $M$, Wood and Yasuda~\cite{WY15}
+defined a weight $\wW(M)$, and Yasuda~\cite{Yas17b} later used a modified weight $\wY(M)$ in the
+$p$-adic version of the wild McKay correspondence. Both are recalled in
+Section~\ref{sec:defs}. In his list of open problems~\cite[Section~7, Problem~7.3]{Yas21},
+Yasuda notes that the two definitions coincide in a few important cases
+\cite[Remark~8.2, Lemma~8.3]{Yas17b}, that no example where they differ had been found, and asks:
+\emph{do the two definitions of $w$ eventually coincide? If not, construct a counterexample.}
+
+The answer is negative. The main results are:
+\begin{itemize}
+\item Theorem~\ref{thm:formula}: $\wY(M)-\wW(M)$ is the dimension of the cokernel of the
+reduction map $\Xi_L\to(V_{k'})^{H_0}$, where $\Xi_L$ is the tuning module of a geometric
+connected component $\Spec L$ of $\Spec M$; equivalently it is the dimension of
+$\ker(H^1(H_0,\m_L^{n})\to H^1(H_0,\cO_L^{n}))$. In particular $\wY\ge\wW$.
+\item Theorem~\ref{thm:examples}: for every prime $p$ and every $r\ge1$ there are faithful
+actions of $\Z/p$ with $\wY(M)-\wW(M)=r$ for some $M$, over $\Q_p(\zeta_p)$ and over
+$\F_p((t))$; the smallest example is $\sigma=-1$ on $\A^1_{\Z_2}$ and $M=\Q_2(\sqrt2)$.
+\item Theorem~\ref{thm:equalchar}: over $K=k((t))$, $\wY\equiv\wW$ on $G$-$\mathrm{Et}(K)$ if and
+only if $V(\cO_K)^P\to(V_k)^P$ is surjective for every $p$-subgroup $P\le G$.
+\item Theorem~\ref{thm:klein}: cyclic $p$-subgroups do not suffice in
+Theorem~\ref{thm:equalchar}.
+\item Theorem~\ref{thm:cyclotomic}: in mixed characteristic, surjectivity of invariant reduction
+is not necessary.
+\end{itemize}
+
+The linear-algebraic core of these results, the explicit computations in the orders
+$\Z[\sqrt2]$ and $\Z[\sqrt{-1}]$, the matrix computations of Theorem~\ref{thm:klein}, and the
+arithmetic of Theorems~\ref{thm:examples}--\ref{thm:cyclotomic} are formalized in Lean~4 with
+Mathlib; Section~\ref{sec:formal} lists what is and is not formalized.
+
+\section{The two weights}\label{sec:defs}
+
+Let $M$ be a $G$-\'etale $K$-algebra and $\cO_M$ the integral closure of $\cO_K$ in $M$. The
+\emph{tuning module} \cite[Definition~6.1]{Yas17b} is
+\[
+\Xi_M=\{\phi\in\mathrm{Hom}_{\cO_K}(\cO_K[x]_1,\cO_M)\;:\;\phi\circ g=g\circ\phi
+\text{ for all }g\in G\},
+\]
+where $\cO_K[x]_1=\bigoplus_i\cO_Kx_i$ is the space of linear forms. It is a free
+$\cO_K$-submodule of rank $n$ of $\mathrm{Hom}_{\cO_K}(\cO_K[x]_1,\cO_M)=\cO_M^{n}$
+\cite{WY15,Yas17a}. Put
+\[
+\bv_V(M)=\frac1{\#G}\,\length_{\cO_K}\frac{\cO_M^{n}}{\cO_M\cdot\Xi_M}.
+\]
+Let $H_0\le G$ be the stabilizer of a connected component of $\Spec(M\otimes_KK^{\mathrm{nr}})$.
+Wood and Yasuda \cite[Definitions~3.5 and 3.7]{WY15} (see also \cite{Yas17a}) define
+\[
+\wW(M)=\codim\big((V_k)^{H_0}\subset V_k\big)-\bv_V(M).
+\]
+Yasuda \cite[Definition~8.1]{Yas17b} defines
+\[
+\wY(M)=\dim\eta_k^{-1}(o)-\bv_V(M),
+\]
+where $o\in V_k$ is the origin and $\eta_k$ is the special fibre of the untwisting morphism
+$\eta\colon V^{\langle M\rangle}\to V$. We use the following description of $\eta$.
+
+Fix an $\cO_K$-basis $\phi_1,\dots,\phi_n$ of $\Xi_M$ and let $y_1,\dots,y_n$ be the dual basis.
+By \cite[Definition~6.3]{Yas17b} the morphism $u\colon\A^n_{\cO_M,y}\to\A^n_{\cO_K,x}$ is given by
+$u^*(x_i)=\sum_j\phi_j(x_i)y_j$. For linear $V$ the quotient $\A^n_{\cO_K,x}/G$ is $V/G$ itself, so
+$V^{\langle M\rangle}$, the reduced preimage of it in $\A^n_{\cO_M,y}$
+\cite[Definition~6.15]{Yas17b}, is $\A^n_{\cO_M,y}$, and $\eta=u$. Let $K'/K$ be a finite unramified
+extension over which every connected component of $\Spec M$ has residue field $k'$ and becomes a
+geometric connected component. The construction commutes with the base change $\cO_{K'}/\cO_K$
+(as noted in the proof of \cite[Lemma~8.3]{Yas17b}; $\cO_K\to\cO_{K'}$ is finite \'etale, so
+$\Xi_{M\otimes K'}=\Xi_M\otimes_{\cO_K}\cO_{K'}$), and so does the fibre dimension. Write
+$M\otimes_KK'=\prod_{gH_0\in G/H_0}L_{gH_0}$ with $L=L_{H_0}$ a totally ramified Galois
+extension of $K'$ with group $H_0$, valuation ring $\cO_L$, maximal ideal $\m_L$ and residue field
+$k'$. Then $(\A^n_{\cO_{M'},y}\otimes k')_{\mathrm{red}}$ is the disjoint union of $[G:H_0]$
+copies of $\A^n_{k'}$, one for each factor; on the copy belonging to $L$, $\eta_{k'}$ is the
+linear map
+\begin{equation}\label{eq:eta}
+\bar\psi\colon k'^{\,n}\to k'^{\,n},\qquad y\mapsto\sum_j y_j\,\bar\psi_j,
+\end{equation}
+where $\psi_j\in\cO_L^{n}$ is the $L$-component of $\phi_j$ and $\bar\psi_j$ its reduction
+modulo $\m_L$ (this is the description used in the proof of \cite[Lemma~8.3]{Yas17b}). Since
+$\eta$ is $G$-equivariant for the Galois action on the source, $G$ permutes the copies
+transitively and fixes $o$, so all copies have fibres over $o$ of the same dimension and
+\begin{equation}\label{eq:fibre}
+\dim\eta_k^{-1}(o)=\dim_{k'}\ker\bar\psi=n-\dim_{k'}\im\bar\psi.
+\end{equation}
+Projection to the factor $L$ identifies $\Xi_{M\otimes K'}$ with the tuning module $\Xi_L$ of
+the $H_0$-algebra $L$ \cite[proof of Lemma~3.4]{WY15}, and $\im\bar\psi$ is the image of the
+reduction map $\Xi_L\to k'^{\,n}$.
+
+\paragraph{Conventions.} Following \cite[Definition~3.1]{WY15} and \cite[Remark~6.2]{Yas17b},
+we identify $\mathrm{Hom}_{\cO_K}(\cO_K[x]_1,\cO_L)$ with $\cO_L^{n}$ so that
+\[
+\Xi_L=\{v\in\cO_L^{n}\;:\;\sigma_h(v)=\rho(h)v\ \text{for all }h\in H_0\},
+\]
+where $\sigma_h$ is the automorphism of $\cO_L$ by which $h$ acts, applied coordinatewise, and
+$\rho$ is the representation with respect to which $(V_k)^{H_0}$ is formed. The $G$-action on a
+$G$-\'etale algebra is a right action \cite[Definition~5.1]{Yas17b}, so $\sigma_{h_1h_2}=
+\sigma_{h_2}\sigma_{h_1}$, and since $\rho(h)$ has entries in $\cO_K$ it commutes with every
+$\sigma_{h'}$. Hence $\tau_h(v)=\rho(h)^{-1}\sigma_h(v)$ satisfies $\tau_{h_1h_2}=\tau_{h_2}\tau_{h_1}$:
+it is a right action of $H_0$ on $\cO_L^{n}$ by $\cO_{K'}$-linear maps, and $\Xi_L$ is its module of
+invariants. We turn it into a left action via $h\mapsto\tau_{h^{-1}}$ when taking group cohomology.
+In all explicit examples below $H_0$ is abelian and the distinction is immaterial.
+
+\section{The discrepancy formula}
+
+\begin{theorem}\label{thm:formula}
+With notation as above put $\Delta_V(M)=\wY(M)-\wW(M)$. Then
+\[
+\Delta_V(M)=\dim_{k'}\coker\big(\Xi_L\to(V_{k'})^{H_0}\big)
+=\dim_{k'}\ker\big(H^1(H_0,\m_L^{n})\to H^1(H_0,\cO_L^{n})\big),
+\]
+the cohomology being taken for the action $\tau$. In particular
+$0\le\Delta_V(M)\le\dim_k(V_k)^{H_0}$, and $\Delta_V(M)=0$ if and only if every vector of
+$(V_{k'})^{H_0}$ is the reduction of an element of $\Xi_L$.
+\end{theorem}
+
+\begin{proof}
+Since $L/K'$ is totally ramified, $\sigma_h$ acts trivially on $\cO_L/\m_L=k'$. Hence for
+$v\in\Xi_L$ and $h\in H_0$ we get $\bar v=\overline{\sigma_h(v)}=\bar\rho(h)\bar v$, so
+$\im\bar\psi\subseteq(V_{k'})^{H_0}$. Both $\bv_V(M)$ and $(V_k)^{H_0}$ are unchanged by the
+unramified base change \cite[Lemmas~3.4, 3.6]{WY15}, and $\dim_k(V_k)^{H_0}=\dim_{k'}(V_{k'})^{H_0}$.
+By \eqref{eq:fibre},
+\[
+\Delta_V(M)=\big(n-\dim\im\bar\psi\big)-\big(n-\dim(V_{k'})^{H_0}\big)
+=\dim(V_{k'})^{H_0}-\dim\im\bar\psi,
+\]
+which is the dimension of the cokernel of $\Xi_L\to(V_{k'})^{H_0}$. For the cohomological form,
+$\tau$ preserves $\m_L^{n}$ (as $\sigma_h$ does and $\rho(h)^{-1}$ has integral entries), giving an
+exact sequence of $\cO_{K'}[H_0]$-modules $0\to\m_L^{n}\to\cO_L^{n}\to k'^{\,n}\to0$ in which $h$
+acts on $k'^{\,n}$ by $\bar\rho(h)^{-1}$, with invariants $(V_{k'})^{H_0}$. Its long exact cohomology sequence begins
+\[
+0\to(\m_L^{n})^{H_0}\to\Xi_L\to(V_{k'})^{H_0}\xrightarrow{\ \delta\ }H^1(H_0,\m_L^{n})\to
+H^1(H_0,\cO_L^{n}),
+\]
+so $\delta$ identifies the cokernel with the stated kernel. The bounds and the criterion for
+$\Delta_V(M)=0$ are immediate.
+\end{proof}
+
+\begin{proposition}\label{prop:lift}
+Let $P\trianglelefteq H_0$ be the Sylow $p$-subgroup, so that $H_0=P\rtimes C$ with $C$ cyclic of
+order prime to $p$ \cite[Chapter~IV, \S2, Corollary~4]{SerreLF}. If $V(\cO_K)^P\to(V_k)^P$ is
+surjective, then $\Delta_V(M)=0$. In particular $\Delta_V(M)=0$ in each of the three cases of
+\cite[Lemma~8.3]{Yas17b}: $p\nmid\#G$; $K=k((t))$ and $\rho$ defined over $k$; $G$ acting by
+permutations of coordinates.
+\end{proposition}
+
+\begin{proof}
+Invariants commute with the flat base change $\cO_K\to\cO_{K'}$, so $V(\cO_{K'})^P\to(V_{k'})^P$
+is surjective. Let $w\in(V_{k'})^{H_0}\subseteq(V_{k'})^P$ and choose $\tilde w\in V(\cO_{K'})^P$
+lifting it. Since $\#C\in\cO_{K'}^\times$ we may put
+$\hat w=\#C^{-1}\sum_{c\in C}\rho(c)\tilde w$. For $x\in P$ and $c\in C$, normality gives
+$c^{-1}xc\in P$, so $\rho(x)\rho(c)\tilde w=\rho(c)\rho(c^{-1}xc)\tilde w=\rho(c)\tilde w$; thus
+$\hat w$ is fixed by $P$, and it is fixed by $C$ by reindexing, hence by $H_0=PC$. Its reduction is
+$\#C^{-1}\sum_c\bar\rho(c)w=w$. Finally $V(\cO_{K'})^{H_0}\subseteq\Xi_L$, because $\sigma_h$ is the
+identity on $\cO_{K'}$; so $\Xi_L\to(V_{k'})^{H_0}$ is surjective and Theorem~\ref{thm:formula}
+applies. In the three cases: $P=1$; constant vectors split the reduction map; and the indicator
+vectors of $P$-orbits on $\{1,\dots,n\}$ span $(V_k)^P$ and lie in $V(\cO_K)^P$.
+\end{proof}
+
+\begin{proposition}\label{prop:additive}
+The term $a_V(M)=\dim\eta_k^{-1}(o)$ is additive, $a_{V_1\oplus V_2}(M)=a_{V_1}(M)+a_{V_2}(M)$,
+and invariant under finite unramified base change of $K$.
+\end{proposition}
+
+\begin{proof}
+For $V=V_1\oplus V_2$ the tuning module and the reduction map decompose as direct sums, so
+\eqref{eq:fibre} is additive. Invariance under unramified base change was shown above.
+\end{proof}
+
+\section{Counterexamples}
+
+\begin{theorem}\label{thm:examples}
+Let $G=\Z/p=\langle\sigma\rangle$.
+\begin{enumerate}
+\item[(A)] Let $K=\Q_2$, $p=2$ and $\rho(\sigma)=-I_n$. For the eight quadratic \'etale algebras
+$K(\sqrt d)$, $d\in\{1,5,-1,3,2,-2,6,-6\}$, one has $\Delta_V=0$ for $d\in\{1,5,-1,3\}$ and
+$\Delta_V=n$, $\bv_V=n/2$, $\wW=-n/2$, $\wY=n/2$ for $d\in\{2,-2,6,-6\}$.
+\item[(B)] Let $K=\Q_p(\zeta_p)$, $\varpi=\zeta_p-1$ (for $p=2$: $K=\Q_2$, $\varpi=2$) and
+$\rho(\sigma)=\diag(\zeta_p,\zeta_p^{-1})^{\oplus r}\in\SL_{2r}(\cO_K)$. For
+$L=K(\varpi^{1/p})$: $\bv_V(L)=r$, $\wW(L)=-r$, $\wY(L)=r$, $\Delta_V(L)=2r$.
+\item[(C)] Let $K=k((t))$ with $k$ perfect of characteristic $p$, $s,r\ge1$, and
+$\rho(\sigma)=\left(\begin{smallmatrix}1&t^s\\0&1\end{smallmatrix}\right)^{\oplus r}\in
+\SL_{2r}(k[[t]])$. For $p\nmid m$ let $L_m=K[z]/(z^p-z-t^{-m})$ and
+$d=\max(0,\lceil m/p\rceil-s)$. Then $\bv_V(L_m)=rd$, $\wW(L_m)=-rd$, and $\Delta_V(L_m)=0$ for
+$m<ps$, $\Delta_V(L_m)=r$ for $m>ps$.
+\end{enumerate}
+In each case $\rho$ is faithful, $\bar\rho$ is trivial, and for $n\ge2$ (resp.\ $r\ge2$) the action
+has no pseudo-reflections.
+\end{theorem}
+
+\begin{proof}
+In all cases $\bar\rho(\sigma)=I$, so $(V_k)^G=k^n$ and $\codim(V_k)^G=0$; for $M$ split or
+unramified, $H_0=1$ and $\Delta_V(M)=0$ by Proposition~\ref{prop:lift}. Since $G$ is cyclic of
+prime order, every other $M$ is a totally ramified field $L$ with $H_0=G$.
+
+(A) For $d\equiv3\pmod4$ and for $d\equiv2\pmod4$, $\cO_L=\Z_2[\sqrt d]$. An element
+$a+b\sqrt d$ satisfies $\sigma(v)=-v$ iff $a=0$, so $\Xi_L=(\Z_2\sqrt d)^{n}$. If $d\in\{-1,3\}$
+then $\sqrt d\equiv1\pmod{\m_L}$ is a unit (here $\m_L=(1+\sqrt d)$), so $\cO_L\Xi_L=\cO_L^{n}$,
+$\bv_V=0$ and the reductions span $k^n$: $\Delta_V=0$. If $d\in\{2,-2,6,-6\}$ then $\sqrt d$ is a
+uniformizer, $\cO_L\Xi_L=\m_L^{n}$ has colength $n$, so $\bv_V=n/2$, and every element of $\Xi_L$
+reduces to $0$, so $\Delta_V=n$ by Theorem~\ref{thm:formula}.
+
+(B) $L/K$ is totally ramified of degree $p$ since $X^p-\varpi$ is Eisenstein; $\pi=\varpi^{1/p}$
+is a uniformizer, $\cO_L=\bigoplus_{i<p}\cO_K\pi^i$ and, for a generator $\sigma$,
+$\sigma(\pi^i)=\zeta_p^i\pi^i$. If $a=\sum_ia_i\pi^i$ with $\sigma(a)=\zeta_p^ja$, then
+$a_i(\zeta_p^i-\zeta_p^j)=0$, so $a\in\cO_K\pi^j$. Hence on each block
+$\Xi_L=\cO_K\pi\oplus\cO_K\pi^{p-1}\subseteq\m_L^{2}$. The colength of
+$\cO_L\Xi_L=\pi\cO_L\oplus\pi^{p-1}\cO_L$ is $p$ per block, so $\bv_V(L)=rp/p=r$, while
+$\im(\Xi_L\to k^{2r})=0$, so $\Delta_V(L)=2r$.
+
+(C) Here $v_{L_m}(t)=p$ and $v_{L_m}(z)=-m$. The valuations $-jm$ ($0\le j<p$) of $z^j$ are distinct
+modulo $p$, so for $a=\sum_{j<p}a_jz^j$ with $a_j\in K$ the valuations of the terms are pairwise
+distinct and $v_{L_m}(a)=\min_j(pv_K(a_j)-jm)$; thus $a\in\cO_{L_m}$ iff $v_K(a_j)\ge\lceil jm/p\rceil$
+for all $j$ (Lemma~\ref{lem:valcrit}). On one block, $(a,b)\in\Xi_{L_m}$ iff $\sigma(b)=b$ and
+$\sigma(a)-a=t^sb$. The first gives $b\in\cO_K$. Since $\sigma(z)=z+1$, $a=a_0+t^sbz$ is a solution,
+and the solutions of $\sigma(a)=a$ in $L_m$ are $K$; so $a=a_0+t^sbz$ with $a_0\in K$. By the
+integrality criterion $a\in\cO_{L_m}$ iff $a_0\in\cO_K$ and $v_K(t^sb)\ge\lceil m/p\rceil$, i.e.\
+$v_K(b)\ge d$. Hence $\Xi_{L_m}$ has basis $\phi_1=(1,0)$, $\phi_2=(t^{s+d}z,t^d)$ on each block,
+with determinant $t^d$, so $\length(\cO_{L_m}^2/\cO_{L_m}\Xi)=pd$ per block and $\bv_V=rd$. As
+$p\nmid m$, $v_{L_m}(t^{s+d}z)=p(s+d)-m\ge1$ (because $p(s+d)\ge p\lceil m/p\rceil\ge m$ and equality
+is impossible). So $\bar\phi_1=(1,0)$ and $\bar\phi_2=(0,1)$ if $d=0$, $\bar\phi_2=0$ if $d\ge1$.
+Finally $d=0$ iff $\lceil m/p\rceil\le s$ iff $m\le ps$ iff $m<ps$. Theorem~\ref{thm:formula} gives
+$\Delta_V(L_m)=r(2-1-[d=0])$.
+
+Faithfulness is clear. For (A) with $n\ge2$ and (B), (C) with $r\ge2$ the fixed space of $\rho(\sigma)$
+over $K$ has codimension at least $2$.
+\end{proof}
+
+\begin{lemma}\label{lem:valcrit}
+Let $v$ be a valuation on a ring $L$ with values in $\Z\cup\{\infty\}$ and let $x_1,\dots,x_r\in L$
+have pairwise distinct valuations. Then $v(\sum_ix_i)=\min_iv(x_i)$; in particular
+$v(\sum_ix_i)\ge0$ iff $v(x_i)\ge0$ for all $i$. If $v(x_i)=Na_i+b_i$ with $a_i,b_i\in\Z$ and the $b_i$
+are distinct modulo $N$, the valuations are pairwise distinct.
+\end{lemma}
+
+\begin{proof}
+Induction on $r$ using $v(x+y)=\min(v(x),v(y))$ when $v(x)\ne v(y)$; the minimum of the first
+$r-1$ terms is attained at some $x_j$, whose valuation differs from $v(x_r)$. The last claim holds
+because $Na_i+b_i=Na_j+b_j$ forces $b_i\equiv b_j\pmod N$.
+\end{proof}
+
+\begin{remark}\label{rem:mass}
+Take $n=2$ in (A). The eight algebras each have automorphism group of order $2$, and
+$(\wY,\wW)=(0,0)$ for $d\in\{1,5,-1,3\}$, $(1,-1)$ for $d\in\{2,-2,6,-6\}$. The mass sums are
+\[
+\tfrac12\big(4\cdot2^0+4\cdot2^{1}\big)=6,\qquad\tfrac12\big(4\cdot2^0+4\cdot2^{-1}\big)=3.
+\]
+As stated in \cite[Section~7]{Yas21}, the point-counting version of the correspondence in
+\cite{Yas17b} uses $\wY$; the computation shows that replacing $\wY$ by $\wW$ changes its
+right-hand side.
+\end{remark}
+
+\section{Equal characteristic}
+
+Let $K=k((t))$, $\cO_K=k[[t]]$. For $H\le G$ let
+$\Phi_H\colon\cO_K^{n}\to\bigoplus_{h\in H}\cO_K^{n}$, $v\mapsto((\rho(h)-I)v)_h$. Choose
+$U\in\GL_{n\#H}(\cO_K)$, $W\in\GL_n(\cO_K)$ with $U\Phi_HW=\binom{D}{0}$,
+$D=\diag(t^{a_1},\dots,t^{a_r},0,\dots,0)$, $0\le a_1\le\dots\le a_r$ (Smith normal form over the
+principal ideal domain $\cO_K$), and put $a_{\max}(H)=a_r$ ($=0$ if $r=0$).
+
+\begin{lemma}\label{lem:snf}
+$\dim_k\coker(V(\cO_K)^H\to(V_k)^H)=\#\{i\le r:a_i\ge1\}$. In particular the map is surjective
+iff $\coker\Phi_H$ is torsion free.
+\end{lemma}
+
+\begin{proof}
+$V(\cO_K)^H=\ker\Phi_H=W(\{0\}^r\times\cO_K^{n-r})$ reduces to $\bar W(\{0\}^r\times k^{n-r})$,
+while $(V_k)^H=\ker\bar\Phi_H=\bar W(\ker\bar D)=\bar W(\{0\}^{r_0}\times k^{n-r_0})$ with
+$r_0=\#\{i:a_i=0\}$. The quotient has dimension $r-r_0$. Also
+$\coker\Phi_H\cong\bigoplus_i\cO_K/(t^{a_i})\oplus\cO_K^{n\#H-r}$.
+\end{proof}
+
+\begin{lemma}\label{lem:deep}
+For every finite $p$-group $P$ and every $N\ge1$ there is a totally ramified Galois extension
+$L/K$ with group $P$ whose lower ramification groups satisfy $P_N=P$.
+\end{lemma}
+
+\begin{proof}
+Let $P/\Phi(P)\cong(\Z/p)^e$ ($\Phi$ the Frattini subgroup) and choose integers
+$N<m_1<\dots<m_e$ prime to $p$. A nonzero $\F_p$-combination $f=\sum c_it^{-m_i}$ has valuation
+$-\max\{m_i:c_i\ne0\}$, prime to $p$, while $x^p-x$ has valuation $\ge0$ or divisible by $p$; so
+the classes of $t^{-m_i}$ in $K/\wp(K)$ are independent and the Artin--Schreier extensions define
+a surjection $\bar\varphi\colon G_K(p)\to(\Z/p)^e$, where $G_K(p)$ is the maximal pro-$p$ quotient
+of $G_K$. Each nontrivial character of $(\Z/p)^e$ composed with $\bar\varphi$ cuts out the extension
+$z^p-z=f$, whose ramification jump is $\max\{m_i:c_i\ne0\}>N$; by Herbrand's theorem
+\cite[Chapter~IV, \S3, Proposition~14]{SerreLF} the image of the upper ramification group
+$G_K^N$ under such a character is nontrivial. Hence $\bar\varphi(G_K^N)=(\Z/p)^e$. Since
+$\mathrm{char}K=p$, $G_K(p)$ is a free pro-$p$ group \cite[Chapter~II, \S2.2, Corollary~1]{SerreGC},
+so $\bar\varphi$ lifts to $\varphi\colon G_K(p)\to P$ with $\varphi(G_K^N)\Phi(P)=P$; by Burnside's
+basis theorem $\varphi(G_K^N)=P$. Let $L$ be the fixed field of $\ker\varphi$. By Herbrand's theorem
+$P^N=P$, so $L/K$ is totally ramified. If $t_1$ is the largest integer with $P_{t_1}=P$, then the
+Herbrand function is the identity on $[0,t_1]$ and $P^u\ne P$ for $u>t_1$; hence $t_1\ge N$.
+\end{proof}
+
+\begin{theorem}\label{thm:equalchar}
+Let $K=k((t))$ with $k$ perfect of characteristic $p$, and $G,\rho$ arbitrary.
+\begin{enumerate}
+\item If $P\le G$ is a $p$-subgroup and $L/K$ is a totally ramified $P$-extension with $P_N=P$ for
+some $N\ge\#P\cdot a_{\max}(P)$, then $\im(\Xi_L\to(V_k)^P)=\im(V(\cO_K)^P\to(V_k)^P)$ and
+$\Delta_V(\Ind_P^GL)=\dim_k\coker(V(\cO_K)^P\to(V_k)^P)$.
+\item $\wY\equiv\wW$ on $G$-$\mathrm{Et}(K)$ iff $V(\cO_K)^P\to(V_k)^P$ is surjective for every
+$p$-subgroup $P\le G$ iff $\coker\Phi_P$ is torsion free for every such $P$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The geometric connected component of $\Ind_P^GL$ is $L$ with stabilizer $P$, and
+$V(\cO_K)^P\subseteq\Xi_L$, which gives one inclusion. Let $v\in\Xi_L$. For $h\in P$,
+$(\rho(h)-I)v=\sigma_h(v)-v$, so every coordinate of $\Phi_P(v)$ has the form $\sigma_h(y)-y$ with
+$y\in\cO_L$. As $P_N=P$, these lie in $\m_L^{N+1}$. Put $w=W^{-1}v\in\cO_L^{n}$. For $i\le r$ the
+$i$-th coordinate of $U\Phi_PWw$ is $t^{a_i}w_i\in\m_L^{N+1}$, and $v_L(t)=\#P$, so
+$v_L(w_i)\ge N+1-\#P\,a_i\ge1$. Hence $\bar w\in\{0\}^r\times k^{n-r}$ and $\bar v=\bar W\bar w$ lies
+in the image of $V(\cO_K)^P$ (Lemma~\ref{lem:snf}). The formula follows from
+Theorem~\ref{thm:formula}.
+
+(2) The last two conditions are equivalent by Lemma~\ref{lem:snf}. If they hold, then
+$\Delta_V\equiv0$ by Proposition~\ref{prop:lift}, since the Sylow subgroup of every inertia group
+$H_0$ is a $p$-subgroup of $G$. Conversely, if $V(\cO_K)^P\to(V_k)^P$ is not surjective, take $L$
+from Lemma~\ref{lem:deep} with $N=\#P\,a_{\max}(P)+1$; by (1), $\Delta_V(\Ind_P^GL)\ge1$.
+\end{proof}
+
+\begin{theorem}\label{thm:klein}
+Let $k=\F_4=\F_2(\omega)$, $K=k((t))$, $G=\langle\sigma_1,\sigma_2\rangle\cong(\Z/2)^2$ and
+\[
+\rho(\sigma_1)=\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix},\qquad
+\rho(\sigma_2)=\begin{pmatrix}1&\omega&t\\0&1&0\\0&0&1\end{pmatrix}.
+\]
+Then $\rho$ is a faithful representation in $\SL_3(\cO_K)$, $\bar\rho$ is faithful, and
+\begin{enumerate}
+\item for every proper subgroup $C<G$, $V(\cO_K)^C\to(V_k)^C$ is surjective, so $\Delta_V(M)=0$
+whenever $H_0\ne G$;
+\item $V(\cO_K)^G=\cO_Ke_1$ while $(V_k)^G=ke_1\oplus ke_3$;
+\item for $L=K[z_1,z_2]/(z_1^2+z_1-t^{-5},\,z_2^2+z_2-t^{-7})$: $\bv_V(L)=5$, $\wW(L)=-4$,
+$\wY(L)=-3$, $\Delta_V(L)=1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $T(u,c)$ for the matrix with first row $(1,u,c)$ and identity below. Then
+$T(u,c)T(u',c')=T(u+u',c+c')$ and $\det T(u,c)=1$, so $\rho(\sigma_1)=T(1,0)$ and
+$\rho(\sigma_2)=T(\omega,t)$ are commuting involutions in characteristic $2$ with
+$\rho(\sigma_1\sigma_2)=T(1+\omega,t)$; the entries $0,1,\omega,1+\omega$ are distinct, so $\rho$
+and $\bar\rho$ are faithful. A vector $x$ is fixed by $T(u,c)$ iff $ux_2+cx_3=0$ (coordinates
+$x_1,x_2,x_3$).
+
+(1) The nontrivial elements have $\rho(g)=T(u,c)$ with $u\in\F_4^\times$ and $c\in t\cO_K$, so
+$(V_k)^{\langle g\rangle}=\{x_2=0\}$. Given $(y_1,0,y_3)$, lift $y_1,y_3$ to $x_1,x_3\in\cO_K$ and put
+$x_2=-u^{-1}cx_3$; this is fixed by $\rho(g)$ and reduces to $(y_1,0,y_3)$. Proposition~\ref{prop:lift}
+applies to every $M$ with $H_0\ne G$.
+
+(2) Fixed by both generators iff $x_2=0$ and $tx_3=0$; over $\cO_K$ this means $x_2=x_3=0$, over $k$
+only $x_2=0$.
+
+(3) The quadratic subextensions $K(z_1)$, $K(z_2)$, $K(z_1+z_2)$ are Artin--Schreier extensions with
+right-hand sides $t^{-5},t^{-7},t^{-5}+t^{-7}$ of valuation prime to $2$, hence ramified; so $L/K$ is
+totally ramified of degree $4$, $v_L(t)=4$, $v_L(z_1)=-10$, $v_L(z_2)=-14$, and the Galois group acts by
+$\sigma_1(z_1)=z_1+1$, $\sigma_1(z_2)=z_2$, $\sigma_2(z_1)=z_1$, $\sigma_2(z_2)=z_2+1$. Put
+$u=z_1+tz_2$. Then $u^2+u=(t^2+t)z_2$, of valuation $-10$, so $v_L(u)=-5$. The basis
+$1,z_1,u,z_1u$ of $L/K$ has valuations $0,-10,-5,-15$, distinct modulo $4$, so by
+Lemma~\ref{lem:valcrit} $c_0+c_1z_1+c_2u+c_3z_1u\in\cO_L$ iff $v_K(c_0)\ge0$, $v_K(c_1)\ge3$,
+$v_K(c_2)\ge2$, $v_K(c_3)\ge4$. For $(a,b,c)\in\cO_L^3$ the equations $\sigma_i(v)=\rho(\sigma_i)v$ say
+$b,c\in\cO_K$, $\sigma_1(a)-a=b$, $\sigma_2(a)-a=\omega b+tc$. The general solution is
+\[
+a=a_0+bz_1+(\omega b+tc)z_2=a_0+\big(b+t^{-1}(\omega b+tc)\big)z_1+t^{-1}(\omega b+tc)\,u
+\qquad(a_0\in K),
+\]
+and $a\in\cO_L$ iff $a_0\in\cO_K$, $t^3\mid\omega b+tc$ and $t^4\mid tb+\omega b+tc$. In
+characteristic $2$ these two divisibilities hold iff $b=t^2B$ and $c=t(\omega+t)B+t^3C$ for some
+$B,C\in\cO_K$: given the divisibilities, $t^3\mid tb$, so $b=t^2B$; then $c=t(\omega B+tX)$ for some
+$X$ and the second condition reads $t^4\mid t^3(B+X)$, i.e.\ $X=B+tC$; the converse is a direct check.
+Hence $\Xi_L$ has the basis
+\[
+\phi_1=(1,0,0),\qquad\phi_2=(t^2u,\;t^2,\;t(\omega+t)),\qquad\phi_3=(t^4z_2,\;0,\;t^3),
+\]
+with $v_L(t^2u)=3$ and $v_L(t^4z_2)=2$. The determinant is $t^5$, of $v_L$-valuation $20$, so
+$\bv_V(L)=20/4=5$. The reductions are $e_1,0,0$, so $\im(\Xi_L\to(V_k)^G)=ke_1$ and
+$\dim\eta_k^{-1}(o)=2$. With $\codim(V_k)^G=1$ we get $\wW(L)=1-5=-4$, $\wY(L)=2-5=-3$.
+\end{proof}
+
+\section{Mixed characteristic}
+
+\begin{theorem}\label{thm:cyclotomic}
+Let $K/\Q_p$ be finite with absolute ramification index $e$, let $G=\Z/p=\langle\sigma\rangle$, and
+let $\rho(\sigma)=A$ be the transpose companion matrix of $1+x+\dots+x^{p-1}$ acting on
+$V=\A^{p-1}_{\cO_K}$ (so $(Av)_i=v_{i+1}$ for $i<p-1$ and $(Av)_{p-1}=-\sum_jv_j$). Then
+$V(\cO_K)^G=0$ and $(V_k)^G=k(1,\dots,1)$. For a totally ramified $\Z/p$-extension $L/K$ with
+ramification jump $t$, $\Delta_V(L)=1$ if $t=pe/(p-1)$ and $\Delta_V(L)=0$ otherwise. Consequently
+$\wY\equiv\wW$ on $(\Z/p)$-$\mathrm{Et}(K)$ iff $\zeta_p\notin K$.
+\end{theorem}
+
+\begin{proof}
+If $Av=v$ then $v_1=\dots=v_{p-1}=c$ and $c=-(p-1)c$, i.e.\ $pc=0$. Over $\cO_K$ this forces $c=0$;
+over $k$ it holds for all $c$.
+
+Let $L/K$ be totally ramified with group $G$. Then $Av=\sigma(v)$ means $v_{i+1}=\sigma(v_i)$ and
+$-\sum_jv_j=\sigma(v_{p-1})$, i.e.\ $v_i=\sigma^{i-1}(f)$ with $f=v_1$ and $\Tr_{L/K}(f)=0$. Such a
+vector reduces to $\bar f(1,\dots,1)$. By Theorem~\ref{thm:formula}, $\Delta_V(L)=0$ iff some
+$f\in\cO_L^\times$ has $\Tr(f)=0$. Write $f=u+y$ with $u\in\cO_K$, $y\in\m_L$; then $f$ is a unit iff
+$u$ is, and $\Tr(f)=pu+\Tr(y)$. Since $\Tr(\m_L)$ is an ideal of $\cO_K$, a unit of trace zero exists
+iff $p\in\Tr(\m_L)$ (if $p=\Tr(y_0)$ take $f=1-y_0$).
+
+By Hilbert's formula \cite[Chapter~IV, \S1, Proposition~4]{SerreLF} the different of $L/K$ is
+$\m_L^{\delta}$ with $\delta=(p-1)(t+1)$. For $j\in\Z$, $\Tr(\m_L)\subseteq\p_K^j$ iff
+$\varpi_K^{-j}\m_L\subseteq\m_L^{-\delta}$ iff $1-pj\ge-\delta$. Hence
+$\Tr(\m_L)=\p_K^{\lfloor(\delta+1)/p\rfloor}$, and $p\in\Tr(\m_L)$ iff
+$\lfloor((p-1)(t+1)+1)/p\rfloor\le e$ iff $(p-1)t<pe$. Since $t\le pe/(p-1)$ for every such extension
+\cite[Chapter~IV, \S2, Exercise~3]{SerreLF}, $\Delta_V(L)=1$ iff $t=pe/(p-1)$.
+
+Every $M\in(\Z/p)$-$\mathrm{Et}(K)$ is split, unramified, or a totally ramified field, and
+$\Delta_V=0$ in the first two cases (Proposition~\ref{prop:lift} with $P=1$). It remains to show that
+a jump $t=pe/(p-1)$ occurs iff $\zeta_p\in K$.
+
+If $\zeta_p\in K$, then $(p-1)\mid e$ and $v_K(\zeta_p-1)=e/(p-1)$. The extension
+$L=K(\varpi_K^{1/p})$ is totally ramified with uniformizer $\pi=\varpi_K^{1/p}$ and
+$\sigma(\pi)=\zeta_p\pi$, so $t+1=v_L(\sigma(\pi)-\pi)=pe/(p-1)+1$.
+
+Conversely let $t=pe/(p-1)$. As $\gcd(p,p-1)=1$, $(p-1)\mid e$; put $e_1=e/(p-1)$, so $t=pe_1$ and
+$p=\epsilon\varpi_K^{(p-1)e_1}$ with $\epsilon\in\cO_K^\times$. The upper and lower jumps of a cyclic
+extension of degree $p$ coincide, so by local class field theory
+\cite[Chapter~XV, \S2, Corollary~2 to Theorem~1]{SerreLF} the norm residue map of $L/K$ is nontrivial
+on $U^{pe_1}=1+\p_K^{pe_1}$, trivial on $U^{pe_1+1}$, and trivial on $(K^\times)^p$. Hence
+$U^{pe_1}\not\subseteq(K^\times)^pU^{pe_1+1}$. For $x\in\cO_K$,
+\[
+(1+x\varpi_K^{e_1})^p\equiv1+(\epsilon x+x^p)\varpi_K^{pe_1}\pmod{\varpi_K^{pe_1+1}},
+\]
+because for $2\le j\le p-1$ the term $\binom pjx^j\varpi_K^{je_1}$ has valuation at least
+$e+je_1>pe_1$. If $\psi\colon k\to k$, $\bar x\mapsto\bar\epsilon\bar x+\bar x^p$, were surjective,
+every element $1+a\varpi_K^{pe_1}$ of $U^{pe_1}$ would lie in $(K^\times)^pU^{pe_1+1}$; so $\psi$ is not
+surjective, and since it is additive on the finite field $k$, it has a nonzero kernel element
+$\bar x_0$. The polynomial $F(Y)=((1+Y\varpi_K^{e_1})^p-1)/\varpi_K^{pe_1}$ has coefficients in
+$\cO_K$ (the coefficient of $Y^j$ has valuation $(j-1)e_1\ge0$ for $1\le j\le p-1$) and reduces to
+$\bar\epsilon Y+Y^p$, with $\bar F(\bar x_0)=0$ and $\bar F'(\bar x_0)=\bar\epsilon\ne0$. By Hensel's
+lemma there is $y_0\in\cO_K$ lifting $\bar x_0$ with $F(y_0)=0$, and $\zeta=1+y_0\varpi_K^{e_1}\ne1$
+satisfies $\zeta^p=1$.
+\end{proof}
+
+For odd $p$ and $K=\Q_p$ the two weights therefore coincide on $(\Z/p)$-$\mathrm{Et}(\Q_p)$, although
+$V(\Z_p)^G\to(V_{\F_p})^G$ is not surjective. For $p=2$, $A=(-1)$ and Theorem~\ref{thm:cyclotomic}
+recovers case (A) of Theorem~\ref{thm:examples} with $n=1$.
+
+\section{Formal verification}\label{sec:formal}
+
+The Lean~4 file \texttt{YasudaWildMcKayWFunction.lean} (Mathlib) proves, with no hypotheses beyond
+those stated: the linear-algebra part of Theorem~\ref{thm:formula} (for a linear map
+$f\colon Y\to W$ with $\dim Y=\dim W$ and image in a subspace $F$, the difference of the two weights
+equals $\dim F/\im f$, is nonnegative, at most $\dim F$, and vanishes iff $\im f=F$); the averaging
+argument of Proposition~\ref{prop:lift} for an arbitrary group $H=PC$ and representations over a
+commutative ring in which $\#C$ is a unit; Lemma~\ref{lem:valcrit} for additive valuations with values
+in $\Z\cup\{\infty\}$; case (A) of Theorem~\ref{thm:examples} computed in the orders $\Z[\sqrt2]$
+(the anti-invariants lie in $(\sqrt2)$, $\Z[\sqrt2]/(\sqrt2)\cong\F_2$, and $\Delta=n$ for every
+basis of anti-invariant vectors) and $\Z[\sqrt{-1}]$ (where $\Delta=0$), and the mass sums of
+Remark~\ref{rem:mass}; the arithmetic of case (C); all matrix statements of
+Theorem~\ref{thm:klein} over an arbitrary commutative ring of characteristic $2$ containing $\omega$,
+including the lifting statement (1), the failure of lifting for $e_3$, and the description of the
+pairs $(b,c)$ by the two divisibilities; the fixed points of the companion matrix over an arbitrary
+commutative ring; the trace argument of Theorem~\ref{thm:cyclotomic} for an abstract trace map; and
+the numerical inequalities used in the proofs of Theorems~\ref{thm:equalchar} and
+\ref{thm:cyclotomic}.
+
+Not formalized: the untwisting construction and \eqref{eq:eta}; lengths and $\bv_V$; the
+cohomological form of Theorem~\ref{thm:formula}; completions of the orders above; the
+Artin--Schreier and Kummer extensions and their valuations; Smith normal form,
+Lemma~\ref{lem:deep} and the ramification-theoretic steps of Theorem~\ref{thm:equalchar}; Hilbert's
+different formula, local class field theory and Hensel's lemma in Theorem~\ref{thm:cyclotomic}.
+A Python script checks cases (A)--(C) and Theorems~\ref{thm:klein} and \ref{thm:cyclotomic} by exact
+arithmetic, including a direct solution of the equivariance equations over truncated power series
+for case (C).
+
+\begin{thebibliography}{9}
+\bibitem{SerreGC} J.-P.~Serre, \emph{Galois Cohomology}, Springer, 1997.
+\bibitem{SerreLF} J.-P.~Serre, \emph{Local Fields}, Graduate Texts in Mathematics 67, Springer, 1979.
+\bibitem{WY15} M.~M.~Wood, T.~Yasuda, \emph{Mass formulas for local Galois representations and
+quotient singularities I: a comparison of counting functions}, Int.\ Math.\ Res.\ Not.\ IMRN
+2015, no.~23, 12590--12619; arXiv:1309.2879.
+\bibitem{Yas17a} T.~Yasuda, \emph{Toward motivic integration over wild Deligne--Mumford stacks},
+in: Higher Dimensional Algebraic Geometry, Adv.\ Stud.\ Pure Math.\ 74 (2017), 407--437;
+arXiv:1302.2982.
+\bibitem{Yas17b} T.~Yasuda, \emph{The wild McKay correspondence and $p$-adic measures}, J.\ Eur.\
+Math.\ Soc.\ 19 (2017), 3709--3743; arXiv:1412.5260.
+\bibitem{Yas21} T.~Yasuda, \emph{Open problems in the wild McKay correspondence and related fields},
+arXiv:2107.07073.
+\end{thebibliography}
+
+\end{document}

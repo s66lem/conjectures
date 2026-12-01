@@ -206,6 +206,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **194.** [Distributional Bergman Toeplitz symbols and sharp order shift (Perälä–Taskinen–Virtanen Problem 8 / `FORM-20299`)](results/perala-taskinen-virtanen-toeplitz/) | Resolved completely: negative at exact order $m$ for all $m \ge 0$ (explicit $C^\infty \cap L^1 \cap W_\nu^{-m,\infty}$ counterexample) and sharp affirmative vanishing representation at order $m+1$ for all $a \in W_\nu^{-m,\infty}(\mathbb{D})$ with $\tilde a(z) \to 0$, directly recovering the $A^p$ compactness criterion ($1 < p < \infty$) | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **195.** [Singular value asymptotics for composite Hausdorff moment operators (Gerth–Hofmann Open Question 2 / The Hofmann Problem / `FORM-21844`)](results/hofmann-problem-hausdorff-moment/) | Proved exact stretched-exponential asymptotics $-\ln\sigma_i(D_\alpha B^{(H)})/\sqrt{i} \to \pi\sqrt{\alpha}$ and $-\ln\sigma_i(B^{(H)} \circ J)/\sqrt{i} \to \pi$: $A x = y$ is not moderately ill-posed and is exponentially ill-posed with sharp exponent $\theta = 1/2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **196.** [Non-isotrivial polynomial with smooth contractible zero fibre (Zaidenberg Question 2.2 / `ARXM-30040`)](results/zaidenberg-contractible-fiber/) | Disproved in $\mathbb{C}^4$ via $p(x,y,z,t) = x^2y + z^2 + t^3 + x(1+t)$: every fibre is smooth and irreducible, $X_0$ is uniquely contractible, and every nonempty Zariski-open parameter set contains uncountably many pairwise non-isomorphic nonzero fibres | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **197.** [Asymptotic criterion for Hessian nilpotency of power series and polynomials (Zhao Conjecture 6.4 / `ARXM-30120`)](results/zhao-hessian-nilpotent-conjecture/) | Disproved for convergent power series in every $n \ge 4$ (explicit rational/holomorphic counterexamples with $\Delta^m(P^m)=0$ for all $m \ge 1$ and non-nilpotent Hessian); proved unconditionally for polynomials in every $n$ (with arbitrary symmetric constant-coefficient $\Lambda_C$) and for power series in $n = 1, 2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **198.** [Comparison of $w$-functions in the wild McKay correspondence (Yasuda Problem 7.3 / `ARXM-30115`)](results/yasuda-wild-mckay-w-function/) | Resolved negatively: $w^{\mathrm{Yas}} - w^{\mathrm{WY}} \ge 0$ equals the cokernel dimension of reduction from the tuning module to $(V_k)^{H_0}$; minimal mixed-characteristic counterexample $\sigma = -1$ on $\mathbb{A}^1_{\mathbb{Z}_2}$ with $M = \mathbb{Q}_2(\sqrt{2})$ gives $w^{\mathrm{WY}} = -1/2 \neq 1/2 = w^{\mathrm{Yas}}$, plus equal- and mixed-characteristic coincidence criteria | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **199.** [Generalized Bessel functions in the Laguerre–Pólya class $\mathcal{LP}^+$ (Csordas–Forgács Problem 40 / `ARXM-30192`)](results/csordas-forgacs-laguerre-polya/) | Proved affirmatively and uniformly in $s$: $\sum_{k \ge 0} k^s x^k / (k!)^m \in \mathcal{LP}^+$ for every $s > 0$ and every $m \ge 30$ (with all zeros real, simple, and nonpositive) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **200.** [Multivariate binomial sums as block diagonals of rational power series (Chen–Kauers Problem 12 / `ARXC-30042`)](results/chen-kauers-creative-telescoping/) | Proved affirmatively for every $s \ge 1$ (with all $i_j \ge 1$ in the forward direction) via rational variable splitting, Hahn-series constant-term extraction, and monomial-order shearing, without roots of unity or characteristic-$0$ assumptions | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -408,6 +412,10 @@ python3 results/peeva-stillman-toric-betti/verify.py
 python3 results/perala-taskinen-virtanen-toeplitz/verify.py
 python3 results/hofmann-problem-hausdorff-moment/verify.py
 python3 results/zaidenberg-contractible-fiber/verify.py
+python3 results/zhao-hessian-nilpotent-conjecture/verify.py
+python3 results/yasuda-wild-mckay-w-function/verify.py
+python3 results/csordas-forgacs-laguerre-polya/verify.py
+python3 results/chen-kauers-creative-telescoping/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

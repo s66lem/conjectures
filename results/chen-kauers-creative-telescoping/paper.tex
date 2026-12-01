@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Bs}{\mathcal{B}}
+\newcommand{\bk}{\underline{k}}
+\newcommand{\Hs}{\mathbb{H}}
+\newcommand{\lex}{<_{\mathrm{lex}}}
+\newcommand{\ct}{\mathrm{CT}}
+\newcommand{\supp}{\mathrm{supp}}
+
+\title{Multivariate binomial sums are block diagonals\\ of rational power series}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bostan, Lairez and Salvy proved that a univariate sequence is a binomial sum if and only if it is
+the diagonal of a rational power series. Chen and Kauers asked (Problem~12 of their list of open
+problems on creative telescoping) whether a sequence $b_{k_1,\dots,k_s}$ in $s$ variables is a
+binomial sum if and only if there are a rational power series $\sum a_{n_1,\dots,n_r}x^{n}$ and
+block sizes $i_1+\dots+i_s=r$ with $b_{k_1,\dots,k_s}=a_{k_1,\dots,k_1,\dots,k_s,\dots,k_s}$, the
+index $k_j$ being repeated $i_j$ times. We prove this for every $s\ge1$. The new ingredient is a
+characteristic-free splitting lemma: if $F$ is a rational power series, then so is the series whose
+coefficient at $(u_1,\dots,u_A,\underline x)$ is the coefficient of $F$ at
+$(u_1+\dots+u_A,\underline x)$. The splitting lemma and the passage from linear exponent forms to
+block diagonals are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Statement}
+
+Let $\K$ be a field. A power series $S\in\K[[x_1,\dots,x_r]]$ is \emph{rational} if $QS=P$ for
+polynomials $P,Q$ with $Q(0)\ne0$. (This is the same as $S\in\K(x)\cap\K[[x]]$: if $S=a/b$ with
+$a,b\in R:=\K[x]_{(x)}$, then $a\in b\K[[x]]\cap R=bR$ because $\K[[x]]$ is faithfully flat over the
+Noetherian local ring $R$ \cite[Thms.~7.5, 8.14]{Mat}, so $S\in R$.) Rational power series form a
+$\K$-subalgebra of $\K[[x]]$. For block sizes $i=(i_1,\dots,i_s)\in\N^s$ with $r=i_1+\dots+i_s$ and
+$\bk\in\N^s$ write
+\[
+\pi_i(\bk)=(\underbrace{k_1,\dots,k_1}_{i_1},\dots,\underbrace{k_s,\dots,k_s}_{i_s})\in\N^r .
+\]
+A sequence $b\colon\N^s\to\K$ is a \emph{block diagonal} of $S=\sum a_nx^n$ if
+$b_{\bk}=a_{\pi_i(\bk)}$ for all $\bk\in\N^s$.
+
+\begin{definition}[Bostan--Lairez--Salvy {\cite[Def.~1]{BLS}}]\label{def:bs}
+Let $\mathcal S_d=\K^{\Z^d}$, where $u\in\mathcal S_d$ is identified with the sequence in $\mathcal
+S_{d'}$ ($d'\ge d$) that ignores the last $d'-d$ indices. The algebra $\Bs$ of \emph{binomial sums}
+is the smallest $\K$-subalgebra of $\bigcup_d\mathcal S_d$ such that
+(a) $n\mapsto\delta_n$ (Kronecker delta) is in $\Bs$;
+(b) $n\mapsto C^n$ is in $\Bs$ for every $C\in\K^\times$;
+(c) $(n,k)\mapsto\binom nk$ is in $\Bs$, where $\binom nk$ is the coefficient of $z^k$ in
+$(1+z)^n\in\K((z))$ (so $\binom nk=0$ for $k<0$);
+(d) if $u\in\Bs\cap\mathcal S_e$ and $\lambda\colon\Z^d\to\Z^e$ is affine, then $u\circ\lambda\in\Bs$;
+(e) if $u\in\Bs\cap\mathcal S_{d+1}$, then $(\underline n,m)\mapsto\sum_{k=0}^{\prime\,m}u_{\underline
+n,k}$ is in $\Bs$, where $\sum_{k=0}^{\prime\,m}$ is $\sum_{k=0}^m$ for $m\ge0$, is $0$ for $m=-1$,
+and is $-\sum_{k=m+1}^{-1}$ for $m\le-2$.
+A sequence $b\colon\N^s\to\K$ is a binomial sum if some $v\in\Bs\cap\mathcal S_s$ vanishes outside
+$\N^s$ and agrees with $b$ on $\N^s$; this is the convention of \cite[\S1]{BLS} for $s=1$.
+\end{definition}
+
+In \cite{BLS} the field has characteristic $0$; nothing below uses this. Problem~12 of Chen and
+Kauers \cite{CK} asks whether the univariate theorem of \cite{BLS} extends as follows.
+
+\begin{theorem}\label{thm:main}
+Let $s\ge1$ and $b\colon\N^s\to\K$. Then $b$ is a binomial sum if and only if $b$ is a block
+diagonal of a rational power series for some block sizes $i\in\N^s$. In the forward direction the
+block sizes can be chosen with $i_j\ge1$ for all $j$.
+\end{theorem}
+
+The forward direction follows the strategy of \cite{BLS}: binomial sums are constant terms of
+rational functions (Lemma~\ref{lem:ct}); a change of monomial order turns the generating function into
+a rational power series divided by a monomial (Lemma~\ref{lem:shear}). For $s=1$ the resulting
+coefficients $[y^{kM+m}]R$ are a diagonal after a substitution involving roots of unity; for $s\ge2$
+the exponent of each variable $y_i$ is a linear form $\sum_jM_{ij}k_j$ in several indices. The
+splitting lemma (Proposition~\ref{prop:split}) replaces $y_i$ by $\sum_jM_{ij}$ new variables and
+resolves both issues without roots of unity.
+
+\section{Coefficient pullback preserves rationality}
+
+Throughout this section $\sigma,\tau$ are finite sets and $\K[[x_\sigma]]$ is the power series ring in
+variables $x_i$, $i\in\sigma$, with monomials $x^e$, $e\in\N^\sigma$. For $f\colon\tau\to\sigma$ and
+$e\in\N^\tau$ put $(f_*e)_i=\sum_{t\in f^{-1}(i)}e_t$, and for $F\in\K[[x_\sigma]]$ define
+\[
+f^*F=\sum_{e\in\N^\tau}\bigl([x^{f_*e}]F\bigr)\,x^e\in\K[[x_\tau]].
+\]
+Clearly $(f\circ g)^*=g^*\circ f^*$. If $f$ is injective, $f^*F$ is obtained from $F$ by setting
+$x_i=0$ for $i\notin f(\tau)$ and renaming $x_{f(t)}$ to $x_t$.
+
+\begin{lemma}\label{lem:subst}
+If $F$ is rational and $f$ is injective, then $f^*F$ is rational. In particular $F|_{x_i=0}$ is
+rational.
+\end{lemma}
+
+\begin{proof}
+The map $\varphi$ sending $x_i\mapsto0$ ($i\notin f(\tau)$) and $x_{f(t)}\mapsto x_t$ is a
+$\K$-algebra homomorphism $\K[[x_\sigma]]\to\K[[x_\tau]]$ that maps polynomials to polynomials,
+preserves constant terms and equals $f^*$. From $QF=P$ we get $\varphi(Q)f^*F=\varphi(P)$ with
+$\varphi(Q)(0)=Q(0)\ne0$.
+\end{proof}
+
+\begin{lemma}[Merging two variables]\label{lem:merge}
+Let $a\ne b$ in $\tau$ and let $g\colon\tau\to\tau$ be $g(b)=a$, $g(t)=t$ otherwise. If
+$G\in\K[[x_\tau]]$ is rational, then $W=g^*G$ is rational.
+\end{lemma}
+
+\begin{proof}
+By definition $[x^e]W=[x^{g_*e}]G$, where $g_*e$ moves the $x_b$-exponent of $e$ onto $x_a$. Let
+$A=G|_{x_b=0}$ and let $B$ be obtained from $A$ by renaming $x_a$ to $x_b$. Then
+$[x^e]A=[e_b=0]\,[x^e]W$ and $[x^e]B=[e_a=0]\,[x^e]W$ (Iverson brackets). We claim
+\begin{equation}\label{eq:merge}
+(x_a-x_b)\,W=x_aA-x_bB .
+\end{equation}
+The coefficient of $x^e$ on the left is $[e_a\ge1]W_{e-\epsilon_a}-[e_b\ge1]W_{e-\epsilon_b}$ and on
+the right $[e_a\ge1][e_b=0]W_{e-\epsilon_a}-[e_b\ge1][e_a=0]W_{e-\epsilon_b}$, where $\epsilon_t$
+are unit vectors and $W_e=[x^e]W$. If $e_a,e_b\ge1$, then $g_*(e-\epsilon_a)=g_*(e-\epsilon_b)$, so
+both sides vanish; in the three other cases the two sides agree term by term. This proves
+\eqref{eq:merge}.
+
+Let $QG=P$ with $Q(0)\ne0$. Write $Q_0,P_0$ for $Q,P$ with $x_b=0$, and $Q_1,P_1$ for $Q_0,P_0$ with
+$x_a$ renamed to $x_b$. Then $Q_0A=P_0$, $Q_1B=P_1$, and \eqref{eq:merge} gives
+\[
+(x_a-x_b)\,Q_0Q_1W=x_aP_0Q_1-x_bP_1Q_0=:N\in\K[x_\tau].
+\]
+Substituting $x_b\mapsto x_a$ in $N$ turns $Q_1,P_1$ into $Q_0,P_0$, so the substituted polynomial is
+$0$. For every polynomial $p$, $p-p|_{x_b\mapsto x_a}$ is divisible by $x_b-x_a$ (check on
+monomials), hence $N=(x_b-x_a)N'$ with $N'\in\K[x_\tau]$. Since $\K[[x_\tau]]$ is an integral domain
+and $x_a-x_b\ne0$, we get $Q_0Q_1W=-N'$, and $(Q_0Q_1)(0)=Q(0)^2\ne0$.
+\end{proof}
+
+\begin{proposition}[Splitting]\label{prop:split}
+For every map $f\colon\tau\to\sigma$ of finite sets and every rational $F\in\K[[x_\sigma]]$, the
+series $f^*F$ is rational.
+\end{proposition}
+
+\begin{proof}
+Induction on $|\tau|$. If $f$ is injective, use Lemma~\ref{lem:subst}. Otherwise pick $a\ne b$ with
+$f(a)=f(b)$, let $\tau'=\tau\setminus\{b\}$ with inclusion $\iota$, and let $g$ be as in
+Lemma~\ref{lem:merge}. By induction $(f\circ\iota)^*F$ is rational. Let $G\in\K[[x_\tau]]$ be this
+series with the variable $x_b$ added (it does not occur); $G$ is rational. For $e\in\N^\tau$, the
+exponent $g_*e$ has $b$-entry $0$, so $[x^e]g^*G=[x^{(f\circ\iota)_*e'}]F$ where $e'$ is the
+restriction of $g_*e$ to $\tau'$; since $f\circ g=f$, this equals $[x^{f_*e}]F$. Thus
+$f^*F=g^*G$, which is rational by Lemma~\ref{lem:merge}.
+\end{proof}
+
+\begin{corollary}\label{cor:split}
+Let $F(y,\underline x)\in\K[[y,x_1,\dots,x_d]]$ be rational and $A\ge1$. There is a rational
+$F^{(A)}\in\K[[u_1,\dots,u_A,\underline x]]$ with
+$[u_1^{a_1}\cdots u_A^{a_A}\underline x^{\underline c}]F^{(A)}=[y^{a_1+\dots+a_A}\underline
+x^{\underline c}]F$ for all $a\in\N^A$, $\underline c\in\N^d$.
+\end{corollary}
+
+\begin{proof}
+Apply Proposition~\ref{prop:split} to the map sending each $u_\alpha$ to $y$ and each $x_j$ to $x_j$.
+\end{proof}
+
+\begin{lemma}[Shift]\label{lem:shift}
+If $R\in\K[[x_\sigma]]$ is rational and $m\in\N^\sigma$, then
+$\sum_e([x^{e+m}]R)\,x^e$ is rational.
+\end{lemma}
+
+\begin{proof}
+It suffices to treat $m=\epsilon_i$ and iterate. Let $T=\sum_e([x^{e+\epsilon_i}]R)x^e$, so that
+$R-R|_{x_i=0}=x_iT$. If $QR=P$, then with $Q_0=Q|_{x_i=0}$, $P_0=P|_{x_i=0}$ we have
+$x_i\,QQ_0T=Q_0P-QP_0=:N$. Every monomial of the polynomial $N$ is divisible by $x_i$ (comparing
+coefficients), so $QQ_0T=N/x_i$ is a polynomial, and $(QQ_0)(0)=Q(0)^2\ne0$.
+\end{proof}
+
+\begin{proposition}[Linear exponents]\label{prop:linear}
+Let $\iota$ be a finite set, $T\in\K[[y_\iota]]$ rational, $M\in\N^{\iota\times s}$ and $m\in\N^\iota$.
+Then $b_{\bk}=[\prod_{i}y_i^{\sum_jM_{ij}k_j+m_i}]T$ is a block diagonal of a rational power series
+with block sizes $i_j=\sum_{i\in\iota}M_{ij}$.
+\end{proposition}
+
+\begin{proof}
+Let $V=\{(i,j,t):i\in\iota,\ 1\le j\le s,\ 1\le t\le M_{ij}\}$, $f(i,j,t)=i$ and
+$\beta(i,j,t)=j$. Let $T'$ be the series of Lemma~\ref{lem:shift} for $T$ and $m$, and $S=f^*T'$,
+rational by Proposition~\ref{prop:split}. Give the variable $x_{(i,j,t)}$ the exponent
+$k_{\beta(i,j,t)}=k_j$. Then $f_*$ of this exponent has $i$-entry $\sum_jM_{ij}k_j$, so its
+coefficient in $S$ is $b_{\bk}$. Ordering $V$ by $\beta$ (block $j$ consists of the
+$\sum_iM_{ij}$ variables with $\beta=j$) gives a block diagonal.
+\end{proof}
+
+\section{Binomial sums are block diagonals}
+
+\subsection{Hahn series}
+For $N\ge0$ order $\Z^N$ lexicographically. Let $\Hs_N$ be the field of Hahn series $\sum
+c_ny^n$ ($n\in\Z^N$, $c_n\in\K$) whose support is well ordered \cite{Hahn,Neu}. It contains
+$\K[[y_1,\dots,y_N]]$ (every subset of $\N^N$ is well ordered, as $\N^N$ is well partially
+ordered and lex refines the product order) and hence $\K(y_1,\dots,y_N)$. Write $[y^n]f$ for the
+coefficient and $\ct(f)=[y^0]f$. If $\varphi\colon\Z^N\to\Z^{N'}$ is an injective group
+homomorphism that is strictly increasing, then $f\mapsto f^\varphi=\sum c_ny^{\varphi(n)}$ is an
+injective ring homomorphism $\Hs_N\to\Hs_{N'}$ with $[y^{\varphi(n)}]f^\varphi=[y^n]f$; on
+$\K(y)$ it is the monomial substitution $y_j\mapsto y^{\varphi(\epsilon_j)}$. For variable sets
+$z,z'$ placed one after the other, the embeddings $\Hs_p,\Hs_{p'}\to\Hs_{p+p'}$ ($n\mapsto(n,0)$,
+$n'\mapsto(0,n')$) are of this kind, and $\ct(AB)=\ct(A)\ct(B)$ for $A\in\Hs_p$, $B\in\Hs_{p'}$,
+because $(n,0)+(0,n')=0$ forces $n=n'=0$. If $h\in\Hs_N$ has support in $\{n>_{\mathrm{lex}}0\}$, the
+family $(h^j)_{j\ge0}$ is summable and $\sum_jh^j=(1-h)^{-1}$ \cite{Neu}; coefficients of summable
+families are computed termwise.
+
+\begin{lemma}[Constant terms {\cite[Thm.~2, Cor.~1]{BLS}}]\label{lem:ct}
+For every $v\in\Bs\cap\mathcal S_s$ there are $p\ge0$ and $\widetilde R\in\K(t_1,\dots,t_s,z_1,\dots,
+z_p)$ with $v_{\bk}=[t^{\bk}z^0]\widetilde R$ for all $\bk\in\N^s$, the coefficient being taken in
+$\Hs_{s+p}$ with variables ordered $t_1,\dots,t_s,z_1,\dots,z_p$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal V\subset\bigcup_d\mathcal S_d$ be the $\K$-span of the sequences
+$\underline k\in\Z^d\mapsto\ct\bigl(R_0R_1^{k_1}\cdots R_d^{k_d}\bigr)$ with $R_0\in\K(z)$ and
+$R_1,\dots,R_d\in\K(z)\setminus\{0\}$, for any number $p$ of variables $z$. The constant $1$ is in
+$\mathcal V$ ($p=0$), and a sequence in $\mathcal V\cap\mathcal S_d$ viewed in $\mathcal S_{d'}$ is
+represented with $R_{d+1}=\dots=R_{d'}=1$. The span is closed under products: for representations in disjoint variable
+sets $z,z'$, $\ct(R_0\prod R_j^{k_j})\ct(R'_0\prod R_j'^{k_j})=\ct(R_0R'_0\prod(R_jR'_j)^{k_j})$
+in $\Hs_{p+p'}$. It contains the generators: $\delta_k=\ct(z^k)$, $C^k=\ct(C^k)$ and
+$\binom nk=\ct((1+z)^nz^{-k})$ for all $n,k\in\Z$. It is closed under (d): for
+$\lambda(\underline k)_i=\sum_ja_{ij}k_j+c_i$,
+$R_0\prod_iR_i^{\lambda(\underline k)_i}=(R_0\prod_iR_i^{c_i})\prod_j(\prod_iR_i^{a_{ij}})^{k_j}$.
+It is closed under (e): by linearity take $u_{\underline k,\ell}=\ct(T^\ell R_0\prod_jR_j^{k_j})$
+with $T\ne0$. If $T=1$, then $\sum_{\ell=0}^{\prime\,m}1=m+1=\ct\bigl((1+w)^{m+1}w^{-1}\bigr)$ for
+all $m\in\Z$, with a new variable $w$, and we use closure under products. If $T\ne1$, then
+$\sum_{\ell=0}^{\prime\,m}T^\ell=(1-T^{m+1})/(1-T)$ for all $m\in\Z$ (for $m\le-2$ both sides equal
+$-\sum_{\ell=m+1}^{-1}T^\ell$), so
+\[
+\sum_{\ell=0}^{\prime\,m}u_{\underline k,\ell}=\ct\Bigl(\frac{R_0}{1-T}\prod_jR_j^{k_j}\Bigr)
+-\ct\Bigl(\frac{R_0T}{1-T}\,T^m\prod_jR_j^{k_j}\Bigr)\in\mathcal V.
+\]
+Hence $\Bs\subseteq\mathcal V$, and $v=\sum_\alpha c_\alpha\ct(R^{(\alpha)}_0\prod_j
+(R^{(\alpha)}_j)^{k_j})$; using disjoint variable sets for the summands we may take all
+$R^{(\alpha)}_j$ in one $\K(z_1,\dots,z_p)$. In $\Hs_{s+p}$ each $h=t_jR^{(\alpha)}_j$ has support
+in $\epsilon_j+(\{0\}\times\Z^p)$, which is lexicographically positive, so
+\[
+\widetilde R=\sum_\alpha c_\alpha\frac{R^{(\alpha)}_0}{\prod_{j=1}^s(1-t_jR^{(\alpha)}_j)}
+=\sum_{\bk\in\N^s}t^{\bk}\sum_\alpha c_\alpha R^{(\alpha)}_0\prod_j(R^{(\alpha)}_j)^{k_j}.
+\]
+The summand indexed by $\bk$ has support in $\{\bk\}\times\Z^p$, so
+$[t^{\bk}z^0]\widetilde R=v_{\bk}$.
+\end{proof}
+
+\begin{lemma}[Monomial order]\label{lem:shear}
+Let $Q\in\K[y_1,\dots,y_N]$ be nonzero. There is a lower unitriangular matrix $M\in\N^{N\times N}$
+such that $\varphi(n)=Mn$ is strictly increasing on $(\Z^N,\lex)$ and
+$Q^\varphi=Cy^{m}(1+g)$ with $C\in\K^\times$, $m\in\N^N$, $g\in\K[y]$, $g(0)=0$.
+\end{lemma}
+
+\begin{proof}
+Let $A\subset\N^N$ be the support of $Q$, $a^*=\min_{\mathrm{lex}}A$ and
+$D=\{a-a^*:a\in A\setminus\{a^*\}\}$; every $d\in D$ is lexicographically positive. For $i<\ell$
+and $K\in\N$ the shear $\eta(n)=n+Kn_i\epsilon_\ell$ is strictly increasing: if $d>_{\mathrm{lex}}0$
+has first nonzero entry at $j$, then either $j<\ell$ and the first $j$ entries of $\eta(d)$ are
+those of $d$, or $j\ge\ell>i$, $d_i=0$ and $\eta(d)=d$. In both cases the position of the first
+nonzero entry is preserved. For $i=1,\dots,N-1$ in turn, apply the shears
+$\eta_{i,\ell,K_{i\ell}}$, $\ell>i$, with $K_{i\ell}$ so large that $d_\ell+K_{i\ell}d_i\ge0$ for every
+current $d\in D$ whose first nonzero entry is at $i$ (then $d_i\ge1$). Vectors whose first
+nonzero entry is before $i$ are already in $\N^N$ by induction and stay there since $d_i\ge0$;
+vectors whose first nonzero entry is after $i$ are unchanged. At the end every image of $d\in D$
+lies in $\N^N\setminus\{0\}$ (a vector with first nonzero entry at $N$ is a positive multiple of
+$\epsilon_N$). The composite matrix $M$ is a product of lower unitriangular matrices over $\N$.
+Put $C=c_{a^*}$, $m=Ma^*$ and $g=\sum_{a\ne a^*}(c_a/C)y^{M(a-a^*)}$.
+\end{proof}
+
+\begin{lemma}[Linear exponents]\label{lem:lin}
+For every binomial sum $b\colon\N^s\to\K$ there are $N\ge s$, a rational
+$R\in\K[[y_1,\dots,y_N]]$, a matrix $M\in\N^{N\times N}$ with $M_{jj}=1$ and $m\in\N^N$ such that
+$b_{\bk}=[\prod_iy_i^{\sum_{j\le s}M_{ij}k_j+m_i}]R$ for all $\bk\in\N^s$.
+\end{lemma}
+
+\begin{proof}
+Take $v\in\Bs$ representing $b$ and $\widetilde R=P/Q$ from Lemma~\ref{lem:ct}, with $N=s+p$ and
+$y=(t,z)$, so $b_{\bk}=[y^{(\bk,0)}]\widetilde R$. Apply Lemma~\ref{lem:shear} to $Q$. As $M$ has
+entries in $\N$, $P^\varphi$ is a polynomial, and $1+g$ is a unit of $\K[[y]]\subset\Hs_N$. Hence
+$\widetilde R^\varphi=y^{-m}R$ with $R=P^\varphi/(C(1+g))$ rational. Coefficient preservation gives
+$b_{\bk}=[y^{M(\bk,0)}]\widetilde R^\varphi=[y^{M(\bk,0)+m}]R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, forward direction]
+Combine Lemma~\ref{lem:lin} with Proposition~\ref{prop:linear} (with $\iota=\{1,\dots,N\}$ and the
+first $s$ columns of $M$). The block sizes are $i_j=\sum_iM_{ij}\ge M_{jj}=1$.
+\end{proof}
+
+\section{Block diagonals are binomial sums}
+
+Let $S=\sum a_nx^n\in\K[[x_1,\dots,x_r]]$ be rational, $i\in\N^s$ with $\sum i_j=r$, and let
+$b_{\bk}=a_{\pi_i(\bk)}$ for $\bk\in\N^s$ and $b_{\bk}=0$ otherwise. We show $b\in\Bs$.
+
+Two auxiliary members of $\Bs$: the Heaviside sequence $H_n=\sum_{t=0}^{\prime\,n}\delta_t$ equals
+$[n\ge0]$ by (a), (e); and for an affine form $\lambda\colon\Z^d\to\Z$, $\delta_{\lambda(\underline
+n)}\in\Bs$ by (a), (d). For $\underline n\in\Z^s$ let $\pi_i(\underline n)\in\Z^r$ be defined by the
+same formula as on $\N^s$; its entries are coordinates of $\underline n$.
+
+Write $S=P/Q$, normalize $Q(0)=1$ and expand $P$ into monomials. By linearity it suffices to treat
+$S=x^{m_0}/(1+\sum_{\ell=1}^ec_\ell x^{m_\ell})$ with $m_0\in\N^r$, $c_\ell\in\K^\times$ and
+$m_\ell\in\N^r\setminus\{0\}$.
+
+If $e=0$, then $b_{\bk}=\prod_{q=1}^r\delta_{m_{0,q}-\pi_i(\bk)_q}\prod_{j=1}^sH_{k_j}$ for all
+$\bk\in\Z^s$, which is in $\Bs$.
+
+Let $e\ge1$. In $\K[[x]]$, since $|m_\ell|=\sum_qm_{\ell,q}\ge1$,
+\[
+S=x^{m_0}\sum_{M\ge0}\Bigl(-\sum_\ell c_\ell x^{m_\ell}\Bigr)^M
+=\sum_{\nu\in\N^e}C_\nu\,x^{m_0+\sum_\ell\nu_\ell m_\ell},\qquad
+C_\nu=\prod_{t=1}^{e-1}\binom{\nu_t+\dots+\nu_e}{\nu_t}\prod_{\ell=1}^e(-c_\ell)^{\nu_\ell},
+\]
+because the product of binomial coefficients is the multinomial coefficient of $\nu\in\N^e$. As a
+function of $\nu\in\Z^e$, $C_\nu$ is in $\Bs$ by (b), (c), (d). If $\bk\in\N^s$ and $\nu\in\N^e$ satisfy
+$m_0+\sum_\ell\nu_\ell m_\ell=\pi_i(\bk)$, then summing coordinates,
+$\nu_\ell\le\sum_t\nu_t|m_t|\le|\pi_i(\bk)|=\sum_ji_jk_j=:L(\bk)$. Hence for $\bk\in\N^s$
+\[
+a_{\pi_i(\bk)}=\sum_{\nu_1=0}^{L(\bk)}\cdots\sum_{\nu_e=0}^{L(\bk)}w(\bk,\nu),\qquad
+w(\bk,\nu)=C_\nu\prod_{q=1}^r\delta_{m_{0,q}+\sum_\ell\nu_\ell m_{\ell,q}-\pi_i(\bk)_q},
+\]
+and $w\in\Bs\cap\mathcal S_{s+e}$. Define $w_e=w$ and, for $\ell=e,\dots,1$, obtain
+$w_{\ell-1}\in\mathcal S_{s+\ell-1}$ from $w_\ell$ by applying (e) to the last variable $\nu_\ell$ and
+then (d) to substitute the new upper limit by $L(\bk)$, which is affine in $\bk$. Then
+$v=w_0\in\Bs\cap\mathcal S_s$, and since $L(\bk)\ge0$ for $\bk\in\N^s$ all directed sums are ordinary
+sums there, so $v_{\bk}=a_{\pi_i(\bk)}$. Finally $b_{\bk}=v_{\bk}\prod_jH_{k_j}\in\Bs$. This proves
+the reverse direction of Theorem~\ref{thm:main}. \qed
+
+\begin{remark}
+Lemma~\ref{lem:ct}, Lemma~\ref{lem:shear} and the reverse direction are those of \cite{BLS} written
+for $s$ indices. For $s=1$, \cite{BLS} turn $[y^{kM+m}]R$ into a diagonal by a substitution involving
+roots of unity; Corollary~\ref{cor:split} replaces this by a rational construction, valid in every
+characteristic.
+\end{remark}
+
+\section{Formalization}
+
+The file \texttt{ChenKauersCreativeTelescoping.lean} (Lean~4, Mathlib) proves, over an arbitrary
+field: closure of rational power series under sums, products, substitution $x_i=0$ and renaming;
+Lemma~\ref{lem:merge}; Proposition~\ref{prop:split} for all maps of finite variable sets;
+Corollary~\ref{cor:split}; Lemma~\ref{lem:shift}; and Proposition~\ref{prop:linear}, with the block
+exponent $\pi_i(\bk)$ laid out as consecutive blocks. Lemmas~\ref{lem:ct}--\ref{lem:lin}, the
+definition of $\Bs$ and the reverse direction are not formalized. Every public theorem depends only
+on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{BLS} A.~Bostan, P.~Lairez, B.~Salvy, \emph{Multiple binomial sums}, J.\ Symbolic Comput.\
+80 (2017), 351--386; arXiv:1510.07487.
+\bibitem{CK} S.~Chen, M.~Kauers, \emph{Some open problems related to creative telescoping}, J.\
+Syst.\ Sci.\ Complex.\ 30 (2017), 154--172; arXiv:1609.03768.
+\bibitem{Hahn} H.~Hahn, \emph{\"Uber die nichtarchimedischen Gr\"o\ss ensysteme}, Sitzungsber.\
+Akad.\ Wiss.\ Wien 116 (1907), 601--655.
+\bibitem{Mat} H.~Matsumura, \emph{Commutative Ring Theory}, Cambridge Univ.\ Press, 1986.
+\bibitem{Neu} B.~H.~Neumann, \emph{On ordered division rings}, Trans.\ Amer.\ Math.\ Soc.\ 66
+(1949), 202--252.
+\end{thebibliography}
+
+\end{document}

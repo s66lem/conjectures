@@ -1,0 +1,18 @@
+# Independent audit of `ARXM-30120` (`Conjectures.ZhaoHessianNilpotentConjecture`)
+
+Independent cross-model 5-gate audit (including final Gate-4 re-check) of the resolution of Conjecture 6.4 of W. Zhao, *Some properties of and open problems on Hessian nilpotent polynomials*, Ann. Polon. Math. 93 (2008), 135–162 (= Conjecture 4.3 of *Hessian nilpotent polynomials and the Jacobian conjecture*, Trans. Amer. Math. Soc. 359 (2007), 249–274), performed on 2026-12-01.
+
+**Overall verdict:** **PASS** (all 5 gates passed).
+
+| Gate | Verdict | Evidence |
+|---|---|---|
+| 1. Mathematical faithfulness | **PASS** | Faithfully formalizes and resolves Zhao's asymptotic criterion for Hessian nilpotency (`ARXM-30120`): explicit convergent power-series counterexamples in every $n\ge4$ (Theorem A), positive resolution for polynomials in every $n$ with an arbitrary symmetric constant-coefficient operator $\Lambda_C$ (Theorem B), and positive resolution for power series in $n=1,2$ (Theorem C), with $n=3$ transparently left open. Scope split between Lean (`Conjectures/ZhaoHessianNilpotentConjecture.lean`) and `paper.tex` is accurately disclosed in `README.md`. |
+| 2. Lean 4 compile, axioms, hygiene | **PASS** | `autoImplicit = false` enforced. Tincan job `c9ec08428b53aaaeb4f70f3b` on `tars` ran `lake build Conjectures.ZhaoHessianNilpotentConjecture` (`rc=0`, `7.09s`, 0 diagnostics). Tincan job `f96e88cd481596d3eef738a0` on `tars` verified axioms (`rc=0`): all 87/87 public theorems depend only on `[propext, Classical.choice, Quot.sound]`. Forbidden-token scan: 0 hits in `ZhaoHessianNilpotentConjecture.lean`. Lean source was unmodified after the initial audit. |
+| 3. Verification scripts | **PASS** | `python tools/verify_result.py --lean Conjectures.ZhaoHessianNilpotentConjecture --dir results/zhao-hessian-nilpotent-conjecture --skip-lean` exited `0` with `ALL GOLD-STANDARD LOCAL GATES PASSED`: 0 forbidden tokens, clean Markdown/LaTeX style lint, `verify.py (-O -W error): ALL CHECKS PASSED`, and `paper.pdf` (95,021 bytes) compiled with 0 TeX warnings. |
+| 4. Preprint & README quality | **PASS** | Re-checked `paper.tex` after Gate-4 remediation (`paper.pdf` rebuilt cleanly with 0 TeX warnings). Both the blocking Reinhardt-domain convergence issue (`paper.tex:71,170-175`) and the non-blocking derivative-rule slip (`paper.tex:129-131`) are now mathematically rigorous and accurate (details below). `README.md` passes Markdown/LaTeX style lint cleanly. |
+| 5. Overall verdict | **PASS** | All 5 gates passed with zero remaining blocking issues. |
+
+## Verified Gate-4 fixes (`paper.tex`)
+
+- **Convergence domain (`paper.tex:71`, `paper.tex:170-175`):** Correctly distinguishes absolute convergence of the multivariate power series $P\in\mathbb C[[z]]$ from convergence of its homogeneous expansion. Writing $e=\sum_{\ell\ge0}(-z_1-iz_2)^\ell=\sum_{a,b\ge0}(-1)^{a+b}i^b\binom{a+b}{a}z_1^az_2^b$, the monomial series has termwise moduli summing to $\sum_{\ell\ge0}(|z_1|+|z_2|)^\ell$, so $e$ and hence $P=(v+qe)^d$ converge absolutely as multivariate power series on the Reinhardt domain $\{|z_1|+|z_2|<1\}$. Grouped by homogeneous degree in $z$, $\sum_{\ell\ge0}(-u)^\ell$ (and hence the homogeneous expansion of $P$) converges on $\{|z_1+iz_2|<1\}$ and represents the rational function holomorphic on $\{z_1+iz_2\ne -1\}$.
+- **Laplacian of $e$ (`paper.tex:129-131`):** Replaced the prior `\eqref{eq:leib}` reference with direct differentiation of $\partial_je=(-e^2)\partial_ju$ via the product rule and summing over $j$, yielding $\Delta e=-\langle\nabla(e^2),\nabla u\rangle-e^2\Delta u=-2e\langle\nabla e,\nabla u\rangle=2e^3\langle\nabla u,\nabla u\rangle=0$, followed by $\Delta(e^k)=ke^{k-1}\Delta e=0$ via `\eqref{eq:pow}`.
