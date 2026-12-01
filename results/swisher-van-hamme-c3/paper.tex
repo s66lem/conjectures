@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\poch}[3]{(#1;#2)_{#3}}
+\newcommand{\half}{\tfrac12}
+
+\title{Swisher's supercongruence (C.3) for van Hamme's series (C)\\ modulo $p^{4r}$}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $m\ge0$ let $S(m)=\sum_{k=0}^{m}(4k+1)\frac{(\frac12)_k^4}{k!^4}$. Swisher conjectured that
+$S(\frac{p^r-1}{2})\equiv p\,S(\frac{p^{r-1}-1}{2})\pmod{p^{4r}}$ for all primes $p\ge5$ and
+$r\ge1$, and Guo and Wang conjectured the analogous congruence for $S(p^r-1)$. Guo proved both
+modulo $p^{3r}$. We prove both modulo $p^{4r}$ for every prime $p\ge5$ and every $r\ge1$, and we
+prove both modulo $3^{4r-1}$ for $p=3$, where the exponent $4r$ already fails at $r=1$. The proof
+establishes, for every odd $m$ and odd $N$, a congruence modulo $\Phi_m(q)^4$ relating the
+$q$-analogue truncated at $mN$ to the one truncated at $N$ in base $q^m$, with an explicit error
+term obtained from a telescoping identity. Combining these congruences for $m=p,p^2,\dots,p^r$
+through an upper-triangular system with $p$-integral solution and dividing by the monic polynomial
+$\prod_j\Phi_{p^j}(q)^4$ over $\Z_{(p)}$ gives the result at $q=1$. The algebraic steps that do not
+involve congruences in the local rings of $\Q[q]$ are formalised in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Statement}
+
+For an indeterminate $q$ write $\poch{u}{q}{k}=\prod_{j=0}^{k-1}(1-uq^j)$, $[n]_q=\frac{1-q^n}{1-q}$,
+and let $\Phi_m(q)$ be the $m$-th cyclotomic polynomial. Put
+\[
+P_k(q)=\frac{\poch{q}{q^2}{k}}{\poch{q^2}{q^2}{k}},\qquad
+L_d(N;q)=\sum_{k=0}^{(N-1)/d}[4k+1]_q\,P_k(q)^4\quad(d\in\{1,2\}),
+\]
+so that $P_k(1)=\frac{(\frac12)_k}{k!}=4^{-k}\binom{2k}{k}$ and $L_2(N;1)=S(\frac{N-1}{2})$,
+$L_1(N;1)=S(N-1)$. For odd $m$ let $\R_m$ be the localisation of $\Q[q]$ at $(\Phi_m(q))$; a
+congruence modulo $\Phi_m(q)^s$ means a difference in $\Phi_m(q)^s\R_m$.
+
+Van Hamme's congruence (C.2) \cite{VH} is $S(\frac{p-1}{2})\equiv p\pmod{p^3}$; Long proved it modulo $p^4$
+for $p\ge5$ \cite{Long}. Swisher \cite{Swisher} stated the following.
+
+\medskip\noindent\textbf{Conjecture (C.3).} For primes $p\ge5$ and $r\ge1$,
+$S(\frac{p^r-1}{2})\equiv p\,S(\frac{p^{r-1}-1}{2})\pmod{p^{4r}}$.
+
+\medskip\noindent Guo and Wang \cite{GuoWang} proved a $q$-analogue of the case $r=1$ modulo
+$[n]\Phi_n(q)^3$ and stated the companion (CC):
+$S(p^r-1)\equiv p\,S(p^{r-1}-1)\pmod{p^{4r}}$. Guo \cite{GuoDwork} proved $q$-analogues of both
+modulo $[n^r]\prod_{j=1}^{r}\Phi_{n^j}(q)^2$, which gives (C.3) and (CC) modulo $p^{3r}$; see also \cite{GZ}.
+
+\begin{theorem}\label{thm:block}
+Let $m\ge1$ be odd, $M=\frac{m-1}{2}$, and $a\ge0$. Modulo $\Phi_m(q)^4$,
+\begin{multline*}
+\sum_{b=0}^{M}[4(am+b)+1]_q\,P_{am+b}(q)^4\equiv q^{\frac{1-m}{2}}[m]_q[4a+1]_{q^m}P_a(q^m)^4\\
++\frac{m^2-1}{24}(1-q)^2q^{\frac{1-m}{2}}[m]_q^3\,(4a+1)(8a^2+4a+1)\Bigl(\frac{(\frac12)_a}{a!}\Bigr)^4.
+\end{multline*}
+\end{theorem}
+
+\begin{theorem}\label{thm:telescoped}
+Let $m,N\ge1$ be odd and $t_a=\bigl(\frac{(\frac12)_a}{a!}\bigr)^4$. Modulo $\Phi_m(q)^4$,
+\begin{align*}
+L_2(mN;q)&\equiv q^{\frac{1-m}{2}}[m]_qL_2(N;q^m)+\frac{m^2-1}{24}(1-q)^2q^{\frac{1-m}{2}}[m]_q^3\,N^4t_{(N-1)/2},\\
+L_1(mN;q)&\equiv q^{\frac{1-m}{2}}[m]_qL_1(N;q^m)+\frac{m^2-1}{24}(1-q)^2q^{\frac{1-m}{2}}[m]_q^3\,(2N)^4t_{N}.
+\end{align*}
+\end{theorem}
+
+\begin{theorem}\label{thm:main}
+For every prime $p\ge5$ and every $r\ge1$, (C.3) and (CC) hold modulo $p^{4r}$. For $p=3$ and every
+$r\ge1$,
+\[
+S\Bigl(\frac{3^r-1}{2}\Bigr)\equiv3S\Bigl(\frac{3^{r-1}-1}{2}\Bigr),\qquad
+S(3^r-1)\equiv3S(3^{r-1}-1)\pmod{3^{4r-1}}.
+\]
+At $r=1$, $S(1)-3S(0)=-\frac{27}{16}$, so $3^{4}$ fails.
+\end{theorem}
+
+\section{The WZ pair and the three pieces}
+
+Fix odd $m=2M+1\ge3$ and put $\delta=q^m-1$. Since $q^m-1$ is squarefree, $\delta$ generates the
+maximal ideal of $\R_m$, so $\Phi_m(q)^s\R_m=\delta^s\R_m$. All $P_k(q)$ lie in $\R_m$, since
+$(-q;q)_k$ has no root of odd order.
+
+\begin{lemma}[$x$-shifted $q$-WZ pair]\label{lem:wz}
+For an indeterminate $x$ and integers $n,b\ge0$ put $F_x(n,b)=0$ if $b<n$, $G_x(n,b)=0$ if $b\le n$,
+and otherwise
+\begin{align*}
+F_x(n,b)&=\frac{1-x^2q^{4b+1}}{1-q}\,
+\frac{\poch{xq}{q^2}{b}^2\,\poch{x^2q}{q^2}{b+n}\,\poch{q}{q^2}{b-n}}
+{\poch{xq^2}{q^2}{b}^2\,\poch{x^2q^2}{q^2}{b+n}\,\poch{q^2}{q^2}{b-n}},\\
+G_x(n,b)&=-\frac{(1+xq^{2n+1})(1-xq^{2b})^2}{(1-q)(1-xq^{2n+1})}\,
+\frac{\poch{xq}{q^2}{b}^2\,\poch{x^2q}{q^2}{b+n}\,\poch{q}{q^2}{b-n-1}}
+{\poch{xq^2}{q^2}{b}^2\,\poch{x^2q^2}{q^2}{b+n}\,\poch{q^2}{q^2}{b-n-1}}.
+\end{align*}
+Then $F_x(n+1,b)-F_x(n,b)=G_x(n,b+1)-G_x(n,b)$, and for $M\ge0$
+\[
+\mathcal K_0(x;q):=\sum_{b=0}^{M}F_x(0,b)=F_x(M,M)-\sum_{n=0}^{M-1}G_x(n,M+1).
+\]
+\end{lemma}
+
+\begin{proof}
+For $b<n$ all four terms vanish. For $b=n$ one checks $G_x(n,n+1)=-F_x(n,n)$ using
+$(1+xq^{2n+1})(1-xq^{2n+1})=1-x^2q^{4n+2}$. For $b>n$ write $b=n+1+d$, $N=q^{2n}$, $E=q^{2d+1}$;
+after dividing by the common factor
+$\frac{1}{1-q}\frac{\poch{xq}{q^2}{b}^2\poch{x^2q}{q^2}{b+n}\poch{q}{q^2}{d}}{\poch{xq^2}{q^2}{b}^2\poch{x^2q^2}{q^2}{b+n}\poch{q^2}{q^2}{d}}$
+the identity becomes the rational identity
+\begin{multline*}
+(1-x^2N^2q^3E^2)\Bigl[\frac{1-x^2N^2q^2E}{1-x^2N^2q^3E}-\frac{1-E}{1-qE}\Bigr]\\
+=-\frac{1+xqN}{1-xqN}\Bigl[\frac{(1-xNq^2E)^2(1-x^2N^2q^2E)(1-E)}{(1-x^2N^2q^3E)(1-qE)}-(1-xNqE)^2\Bigr],
+\end{multline*}
+verified by clearing denominators. Summing over $0\le b\le M$, $0\le n<M$ and using $F_x(M,b)=0$ for
+$b<M$ and $G_x(n,0)=0$ gives the second statement.
+\end{proof}
+
+Write $F=F_1$, $G=G_1$ and $C_a(q)=P_{am}(q)^2/P_{2am}(q)$. Splitting the $q$-shifted factorials at
+$am$ gives $F(am+n,am+b)=P_{am}^2P_{2am}F_{q^{2am}}(n,b)$ and likewise for $G$; no pole occurs, since
+the exponents of the remaining denominator factors are not divisible by $m$. Lemma~\ref{lem:wz} at
+$x=q^{2am}$ decomposes the block sum $S_{m,a}=\sum_{b=0}^{M}F(0,am+b)$ as
+\begin{equation}\label{eq:pieces}
+\begin{split}
+S_{m,a}&=\underbrace{C_aF(am+M,am+M)}_{A}-\underbrace{C_a\sum_{n=am}^{am+M-1}G(n,am+M+1)}_{B}\\
+&\quad+\underbrace{\sum_{b=0}^{M}\bigl(F(0,am+b)-C_aF(am,am+b)\bigr)}_{C}.
+\end{split}
+\end{equation}
+
+\begin{lemma}[Jackson's ${}_6\phi_5$ sum, \cite{GR} (II.21)]\label{lem:jackson}
+\[
+\sum_{b=0}^{M}\frac{1-x^2q^{4b+1}}{1-q}\,
+\frac{\poch{x^2q}{q^2}{b}\poch{q}{q^2}{b}\poch{x^2q^{1+m}}{q^2}{b}\poch{q^{1-m}}{q^2}{b}}
+{\poch{x^2q^2}{q^2}{b}\poch{q^2}{q^2}{b}\poch{x^2q^{2+m}}{q^2}{b}\poch{q^{2-m}}{q^2}{b}}
+=\frac{1-x^2q^m}{1-q}\,\frac{\poch{x^2q}{q^2}{M}\poch{q^{1-m}}{q^2}{M}}{\poch{x^2q^2}{q^2}{M}\poch{q^{2-m}}{q^2}{M}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Take $\hat q=q^2$, $A=x^2q$, $B=q$, $C=x^2q^{1+m}$ in the terminating very-well-poised ${}_6\phi_5$
+summation; then $A\hat q^{M+1}/(BC)=1$, and
+$(1-x^2q)\poch{x^2q^3}{q^2}{M}=(1-x^2q^m)\poch{x^2q}{q^2}{M}$.
+\end{proof}
+
+\subsection*{Piece A}
+
+\begin{lemma}\label{lem:unit}
+Let $u\in\R_m$ with $1-u\in\R_m^\times$, and let $(c_r,e_r)$ be finitely many integer pairs with
+$\sum c_r=\sum c_re_r=\sum c_re_r^2=0$. Then
+$\prod_r\bigl(1-(1+\delta)^{e_r}u\bigr)^{c_r}\equiv1\pmod{\delta^3}$.
+\end{lemma}
+
+\begin{proof}
+Work in $\R_m/(\delta^3)$ and put $\alpha=u/(1-u)$, $T(e)=\binom e2=\frac{e(e-1)}{2}\in\Z$. For any
+$\beta$, $U=1+\beta\delta$ is a unit and $U^e=1+e\beta\delta+T(e)\beta^2\delta^2$ for all
+$e\in\Z$ (induction on $e$ in both directions). With $X=1-\alpha\delta$ and $Y=1-(\alpha+\alpha^2)\delta^2$
+this gives
+\[
+1-(1+\delta)^eu=(1-u)\,X^{e}\,Y^{T(e)}.
+\]
+Hence the product equals $(1-u)^{\sum c_r}X^{\sum c_re_r}Y^{\sum c_rT(e_r)}$, and
+$2\sum c_rT(e_r)=\sum c_re_r^2-\sum c_re_r=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:A}
+$C_aF(am+M,am+M)\equiv q^{\frac{1-m}{2}}[m]_q[4a+1]_{q^m}P_a(q^m)^4\pmod{\Phi_m(q)^4}$.
+\end{lemma}
+
+\begin{proof}
+With $U_a=P_{am}(q)/P_a(q^m)$, completing $(q^{4am+1};q^2)_{m-1}$ by $1-q^{4am+2m-1}$ and extracting
+$1-q^{(4a+1)m}=(1-q)[m]_q[4a+1]_{q^m}$ gives
+$C_aF(am+M,am+M)=[m]_q[4a+1]_{q^m}P_a(q^m)^4\,Q_a$ with
+\[
+Q_a=U_a^4\Bigl(\frac{\poch{q^{2am+1}}{q^2}{M}}{\poch{q^{2am+2}}{q^2}{M}}\Bigr)^2
+\frac{\prod_{0\le r\le m-1,\,r\ne M}(1-q^{4am+2r+1})}{\prod_{r=0}^{m-2}(1-q^{4am+2r+2})}.
+\]
+It suffices to show $Q_a\equiv q^{\frac{1-m}{2}}\pmod{\delta^3}$. Pair each even residue $s$ with the
+odd residue $t=m-s$ via $1-y^kq^{m-t}=-y^{k+1}q^{-t}(1-y^{-(k+1)}q^t)$, $y=q^m$. This gives
+$Q_a=\prod_{t}y^{-1}q^{2t}\cdot\prod_tH_{a,t}(y)$ over odd $t\in[1,m-2]$, where
+\[
+H_{a,t}=\prod_{i=0}^{a-1}\Bigl(\frac{(1-y^{2i}q^t)(1-y^{-2i-2}q^t)}{(1-y^{2i+1}q^t)(1-y^{-2i-1}q^t)}\Bigr)^4
+\frac{(1-y^{2a}q^t)^2}{(1-y^{-2a-1}q^t)^2}\,
+\frac{(1-y^{4a}q^t)(1-y^{-4a-2}q^t)}{(1-y^{4a+1}q^t)(1-y^{-4a-1}q^t)}.
+\]
+The weights of $H_{a,t}$ satisfy $\sum c=0$, $\sum ce=-8a+(8a+2)-2=0$ and
+$\sum ce^2=8a+(-8a-2)+2=0$, so $H_{a,t}\equiv1\pmod{\delta^3}$ by Lemma~\ref{lem:unit} with $u=q^t$.
+Finally $\sum_{j=0}^{M-1}(2(2j+1)-m)=-M=\frac{1-m}{2}$.
+\end{proof}
+
+In each block of $U_a$ the residues of the numerator and denominator exponents both run over
+$\{1,\dots,m-1\}$, so $U_a\equiv1\pmod{\Phi_m}$; with
+$P_a(q^m)\equiv\frac{(\frac12)_a}{a!}\pmod{\Phi_m}$ this gives
+\begin{equation}\label{eq:Pam}
+P_{am}(q)\equiv\frac{(\frac12)_a}{a!}\pmod{\Phi_m(q)}.
+\end{equation}
+
+\subsection*{Piece B}
+
+\begin{lemma}\label{lem:cyc}
+For a primitive $m$-th root of unity $\zeta$,
+$\sum_{j=0}^{M-1}\frac{\zeta^{j+1}(1+\zeta^{2j+1})}{(1-\zeta^{2j+1})^2}=\frac{m^2-1}{24}\zeta^{-M}$.
+\end{lemma}
+
+\begin{proof}
+Put $\omega=\zeta^{M+1}$, a primitive $m$-th root of unity with $\omega^2=\zeta$. After dividing by
+$\omega=\zeta^{-M}$ the claim is $\sum_{j<M}\frac{\omega^{2j+1}(1+\omega^{4j+2})}{(1-\omega^{4j+2})^2}=\frac{m^2-1}{24}$.
+By $\frac{u(1+u^2)}{(1-u^2)^2}=\frac12\bigl(\frac{u}{(1-u)^2}+\frac{u}{(1+u)^2}\bigr)$ and the symmetry
+$u\mapsto u^{-1}$, the left side is
+$\frac14\sum_{r=1}^{m-1}\frac{\omega^r}{(1-\omega^r)^2}-\frac14\sum_{r=1}^{m-1}\frac{-\omega^r}{(1+\omega^r)^2}$.
+For $P(z)=\prod(z-\alpha_i)$ with $P(1)\ne0$,
+$\sum\frac{\alpha_i}{(1-\alpha_i)^2}=-\frac{d}{dz}\bigl(z\frac{P'}{P}\bigr)\big|_{z=1}$. For
+$P=\frac{z^m-1}{z-1}$ this is $-\frac{m^2-1}{12}$; for $P=\frac{z^m+1}{z+1}$ it is
+$-\frac{m^2-1}{4}$. Hence the sum is $\frac{m^2-1}{24}$.
+\end{proof}
+
+\begin{lemma}\label{lem:B}
+$-C_a\sum_{n=am}^{am+M-1}G(n,am+M+1)\equiv\frac{m^2-1}{24}(1-q)^2q^{\frac{1-m}{2}}[m]_q^3
+(4a+1)(2a+1)^2t_a\pmod{\Phi_m(q)^4}$.
+\end{lemma}
+
+\begin{proof}
+Write $n=am+j$. The three factors divisible by $\Phi_m$ are $1-q^{(2a+1)m}$ (squared) in
+$P_{am+M+1}^2$ and $1-q^{(4a+1)m}$ in $P_{2am+M+1+j}/P_{2am}$; modulo $\Phi_m^2$ they are
+$(2a+1)(1-q^m)$ and $(4a+1)(1-q^m)$. The remaining factors are units whose residues modulo $\Phi_m$
+are those at $a=0$ except for $P_{am}^4\equiv t_a$, by \eqref{eq:Pam}. This reduces the claim to
+$a=0$. There, after pulling out $(1-q^m)^3/(1-q)=(1-q)^2[m]_q^3$, the coefficient of the $j$-th term
+at $q=\zeta$ is $\frac{\zeta^{j+1}(1+\zeta^{2j+1})}{(1-\zeta^{2j+1})^2}$, using
+$P_M(\zeta)^4=\zeta$ and $P_{M-j}(\zeta)/P_M(\zeta)=\zeta^j\frac{(\zeta;\zeta^2)_j}{(\zeta^2;\zeta^2)_j}$.
+Lemma~\ref{lem:cyc} completes the proof, since $\zeta$ is an arbitrary root of $\Phi_m$.
+\end{proof}
+
+\subsection*{Piece C}
+
+Put $H(x,b)=\sum_{r=0}^{b-1}\bigl(\frac{q^{2r+1}}{(1-xq^{2r+1})^2}-\frac{q^{2r+2}}{(1-xq^{2r+2})^2}\bigr)$
+and $J(x;q)=\sum_{b=0}^{M}\frac{1-x^2q^{4b+1}}{1-q}\frac{\poch{xq}{q^2}{b}^4}{\poch{xq^2}{q^2}{b}^4}H(x,b)$.
+All denominators are units in $\R_m$ at $x=1$ and at $x=q^{2am}$.
+
+\begin{lemma}\label{lem:C}
+\begin{enumerate}
+\item $J(1;q)\equiv\frac{m^2-1}{24}q^{\frac{1-m}{2}}[m]_q\pmod{\Phi_m^2}$.
+\item $\partial_xJ(1;q)\equiv-\frac{m^2-1}{12}\frac{q^{(1-m)/2}}{1-q}\pmod{\Phi_m}$.
+\item Piece C is $\equiv\frac{m^2-1}{24}(1-q)^2q^{\frac{1-m}{2}}[m]_q^3\cdot4a^2(4a+1)t_a\pmod{\Phi_m^4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal M(x;q)$ be the left side of Lemma~\ref{lem:jackson} and $\mathcal M_0(x;q)$ the same
+sum with
+\[
+\frac{(x^2q^{1+m};q^2)_b\,(q^{1-m};q^2)_b}{(x^2q^{2+m};q^2)_b\,(q^{2-m};q^2)_b}
+\quad\text{replaced by}\quad\frac{(x^2q;q^2)_b\,(q;q^2)_b}{(x^2q^2;q^2)_b\,(q^2;q^2)_b}.
+\] Expanding the ratio of the two summands in $x=1+\varepsilon$,
+$q^m=1+\delta$ gives, modulo $(\varepsilon^2,\delta^3)$,
+\[
+\mathcal M-\mathcal M_0\equiv-\delta^2J(1;q)+\varepsilon\bigl(-2\delta J(1;q)-\delta^2\partial_xJ(1;q)\bigr).
+\]
+Since $(1-x^2u)(1-u)-(1-xu)^2=-u(x-1)^2$, $\mathcal M_0$ agrees with $\mathcal K_0$ to first order in
+$\varepsilon$. At $\varepsilon=0$ the expansion is exact modulo $\delta^4$:
+$\mathcal M(1;q)-\mathcal M_0(1;q)\equiv-q^{-m}\delta^2J(1;q)$. Lemma~\ref{lem:jackson} gives
+$\mathcal M(1;q)=q^{\frac{1-m}{2}}[m]_q$, and \eqref{eq:pieces} with Lemmas~\ref{lem:A} and
+\ref{lem:B} at $a=0$ gives
+$S_{m,0}\equiv q^{\frac{1-m}{2}}[m]_q+\frac{m^2-1}{24}(1-q)^2q^{\frac{1-m}{2}}[m]_q^3\pmod{\delta^4}$.
+Dividing by $\delta^2$ proves (1).
+
+For (2) compare first-order terms. By Lemma~\ref{lem:jackson} and
+$(1-x^2q^{2m-1})(x^2q;q^2)_{2M}=(1-x^2q^m)(x^2q;q^2)_M(x^2q^{m+2};q^2)_M$,
+$F_x(M,M)/\mathcal M(x;q)=\prod_{r<M}h_{q^{2r+1}}/h_{q^{2r+2}}$ with
+$h_u=\frac{(1-xu)^2}{(1-x^2yu)(1-y^{-1}u)}$; pairing $r$ with $M-1-r$ shows $H(1,M)\equiv0\pmod{\Phi_m}$,
+whence $\partial_xF_x(M,M)|_{x=1}\equiv\partial_x\mathcal M(1;q)\pmod{\delta^3}$. Each $-G_x(n,M+1)$
+contains $(1-xq^m)^2(1-x^2q^m)$, so its $x$-derivative at $1$ is $\frac{-4}{1-q^m}$ times its value
+modulo $\delta^3$; by Lemma~\ref{lem:B} at $a=0$,
+$\partial_x\bigl(-\sum_nG_x(n,M+1)\bigr)\equiv-\frac{m^2-1}{6}(1-q)q^{\frac{1-m}{2}}[m]_q^2$. With
+(1) this gives $-\delta^2\partial_xJ(1;q)\equiv\frac{m^2-1}{12}(1-q)q^{\frac{1-m}{2}}[m]_q^2$, which
+is (2).
+
+For (3), with $x=q^{2am}$ and \eqref{eq:Pam}, Piece C equals
+\[
+P_{am}^4\sum_{b=0}^{M}\frac{1-x^2q^{4b+1}}{1-q}\frac{\poch{xq}{q^2}{b}^4}{\poch{xq^2}{q^2}{b}^4}
+\Bigl(1-\prod_{r<b}\frac{(1-x^2q^{2r+1})(1-q^{2r+1})}{(1-xq^{2r+1})^2}\cdot
+\frac{(1-xq^{2r+2})^2}{(1-x^2q^{2r+2})(1-q^{2r+2})}\Bigr).
+\]
+By $\frac{(1-x^2u)(1-u)}{(1-xu)^2}=1-\frac{u(x-1)^2}{(1-xu)^2}$ this is
+$P_{am}^4(x-1)^2J(x;q)$ modulo $\delta^4$. Now $(x-1)^2\equiv4a^2\delta^2\pmod{\delta^3}$ and, by (1),
+(2),
+\[
+J(x;q)\equiv J(1;q)+2a\delta\,\partial_xJ(1;q)\equiv(4a+1)\frac{m^2-1}{24}q^{\frac{1-m}{2}}[m]_q\pmod{\delta^2}.
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:block}]
+Insert Lemmas~\ref{lem:A}, \ref{lem:B}, \ref{lem:C}(3) into \eqref{eq:pieces} and use
+$(4a+1)(2a+1)^2+4a^2(4a+1)=(4a+1)(8a^2+4a+1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:telescoped}]
+Write $k=am+b$, $0\le b<m$. For $M<b<m$, $P_{am+b}(q)\in\Phi_m\R_m$, so these terms vanish modulo
+$\Phi_m^4$, and $L_d(mN;q)$ is the sum of the block sums of Theorem~\ref{thm:block} over
+$0\le a\le K_d$ with $K_2=\frac{N-1}{2}$, $K_1=N-1$. Since $(2a+1)^4t_a=(2a+2)^4t_{a+1}$,
+\[
+(4a+1)(8a^2+4a+1)t_a=(2a+2)^4t_{a+1}-(2a)^4t_a,
+\]
+\[
+\sum_{a=0}^{K}(4a+1)(8a^2+4a+1)t_a=(2K+2)^4t_{K+1}=(2K+1)^4t_K.
+\]
+For $K=\frac{N-1}{2}$ this is $N^4t_{(N-1)/2}$, and for $K=N-1$ it is $(2N)^4t_N$.
+\end{proof}
+
+\section{From $\Phi_{p^j}$-adic congruences to $p$-adic ones}
+
+Fix an odd prime $p$, $r\ge1$, $d\in\{1,2\}$, and put
+$D(q)=L_d(p^r;q)-q^{\frac{1-p}{2}}[p]_qL_d(p^{r-1};q^p)$. Let
+$\tau_{s,2}=p^{4s}t_{(p^s-1)/2}$ and $\tau_{s,1}=(2p^s)^4t_{p^s}$.
+
+Applying Theorem~\ref{thm:telescoped} to $L_d(p^r;q)$ with $m=p^j$, $N=p^{r-j}$ gives, for $j=1$,
+the congruence \eqref{eq:Dj} directly since the main term is $q^{\frac{1-p}{2}}[p]_qL_d(p^{r-1};q^p)$.
+For $2\le j\le r$, subtracting $q^{\frac{1-p}{2}}[p]_q$ times Theorem~\ref{thm:telescoped} applied to
+$L_d(p^{r-1};q^p)$ with base $q^p$, $m=p^{j-1}$, $N=p^{r-j}$ (using $\Phi_{p^{j-1}}(q^p)=\Phi_{p^j}(q)$
+and $[p]_q[p^{j-1}]_{q^p}=[p^j]_q$) likewise yields, for every $j=1,\dots,r$,
+\begin{equation}\label{eq:Dj}
+D(q)\equiv\alpha_j(1-q)^2q^{\frac{1-p^j}{2}}[p^j]_q^3\pmod{\Phi_{p^j}(q)^4},\qquad
+\alpha_j=\frac{p^{2j}-p^{2j-2}}{24}\tau_{r-j,d}.
+\end{equation}
+Let $E_k=(1-q)^2q^{\frac{1-p^k}{2}}[p^k]_q^3\prod_{i=k+1}^{r}\Phi_{p^i}(q)^4$. Then $E_k\equiv0$
+modulo $\Phi_{p^j}^4$ for $k<j$, and for $k\ge j$, since $\Phi_{p^i}(q)\equiv p\pmod{\Phi_{p^j}}$ for
+$i>j$,
+$E_k\equiv p^{4(r-j)-(k-j)}(1-q)^2q^{\frac{1-p^j}{2}}[p^j]_q^3\pmod{\Phi_{p^j}^4}$. Hence
+$R=\sum_kc_kE_k$ satisfies $R\equiv D$ modulo every $\Phi_{p^j}^4$ if
+\begin{equation}\label{eq:peel}
+c_j=\frac{\alpha_j}{p^{4(r-j)}}-\sum_{k=j+1}^{r}\frac{c_k}{p^{k-j}}\qquad(j=r,r-1,\dots,1).
+\end{equation}
+
+\begin{lemma}\label{lem:peel}
+Let $\delta_p=1$ if $p=3$ and $\delta_p=0$ otherwise. Then $v_p(c_j)\ge j-1-\delta_p$ for
+$1\le j\le r$.
+\end{lemma}
+
+\begin{proof}
+Since $t_K=(4^{-K}\binom{2K}{K})^4\in\Z_{(p)}$, $\tau_{s,d}/p^{4s}\in\Z_{(p)}$. For $p\ge5$,
+$24\mid p^2-1$; for $p=3$, $3(p^2-1)/24=1$. Hence
+$v_p(\alpha_j/p^{4(r-j)})\ge2j-2-\delta_p\ge j-1-\delta_p$. For $k>j$, by induction,
+$v_p(c_k/p^{k-j})\ge(k-1-\delta_p)-(k-j)=j-1-\delta_p$.
+\end{proof}
+
+\begin{lemma}\label{lem:bridge}
+Let $F\in\Z_{(p)}[q]$ be divisible in $\Q[q]$ by $\Phi_{p^j}(q)^4$ for $j=1,\dots,r$. Then
+$F(1)\in p^{4r}\Z_{(p)}$.
+\end{lemma}
+
+\begin{proof}
+The $\Phi_{p^j}$ are pairwise coprime in $\Q[q]$, so $P=\prod_{j=1}^{r}\Phi_{p^j}^4$ divides $F$.
+Since $P$ is monic with integer coefficients, division by $P$ in $\Z_{(p)}[q]$ leaves a remainder
+whose image in $\Q[q]$ is $0$; hence $F=PQ$ with $Q\in\Z_{(p)}[q]$, and $P(1)=p^{4r}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $M_r(q)=q^{\frac{p^r-1}{2}}(-q;q)_{N_r}^8(-q^p;q^p)_{N_{r-1}}^8$ with $N_s=\frac{p^s-1}{d}$.
+Since $P_k(q)=\left[{2k\atop k}\right]_q(-q;q)_k^{-2}$, Lemma~\ref{lem:peel} shows that
+$F=p^{\delta_p}M_r(D-R)\in\Z_{(p)}[q]$. Each $\Phi_{p^j}$ is prime to $M_r$, and $D-R$ lies in
+$\Phi_{p^j}^4\R_{p^j}$, so $\Phi_{p^j}^4$ divides $F$ in $\Q[q]$. By Lemma~\ref{lem:bridge},
+$F(1)\in p^{4r}\Z_{(p)}$. Since $R(1)=0$ and $M_r(1)=2^{8(N_r+N_{r-1})}$ is a $p$-adic unit,
+$D(1)=S(\frac{p^r-1}{d})-pS(\frac{p^{r-1}-1}{d})$ lies in $p^{4r-\delta_p}\Z_{(p)}$. For $d=2$
+this is (C.3), for $d=1$ it is (CC).
+\end{proof}
+
+\begin{remark}
+For $p=3$ the exact valuations $v_3\bigl(S(\frac{3^r-1}{2})-3S(\frac{3^{r-1}-1}{2})\bigr)=4r-1$
+were checked for $r\le5$. The loss of one power of $3$ comes from $v_3(24)=1$ in $\alpha_j$.
+\end{remark}
+
+\section{Formalisation and computations}
+
+The Lean~4 file \texttt{lean/Conjectures/SwisherVanHammeC3.lean} (Lean \texttt{v4.33.1}, Mathlib)
+contains: the definitions of $S$ through \texttt{ascPochhammer}, of (C.3), (CC) and the $p=3$ forms,
+and the identification $\frac{(1/2)_k}{k!}=4^{-k}\binom{2k}{k}$; the instances $r=1$ for
+$p\in\{3,5,7\}$ and the failure modulo $3^4$; the telescoping identity and both closed forms;
+Lemma~\ref{lem:wz} over any field in which no factor $1-q^k$, $1-xq^k$, $1-x^2q^k$ ($k\ge1$) vanishes;
+Lemma~\ref{lem:unit} in any commutative ring with $\delta^3=0$, the weight identities of $H_{a,t}$ and
+the prefactor sum; the partial-fraction identity of Lemma~\ref{lem:cyc}; the recursion
+\eqref{eq:peel} with Lemma~\ref{lem:peel}; Lemma~\ref{lem:bridge}; and the deduction of (C.3), (CC)
+and the $p=3$ forms from a polynomial $F$ as in the proof of Theorem~\ref{thm:main}. Every theorem
+depends only on the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+
+Not formalised: Lemma~\ref{lem:jackson}, Lemma~\ref{lem:cyc} beyond the partial-fraction step,
+Lemmas~\ref{lem:A}, \ref{lem:B}, \ref{lem:C} as congruences in $\R_m$, Theorems~\ref{thm:block} and
+\ref{thm:telescoped}, the congruence \eqref{eq:Dj}, the evaluation of $E_k$ modulo $\Phi_{p^j}^4$,
+and the construction of $F$ with its divisibility.
+
+The script \texttt{verify.py} checks in exact arithmetic Lemmas~\ref{lem:wz} and \ref{lem:jackson}
+at rational points; Lemma~\ref{lem:cyc}, $H_{a,t}\equiv1$, Theorem~\ref{thm:block} for
+$m\in\{3,5,7,9,11,15\}$, $a\le3$, and Theorem~\ref{thm:telescoped} for several $(m,N)$, by expansion in
+$\mathbb F_P[[t]]/(t^6)$ around a primitive $m$-th root of unity; the exact division of
+Lemma~\ref{lem:bridge} for small $(p,r,d)$; Lemma~\ref{lem:peel}; and (C.3), (CC) modulo $p^{4r}$
+for $p=5$, $r\le4$; $p=7$, $r\le3$; $11\le p\le31$, $r\le2$; and the $p=3$ congruences for $r\le5$.
+
+\begin{thebibliography}{9}
+\bibitem{GR} G.~Gasper and M.~Rahman, \emph{Basic Hypergeometric Series}, 2nd ed., Cambridge
+University Press, 2004.
+\bibitem{GuoDwork} V.~J.~W.~Guo, $q$-Analogues of Dwork-type supercongruences, arXiv:1910.07551.
+\bibitem{GuoWang} V.~J.~W.~Guo and S.-D.~Wang, Some congruences involving fourth powers of central
+$q$-binomial coefficients, \emph{Proc. Roy. Soc. Edinburgh Sect. A} (2019),
+doi:10.1017/prm.2018.96.
+\bibitem{GZ} V.~J.~W.~Guo and W.~Zudilin, Dwork-type supercongruences through a creative
+$q$-microscope, \emph{J. Combin. Theory Ser. A} 178 (2021), 105362.
+\bibitem{Long} L.~Long, Hypergeometric evaluation identities and supercongruences, \emph{Pacific J.
+Math.} 249 (2011), 405--418.
+\bibitem{Swisher} H.~Swisher, On the supercongruence conjectures of van Hamme, \emph{Res. Math.
+Sci.} 2 (2015), Article 18.
+\bibitem{VH} L.~Van Hamme, Some conjectures concerning partial sums of generalized hypergeometric
+series, in \emph{$p$-Adic Functional Analysis}, Lecture Notes in Pure and Appl. Math. 192, Dekker,
+1997, 223--236.
+\end{thebibliography}
+
+\end{document}

@@ -210,6 +210,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **198.** [Comparison of $w$-functions in the wild McKay correspondence (Yasuda Problem 7.3 / `ARXM-30115`)](results/yasuda-wild-mckay-w-function/) | Resolved negatively: $w^{\mathrm{Yas}} - w^{\mathrm{WY}} \ge 0$ equals the cokernel dimension of reduction from the tuning module to $(V_k)^{H_0}$; minimal mixed-characteristic counterexample $\sigma = -1$ on $\mathbb{A}^1_{\mathbb{Z}_2}$ with $M = \mathbb{Q}_2(\sqrt{2})$ gives $w^{\mathrm{WY}} = -1/2 \neq 1/2 = w^{\mathrm{Yas}}$, plus equal- and mixed-characteristic coincidence criteria | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **199.** [Generalized Bessel functions in the Laguerre–Pólya class $\mathcal{LP}^+$ (Csordas–Forgács Problem 40 / `ARXM-30192`)](results/csordas-forgacs-laguerre-polya/) | Proved affirmatively and uniformly in $s$: $\sum_{k \ge 0} k^s x^k / (k!)^m \in \mathcal{LP}^+$ for every $s > 0$ and every $m \ge 30$ (with all zeros real, simple, and nonpositive) | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **200.** [Multivariate binomial sums as block diagonals of rational power series (Chen–Kauers Problem 12 / `ARXC-30042`)](results/chen-kauers-creative-telescoping/) | Proved affirmatively for every $s \ge 1$ (with all $i_j \ge 1$ in the forward direction) via rational variable splitting, Hahn-series constant-term extraction, and monomial-order shearing, without roots of unity or characteristic-$0$ assumptions | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **201.** [Chiral $4k$-polytopes with unequal left and right Petrie path lengths (Pellicer 2012 Problem 10 / `FORM-20142`)](results/pellicer-chiral-petrie/) | Proved affirmatively for every $k \ge 2$ (and $k = 1$): explicit $A_d \times Q$ cocycle factory yields infinite and finite chiral $4k$-polytopes separating all three Petrie periods ($v, \ell, \mathrm{ord}$), plus explicit finite $A_4 \times A_5$ and $A_8 \times Q$ ($Q \le S_{56}$) witnesses | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **202.** [Swisher's supercongruence conjecture (C.3) and Guo–Wang companion (CC) modulo $p^{4r}$ (`FORM-22044`)](results/swisher-van-hamme-c3/) | Proved unconditionally modulo $p^{4r}$ for all primes $p \ge 5$ and all $r \ge 1$ via an $x$-shifted $q$-WZ pair, Jackson ${}_6\phi_5$ derivative bridge, telescoping block $q$-congruences mod $\Phi_m(q)^4$, and monic cyclotomic peeling (plus sharp $3^{4r-1}$ resolution at $p = 3$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **203.** [Quadratic Poisson brackets without polynomial integrable systems (Bolsinov–Matveev–Miranda–Tabachnikov Question 5.9 / `ARXM-30141`)](results/bolsinov-matveev-miranda-tabachnikov-poisson/) | Disproved in every dimension $n \ge 3$ via generic log-canonical brackets (monomial-order ray-counting obstruction), algebraic-function obstruction in $n = 3$, and explicit integer-coefficient counterexamples on $\mathbb{R}^3$ (rank $2$) and $\mathbb{R}^4$ (generically symplectic, $\det A = N^2$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **204.** [Almost conjugate finite subgroups of $\mathrm{Sp}(3)$, $G_2$, and $\mathrm{SU}(3)$ (Lauret–Linowitz Question 7.5 & Theorem 1.16 / `FORM-20609`)](results/lauret-linowitz-isospectral/) | Resolved three of four groups: affirmative for $\mathrm{Sp}(3)$ ($C_4^2$ vs $Q_8 \times C_2$) and $G_2$ (orders $32, 96, 192$ in $2^3 \cdot \mathrm{GL}_3(\mathbb{F}_2)$, eliminating $G_2$ from Thm. 1.16); negative for $\mathrm{SU}(3)$ across all five Blichfeldt classes ($\mathrm{Sp}(2)$ remains open) | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -416,6 +420,10 @@ python3 results/zhao-hessian-nilpotent-conjecture/verify.py
 python3 results/yasuda-wild-mckay-w-function/verify.py
 python3 results/csordas-forgacs-laguerre-polya/verify.py
 python3 results/chen-kauers-creative-telescoping/verify.py
+python3 results/pellicer-chiral-petrie/verify.py
+python3 results/swisher-van-hamme-c3/verify.py
+python3 results/bolsinov-matveev-miranda-tabachnikov-poisson/verify.py
+python3 results/lauret-linowitz-isospectral/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

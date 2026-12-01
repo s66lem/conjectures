@@ -198,3 +198,7 @@ import Conjectures.ZhaoHessianNilpotentConjecture
 import Conjectures.YasudaWildMcKayWFunction
 import Conjectures.CsordasForgacsLaguerrePolya
 import Conjectures.ChenKauersCreativeTelescoping
+import Conjectures.PellicerChiralPetrie
+import Conjectures.SwisherVanHammeC3
+import Conjectures.BolsinovMatveevMirandaTabachnikovPoisson
+import Conjectures.LauretLinowitzIsospectral
