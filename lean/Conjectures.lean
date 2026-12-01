@@ -202,3 +202,6 @@ import Conjectures.PellicerChiralPetrie
 import Conjectures.SwisherVanHammeC3
 import Conjectures.BolsinovMatveevMirandaTabachnikovPoisson
 import Conjectures.LauretLinowitzIsospectral
+import Conjectures.AgatesBombieriWeylEDDegree
+import Conjectures.AlpanGoncharovCombDomain
+import Conjectures.NiesProfiniteHausdorffDimension
