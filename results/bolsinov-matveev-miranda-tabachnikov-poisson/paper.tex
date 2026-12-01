@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\corank}{corank}
+\DeclareMathOperator{\trdeg}{tr.deg}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\lc}{lc}
+\DeclareMathOperator{\Gal}{Gal}
+
+\title{Quadratic Poisson brackets without polynomial integrable systems}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bolsinov, Matveev, Miranda and Tabachnikov asked whether every quadratic Poisson bracket on a
+vector space admits a polynomial integrable system. We show that the answer is negative in every
+dimension $n\ge3$. If the entries $c_{ij}$ $(i<j)$ of a skew-symmetric matrix are linearly
+independent over $\Q$, then any two polynomials that commute for the log-canonical bracket
+$\{x_i,x_j\}=c_{ij}x_ix_j$ are algebraically dependent, while an integrable system needs at
+least $\lceil n/2\rceil\ge2$ independent commuting integrals. In dimension three the same holds
+for algebraic functions. Using Galois descent we also give brackets with integer coefficients:
+one on $\R^3$ of rank two, and one on $\R^4$ that is generically symplectic.
+\end{abstract}
+
+\section{The question and the results}
+
+On a vector space with coordinates $x_1,\dots,x_n$ a Poisson bracket is written
+$\{f,g\}=\sum_{i,j}A^{ij}(x)\,\partial_if\,\partial_jg$; it is quadratic if every $A^{ij}$ is a
+homogeneous quadratic polynomial. Following \cite{BMMT}, an integrable system for a bracket
+whose Poisson tensor has generic corank $\corank A$ consists of
+\[
+r=\tfrac12\bigl(n+\corank A\bigr)
+\]
+functionally independent, pairwise commuting first integrals. For polynomials over a field of
+characteristic zero, functional independence on a dense open set is equivalent to algebraic
+independence (Jacobian criterion). Since $\corank A\ge0$, every integrable system has $2r\ge n$.
+
+By Sadetov's theorem \cite{S} every linear (Lie--Poisson) bracket admits a polynomial integrable system.
+Question~5.9 of \cite{BMMT} asks: \emph{is it true that for any quadratic Poisson bracket
+(defined on a vector space), there exists a polynomial integrable system?}
+
+Let $k$ be a field of characteristic zero and $C=(c_{ij})\in M_n(k)$ skew-symmetric. The
+\emph{log-canonical bracket} on $k[x_1,\dots,x_n]$ is
+\begin{equation}\label{eq:bracket}
+\{f,g\}=\sum_{i,j=1}^nc_{ij}\,x_ix_j\,\partial_if\,\partial_jg,\qquad\text{so}\qquad
+\{x_i,x_j\}=c_{ij}x_ix_j .
+\end{equation}
+We call $C$ \emph{generic} if the $\binom n2$ numbers $c_{ij}$, $i<j$, are linearly independent
+over $\Q$.
+
+\begin{theorem}\label{thm:A}
+Let $C\in M_n(k)$ be skew-symmetric and generic. If $f,g\in k[x_1,\dots,x_n]$ satisfy
+$\{f,g\}=0$, then $f$ and $g$ are algebraically dependent over $k$. Consequently, for $n\ge3$
+the bracket \eqref{eq:bracket} has no polynomial integrable system.
+\end{theorem}
+
+Generic real matrices exist for every $n$: for instance $c_{ij}=\tau^{N(i,j)}$ for $i<j$, with
+$\tau$ transcendental and $N$ injective, since powers of a transcendental number are linearly
+independent over $\Q$. Hence Question~5.9 has a negative answer for every $n\ge3$.
+
+\begin{theorem}\label{thm:B}
+Let $n=3$, $C\in M_3(\C)$ skew-symmetric and generic, $L=\C(x_1,x_2,x_3)$ and $\overline L$ an
+algebraic closure of $L$, with the derivations $\partial_i$ and the bracket \eqref{eq:bracket}
+extended to $\overline L$. If $f,g\in\overline L$ and $\{f,g\}=0$, then $f$ and $g$ are
+algebraically dependent over $\C$. In particular there is no integrable system by rational or
+algebraic functions.
+\end{theorem}
+
+\begin{theorem}\label{thm:C}
+\textup{(a)} The skew-symmetric matrix $A^{(3)}$ with
+\begin{align*}
+A^{(3)}_{12}&=-3x_1^2-5x_1x_2-3x_1x_3+2x_2^2+x_2x_3+x_3^2,\\
+A^{(3)}_{13}&=-2x_1^2-x_1x_2-2x_1x_3-x_2^2+3x_2x_3+3x_3^2,\\
+A^{(3)}_{23}&=x_1^2-3x_1x_2+8x_1x_3-3x_2^2+2x_2x_3+9x_3^2
+\end{align*}
+is a quadratic Poisson tensor on $\R^3$ with integer coefficients and generic rank $2$, and any
+two algebraic functions over $\C$ that commute for it are algebraically dependent.
+
+\textup{(b)} Let $T\in M_4(\Z)$ be the column companion matrix of $P_4(t)=t^4-4t^2-t+1$, namely
+\[
+T=\begin{pmatrix}
+0 & 0 & 0 & -1 \\
+1 & 0 & 0 & 1 \\
+0 & 1 & 0 & 4 \\
+0 & 0 & 1 & 0
+\end{pmatrix}.
+\]
+Then
+\[
+A^{(4)}(x)=(Tx)x^\top-x(Tx)^\top+(T^2x)(T^3x)^\top-(T^3x)(T^2x)^\top
+\]
+is a quadratic Poisson tensor on $\R^4$ with integer coefficients and
+$\det A^{(4)}(x)=N(x)^2$, where $N(x)=\det(x_1I+x_2T+x_3T^2+x_4T^3)$; in particular it is
+generically symplectic. Any two polynomials over $\C$ that commute for it are algebraically
+dependent, so it has no polynomial integrable system.
+\end{theorem}
+
+For $n\le2$ a single coordinate is a polynomial integrable system, so $n=3$ is the smallest
+dimension of a counterexample. A generically symplectic bracket needs $n$ even, so $n=4$ is the
+smallest dimension of a symplectic counterexample.
+
+\section{Log-canonical brackets}
+
+For $\alpha\in\N^n$ write $x^\alpha=x_1^{\alpha_1}\cdots x_n^{\alpha_n}$ and
+$\langle\alpha,\beta\rangle_C=\sum_{i,j}c_{ij}\alpha_i\beta_j$, a skew-symmetric bilinear form.
+
+\begin{lemma}\label{lem:poisson}
+\textup{(i)} $\{ax^\alpha,bx^\beta\}=ab\,\langle\alpha,\beta\rangle_C\,x^{\alpha+\beta}$.
+\textup{(ii)} The bracket \eqref{eq:bracket} is skew-symmetric, a derivation in each argument,
+and satisfies the Jacobi identity. \textup{(iii)} On the torus $(k^\times)^n$ the Poisson matrix
+is $\diag(x)\,C\,\diag(x)$, so its generic corank is $n-\rank C$.
+\end{lemma}
+
+\begin{proof}
+(i) follows from $x_i\partial_ix^\alpha=\alpha_ix^\alpha$. (ii) Skew-symmetry follows from
+$c_{ji}=-c_{ij}$ and the Leibniz rule from that of $\partial_i$. The Jacobiator is trilinear, so
+it suffices to treat monomials, where by (i) it equals $abe\,x^{\alpha+\beta+\gamma}$ times
+\[
+\langle\beta,\gamma\rangle_C\langle\alpha,\beta+\gamma\rangle_C+
+\langle\gamma,\alpha\rangle_C\langle\beta,\gamma+\alpha\rangle_C+
+\langle\alpha,\beta\rangle_C\langle\gamma,\alpha+\beta\rangle_C ,
+\]
+and the six products cancel in pairs by skew-symmetry of $\langle\cdot,\cdot\rangle_C$.
+(iii) is immediate.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+Fix a monomial order $\preceq$ on $\N^n$ (for instance the lexicographic order). For
+$p\ne0$ let $\deg p$ be its leading exponent and $\lc(p)$ its leading coefficient; put
+$\deg0=0$. We use the standard facts $\deg(pq)=\deg p+\deg q$ for $p,q\ne0$,
+$\deg(p+q)\preceq\max(\deg p,\deg q)$, $\deg(ap)\preceq\deg p$, and that
+$\alpha\le\beta$ coordinatewise implies $\alpha\preceq\beta$, with strict inequality if
+$\alpha\ne\beta$.
+
+\begin{lemma}\label{lem:lead}
+For $p,q\in k[x]$ with $\deg p=\alpha$, $\deg q=\beta$,
+\[
+[x^{\alpha+\beta}]\,\{p,q\}=\langle\alpha,\beta\rangle_C\,[x^\alpha]p\,[x^\beta]q .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\{p,q\}=\sum_{i,j}c_{ij}(x_i\partial_ip)(x_j\partial_jq)$. The operator $x_i\partial_i$
+multiplies the coefficient of $x^\gamma$ by $\gamma_i$, so it does not enlarge supports and
+$\deg(x_i\partial_ip)\preceq\alpha$. For polynomials $u,w$ with $\deg u\preceq\alpha$,
+$\deg w\preceq\beta$ we have $[x^{\alpha+\beta}](uw)=[x^\alpha]u\,[x^\beta]w$, because a pair
+$\gamma+\delta=\alpha+\beta$ with $\gamma\preceq\alpha$, $\delta\preceq\beta$ must have
+$\gamma=\alpha$, $\delta=\beta$. Hence the coefficient equals
+$\sum_{i,j}c_{ij}\alpha_i\beta_j\,[x^\alpha]p\,[x^\beta]q$.
+\end{proof}
+
+\begin{lemma}\label{lem:minors}
+Let $C$ be generic and $\alpha,\beta\in\N^n$ with $\langle\alpha,\beta\rangle_C=0$. Then
+$\alpha_i\beta_j=\alpha_j\beta_i$ for all $i,j$.
+\end{lemma}
+
+\begin{proof}
+Since $c_{ii}=0$ and $c_{ji}=-c_{ij}$,
+$0=\langle\alpha,\beta\rangle_C=\sum_{i<j}c_{ij}(\alpha_i\beta_j-\alpha_j\beta_i)$ with integer
+coefficients, which all vanish by genericity.
+\end{proof}
+
+\begin{corollary}\label{cor:ray}
+Let $C$ be generic. If $\{p,q\}=0$, then all $2\times2$ minors of $(\deg p,\deg q)$ vanish.
+\end{corollary}
+
+\begin{proof}
+If $p=0$ or $q=0$ one of the vectors is $0$. Otherwise the leading coefficients are nonzero and
+Lemma~\ref{lem:lead} gives $\langle\deg p,\deg q\rangle_C=0$; apply Lemma~\ref{lem:minors}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Suppose $\{f,g\}=0$ and $f,g$ are algebraically independent. Then $f$ is not constant, so
+$d:=\deg f\ne0$; fix $i_0$ with $d_{i_0}>0$ and put $e:=\deg g$ and $K:=d_{i_0}+e_{i_0}\ge1$.
+Call $\gamma\in\N^n$ \emph{on the ray} if $d_{i_0}\gamma_j=d_j\gamma_{i_0}$ for all $j$. Such
+$\gamma$ is determined by $\gamma_{i_0}$, namely $\gamma_j=\gamma_{i_0}d_j/d_{i_0}$, and for
+$\gamma,\gamma'$ on the ray, $\gamma\preceq\gamma'$ implies $\gamma_{i_0}\le\gamma'_{i_0}$:
+otherwise $\gamma'_{i_0}<\gamma_{i_0}$ gives $\gamma'\le\gamma$ coordinatewise and
+$\gamma'\ne\gamma$, hence $\gamma'\prec\gamma$.
+
+Let $W$ be the span of the $(K+1)^2$ products $f^ag^b$ with $0\le a,b\le K$; by algebraic
+independence they are linearly independent, so $\dim W=(K+1)^2$. Since $\{f,\cdot\}$ is a
+derivation with $\{f,f\}=\{f,g\}=0$, every $h\in W$ satisfies $\{f,h\}=0$, so $\deg h$ is on
+the ray by Corollary~\ref{cor:ray}. Applying the corollary to $(f,g)$ shows that $e$ is on the
+ray, hence so is $ad+be$. Since $\deg(f^ag^b)\preceq ad+be$, induction over linear combinations
+gives, for every $h\in W$, some $a,b\le K$ with $\deg h\preceq ad+be$, and therefore
+\[
+(\deg h)_{i_0}\le ad_{i_0}+be_{i_0}\le K(d_{i_0}+e_{i_0})=K^2 .
+\]
+For $0\le t\le K^2$ let $\rho(t)\in\N^n$ have coordinates $\lfloor td_j/d_{i_0}\rfloor$, and
+define the linear map $\Psi:W\to k^{K^2+1}$, $\Psi(h)=([x^{\rho(t)}]h)_{t}$. If $h\ne0$ then
+$\deg h$ is on the ray, so $\rho((\deg h)_{i_0})=\deg h$ and the corresponding coordinate of
+$\Psi(h)$ is $\lc(h)\ne0$. Thus $\Psi$ is injective and $(K+1)^2\le K^2+1$, contradicting
+$K\ge1$.
+
+For the last assertion, if $n\ge3$ an integrable system has $r\ge n/2>1$ algebraically
+independent commuting polynomials, and any two of them contradict the first part.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:B}}\label{sec:B}
+
+Suppose $f,g\in\overline L$ are algebraically independent over $\C$ with $\{f,g\}=0$. Let
+$M=L(f,g)$, a finite extension of $L$, and $K=\C(f,g)\subset M$. Then $\trdeg_\C M=3$ and
+$\trdeg_KM=1$. Since $M/L$ is finite separable, $\Omega^1_{M/\C}$ is the $3$-dimensional
+$M$-vector space with basis $dx_1/x_1,dx_2/x_2,dx_3/x_3$, and $dh=\sum_i(x_i\partial_ih)\,dx_i/x_i$
+for $h\in M$. Put $\lambda=(c_{23},-c_{13},c_{12})$ and
+$\omega=\sum_i\lambda_i\,dx_i/x_i$. Expanding the determinant,
+\[
+df\wedge dg\wedge\omega=\det\begin{pmatrix}x_1\partial_1f&x_2\partial_2f&x_3\partial_3f\\
+x_1\partial_1g&x_2\partial_2g&x_3\partial_3g\\ c_{23}&-c_{13}&c_{12}\end{pmatrix}
+\frac{dx_1}{x_1}\wedge\frac{dx_2}{x_2}\wedge\frac{dx_3}{x_3}
+=\{f,g\}\,\frac{dx_1}{x_1}\wedge\frac{dx_2}{x_2}\wedge\frac{dx_3}{x_3}=0 .
+\]
+In characteristic zero $df,dg$ are linearly independent, so $\omega\in M\,df+M\,dg$, and the
+image of $\omega$ in $\Omega^1_{M/K}=\Omega^1_{M/\C}/(M\,df+M\,dg)$ vanishes:
+\begin{equation}\label{eq:rel}
+\sum_{i=1}^3\lambda_i\,\frac{d_{M/K}x_i}{x_i}=0 .
+\end{equation}
+
+Some $x_{i_0}$ is transcendental over $K$. The $x_{i_0}$-adic valuation of $K(x_{i_0})$ extends
+to a discrete valuation $v$ of the finite extension $M$, trivial on $K^\times$, with
+$v(x_{i_0})\ge1$. Its residue field $F$ is finite over $K$; in characteristic zero $F/K$ is
+separable, so by Hensel's lemma the completion $\widehat M_v$ contains a field mapping
+isomorphically onto $F$ and containing $K$, and $\widehat M_v\cong F((t))$ as $K$-algebras with
+$t$ a uniformizer. The derivation $d/dt$ restricts to a $K$-derivation $M\to F((t))$, hence
+induces an $M$-linear map $\Omega^1_{M/K}\to F((t))$. Applying it to \eqref{eq:rel} and writing
+$x_i=t^{m_i}u_i$ with $m_i=v(x_i)\in\Z$ and $u_i\in F[[t]]^\times$, we get
+$\sum_i\lambda_i(m_i/t+u_i'/u_i)=0$; the coefficient of $t^{-1}$ gives
+$\sum_i\lambda_im_i=0$. As $m_{i_0}\ge1$, this is a nontrivial $\Q$-linear relation among
+$c_{12},c_{13},c_{23}$, a contradiction.
+
+\section{Integer brackets by Galois descent}
+
+If $y=Vx$ for an invertible real matrix $V$, then $\{y_i,y_j\}=(VA(x)V^\top)_{ij}$, and $V$
+induces an automorphism of the polynomial ring and of the algebraic closure of the field of
+rational functions; it preserves commutation and algebraic independence.
+
+\subsection{Dimension three}
+Let $P_3(t)=t^3+t^2-2t-1$. The signs of $P_3$ at $-2,-1,0,2$ are $-,+,-,+$, so $P_3$ has three
+real roots. It has no root in $\mathbb F_2$, so it is irreducible over $\Q$. With
+$\alpha_1$ a root, $\alpha_2=\alpha_1^2-2$ and $\alpha_3=1-\alpha_1-\alpha_1^2$ are the other
+roots (direct reduction modulo $P_3$). In the basis $1,\alpha_1,\alpha_1^2$ the coordinate
+matrix of $\alpha_1,\alpha_2,\alpha_3$ has determinant $-1$, so they are $\Q$-linearly
+independent. Let $V_3=(\alpha_i^{j-1})_{i,j}$ and
+\[
+C^{(3)}=7\begin{pmatrix}0&\alpha_1&-\alpha_3\\-\alpha_1&0&\alpha_2\\
+\alpha_3&-\alpha_2&0\end{pmatrix}.
+\]
+Exact computation in $\Q(\alpha_1)[x]$ gives $V_3A^{(3)}(x)V_3^\top=\diag(y)C^{(3)}\diag(y)$
+with $y=V_3x$. Thus $A^{(3)}$ is linearly equivalent over $\R$ to a log-canonical bracket with
+generic $C^{(3)}$, hence Poisson of generic rank $\rank C^{(3)}=2$, and Theorem~\ref{thm:C}(a)
+follows from Theorem~\ref{thm:B}.
+
+\subsection{Dimension four}
+Let $P_4(t)=t^4-4t^2-t+1$. Its signs at $-2,-1,0,1,3$ are $+,-,+,-,+$, so it has four real
+roots $\alpha_1,\dots,\alpha_4$. Modulo $2$ it is $t^4+t+1$, which has no root and differs from
+$(t^2+t+1)^2=t^4+t^2+1$, so $P_4$ is irreducible over $\Q$. Its discriminant is
+$1957\equiv5\pmod8$, not a square, and its cubic resolvent $u^3+4u^2-4u-17$ has no root modulo
+$3$. Hence $\Gal(P_4/\Q)\cong S_4$.
+
+With $V_4=(\alpha_i^{j-1})$ and $D=\diag(\alpha_i)$ we have $V_4T=DV_4$, hence $V_4T^m=D^mV_4$
+and, for $y=V_4x$,
+\[
+V_4A^{(4)}V_4^\top=(Dy)y^\top-y(Dy)^\top+(D^2y)(D^3y)^\top-(D^3y)(D^2y)^\top,\qquad
+\{y_i,y_j\}=c_{ij}y_iy_j,
+\]
+with $c_{ij}=(\alpha_i-\alpha_j)+(\alpha_i^2\alpha_j^3-\alpha_i^3\alpha_j^2)$. So $A^{(4)}$ is
+Poisson by Lemma~\ref{lem:poisson}. Moreover $C=(c_{ij})=V_4J_0V_4^\top$ with
+\[
+J_0=\begin{pmatrix}
+0 & -1 & 0 & 0 \\
+1 & 0 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & -1 & 0
+\end{pmatrix}
+\]
+of determinant $1$, so $\det C=(\det V_4)^2=\disc P_4=1957$. Since
+$V_4(x_1I+x_2T+x_3T^2+x_4T^3)=\diag(y_1,\dots,y_4)V_4$, we have $\prod_i y_i=N(x)$, hence
+$\det A^{(4)}=(\det V_4)^{-2}\det C\prod_i y_i^2=N(x)^2$; also $N(1,0,0,0)=1$.
+
+It remains to show that $C$ is generic. The map $\Phi:\Lambda^2\Q^4\to\Q(\alpha_1,\dots,\alpha_4)$,
+$e_i\wedge e_j\mapsto c_{ij}$, is $S_4$-equivariant, so $\ker\Phi$ is a subrepresentation. Writing
+$\Q^4=\mathbf1\oplus V$ with $V$ the standard representation,
+$\Lambda^2\Q^4\cong V\oplus\Lambda^2V$, the sum of two non-isomorphic absolutely irreducible
+representations (characters $\chi_{(3,1)}$ and $\chi_{(2,1,1)}$). Hence $\Phi$ is injective as
+soon as it is nonzero on both summands. The power sums of the roots are $s_1=0$, $s_2=8$,
+$s_3=3$, so on $\mathbf1\wedge V$,
+\[
+\textstyle\sum_jc_{1j}=4\alpha_1-s_1+\alpha_1^2s_3-\alpha_1^3s_2=4\alpha_1+3\alpha_1^2-8\alpha_1^3\ne0
+\]
+because $1,\alpha_1,\alpha_1^2,\alpha_1^3$ are $\Q$-independent. On $\Lambda^2V$, using
+$\alpha_3+\alpha_4=-(\alpha_1+\alpha_2)$,
+\[
+\Phi\bigl((e_1-e_2)\wedge(e_3-e_4)\bigr)=(\alpha_1-\alpha_2)(\alpha_3-\alpha_4)
+(\alpha_1+\alpha_2)(8+\alpha_1\alpha_2+\alpha_3\alpha_4).
+\]
+The first two factors are nonzero since the roots are distinct; $\alpha_1+\alpha_2=0$ would give
+$P_4(\alpha_1)-P_4(-\alpha_1)=-2\alpha_1=0$, impossible as $P_4(0)\ne0$; and
+$\alpha_1\alpha_2+\alpha_3\alpha_4$ is a root of the irreducible cubic resolvent, hence not
+rational. Thus $C$ is generic and Theorem~\ref{thm:C}(b) follows from Theorem~\ref{thm:A}.
+
+\section{Verification}
+
+The accompanying Lean~4 file formalizes Lemma~\ref{lem:poisson}(i),(ii) and
+Theorem~\ref{thm:A} over an arbitrary field of characteristic zero and finite linearly ordered
+set of variables, with independence meaning algebraic independence and the integrability
+condition used through $2r\ge n$; it also proves that generic real matrices exist for every
+$n$. Theorems~\ref{thm:B} and~\ref{thm:C} are not formalized. The accompanying Python script
+checks with exact arithmetic the Jacobi identities, the determinant identity of
+Section~\ref{sec:B}, the identities $V_3A^{(3)}V_3^\top=\diag(y)C^{(3)}\diag(y)$ and
+$\det A^{(4)}=N^2$, the arithmetic facts about $P_3$ and $P_4$, the character computation,
+the factorization of $\Phi\bigl((e_1-e_2)\wedge(e_3-e_4)\bigr)$, and Lemma~\ref{lem:lead} on
+random examples.
+
+\begin{thebibliography}{9}
+\bibitem{BMMT} A.~Bolsinov, V.~S.~Matveev, E.~Miranda, S.~Tabachnikov, \emph{Open problems,
+questions and challenges in finite-dimensional integrable systems}, Phil. Trans. R. Soc. A
+\textbf{376} (2018), 20170430; arXiv:1804.03737.
+\bibitem{S} S.~T.~Sadetov, \emph{A proof of the Mishchenko--Fomenko conjecture (1981)}, Dokl.
+Akad. Nauk \textbf{397} (2004), 751--754.
+\end{thebibliography}
+
+\end{document}

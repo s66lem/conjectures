@@ -1,0 +1,380 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OO}{\mathbb{O}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\mathrm{tr}}
+\renewcommand{\Re}{\mathrm{Re}}
+
+\title{Almost conjugate finite subgroups of $\Sp(3)$, $G_2$ and $\SU(3)$}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lauret and Linowitz asked whether the compact simple Lie groups $\SU(3)$, $\Sp(2)$, $\Sp(3)$ and
+$G_2$ contain almost conjugate but non-conjugate finite subgroups; by Sunada's method such
+subgroups give isospectral, non-isometric quotients of the group with a bi-invariant metric. We
+answer the question for three of the four groups. In $\Sp(3)$ the diagonal subgroups
+$H_1\cong C_4\times C_4$ and $H_2\cong Q_8\times C_2$ of $\Sp(1)^3$ are almost conjugate. In
+$G_2$ the preimages of a nonzero-vector stabilizer and a $2$-plane (Fano-line) stabilizer of
+$\GL_3(\F_2)$ in the Demazure--Griess subgroup $2^3\cdot\GL_3(\F_2)$ give non-isomorphic almost
+conjugate pairs of orders $32$, $96$ and $192$. In $\SU(3)$ any two almost conjugate finite subgroups are conjugate.
+Theorem~A and the general lifting lemma used for $G_2$ are formalized in Lean~4 with Mathlib,
+together with several algebraic steps of the $\SU(3)$ argument.
+\end{abstract}
+
+\section{Introduction}
+
+Let $K$ be a compact Lie group. Finite subgroups $H_1,H_2\le K$ are \emph{almost conjugate} in $K$
+if $|H_1\cap C|=|H_2\cap C|$ for every conjugacy class $C$ of $K$; equivalently, some bijection
+$\varphi\colon H_1\to H_2$ satisfies $\varphi(h)\sim_K h$ for all $h$. The bijection need not be
+a homomorphism. By Frobenius reciprocity this is equivalent to $L^2(K/H_1)\cong L^2(K/H_2)$ as
+$K$-modules.
+
+Lauret and Linowitz \cite[Proposition~7.4]{LL} note that almost conjugate, non-conjugate finite
+subgroups of a compact connected simple Lie group $K$ give strongly isospectral and non-isometric
+quotients $K/H_1$, $K/H_2$ for the metrics induced by a bi-invariant metric on $K$ (Sunada's method \cite{Sunada}; see also \cite{Wolf}). They prove
+\cite[Theorem~1.16]{LL} that every compact simple Lie group of dimension at least $4$ with a
+bi-invariant metric covers isospectral, non-isometric manifolds, with the possible exceptions
+$\SU(3)$, $\Sp(2)$ and $G_2$, and ask:
+
+\begin{quote}
+\textbf{Question 7.5} \cite{LL}. Are there almost conjugate and non-conjugate subgroups in $\SU(3)$
+(resp.\ $\Sp(2)\simeq\mathrm{Spin}(5)$, $\Sp(3)$ and $G_2$)?
+\end{quote}
+
+The proof of \cite[Theorem~1.16]{LL} for $\Sp(n)$ embeds a lift of the pair of \cite{RSW} in $\mathrm{SU}(4)$ into $\Sp(n)$
+for $n\ge4$; the case $\Sp(3)$ is covered by Theorem~A below.
+
+\begin{theorem}[A]\label{thm:A}
+$\Sp(3)$ contains almost conjugate subgroups $H_1\cong C_4\times C_4$ and $H_2\cong Q_8\times
+C_2$ of order $16$. They are not isomorphic, hence not conjugate.
+\end{theorem}
+
+\begin{theorem}[B]\label{thm:B}
+$G_2$ contains three pairs of almost conjugate, pairwise non-isomorphic finite subgroups, of
+orders $32$, $96$ and $192$.
+\end{theorem}
+
+\begin{theorem}[C]\label{thm:C}
+If two finite subgroups of $\SU(3)$ are almost conjugate in $\SU(3)$, they are conjugate in
+$\SU(3)$.
+\end{theorem}
+
+Since $\Sp(3)$ and $G_2$ are simply connected, $\pi_1(K/H_i)\cong H_i$; when $H_1\not\cong H_2$
+the quotients are not homotopy equivalent. Hence $(\Sp(3),g_0)$ and $(G_2,g_0)$ cover strongly
+isospectral manifolds that are not homotopy equivalent, which removes $G_2$ from the list of
+exceptions in \cite[Theorem~1.16]{LL}. Theorem~C shows that Sunada's construction with finite
+subgroups acting on one side gives no isospectral non-isometric quotients of $\SU(3)$; whether
+$\SU(3)$ covers isospectral non-isometric manifolds by other means is not addressed here. The
+case $\Sp(2)$ remains open.
+
+\section{Theorem A: $\Sp(3)$}
+
+Realize $\Sp(3)$ as the group of $3\times3$ quaternionic matrices $A$ with $A^*A=AA^*=I$, and
+$\Sp(1)$ as the unit quaternions. The diagonal matrices form a subgroup $\Sp(1)^3\le\Sp(3)$.
+
+\begin{lemma}\label{lem:A1}
+Let $q_r,q'_r\in\Sp(1)$, $r=1,2,3$. If there are $u_r\in\Sp(1)$ and a permutation $\sigma$ with
+$q'_r=u_r\,q_{\sigma(r)}\,u_r^{-1}$, then $\mathrm{diag}(q_1,q_2,q_3)$ and
+$\mathrm{diag}(q'_1,q'_2,q'_3)$ are conjugate in $\Sp(3)$.
+\end{lemma}
+
+\begin{proof}
+$\mathrm{diag}(u_1,u_2,u_3)\in\Sp(3)$ conjugates diagonal matrices entrywise. For a permutation
+$\sigma$, the matrix $P_\sigma$ with $(P_\sigma)_{ij}=\delta_{\sigma(i),j}$ has entries $0,1$,
+satisfies $P_\sigma^*P_\sigma=P_\sigma P_\sigma^*=I$, and
+$P_\sigma\,\mathrm{diag}(d)=\mathrm{diag}(d\circ\sigma)\,P_\sigma$.
+\end{proof}
+
+Conversely, the eigenvalues of $\mathrm{diag}(q_1,q_2,q_3)$ in $\U(6)$ are
+$e^{\pm i\theta_r}$ with $\cos\theta_r=\Re(q_r)$, so the multiset $\{\Re q_1,\Re q_2,\Re q_3\}$
+is a conjugacy invariant; it is not needed for Theorem~A.
+
+In $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$ the elements $\pm i,\pm j,\pm k$ are conjugate to $i$ by
+rational unit quaternions. With $\omega=\frac12(1+i+j+k)$, which satisfies
+$\omega i\omega^{-1}=j$, $\omega j\omega^{-1}=k$, $\omega k\omega^{-1}=i$,
+\[
+j(-i)j^{-1}=i,\quad \omega^{-1}j\,\omega=i,\quad (\omega i)(-k)(\omega i)^{-1}=i,\quad
+(\omega^{-1}i)(-j)(\omega^{-1}i)^{-1}=i,\quad \omega k\omega^{-1}=i.
+\]
+Let
+\[
+H_1=\{\mathrm{diag}(z_1,z_2,z_1z_2): z_1,z_2\in\langle i\rangle\},\qquad
+H_2=\{\mathrm{diag}(q,q\varepsilon,\varepsilon): q\in Q_8,\ \varepsilon=\pm1\}.
+\]
+The maps $(z_1,z_2)\mapsto\mathrm{diag}(z_1,z_2,z_1z_2)$ and
+$(q,\varepsilon)\mapsto\mathrm{diag}(q,q\varepsilon,\varepsilon)$ are injective homomorphisms
+from $C_4\times C_4$ and $Q_8\times C_2$ (using that $\varepsilon$ is central in $Q_8$). Hence
+$|H_1|=|H_2|=16$, $H_1$ is abelian and $H_2$ is not, so $H_1\not\cong H_2$. In particular
+$gH_1g^{-1}\neq H_2$ for all $g\in\Sp(3)$.
+
+\begin{proof}[Proof of Theorem~A]
+Replace each entry of an element of $H_1\cup H_2$ by its representative in $\{-1,i,1\}$ and sort.
+By Lemma~\ref{lem:A1} each element is conjugate in $\Sp(3)$ to the diagonal matrix of its sorted
+representatives. The counts are:
+\[
+\begin{array}{lcc}
+\text{sorted representatives} & H_1 & H_2\\\hline
+(1,1,1) & 1 & 1\\
+(-1,-1,1) & 3 & 3\\
+(i,i,1) & 6 & 6\\
+(-1,i,i) & 6 & 6
+\end{array}
+\]
+For $H_2$: $q=1$ gives $(1,1,1)$ and $(1,-1,-1)$; $q=-1$ gives $(-1,-1,1)$ and $(-1,1,-1)$; each
+of the six $q\in\{\pm i,\pm j,\pm k\}$ gives one element of type $(i,i,1)$ and one of type
+$(-1,i,i)$. For $H_1$: the four elements with $z_1,z_2\in\{\pm1\}$ give $(1,1,1)$ once and
+$(-1,-1,1)$ three times; of the remaining twelve, exactly one of $z_1,z_2,z_1z_2$ is real, and it
+is $+1$ for six of them and $-1$ for the other six. A bijection matching equal types sends every
+element to a conjugate.
+\end{proof}
+
+\section{Theorem B: $G_2$}
+
+\begin{lemma}\label{lem:lift}
+Let $\pi\colon N\to Q$ be a surjective homomorphism and $U_1,U_2\le Q$ almost conjugate in $Q$.
+Then $\pi^{-1}(U_1)$ and $\pi^{-1}(U_2)$ are almost conjugate in $N$.
+\end{lemma}
+
+\begin{proof}
+Let $e\colon U_1\to U_2$ be a bijection with $e(x)=c_xxc_x^{-1}$, and choose $n_x\in N$ with
+$\pi(n_x)=c_x$. Conjugation by $n_x$ maps the fibre $\pi^{-1}(x)$ bijectively onto
+$\pi^{-1}(e(x))$, and these maps assemble to a bijection $\pi^{-1}(U_1)\to\pi^{-1}(U_2)$ sending
+each element to an $N$-conjugate.
+\end{proof}
+
+\begin{lemma}[B.1]\label{lem:B1}
+In $\GL_3(\F_2)$ there is one conjugacy class of elements of each order $d\in\{1,2,3,4\}$, of
+sizes $1,21,56,42$. Hence if $U_1,U_2\le\GL_3(\F_2)$ have the same number of elements of each
+order and all orders lie in $\{1,2,3,4\}$, then for any extension $\pi\colon N\to\GL_3(\F_2)$ the
+preimages $\pi^{-1}(U_1)$, $\pi^{-1}(U_2)$ are almost conjugate in $N$, hence in every group
+containing $N$.
+\end{lemma}
+
+\begin{proof}
+The class sizes are standard (the elements of order $7$ form two classes of size $24$). Matching
+elements of equal order gives a bijection $U_1\to U_2$ preserving conjugacy classes, and
+Lemma~\ref{lem:lift} applies.
+\end{proof}
+
+\paragraph{The subgroup $N\subset G_2$.} Index an orthonormal basis $e_1,\dots,e_7$ of the
+imaginary octonions by $\F_2^3\setminus\{0\}$, written as $1,\dots,7$ in binary, with
+multiplication given by the oriented lines
+\[
+(1,2,3),\ (1,4,5),\ (1,7,6),\ (2,4,6),\ (2,5,7),\ (3,4,7),\ (3,6,5),
+\]
+where $(a,b,c)$ means $e_ae_b=e_c$ and cyclically, $e_be_a=-e_c$, $e_a^2=-1$; every line
+satisfies $a\oplus b=c$. The resulting algebra satisfies the polarized composition identity on
+all basis quadruples, so it is the octonion algebra $\OO$ and $\mathrm{Aut}(\OO)=G_2$. Let $N$ be
+the group of automorphisms of the form $e_v\mapsto\varepsilon_ve_{A(v)}$ with $A\in\GL_3(\F_2)$
+and $\varepsilon_v=\pm1$. For each $A$ and each choice of $\varepsilon_1,\varepsilon_2,
+\varepsilon_4$ there is exactly one such automorphism, so $|N|=8\cdot168=1344$ and $A$ defines a
+surjection $\pi\colon N\to\GL_3(\F_2)$ with kernel $E\cong C_2^3$; this is the non-split extension
+$2^3\cdot\GL_3(\F_2)$ of Griess \cite{Griess}.
+
+\paragraph{The pairs.} Let $S^{(1)}$ be the stabilizer of the point $1\in\F_2^3$ and $S^{(2)}$ the
+stabilizer of the plane $L=\{0,1,2,3\}$. Both are isomorphic to $S_4$ and have the same element-
+order counts; the same holds for their subgroups $A^{(i)}\cong A_4$ and their normal Klein
+subgroups $V^{(i)}\cong V_4$, where $V^{(1)}$ consists of the transvections $v\mapsto v+\lambda(v)
+\cdot1$ and $V^{(2)}$ of the transvections fixing $L$ pointwise. All orders divide $24$, so by
+Lemma~\ref{lem:B1} the preimages
+\[
+K_{i,32}=\pi^{-1}(V^{(i)}),\qquad K_{i,96}=\pi^{-1}(A^{(i)}),\qquad K_{i,192}=\pi^{-1}(S^{(i)})
+\]
+form almost conjugate pairs in $N$, hence in $G_2$.
+
+\paragraph{Non-isomorphism.} The kernel $E$ is the dual of the natural module of $\GL_3(\F_2)$, so
+point and plane stabilizers act differently on it. Exact computation gives
+\[
+\begin{array}{lcccc}
+ & |Z(K_{1,m})| & |[K_{1,m},K_{1,m}]| & |Z(K_{2,m})| & |[K_{2,m},K_{2,m}]|\\\hline
+m=32 & 4 & 4 & 2 & 2\\
+m=96 & 1 & 16 & 2 & 32\\
+m=192 & 1 & 48 & 2 & 96
+\end{array}
+\]
+For $m=32$ the group $K_{2,32}$ is extraspecial of type $2^{1+4}_+$, with centre generated by the
+sign change on $e_4,\dots,e_7$. In each row the centres have different orders, so the groups are
+not isomorphic. Moreover $K_{1,192}$ fixes the line $\R e_1$ and decomposes
+$\R^7=\mathbf 1\oplus\mathbf 6$ into irreducibles, while $K_{2,192}$ preserves
+$\mathrm{span}(e_1,e_2,e_3)$ and decomposes $\R^7=\mathbf 3\oplus\mathbf 4$. This proves
+Theorem~B.
+
+\section{Theorem C: $\SU(3)$}
+
+Two elements of $\SU(3)$ are conjugate in $\SU(3)$ iff they are conjugate in $\U(3)$ iff they have
+the same characteristic polynomial $x^3-\tr(h)x^2+\overline{\tr(h)}x-1$, i.e.\ the same trace.
+So $H_1,H_2$ are almost conjugate iff the multisets $\mathcal M(H_i)$ of traces agree. We show
+that $\mathcal M(H)$ determines $H$ up to conjugacy.
+
+\subsection*{Step 1: three regimes}
+Let $N(H)=\frac1{|H|}\sum_{h}|\tr h|^2=\sum_\rho m_\rho^2$, where $\C^3=\bigoplus\rho^{m_\rho}$.
+Writing $d_\rho=\dim\rho$ with $\sum m_\rho d_\rho=3$, one finds $N(H)\in\{3,5,9\}$ if all
+$d_\rho=1$ ($H$ abelian), $N(H)=2$ if some $d_\rho=2$, and $N(H)=1$ if $\C^3$ is irreducible.
+These sets are disjoint.
+
+\subsection*{Step 2: abelian subgroups}
+Up to conjugacy $H$ lies in the maximal torus $T$ of diagonal matrices, and two elements of $T$
+are conjugate in $\SU(3)$ iff they are in the same orbit of $W=S_3$, realized by
+\[
+P=\begin{pmatrix}0&1&0\\0&0&1\\1&0&0\end{pmatrix},\qquad
+Q=\begin{pmatrix}0&-1&0\\-1&0&0\\0&0&-1\end{pmatrix}\in\SU(3),
+\]
+which permute diagonal entries under conjugation. A finite subgroup $H\le T\cong(\R/\Z)^2$ is
+$C_d\times C_{dm}$, where $d$ is the largest $k$ with $\#\{h:h^k=1\}=k^2$; then $T[d]\subseteq H$,
+and $H=\langle g,T[d]\rangle$ for any $g\in H$ of maximal order $dm$. Both $d$ and $dm$ are read
+off from $\mathcal M(H)$. If $\varphi\colon H_1\to H_2$ preserves conjugacy and $g_1$ has maximal
+order, then $g_2=\varphi(g_1)$ has maximal order and $wg_1w^{-1}=g_2$ for some $w\in\langle
+P,Q\rangle$; since $w$ normalizes $T[d]$, $wH_1w^{-1}=\langle g_2,T[d]\rangle=H_2$.
+
+\subsection*{Step 3: reducible non-abelian subgroups}
+Up to conjugacy $H\le S(\U(1)\times\U(2))\cong\U(2)$, $A\mapsto\mathrm{diag}(\det A^{-1},A)$, so
+$\C^3=L\oplus W$. Write $Z(H)=\mu_mI$, $\bar H=H/Z(H)\le\SO(3)$ (dihedral $D_{2n}$, $A_4$, $S_4$
+or $A_5$) with binary cover $G_0\le\SU(2)$, and $H=\{\lambda g:g\in G_0,\lambda\in\psi(g)\}$ for
+a homomorphism $\psi\colon G_0\to S^1/\mu_m$ with $\psi(-1)=-1$. Enumerating $\psi$ up to the
+normalizer of $G_0$ gives the $\U(2)$-classes: one for $2I$, two for $2O$ and for $2T$ ($m$ even),
+for $Q_{4n}$ with $n$ even at most three ($(i_a,i_b)\in\{(0,0),(0,1),(1,0)\}$; two for $n=2$),
+two for $n$ odd and $m$ even, and one for $n,m$ odd.
+
+\begin{lemma}[C.1]\label{lem:C1}
+Let $T_r(H)=\frac1{|H|}\sum_h|\tr(h^r)|^2$ and
+$\gamma_r(\bar H)=\frac1{|\bar H|}\sum_{\bar g}\tr_{\SO(3)}(\bar g^r)$. Then
+$T_r(H)\equiv\gamma_r(\bar H)\pmod 2$.
+\end{lemma}
+
+\begin{proof}
+Write $\tr(h^r)=a(h)+\lambda^rt_r(g)$ with $a=\chi_L^r$, $h=\lambda g$ and
+$t_r(g)=\tr_{\SU(2)}(g^r)\in\R$. Then $t_r(g)^2=1+\tr_{\SO(3)}(\bar g^r)$ and $|a|=|\lambda|=1$,
+so
+\[
+T_r(H)=2+\gamma_r(\bar H)+2c_r,\qquad c_r=\Re\frac1{|H|}\sum_h\overline{a(h)}\lambda^rt_r(g).
+\]
+The function $h\mapsto\chi_W(h^r)$ is a virtual character (Newton's identities in $\chi_W$ and
+$\det_W$), so $c_r=\langle\chi_L^r,\psi_r\chi_W\rangle\in\Z$.
+\end{proof}
+
+Here $\gamma_r(D_{2n})=2\cdot\mathbf 1_{2\mid r}+\mathbf 1_{n\mid r}$,
+$\gamma_r(A_4)=\mathbf 1_{2\mid r}+2\cdot\mathbf 1_{3\mid r}$,
+$\gamma_r(S_4)=\mathbf 1_{2\mid r}+\mathbf 1_{3\mid r}+\mathbf 1_{4\mid r}$ and
+$\gamma_r(A_5)=\mathbf 1_{2\mid r}+\mathbf 1_{3\mid r}+\mathbf 1_{5\mid r}$. The parities of
+$T_2,\dots,T_5$ identify $A_5$ and $S_4$; otherwise $\{r:T_r\text{ odd}\}=n\Z_{>0}$ identifies
+$D_{2n}$ for $n\ge3$, and for $n=2$ the value $T_3=2+\gamma_3\in\{2,4\}$ separates $D_4$ from
+$A_4$ (here $c_3=0$ by pairing $g$ with $-g$). Thus $\bar H$ and $m=|H|/|\bar H|$ are determined.
+For the twist, when $m$ is even (the odd-$n,m$ case has only one class),
+$S_r(H)=\frac1{|H|}\sum\tr(h^r)$ at $r=m/2$ equals $1$ if $\psi=1$ and $0$ otherwise. The only remaining pair, $(0,1)$ versus $(1,0)$ for $Q_{4n}$ with $n\ge4$ even and $m$
+even, is separated by $U_1(H)=\frac1{|H|}\sum\tr(h^{m/2})|\tr h|^2$ (values $1$ and $0$; $3$ and
+$1$ for $m=2$), and by $S_6$ when $(n,m)=(4,6)$.
+
+\subsection*{Step 4: irreducible subgroups}
+By Blichfeldt's classification \cite{MBD,YY,Ludl,GL}, an irreducible finite $H\le\SU(3)$ is monomial
+or one of eight primitive groups. A monomial $H$ is conjugate into $T\rtimes\langle P,Q\rangle$
+with transitive image in $S_3$: image $C_3$ (Class C) or $S_3$ (Class D).
+
+\emph{Class C.} Conjugating by $T$ gives $H=A\rtimes\langle P\rangle$ with $A=H\cap T$. Elements
+outside $A$ have characteristic polynomial $x^3-1$, so $\mathcal M(A)$ is recovered from
+$\mathcal M(H)$, and Step~2 gives $w\in\langle P,Q\rangle$ with $wA_1w^{-1}=A_2$; since $w$
+normalizes $\langle P\rangle$, $wH_1w^{-1}=H_2$.
+
+\emph{Class D.} $B=H\cap T$ is $S_3$-invariant, so $B=T[d]$ or $B=\pi_d^{-1}(Z(\SU(3)))$, of orders
+$d^2$ and $3d^2$; it is determined by $|H|$. A direct computation with the coset of $Q$ shows that
+$H$ is conjugate to $B\rtimes\langle P,Q\rangle$.
+
+\emph{Separation.} Let $Z_0(H)$ be the number of trace-zero elements. A trace-zero element of $T$
+has entries $1,\omega,\omega^2$ (if $z_0+z_1+z_2=0$, $|z_i|=1$ and $z_0z_1z_2=1$, then
+$z_0z_1+z_1z_2+z_2z_0=z_0z_1z_2\,\overline{(z_0+z_1+z_2)}=0$, so each $z_i$ is a root of $x^3-1$,
+and equal entries would force a third entry of modulus $2$), so $T$ has at most six. Class C has
+$Z_0\ge\frac23|H|$ and Class D has $\frac13|H|\le Z_0\le\frac13|H|+6$ with $|H|\ge24$, so the two
+classes do not meet. Each of the eight primitive groups
+\[
+\Sigma(60),\ \Sigma(60)\times C_3,\ \Sigma(168),\ \Sigma(168)\times C_3,\ \Sigma(36\times3),\
+\Sigma(72\times3),\ \Sigma(216\times3),\ \Sigma(360\times3)\cong3\cdot A_6
+\]
+forms a single $\SU(3)$-class, since its outer automorphism group acts transitively on its
+faithful $3$-dimensional characters (for $3\cdot A_6$ this is checked from the five characters of
+central character $\omega$, of degrees $3,3,6,9,15$, and explicit automorphisms representing the
+four cosets of $\mathrm{Out}(3\cdot A_6)\cong V_4$); for the Hessian groups it follows from the
+uniqueness of the normal subgroup $3^{1+2}_+$ and $N_{\SU(3)}(3^{1+2}_+)/3^{1+2}_+\cong
+\mathrm{SL}_2(\F_3)$. The eight orders are distinct. For any Class~C subgroup $H = A\rtimes C_3$
+and any prime $p\equiv2\pmod3$, a $C_3$-invariant subgroup of $T[p^\infty]$ is a
+$\Z_p[\omega]$-module and hence has even $p$-adic valuation; for any Class~D order $6d^2$ or
+$18d^2$, the $p$-adic valuation is even for every prime $p\ge5$. Consequently, orders
+$60,180,1080$ have odd $5$-adic valuation and cannot occur in Class~C or Class~D, while orders
+$168,504$ have odd $2$-adic valuation (ruling out Class~C) and odd $7$-adic valuation
+(equivalently $168/6$, $168/18$, $504/6$, $504/18$ are not integer squares, ruling out Class~D).
+For the Hessian groups, $Z_0=24,24,168$ is less than $\frac13|H|=36,72,216$. This proves Theorem~C.
+
+\section{Formalization and computations}
+
+The Lean~4 file \texttt{LauretLinowitzIsospectral.lean} (Mathlib) proves, with only the axioms
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}:
+\begin{itemize}
+\item Theorem~A in full: $\Sp(3)$ is the unitary group of $3\times3$ matrices over
+$\HH_\R$; $H_1,H_2$ are images of explicit injective homomorphisms; $|H_i|=16$, $H_1$ abelian,
+$H_2$ not, $H_1\not\cong H_2$, $gH_1g^{-1}\neq H_2$, and the almost conjugacy with the
+conjugators of Lemma~\ref{lem:A1}.
+\item Lemma~\ref{lem:lift}, the order-count criterion, Lemma~\ref{lem:B1} with the class
+uniqueness in $\GL_3(\F_2)$ as a hypothesis, and preservation of almost conjugacy under injective
+homomorphisms.
+\item For Theorem~C: the arithmetic of Step~1; $P,Q\in\SU(3)$ and their action on diagonal
+matrices; the conjugation step of Step~2 for subgroups $\langle g,K\rangle$; the identity
+$T_r=2+\gamma_r+2c_r$ and the parity statement of Lemma~\ref{lem:C1} given $c_r\in\Z$; the
+trace-zero lemma for $T$; and the Class C/D inequality.
+\end{itemize}
+The model of $N\subset G_2$, the computations for Theorem~B, Blichfeldt's classification and the
+remaining steps of Theorem~C are proved here and checked by an exact, standard-library Python
+script (\texttt{verify.py}), which also verifies the group-theoretic data of Theorem~A,
+Lemma~\ref{lem:B1}, the octonion model, the class counts in $N$, the Class B invariants for all
+Class B subgroups up to order $480$, and the character computations for the primitive groups.
+
+\begin{thebibliography}{9}
+\bibitem{Griess} R.~L.~Griess Jr., Basic conjugacy theorems for $G_2$, \emph{Invent. Math.}
+\textbf{121} (1995), 257--277.
+\bibitem{GL} W.~Grimus and P.~O.~Ludl, Finite flavour groups of fermions, \emph{J. Phys. A}
+\textbf{45} (2012), 233001.
+\bibitem{LL} E.~A.~Lauret and B.~Linowitz, The spectral geometry of hyperbolic and spherical
+manifolds: analogies and open problems, \emph{New York J. Math.} \textbf{30} (2024), 682--721;
+arXiv:2305.10950.
+\bibitem{Ludl} P.~O.~Ludl, Comments on the classification of the finite subgroups of $\SU(3)$,
+\emph{J. Phys. A} \textbf{44} (2011), 255204.
+\bibitem{MBD} G.~A.~Miller, H.~F.~Blichfeldt and L.~E.~Dickson, \emph{Theory and Applications of
+Finite Groups}, Wiley, New York, 1916.
+\bibitem{RSW} J.~P.~Rossetti, D.~Schueth and M.~Weilandt, Isospectral orbifolds with different
+maximal isotropy orders, \emph{Ann. Global Anal. Geom.} \textbf{34} (2008), 351--366.
+\bibitem{Sunada} T.~Sunada, Riemannian coverings and isospectral manifolds, \emph{Ann. of Math.}
+\textbf{121} (1985), 169--186.
+\bibitem{Wolf} J.~A.~Wolf, Isospectrality for spherical space forms, \emph{Results Math.}
+\textbf{40} (2001), 321--338.
+\bibitem{YY} S.~S.-T.~Yau and Y.~Yu, \emph{Gorenstein Quotient Singularities in Dimension Three},
+Mem. Amer. Math. Soc. \textbf{105} (1993), no.~505.
+\end{thebibliography}
+
+\end{document}

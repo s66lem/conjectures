@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{mainthm}{Main Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Stab}{Stab}
+
+\title{Chiral polytopes of rank $4k$ whose left and right\\ Petrie paths have different lengths}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pellicer asked for chiral $4k$-polytopes, $k\ge2$, whose left and right Petrie paths have
+different lengths, or a proof that none exist (Problem~10 of \emph{Developments and open
+problems on chiral polytopes}, 2012). We answer the question affirmatively for every $k\ge1$.
+A uniform construction attaches to every group $Q$ and every tuple
+$(\psi_0,\dots,\psi_{d-1})\in Q^d$ with $\psi_j^2=1$ for $j\notin\{d-3,d-2\}$ and
+$\psi_{d-2}=\psi_{d-3}^{-1}$ a group $\Gamma\le\Sym(A_d\times Q)$ satisfying the string rotation
+relations and the intersection condition. Its left and right Petrie automorphisms satisfy
+$\pi_L^d(a,q)=(a,\Psi_L(a)q)$ and $\pi_R^d(a,q)=(a,\Psi_L(\rho_0a)q)$ for an explicit word
+$\Psi_L$, and vertex returns are obstructed by a subgroup $H_0\le Q$. For $d=4k$ a parity
+separation lemma in a free product, combined with $C'(1/8)$ small cancellation over free
+products, gives infinite chiral $4k$-polytopes of type $\{3^{4k-2},\infty\}$ whose right Petrie
+paths are finite and whose left Petrie paths are infinite. Residual finiteness and
+quasiconvex separability of the resulting hyperbolic group give finite examples for every $k$.
+We also give explicit finite examples of ranks $4$ and $8$. The construction, the intersection
+condition, the Petrie formulas, the vertex-return obstruction and the rank-$4$ example are
+formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+An abstract polytope is \emph{chiral} if its automorphism group has two orbits on flags, with
+adjacent flags in different orbits. For a chiral polytope of even rank $d$ one has two Petrie
+automorphisms $\pi_L$ and $\pi_R$, and correspondingly left and right Petrie paths
+\cite{Pel12,Wil05}. Pellicer \cite[Section~4]{Pel12} shows that their lengths agree when $d$ is
+odd or $d\equiv2\pmod4$, notes that rank-$4$ examples with different lengths are known, and
+asks:
+
+\begin{quote}
+\textbf{Problem 10.} Find examples of chiral $4k$-polytopes (where $k\ge2$) with the property
+that the length of the right Petrie paths does not coincide with the length of the left Petrie
+paths, or prove their non-existence.
+\end{quote}
+
+\noindent We answer the question for every $k\ge1$.
+
+\begin{mainthm}
+For every $k\ge1$ there are an infinite chiral $4k$-polytope of Schl\"afli type
+$\{3^{4k-2},\infty\}$ and a finite chiral $4k$-polytope of Schl\"afli type
+$\{3^{4k-2},p\}$, $4\le p<\infty$, whose left and right Petrie paths have different lengths. In
+the infinite example the right Petrie paths are finite and the left Petrie paths never repeat a
+vertex. For $k=2$ there is an explicit finite example of type $\{3^6,240\}$, and for $k=1$ one of
+type $\{3,3,30\}$ with Petrie lengths $20$ and $24$.
+\end{mainthm}
+
+Section~\ref{sec:prelim} recalls the group-theoretic description of chiral polytopes and of
+Petrie paths. Section~\ref{sec:factory} contains the construction (Theorem~\ref{thm:factory}).
+Section~\ref{sec:parity} proves the parity separation lemma that distinguishes $d\equiv0\pmod 4$.
+Sections~\ref{sec:infinite} and~\ref{sec:finite} give the infinite and finite examples, and
+Section~\ref{sec:explicit} the explicit examples. Section~\ref{sec:verification} describes the
+formal and computational verification.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Permutations act on the left and compose as functions, $(fg)(x)=f(g(x))$. For $d\ge4$ let
+$S_d=\Sym(\{0,\dots,d-1\})$, $\rho_j=(j,j+1)$ for $0\le j\le d-2$, and $t=\rho_{d-3}=(d-3,d-2)$.
+Write $\varepsilon(w)\in\{0,1\}$ for the parity of $w\in S_d$.
+
+\subsection{Rotation groups}
+Let $\Gamma=\langle\sigma_1,\dots,\sigma_{d-1}\rangle$. Put $\tau_{i,j}=\sigma_i\sigma_{i+1}
+\cdots\sigma_j$ for $1\le i\le j\le d-1$ and, for $K\subseteq\{0,\dots,d-1\}$,
+\[
+\Gamma_K=\langle\tau_{i,j}:1\le i\le j\le d-1,\ i-1\in K,\ j\in K\rangle .
+\]
+By Schulte and Weiss \cite{SW91} (see also \cite[pp.~335--336]{Pel12}), $\Gamma$ is the rotation
+group of a chiral or orientably regular $d$-polytope of type $\{p_1,\dots,p_{d-1}\}$,
+$p_i=\ord(\sigma_i)$, if and only if
+\begin{align}
+(\sigma_i\sigma_{i+1}\cdots\sigma_j)^2&=1 \qquad (1\le i<j\le d-1),\label{eq:string}\tag{2.4}\\
+\Gamma_I\cap\Gamma_J&=\Gamma_{I\cap J}\qquad (I,J\subseteq\{0,\dots,d-1\}),\label{eq:ic}\tag{2.5}
+\end{align}
+and the polytope is chiral if and only if there is no automorphism $\eta$ of $\Gamma$ with
+(numbering as in \cite{Pel12})
+\begin{equation}\label{eq:reflection}\tag{2.6}
+\sigma_1^\eta=\sigma_1^{-1},\qquad \sigma_2^\eta=\sigma_1^2\sigma_2,\qquad
+\sigma_i^\eta=\sigma_i\quad(i\ge3).
+\end{equation}
+The base $i$-face corresponds to $\Gamma_{\{0,\dots,d-1\}\setminus\{i\}}$; in particular the base
+vertex and base edge have stabilizers $\Gamma_{\{1,\dots,d-1\}}$ and $\Gamma_{\{0,2,\dots,d-1\}}$.
+
+\subsection{Petrie paths}
+For even $d$ the left and right Petrie automorphisms are \cite[Section~4]{Pel12}
+\[
+\pi_L=\sigma_1\sigma_3\cdots\sigma_{d-1},\qquad \pi_R=\sigma_1^{-1}\sigma_3\cdots\sigma_{d-1}.
+\]
+The left Petrie path is the vertex--edge sequence $(\pi_L^n F_0,\pi_L^n F_1)_{n\in\Z}$ of the base
+vertex $F_0$ and base edge $F_1$, and similarly for $\pi_R$ (the right-hand convention shifts the
+edge index by one, which does not change the period). Since $\pi_L$ commutes with its powers,
+the walk returns after $r$ steps exactly when $\pi_L^r$ stabilizes $F_0$ and $F_1$. For
+$g\in\Gamma$ and a subgroup $H$ let $\operatorname{per}_H(g)$ be the least $r\ge1$ with
+$g^r\in H$, or $\infty$. The set $\{r\in\Z:g^r\in H\}$ is a subgroup of $\Z$, so
+$\operatorname{per}_H(g)$ divides every such $r$, and $H\le H'$ implies
+$\operatorname{per}_{H'}(g)\mid\operatorname{per}_H(g)$. With
+\[
+v=\operatorname{per}_{\Gamma_{\{1,\dots,d-1\}}},\qquad
+\ell=\operatorname{per}_{\Gamma_{\{1,\dots,d-1\}}\cap\Gamma_{\{0,2,\dots,d-1\}}}
+=\operatorname{per}_{\Gamma_{\{2,\dots,d-1\}}}
+\]
+(the equality uses \eqref{eq:ic}) we obtain three nested invariants
+\[
+v_L\mid\ell_L\mid\ord(\pi_L),\qquad v_R\mid\ell_R\mid\ord(\pi_R):
+\]
+the vertex-return period, the length of the Petrie path, and the period of the Petrie scheme.
+An automorphism $\eta$ as in \eqref{eq:reflection} fixes $\sigma_3,\dots,\sigma_{d-1}$, hence
+fixes $\Gamma_{\{2,\dots,d-1\}}$ pointwise, and maps $\pi_L$ to $\pi_R$. Therefore:
+
+\begin{lemma}\label{lem:chiral}
+If $\ell_L\ne\ell_R$ or $\ord(\pi_L)\ne\ord(\pi_R)$, no automorphism \eqref{eq:reflection}
+exists. In particular, if $\Gamma$ satisfies \eqref{eq:string} and \eqref{eq:ic}, the polytope
+is chiral.
+\end{lemma}
+
+\section{The construction}\label{sec:factory}
+
+Fix $d\ge4$, a group $Q$ and $\psi_0,\dots,\psi_{d-1}\in Q$ with
+\begin{equation}\label{eq:adm}
+\psi_{t(j)}\psi_j=1\qquad(0\le j\le d-1),
+\end{equation}
+i.e.\ $\psi_j^2=1$ for $j\notin\{d-3,d-2\}$ and $\psi_{d-2}=\psi_{d-3}^{-1}$. Let $A_d$ be the
+alternating group and define permutations of $A_d\times Q$ by
+\begin{align*}
+\sigma_i(a,q)&=(\rho_{i-1}\rho_i\,a,\ q)\qquad(1\le i\le d-2),\\
+\sigma_{d-1}(a,q)&=(\rho_{d-2}\,a\,t,\ \psi_{a^{-1}(d-1)}\,q),
+\end{align*}
+and let $\Gamma=\langle\sigma_1,\dots,\sigma_{d-1}\rangle$.
+
+\subsection{Normal form}
+The map $w\cdot a=w\,a\,t^{\varepsilon(w)}$ is an action of $S_d$ on $A_d$, because
+$t^{\varepsilon(wu)}=t^{\varepsilon(u)}t^{\varepsilon(w)}$. For $w\in S_d$ and $\chi:A_d\to Q$ put
+\[
+[w,\chi](a,q)=(w\cdot a,\ \chi(a)\,q).
+\]
+Then $[w,\chi][u,\chi']=[wu,\ a\mapsto\chi(u\cdot a)\chi'(a)]$ and
+$[w,\chi]^{-1}=[w^{-1},\ a\mapsto\chi(w^{-1}\cdot a)^{-1}]$.
+
+\begin{lemma}\label{lem:unique}
+$[w,\chi]=[w',\chi']$ implies $w=w'$ and $\chi=\chi'$.
+\end{lemma}
+
+\begin{proof}
+Since $t$ fixes $d-1$, $(w\cdot a)(d-1)=w(a(d-1))$, and every point is $a(d-1)$ for some
+$a\in A_d$. Comparing second coordinates at $(a,1)$ gives $\chi=\chi'$.
+\end{proof}
+
+Write $L([w,\chi])=w$. Let $\chi_{\rm top}(a)=\psi_{a^{-1}(d-1)}$,
+$\lambda_{a,b}=[\rho_a\rho_b,1]$ and $\mu_a=[\rho_a,\chi_{\rm top}]$. A direct induction on $j$
+gives
+\begin{equation}\label{eq:tau}
+\tau_{i,j}=\lambda_{i-1,j}\quad(j\le d-2),\qquad \tau_{i,d-1}=\mu_{i-1}.
+\end{equation}
+Consequently $\Gamma_K$ is generated by the $\lambda_{a,b}$ with $a<b\le d-2$, $a,b\in K$, together
+with the $\mu_a$, $a\in K$, $a\le d-2$, when $d-1\in K$; and $\lambda_{a,b}\in\Gamma_K$ for all
+$a,b\in K\cap\{0,\dots,d-2\}$ (as $\lambda_{a,a}=1$ and $\lambda_{a,b}^{-1}=\lambda_{b,a}$).
+
+\subsection{Parabolic subgroups of $S_d$}
+For $S\subseteq\{0,\dots,d-2\}$ let $W_S=\langle\rho_k:k\in S\rangle$. Call $w$
+\emph{$S$-block-preserving} if for every $v$ all $k$ with $\min(v,wv)\le k<\max(v,wv)$ lie in
+$S$.
+
+\begin{lemma}\label{lem:young}
+$W_S$ is the group of $S$-block-preserving permutations. Hence $W_I\cap W_J=W_{I\cap J}$.
+\end{lemma}
+
+\begin{proof}
+Block-preserving permutations form a group containing the generators. Conversely let $w$ be
+block-preserving and fix all points $\ge N+1$. Let $u=w^{-1}(N)\le N$. All $k\in[u,N)$ lie in
+$S$, so $c=\rho_u\rho_{u+1}\cdots\rho_{N-1}\in W_S$ maps $N$ to $u$ and fixes all points
+$>N$. Then $wc$ is block-preserving and fixes all points $\ge N$; by induction $wc\in W_S$, so
+$w\in W_S$. The intersection property follows because block preservation for $I$ and for $J$ is
+block preservation for $I\cap J$.
+\end{proof}
+
+\begin{lemma}\label{lem:inv}
+Every $g\in\Gamma_K$ has the form $[w,\chi]$ with $w\in W_{K\setminus\{d-1\}}$. If $d-1\notin K$
+then $w$ is even and $\chi=1$. If $d-2\notin K$ then $w(d-1)=d-1$ and $\chi=1$ for even $w$,
+$\chi=\chi_{\rm top}$ for odd $w$.
+\end{lemma}
+
+\begin{proof}
+Each statement holds for the generators and is preserved by products and inverses. For the last
+one, if $w,u$ are odd and fix $d-1$, the cocycle of $[w,\chi_{\rm top}][u,\chi_{\rm top}]$ is
+$a\mapsto\psi_{t(a^{-1}(d-1))}\psi_{a^{-1}(d-1)}=1$ by \eqref{eq:adm}.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+If $w\in W_{K\setminus\{d-1\}}$, and $w$ is even when $d-1\notin K$, then $[w,\chi]\in\Gamma_K$
+for some $\chi$.
+\end{lemma}
+
+\begin{proof}
+If $d-1\in K$, the map $\rho_k\mapsto\mu_k$ shows that $W_{K\setminus\{d-1\}}\subseteq
+L(\Gamma_K)$. If $d-1\notin K$, an even word in the $\rho_k$, $k\in K$, is a product of pairs
+$\rho_a\rho_b$, and $[\rho_a\rho_b,1]=\lambda_{a,b}\in\Gamma_K$.
+\end{proof}
+
+\begin{lemma}\label{lem:kernel}
+Let $m$ be the largest element of $\{0,\dots,d-1\}\setminus K$. If $[1,\chi]\in\Gamma_K$ then
+$[1,\chi]\in\Gamma_{\{m+1,\dots,d-1\}}$.
+\end{lemma}
+
+\begin{proof}
+If $m=d-1$ or $m=d-2$, Lemma~\ref{lem:inv} gives $\chi=1$. If $m=0$ then
+$\Gamma_K\le\Gamma_{\{1,\dots,d-1\}}$. Let $1\le m\le d-3$; then
+$\Gamma_K\le\Gamma_{\hat m}$ with $\hat m=\{0,\dots,d-1\}\setminus\{m\}$. Put
+$A=\Gamma_{\{0,\dots,m-1\}}$, $B=\Gamma_{\{m+1,\dots,d-1\}}$ and
+$\eta=\lambda_{m-1,d-2}$. Then:
+\begin{enumerate}
+\item $A$ and $B$ commute elementwise: generators of $A$ are $[w,1]$ with $w$ supported in
+$\{0,\dots,m\}$; generators of $B$ are $[u,\chi]$ with $u$ supported in $\{m+1,\dots,d-1\}$ and
+$\chi\in\{1,\chi_{\rm top}\}$, and $\chi_{\rm top}(wa)=\chi_{\rm top}(a)$ since $w$ fixes $d-1$.
+\item $\eta^2=1$, and conjugation by $\eta$ preserves $A$ and $B$: for generators,
+$\eta\lambda_{a,b}\eta=\lambda_{m-1,a}\lambda_{b,m-1}$ ($a,b<m$),
+$\eta\lambda_{c,e}\eta=\lambda_{d-2,c}\lambda_{e,d-2}$ ($c,e>m$), and
+$\eta\mu_c\eta=\lambda_{d-2,c}\,\sigma_{d-1}^{-1}$ ($c>m$), the last by \eqref{eq:adm}.
+\item The remaining generators of $\Gamma_{\hat m}$ lie in $A\eta B$:
+$\lambda_{a,b}=\lambda_{a,m-1}\,\eta\,\lambda_{d-2,b}$ and $\mu_a=\lambda_{a,m-1}\,\eta\,\sigma_{d-1}$
+for $a<m<b$.
+\end{enumerate}
+From (1)--(3) the set $AB\cup A\eta B$ is closed under products and inverses, so it contains
+$\Gamma_{\hat m}$. Write $[1,\chi]=xy$ or $x\eta y$ with $x=[w,1]\in A$ ($w$ even, supported in
+$\{0,\dots,m\}$) and $y=[u,\chi']\in B$ ($u$ supported in $\{m+1,\dots,d-1\}$). In the first case
+$wu=1$ forces $w=1$ and $[1,\chi]=y\in B$. In the second case
+$(w\rho_{m-1})(\rho_{d-2}u)=1$ with the two factors supported on complementary sets, so
+$w=\rho_{m-1}$ is odd, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:factory}
+Let $d\ge4$ and let $\psi$ satisfy \eqref{eq:adm}.
+\begin{enumerate}
+\item $\Gamma$ satisfies \eqref{eq:string} and \eqref{eq:ic} for all $I,J$.
+\item $\ord(\sigma_i)=3$ for $1\le i\le d-2$, and $\sigma_{d-1}^N=1$ if and only if $N$ is even and
+$(\psi_{t(u)}\psi_v)^{N/2}=1$ for all $u\ne v$. Thus
+$p_{d-1}=2\lcm_{u\ne v}\ord(\psi_{t(u)}\psi_v)$, and $p_{d-1}\ge4$ if $\psi_{d-3}\psi_{d-1}\ne1$.
+\item Let $d$ be even and, for $a\in S_d$,
+\begin{equation}\label{eq:Psi}
+\Psi_L(a)=\psi_{j_{d-1}}\cdots\psi_{j_1}\psi_{j_0},\qquad j_s=t^s\bigl(a^{-1}(d-1-s)\bigr).
+\end{equation}
+Then $\pi_L^d(a,q)=(a,\Psi_L(a)q)$ and $\pi_R^d(a,q)=(a,\Psi_L(\rho_0a)q)$ for $a\in A_d$. Hence
+$\pi_L^N=1$ if and only if $d\mid N$ and $\Psi_L(a)^{N/d}=1$ for all $a\in A_d$, and
+$\pi_R^N=1$ if and only if $d\mid N$ and $\Psi_L(a)^{N/d}=1$ for all odd $a$; that is,
+$\ord(\pi_L)=d\lcm_{a\in A_d}\ord\Psi_L(a)$ and
+$\ord(\pi_R)=d\lcm_{a\notin A_d}\ord\Psi_L(a)$.
+\item Let $d$ be even and $H_0=\langle\psi_1,\dots,\psi_{d-1}\rangle$. If
+$\pi_L^r\in\Gamma_{\{1,\dots,d-1\}}$ then $d\mid r$ and $\Psi_L(a)^{r/d}\in H_0$ for every
+$a\in A_d$ with $a(0)=0$; likewise $\pi_R^r\in\Gamma_{\{1,\dots,d-1\}}$ implies $d\mid r$ and
+$\Psi_L(\rho_0a)^{r/d}\in H_0$ for every such $a$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By \eqref{eq:tau}, $\tau_{i,j}^2=[(\rho_{i-1}\rho_j)^2,1]=1$ for $j\le d-2$ since
+$j\ge i+1$, and $\tau_{i,d-1}^2=\mu_{i-1}^2=1$ by \eqref{eq:adm}, since $\rho_{i-1}$ fixes $d-1$
+for $i\le d-2$. For \eqref{eq:ic} only $\Gamma_I\cap\Gamma_J\subseteq\Gamma_{I\cap J}$ needs
+proof. Let $g=[w,\chi]\in\Gamma_I\cap\Gamma_J$. By Lemmas~\ref{lem:unique}, \ref{lem:inv}
+and~\ref{lem:young}, $w\in W_{(I\cap J)\setminus\{d-1\}}$, and $w$ is even if $d-1\notin I\cap
+J$. Lemma~\ref{lem:lift} gives $h=[w,\chi_h]\in\Gamma_{I\cap J}$, and $h^{-1}g=[1,\chi']$ lies
+in $\Gamma_I\cap\Gamma_J$. If $I$ or $J$ contains $\{0,\dots,d-1\}$ there is nothing to prove.
+Otherwise let $m_I,m_J$ be the largest missing indices, say $m_I\le m_J$. By
+Lemma~\ref{lem:kernel}, $h^{-1}g\in\Gamma_{\{m_J+1,\dots,d-1\}}\le\Gamma_{I\cap J}$, so
+$g\in\Gamma_{I\cap J}$.
+
+(2) $\sigma_i=[\rho_{i-1}\rho_i,1]$ with $(\rho_{i-1}\rho_i)^3=1$ and $\sigma_i\ne1$. Next,
+$\sigma_{d-1}^2=[1,\beta]$ with $\beta(a)=\psi_{t(a^{-1}(d-2))}\psi_{a^{-1}(d-1)}$, while odd powers
+of $\sigma_{d-1}$ have $L=\rho_{d-2}\ne1$. Since $A_d$ is $2$-transitive, the pairs
+$(a^{-1}(d-2),a^{-1}(d-1))$ run over all pairs of distinct points.
+
+(3) Here $L(\sigma_1\sigma_3\cdots\sigma_{d-3})=\rho_0\rho_1\cdots\rho_{d-3}$, so
+$\pi_L=[c_L,\chi_{\rm top}]$ with $c_L=\rho_0\rho_1\cdots\rho_{d-2}:x\mapsto x+1\pmod d$, an odd
+$d$-cycle. Iterating, $\pi_L^s=[c_L^s,\chi_s]$ with
+$\chi_s(a)=\prod_{r<s}\chi_{\rm top}(c_L^r\cdot a)$ in decreasing order of $r$, and
+$\chi_{\rm top}(c_L^r\cdot a)=\psi_{t^r(a^{-1}(c_L^{-r}(d-1)))}=\psi_{j_r}$ because
+$c_L^{-r}(d-1)=d-1-r$. Since $c_L^d=1$ this gives the formula for $\pi_L^d$. For the right
+automorphism, $\rho_0$ commutes with $\rho_2,\dots,\rho_{d-2}$, so $\pi_R=[c_R,\chi_{\rm top}]$
+with $c_R=\rho_1\rho_0\rho_2\cdots\rho_{d-2}=\rho_0c_L\rho_0$; as $\rho_0$ fixes $d-1$,
+$\chi_{\rm top}(c_R^r\cdot a)=\psi_{t^r((\rho_0a)^{-1}(d-1-r))}$. Finally $c_L^N=1$ (or
+$c_R^N=1$) forces $d\mid N$, and $\pi^{dk}=[1,\Psi^k]$; as $a$ runs over $A_d$, $\rho_0a$ runs over
+the odd permutations.
+
+(4) Every generator of $\Gamma_{\{1,\dots,d-1\}}$ is $[w,\chi]$ with $w(0)=0$ and
+$\chi(a)\in H_0$ whenever $a(0)=0$: for $\mu_c$ ($c\ge1$) note $a^{-1}(d-1)\ne0$. These two
+properties are preserved by products and inverses because $t$ fixes $0$. If
+$\pi_L^r=[c_L^r,\chi_r]$ lies in $\Gamma_{\{1,\dots,d-1\}}$ then $c_L^r(0)=0$, so $d\mid r$, and
+$\chi_r=\Psi_L^{r/d}$ takes values in $H_0$ at all $a$ with $a(0)=0$. The same argument applies
+to $\pi_R$.
+\end{proof}
+
+\section{Parity separation in rank $4k$}\label{sec:parity}
+
+Let $d=4k$. Let $Q_0$ be the free product of $d-2$ copies of $C_2$, generated by $\psi_j$,
+$j\in\{0,\dots,d-4,d-1\}$, and a copy of $\Z$ generated by $z$; put $\psi_{d-3}=z$ and
+$\psi_{d-2}=z^{-1}$, so \eqref{eq:adm} holds. Write $Q_0=A*B$ with $A=\langle\psi_0\rangle\cong
+C_2$ and $B=H_0=\langle\psi_1,\dots,\psi_{d-4},z,\psi_{d-1}\rangle$. With $r=d-1-s$ in
+\eqref{eq:Psi}, and since $d$ is even,
+\begin{equation}\label{eq:Psi-r}
+\Psi_L(a)=\prod_{r=0}^{d-1}\psi_{t^{r+1}(a^{-1}(r))}\qquad(\text{factors in increasing }r).
+\end{equation}
+Put $w_0=\Psi_L(\mathrm{id})=\psi_0\psi_1\cdots\psi_{d-4}z^2\psi_{d-1}=\psi_0b_0$.
+
+\begin{lemma}\label{lem:parity}
+\begin{enumerate}
+\item For every $a\in S_d$ the word \eqref{eq:Psi-r} is cyclically reduced in $Q_0$ after
+merging two adjacent letters $z^{\pm1}$ when they occur; each $\psi_j$,
+$j\in\{0,\dots,d-4,d-1\}$, occurs exactly once.
+\item In $A*B$, $\Psi_L(a)$ is conjugate to a unique cyclically reduced element $\psi_0b_a$
+of length $2$, with $b_a\in B\setminus\{1\}$.
+\item If $\Psi_L(a)$ is conjugate to $w_0^{\pm1}$ then $a$ is even. In particular
+$b_a\ne b_0^{\pm1}$ for every odd $a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $t$ fixes every index outside $\{d-3,d-2\}$, so each involution occurs once. Let
+$r_1,r_2$ be the positions with $a^{-1}(r_i)\in\{d-3,d-2\}$. If they are cyclically adjacent,
+they have opposite parities because $d$ is even, so exactly one of the two letters is twisted by
+$t$ and both letters equal $z$, or both equal $z^{-1}$; they merge to $z^{\pm2}$ and nothing
+cancels.
+
+(2) Rotate the cyclic word so that its unique letter $\psi_0$ comes first; the rest is a reduced
+word $b_a$ in $B$ containing every involution of $B$ once. By the conjugacy theorem for free
+products \cite[Chapter~IV, Theorem~1.4]{LS77} two cyclically reduced elements of length $2$ are
+conjugate if and only if they are cyclic permutations of each other, and $A=\{1,\psi_0\}$.
+
+(3) By the conjugacy theorem in the free product of all factors, the letter sequence of
+$\Psi_L(a)$ is a cyclic rotation of that of $w_0$ or of $w_0^{-1}$. In the first case there is a
+shift $m$ with $t^{r+m+1}(a^{-1}(r+m))=t^{r+1}(r)$ for all $r$ (indices modulo $d$; parities are
+well defined since $d$ is even), so $a^{-1}=t^m c_L^{-m}$, whose sign is
+$(-1)^m(-1)^m=1$. In the second case the same computation with the reversal $x\mapsto d-1-x$, a
+product of $d/2$ disjoint transpositions, gives $a^{-1}=t^m\,\mathrm{rev}\,c_L^{-m}$ of sign
+$(-1)^{d/2}=1$ as $4\mid d$. If $b_a=b_0$ then $\Psi_L(a)$ is conjugate to $w_0$; if
+$b_a=b_0^{-1}$ then $w_0=\psi_0b_a^{-1}$ is conjugate to $(\psi_0b_a)^{-1}$.
+\end{proof}
+
+\begin{remark}
+For $d\equiv2\pmod4$ the reversal is odd and the separation fails, in accordance with
+\cite[Proposition~4.3]{Pel12}; for $d=6$ even and odd permutations give the same $60$ conjugacy
+classes.
+\end{remark}
+
+\section{Infinite examples}\label{sec:infinite}
+
+Fix $d=4k$ and $M=20$. Let $\mathcal S\subset B\setminus\{1\}$ be a set of representatives of
+$\{b_a:a\text{ odd}\}$ modulo $b\sim b^{-1}$ and
+\[
+Q=(A*B)/\langle\!\langle(\psi_0b)^M:b\in\mathcal S\rangle\!\rangle .
+\]
+Let $\mathcal R$ be the symmetrized closure of the relators over $A*B$
+\cite[Chapter~V, Section~9]{LS77}, \cite[Section~1.1]{Ste15}. Every element of $\mathcal R$ is
+$cu^Mc^{-1}$ with $c\in B$, $u\in\{\psi_0b^{\pm1},b^{\pm1}\psi_0\}$, and has free-product length
+$40$ or $41$.
+
+\begin{lemma}\label{lem:c18}
+Every piece of $\mathcal R$ has length at most $3$. Hence $\mathcal R$ satisfies $C'(1/8)$ over
+$A*B$.
+\end{lemma}
+
+\begin{proof}
+Let $p=s_1\cdots s_n$ be a piece, so $r_1=pv_1$ and $r_2=pv_2$ are reduced with $r_1\ne r_2$
+in $\mathcal R$. The normal forms of $r_1,r_2$ agree on $s_1,\dots,s_{n-1}$. Inspecting the three
+possible shapes of $r=cu^Mc^{-1}$ shows that in each case $r=s_1(s_2s_3)^Ms_1^{-1}$ in $A*B$.
+If $n\ge4$ then $r_1$ and $r_2$ share $s_1,s_2,s_3$, hence $r_1=r_2$, a contradiction. Since
+$3<40/8$, the condition $C'(1/8)$ holds.
+\end{proof}
+
+\begin{lemma}\label{lem:w0}
+For every $s\ge1$ the image of $w_0^s$ in $Q$ does not lie in $B$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:c18} and \cite[Chapter~V, Corollary~9.4]{LS77}, $A$ and $B$ embed in $Q$.
+Suppose $w_0^s=h\in B$ in $Q$ and set $W=(\psi_0b_0)^sh^{-1}$, a nontrivial element of the
+normal closure of $\mathcal R$. Note $b_0^2\ne1$ in $B$. If $s=1$ and $h=b_0$ then $W=\psi_0$; if
+$s=2$ and $h=b_0$ then $W$ is conjugate to $b_0$; both contradict the embeddings. Otherwise $W$ is
+conjugate to a cyclically reduced word $\widetilde W$ of length at least $2$ all of whose
+$B$-syllables equal $b_0$ except at most one. By Greendlinger's lemma over free products
+\cite[Chapter~V, Theorem~9.3]{LS77}, a cyclic permutation of $\widetilde W$ shares with some
+$r\in\mathcal R$ a subword of length greater than $(1-3/8)\cdot40=25$. Removing at most two
+syllables of $r$ affected by its conjugator and the exceptional syllable of $\widetilde W$
+leaves at least $6$ consecutive matching syllables inside the alternating cores
+$(\psi_0,b_0,\psi_0,b_0,\dots)$ and $(\psi_0,b_a^{\pm1},\psi_0,b_a^{\pm1},\dots)$, so
+$b_0=b_a^{\pm1}$ for an odd $a$, contradicting Lemma~\ref{lem:parity}.
+\end{proof}
+
+\begin{theorem}\label{thm:infinite}
+For every $d=4k$ the group $\Gamma$ of Theorem~\ref{thm:factory} for $Q$ is the rotation group of
+an infinite chiral $4k$-polytope of type $\{3^{4k-2},\infty\}$ with
+$v_R\mid\ell_R\mid\ord(\pi_R)\mid 80k$ and $v_L=\ell_L=\ord(\pi_L)=\infty$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:factory}(1) gives \eqref{eq:string} and \eqref{eq:ic}. The element
+$\psi_{d-3}\psi_{d-1}=z\psi_{d-1}$ has infinite order in $B\le Q$, so $p_{d-1}=\infty$. For odd
+$a$, $\Psi_L(a)$ is conjugate to $(\psi_0b)^{\pm1}$ with $b\in\mathcal S$, so
+$\Psi_L(a)^{20}=1$ and $\pi_R^{20d}=1$ by Theorem~\ref{thm:factory}(3). If
+$\pi_L^r\in\Gamma_{\{1,\dots,d-1\}}$, Theorem~\ref{thm:factory}(4) at $a=\mathrm{id}$ gives
+$w_0^{r/d}\in B$, contradicting Lemma~\ref{lem:w0}. Chirality follows from
+Lemma~\ref{lem:chiral}.
+\end{proof}
+
+\section{Finite examples}\label{sec:finite}
+
+\begin{lemma}\label{lem:separable}
+$Q$ is hyperbolic and hyperbolic relative to $\{A,B\}$; $B$ is quasiconvex in $Q$; $Q$ is
+residually finite and $B$ is separable in $Q$.
+\end{lemma}
+
+\begin{proof}
+$A$ is finite and $B\cong C_2^{*(d-3)}*\Z$ is virtually free; both act properly and cocompactly
+on $\mathrm{CAT}(0)$ cube complexes (a point and a tree). By Lemma~\ref{lem:c18}, $Q$ is a
+finitely presented $C'(1/6)$ quotient of $A*B$, hence hyperbolic relative to $\{A,B\}$ and
+hyperbolic \cite[Section~3]{Pan99}. Peripheral subgroups of relatively hyperbolic groups are
+undistorted \cite[Corollary~8.3]{Hru10}, and undistorted subgroups of hyperbolic groups are
+quasiconvex \cite[Chapter~III.$\Gamma$]{BH99}. By Martin and Steenbock
+\cite[Theorems~1.1 and~1.4]{MS17}, $Q$ acts properly and cocompactly on a $\mathrm{CAT}(0)$ cube
+complex; by Agol \cite{Ago13} and Haglund--Wise \cite{HW08}, $Q$ is virtually special, hence
+residually finite with separable quasiconvex subgroups.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+For every $d=4k$ there is a finite chiral $4k$-polytope of type $\{3^{4k-2},p\}$ with
+$4\le p<\infty$, $v_R\mid\ell_R\mid\ord(\pi_R)\mid80k$, and none of $v_L,\ell_L,\ord(\pi_L)$
+dividing $80k$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:w0}, $w_0^{20}\notin B$; by separability there is a finite-index normal
+subgroup $N_1$ with $w_0^{20}\notin BN_1$, and by residual finiteness one, $N_2$, with
+$z\psi_{d-1}\notin N_2$. Let $\bar Q=Q/(N_1\cap N_2)$ and apply Theorem~\ref{thm:factory} to the
+images of the $\psi_j$. Then $\bar\Gamma$ is finite, $4\le p_{d-1}<\infty$, and
+$\bar\pi_R^{80k}=1$. If $v_L\mid80k$ then $\bar\pi_L^{80k}\in\bar\Gamma_{\{1,\dots,d-1\}}$ and
+Theorem~\ref{thm:factory}(4) gives $\bar w_0^{20}\in\bar H_0=BN/N$, which is false. Since
+$v_L\mid\ell_L\mid\ord(\bar\pi_L)$, none of them divides $80k$; Lemma~\ref{lem:chiral} gives
+chirality.
+\end{proof}
+
+\section{Explicit examples}\label{sec:explicit}
+
+\subsection{Rank 4}
+Let $Q=A_5$ and, in cycle notation on $\{0,\dots,4\}$,
+\[
+\psi_0=(1\,4)(2\,3),\quad\psi_1=(0\,3\,1),\quad\psi_2=\psi_1^{-1},\quad\psi_3=(0\,2)(1\,3).
+\]
+Then \eqref{eq:adm} holds and $H_0=\langle\psi_1,\psi_2,\psi_3\rangle$ fixes $4$.
+
+\begin{proposition}\label{prop:d4}
+The rank-$4$ polytope has type $\{3,3,30\}$, $v_L=\ell_L=\ord(\pi_L)=20$ and
+$v_R=\ell_R=\ord(\pi_R)=24$.
+\end{proposition}
+
+\begin{proof}
+For the twelve $a\in A_4$, $\Psi_L(a)^5=1$ and $\Psi_L(\rho_0a)^6=1$, so $\pi_L^{20}=\pi_R^{24}=1$
+by Theorem~\ref{thm:factory}(3); the same formula shows that no smaller power is trivial.
+$w_0=\Psi_L(\mathrm{id})=(0\,3\,2\,4\,1)$ moves $4$ in a $5$-cycle, so
+Theorem~\ref{thm:factory}(4) forces $20\mid v_L$. The elements $\Psi_L(\rho_0)$ and
+$\Psi_L(\rho_0(1\,2\,3))$ move $4$ in orbits of lengths $3$ and $2$, so $24\mid v_R$. The nesting
+$v\mid\ell\mid\ord$ gives the equalities, and Theorem~\ref{thm:factory}(2) gives $p_3=30$.
+\end{proof}
+
+\subsection{Rank 8}
+Let $Q\le S_{56}$ be generated by $\psi_0,\psi_1,\psi_2,\psi_3,\psi_4,z,\psi_7$ on
+$\{0,\dots,55\}$: on the ring $\{0,\dots,7\}$, $\psi_7$ swaps $0,1$; $z$ contains the $5$-cycle
+$(1\,2\,3\,8\,9)$; $\psi_4,\psi_3,\psi_2,\psi_1,\psi_0$ swap $3\leftrightarrow4$,
+$4\leftrightarrow5$, $5\leftrightarrow6$, $6\leftrightarrow7$, $7\leftrightarrow0$. Each ring point
+$s$ and each involution not yet incident with $s$ receive a private transposition $(s,x)$ with a
+new point $x$, and each $s\in\{0,4,5,6,7\}$ receives a private $3$-cycle $(s,x,y)$ of $z$. Put
+$\psi_5=z$, $\psi_6=z^{-1}$. The six private points of $\psi_0$ are fixed by $H_0$. The exact
+tables are listed in the accompanying Lean file and \texttt{verify.py}.
+
+\begin{proposition}\label{prop:d8}
+The rank-$8$ polytope has type $\{3^6,240\}$ and
+\begin{align*}
+v_L=\ell_L=\ord(\pi_L)&=2{,}377{,}277{,}622{,}720=2^6\cdot3^3\cdot5\cdot7\cdot11\cdot13\cdot17
+\cdot19\cdot23\cdot37,\\
+v_R=\ell_R=\ord(\pi_R)&=7{,}411{,}512{,}588{,}480=2^6\cdot3^3\cdot5\cdot7\cdot11\cdot13\cdot19
+\cdot23\cdot37\cdot53.
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+The orders follow from Theorem~\ref{thm:factory}(3) by computing $\Psi_L(a)$ for all $8!$
+permutations $a$. For the vertex-return periods, Theorem~\ref{thm:factory}(4) shows that
+$\pi^r\in\Gamma_{\{1,\dots,7\}}$ forces every orbit length of a private point of $\psi_0$ under
+$\Psi_L(a)$ (respectively $\Psi_L(\rho_0a)$), $a\in A_8$, $a(0)=0$, to divide $r/8$; the least
+common multiple of these orbit lengths is $\ord(\pi_L)/8$ (respectively $\ord(\pi_R)/8$). In
+particular, for $a_L=(3\,4\,5)$ the point $21$ lies in an orbit of length $17$ of $\Psi_L(a_L)$,
+and for $a_R=(2\,7)(3\,5)$ the point $16$ lies in an orbit of length $53$ of
+$\Psi_L(\rho_0a_R)$. As $17\nmid\ord(\pi_R)$ and $53\nmid\ord(\pi_L)$, neither of $\ell_L,\ell_R$
+divides the other.
+\end{proof}
+
+\section{Verification}\label{sec:verification}
+
+The following parts are formalized in Lean~4 with Mathlib, using only the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}: the normal form and its
+uniqueness; Lemmas~\ref{lem:young}--\ref{lem:kernel}; Theorem~\ref{thm:factory} in full for all
+$d\ge4$, all groups $Q$ and all $I,J$; the nested periods and Lemma~\ref{lem:chiral};
+Proposition~\ref{prop:d4} completely; and for the rank-$8$ example the relations
+\eqref{eq:adm}, $\sigma_7^2\ne1$, and the divisibilities $8\cdot17\mid v_L$ and $8\cdot53\mid v_R$,
+together with the implication from $17\nmid\ord(\pi_R)$ to chirality. The exhaustive order
+computation over $S_8$, the parity separation (Lemma~\ref{lem:parity}) and the small-cancellation
+and separability arguments of Sections~\ref{sec:infinite}--\ref{sec:finite} are not formalized.
+
+The script \texttt{verify.py} (standard library only, exact arithmetic) checks the identities
+behind Theorem~\ref{thm:factory} for $d\in\{4,8,12\}$, all $256$ instances of \eqref{eq:ic} on
+$A_4\times S_3$, Lemma~\ref{lem:parity} exhaustively for $d\in\{4,8\}$ and its failure for $d=6$,
+and Propositions~\ref{prop:d4} and~\ref{prop:d8}.
+
+\begin{thebibliography}{99}
+\bibitem{Ago13} I.~Agol, The virtual Haken conjecture (with an appendix by I.~Agol, D.~Groves
+and J.~Manning), \emph{Doc. Math.} \textbf{18} (2013), 1045--1087.
+\bibitem{BH99} M.~R.~Bridson and A.~Haefliger, \emph{Metric Spaces of Non-Positive Curvature},
+Grundlehren Math. Wiss. \textbf{319}, Springer, 1999.
+\bibitem{Hru10} G.~C.~Hruska, Relative hyperbolicity and relative quasiconvexity for countable
+groups, \emph{Algebr. Geom. Topol.} \textbf{10} (2010), 1807--1856.
+\bibitem{HW08} F.~Haglund and D.~T.~Wise, Special cube complexes, \emph{Geom. Funct. Anal.}
+\textbf{17} (2008), 1551--1620.
+\bibitem{LS77} R.~C.~Lyndon and P.~E.~Schupp, \emph{Combinatorial Group Theory}, Springer, 1977.
+\bibitem{MS17} A.~Martin and M.~Steenbock, A combination theorem for cubulation in small
+cancellation theory over free products, \emph{Ann. Inst. Fourier} \textbf{67} (2017),
+1613--1670.
+\bibitem{Pan99} A.~E.~Pankrat'ev, Hyperbolic products of groups, \emph{Vestnik Moskov. Univ.
+Ser. I Mat. Mekh.} (1999), no.~2, 9--13.
+\bibitem{Pel12} D.~Pellicer, Developments and open problems on chiral polytopes, \emph{Ars Math.
+Contemp.} \textbf{5} (2012), 333--354.
+\bibitem{Ste15} M.~Steenbock, Rips--Segev torsion-free groups without the unique product
+property, \emph{J. Algebra} \textbf{438} (2015), 337--378.
+\bibitem{SW91} E.~Schulte and A.~I.~Weiss, Chiral polytopes, in \emph{Applied Geometry and
+Discrete Mathematics}, DIMACS Ser. Discrete Math. Theoret. Comput. Sci. \textbf{4} (1991),
+493--516.
+\bibitem{Wil05} G.~Williams, Petrie schemes, \emph{Canad. J. Math.} \textbf{57} (2005), 844--870.
+\end{thebibliography}
+
+\end{document}
