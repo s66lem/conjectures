@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CL}{\mathrm{CL}}
+\newcommand{\TW}{\tau_{W}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Ker}{\mathcal K}
+\newcommand{\N}{\mathbb N}
+
+\title{Strong Choquet Games on Wijsman Hyperspaces of Arbitrary Metrizable Spaces}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a metric space \((X,d)\) let \(\CL(X)\) be the family of nonempty closed subsets of \(X\) with the Wijsman topology \(\TW(d)\), the weakest topology making every map \(A \mapsto d(x,A)\) continuous. J.~Cao (\emph{Questions Answers Gen.\ Topology} 35, 2017) collected open problems on this topology. We resolve Questions~3.9, 3.10, and~4.7 affirmatively in ZFC without separability assumptions. (1) If \(X\) is completely metrizable, then \((\CL(X),\TW(d))\) is strongly \(\alpha\)-favorable for every compatible metric \(d\): player \(\alpha\) has a winning stationary strategy in the strong Choquet game (Question~3.9). (2) For every metrizable \(X\) the following are equivalent: \((\CL(X),\TW(d))\) is strongly \(\alpha\)-favorable for every compatible \(d\); it is strongly Choquet for every compatible \(d\); \(X\) is completely metrizable (Question~3.10, giving the all-compatible-metrics counterpart to G.~Beer's fixed-metric Problem~3.1, where single-metric strong Choquet is ruled out by Cao's Example~3.8). (3) If \((\CL(X),\TW(d))\) is a Baire space for every compatible \(d\), then \(X\) is a Baire space (Question~4.7). Previously these statements were known for (locally or almost locally) separable spaces. The proofs use a stationary tactic driven by a hitting-size functional and a compatible metric whose closed unit balls around prescribed centres are the complements of prescribed open sets; the centres are found in a region of minimal separation cardinal. All results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let \((X,d)\) be a metric space and \(\CL(X)\) the set of nonempty closed subsets of \(X\). The Wijsman topology \(\TW(d)\) on \(\CL(X)\) is the weakest topology for which every distance functional \(A \mapsto d(x,A)\), \(x \in X\), is continuous. It depends on the metric, not only on the topology of \(X\). For separable \(X\), \((\CL(X),\TW(d))\) is metrizable, and it is Polish whenever \(X\) is Polish~\cite{beer91,costantini95}. Without separability the hyperspace need not be metrizable, and completeness-type properties have to be expressed through games. Cao's survey~\cite{cao17} lists the following problems.
+
+\begin{itemize}
+\item \textbf{Problem 2 / Problem 3.1 (G.~Beer).} For a fixed metric space \((X,d)\) (without separability), is complete metrizability of \(X\) equivalent to some completeness-type property of \((\CL(X),\TW(d))\)? (As Cao's Example~3.8 shows, strong Choquet for a single fixed metric \(d\) does not characterize complete metrizability of \(X\); Cao therefore asks the all-compatible-metrics Questions~3.9--3.10 below.)
+\item \textbf{Question 3.9.} If \(X\) is completely metrizable, must \((\CL(X),\TW(d))\) be strongly Choquet or strongly \(\alpha\)-favorable for every compatible metric \(d\)?
+\item \textbf{Question 3.10.} If \((\CL(X),\TW(d))\) is strongly Choquet or strongly \(\alpha\)-favorable for every compatible metric \(d\), must \(X\) be completely metrizable?
+\item \textbf{Question 4.7.} If \((\CL(X),\TW(d))\) is Baire for every compatible metric \(d\), must \(X\) be Baire?
+\end{itemize}
+
+Pi\k{a}tkiewicz and Zsilinszky~\cite{pz10} proved the equivalences of Question~3.10 for locally separable metrizable spaces, and Zsilinszky~\cite{zs07} answered Question~4.7 for almost locally separable spaces.
+
+\begin{theorem}\label{thm:main1}
+Let \(X\) be completely metrizable and let \(d\) be a compatible metric. Then \((\CL(X),\TW(d))\) is strongly \(\alpha\)-favorable.
+\end{theorem}
+
+\begin{theorem}\label{thm:main2}
+For a metrizable space \(X\) the following are equivalent:
+\begin{enumerate}
+\item \((\CL(X),\TW(d))\) is strongly \(\alpha\)-favorable for every compatible metric \(d\);
+\item \((\CL(X),\TW(d))\) is strongly Choquet for every compatible metric \(d\);
+\item \(X\) is completely metrizable.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:main3}
+Let \(X\) be metrizable. If \((\CL(X),\TW(d))\) is a Baire space for every compatible metric \(d\), then \(X\) is a Baire space.
+\end{theorem}
+
+Theorem~\ref{thm:main2} resolves Question~3.10 in full and gives the all-compatible-metrics counterpart to Beer's Problem~3.1: complete metrizability is equivalent to the strong Choquet property of all Wijsman hyperspaces (while Beer's fixed-metric formulation remains outside single-metric strong Choquet by Cao's Example~3.8). Theorem~\ref{thm:main1} is the implication (3)\(\Rightarrow\)(1). The implication (2)\(\Rightarrow\)(3) and Theorem~\ref{thm:main3} rest on one construction (Section~\ref{sec:metric}): if \(X\) is not completely metrizable (or not Baire), there are an open ball \(W\), a family \((O_j)_{j\in J}\) of open subsets of \(W\) whose finite unions form a base of \(W\), and a compatible metric \(\rho\) with centres \(q_j\) such that \(\{z : \rho(q_j,z)\le 1\} = X \setminus O_j\). For such a metric a basic open set \(\{A : \rho(q_j,A) > 1\}\) forces \(A \subseteq O_j\), which lets the hyperspace game simulate the game on \(W\). The number of centres needed equals the size of a base of \(W\); we find enough of them by working in a region whose separation cardinal is minimal.
+
+All statements, including the version of Choquet's theorem for non-separable metric spaces that we need, are formalized in Lean~4 (file \texttt{lean/Conjectures/CaoBeerWijsmanTopology.lean}) using only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\section{Preliminaries}
+
+\paragraph{Hyperspaces.} For \(x \in X\) and nonempty \(A \subseteq X\) write \(d(x,A) = \inf_{a\in A} d(x,a)\). The Wijsman topology is the topology on \(\CL(X)\) induced by the map \(A \mapsto (d(x,A))_{x \in X} \in \mathbb R^X\). Hence a base of neighbourhoods of \(A\) is given by the sets
+\[
+N(A;I,\varepsilon) = \{E \in \CL(X) : |d(x,E) - d(x,A)| < \varepsilon \text{ for all } x \in I\},
+\]
+with \(I \subseteq X\) finite and \(\varepsilon > 0\). For a finite nonempty \(F \subseteq X\), \(d(x,F) = \min_{z\in F} d(x,z)\). The singleton map \(y \mapsto \{y\}\) is continuous since \(d(x,\{y\}) = d(x,y)\).
+
+\paragraph{Games.} In the strong Choquet game on a space \(Y\), player \(\beta\) chooses \((y_0,U_0)\) with \(U_0\) open and \(y_0 \in U_0\); player \(\alpha\) answers with an open \(V_0\) with \(y_0 \in V_0 \subseteq U_0\); then \(\beta\) chooses \((y_1,U_1)\) with \(y_1 \in U_1 \subseteq V_0\), and so on. Player \(\alpha\) wins if \(\bigcap_n V_n \neq \emptyset\). A \emph{strategy} for \(\alpha\) assigns a legal answer to every finite sequence of moves of \(\beta\); a \emph{tactic} depends only on the last move \((y_n,U_n)\). The space \(Y\) is \emph{strongly Choquet} if \(\alpha\) has a winning strategy and \emph{strongly \(\alpha\)-favorable} if \(\alpha\) has a winning tactic. For an open \(S \subseteq Y\), being strongly Choquet as a subspace is the same as having a winning strategy in the game where all moves of \(\beta\) lie in \(S\). In the formalization a strategy is a map \(\sigma(n,y,U)\) of the round and the sequences of moves of \(\beta\) that depends only on \((y_i,U_i)_{i\le n}\).
+
+\paragraph{The kernel.} For a metrizable space \(X\) let \(\Ker(X)\) be the set of points that have no strongly Choquet open neighbourhood.
+
+\section{A winning tactic: proof of Theorem~\ref{thm:main1}}\label{sec:tactic}
+
+Fix a compatible metric \(d\) and a complete metric \(\rho\) on \(X\) inducing the same topology; \(\rho\) need not be comparable with \(d\). Every \(\rho\)-ball around \(p\) is a neighbourhood of \(p\) for \(d\) and conversely.
+
+\begin{definition}
+For \(p \in X\) and a family \(B \subseteq \CL(X)\) let \(S(p,B)\) be the set of \(t > 0\) such that \(t \ge 1\) or there is an open \(G \ni p\) with \(G \subseteq \{z : \rho(p,z) < t\}\) meeting every member of \(B\). Put \(\Delta(p,B) = \inf S(p,B) \in [0,1]\).
+\end{definition}
+
+\begin{lemma}[isolation]\label{lem:isolation}
+Let \(N(A;I,\varepsilon) \subseteq B\), let \(F \subseteq A\) be finite with \(|d(x,F) - d(x,A)| < \varepsilon/2\) for \(x \in I\), and let \(p \in F\) be a non-isolated point of \(X\). Then \(\Delta(p,B) > 0\).
+\end{lemma}
+
+\begin{proof}
+Pick \(p' \neq p\) with \(d(p,p') < \varepsilon/2\) and put \(F' = (F\setminus\{p\}) \cup \{p'\}\). Every point of \(F\) is within \(d(p,p')\) of \(F'\) and conversely, so \(|d(x,F') - d(x,F)| \le d(p,p')\) and \(F' \in N(A;I,\varepsilon) \subseteq B\). Let \(t_0 = \min(1, \min_{z\in F'}\rho(p,z)) > 0\). If \(t \in S(p,B)\) is witnessed by \(G\), then \(G\) meets \(F'\) at some \(z\) and \(t > \rho(p,z) \ge t_0\). Hence \(\Delta(p,B) \ge t_0\).
+\end{proof}
+
+\paragraph{The tactic.} Let \(A \in B\) with \(B\) open. Choose \(I\) finite and \(\varepsilon > 0\) with \(N(A;I,\varepsilon) \subseteq B\), enlarging \(I\) by one point of \(A\) so that \(I \neq \emptyset\). For \(x \in I\) choose \(p_x \in A\) with \(d(x,p_x) < d(x,A) + \varepsilon/2\) and \(\eta_x > 0\) such that \(\rho(p_x,z) < \eta_x\) implies \(d(x,z) < d(x,A) + \varepsilon\). Put
+\[
+\tau_x = \min\bigl(\eta_x/4,\ \Delta(p_x,B)/3\bigr).
+\]
+If \(\tau_x > 0\), choose \(r_x \in (0,\varepsilon/2]\) with \(\{z : d(p_x,z) < r_x\} \subseteq \{z : \rho(p_x,z) \le \tau_x\}\). If \(\tau_x = 0\), then \(\Delta(p_x,B) = 0\), so by Lemma~\ref{lem:isolation} (applied to \(F = \{p_y : y \in I\}\)) \(p_x\) is isolated and we choose \(r_x \le \varepsilon/2\) with \(\{z : d(p_x,z) < r_x\} = \{p_x\}\). The answer of \(\alpha\) is
+\[
+t(A,B) = \{E : d(p_x,E) < r_x \text{ and } d(x,E) > d(x,A) - \varepsilon/2 \text{ for all } x \in I\}.
+\]
+It is open, contains \(A\), and is contained in \(N(A;I,\varepsilon) \subseteq B\), because a point of \(E\) within \(r_x\) of \(p_x\) is within \(d(x,A)+\varepsilon\) of \(x\).
+
+\paragraph{The tactic wins.} Let \((A_n,B_n)\) be a play with \(B_{n+1} \subseteq t(A_n,B_n)\), and index the data chosen at round \(n\) by \(n\). Then \(B_m \subseteq t(A_n,B_n)\) for all \(m > n\).
+
+\emph{Threads.} The finite set \(F_{n+1} = \{p_{n+1,y} : y \in I_{n+1}\}\) lies in \(A_{n+1}\) and belongs to \(B_{n+1}\). Since \(B_{n+1} \subseteq t(A_n,B_n)\), for each \(x \in I_n\) there is \(x' \in I_{n+1}\) with \(d(p_{n,x}, p_{n+1,x'}) < r_{n,x}\).
+
+\emph{Contraction.} For such \(x,x'\) we have \(\tau_{n+1,x'} \le \tfrac23 \tau_{n,x}\). Indeed, \(G = \{z : d(p_{n,x},z) < r_{n,x}\}\) is open, contains \(p_{n+1,x'}\), meets every member of \(B_{n+1}\), and lies in \(\{z : \rho(p_{n+1,x'},z) \le 2\tau_{n,x}\}\). Hence every \(t > 2\tau_{n,x}\) lies in \(S(p_{n+1,x'},B_{n+1})\), so \(\tau_{n+1,x'} \le t/3\) for all such \(t\).
+
+Iterating from \(x \in I_n\) gives points \(P_k = p_{n+k,x_k} \in A_{n+k}\) with \(\rho(P_k,P_{k+1}) \le \tau_{n,x}(2/3)^k\). By completeness of \(\rho\) they converge to some \(q_{n,x}\) with \(\rho(p_{n,x},q_{n,x}) \le 3\tau_{n,x} < \eta_{n,x}\), whence \(d(x,q_{n,x}) < d(x,A_n) + \varepsilon_n\). Let \(A_\infty\) be the closure of \(\{q_{n,x} : n \in \N,\ x \in I_n\}\). For \(y \in I_n\) and any limit \(q_{l,x} = \lim_k P_k\), the points \(P_k\) lie in \(A_{l+k} \in t(A_n,B_n)\) once \(l+k > n\), so \(d(y,P_k) > d(y,A_n) - \varepsilon_n/2\) and therefore \(d(y,A_\infty) \ge d(y,A_n) - \varepsilon_n/2\). Together with \(d(y,A_\infty) \le d(y,q_{n,y}) < d(y,A_n) + \varepsilon_n\) this gives \(A_\infty \in N(A_n;I_n,\varepsilon_n) \subseteq B_n\) for all \(n\), so \(A_\infty \in \bigcap_n t(A_n,B_n)\). \qed
+
+\section{Games on metric spaces}\label{sec:games}
+
+\begin{lemma}\label{lem:local}
+If every point of an open set \(S\) has a strongly Choquet open neighbourhood inside \(S\), then \(S\) is strongly Choquet. In particular, if \(X\) is not strongly Choquet then \(\Ker(X) \neq \emptyset\), and every open set disjoint from \(\Ker(X)\) is strongly Choquet.
+\end{lemma}
+
+\begin{proof}
+Given the first move \((y_0,U_0)\), player \(\alpha\) follows a winning strategy of a strongly Choquet neighbourhood \(V\) of \(y_0\), applied to the moves \((y_n, U_n \cap V)\).
+\end{proof}
+
+\begin{lemma}\label{lem:meager}
+If \(G\) is a nonempty open set and \(G \cap \bigcap_n f_n = \emptyset\) for dense open sets \(f_n\), then \(G\) is not strongly Choquet.
+\end{lemma}
+
+\begin{proof}
+Against a strategy \(\sigma\), player \(\beta\) plays \(U_0 = G \cap f_0\) and \(U_{n+1} = V_n \cap f_{n+1}\), each nonempty by density. Any point of \(\bigcap_n V_n\) lies in \(G \cap \bigcap_n f_n\).
+\end{proof}
+
+\begin{lemma}[escaping sequences]\label{lem:escape}
+Let \(X\) be a metric space, \(z \in \Ker(X)\) and \(r > 0\). There is a sequence in \(\overline{B}(z,r) \cap \Ker(X)\) without cluster points in \(X\). Consequently \(B(z,r) \cap \Ker(X)\) contains an infinite closed discrete subset of \(X\).
+\end{lemma}
+
+\begin{proof}
+Suppose every sequence in \(C = \overline{B}(z,r) \cap \Ker(X)\) has a cluster point in \(X\). We describe a winning strategy on \(B(z,r)\), contradicting \(z \in \Ker(X)\). While \(\beta\) plays points \(y_n \in \Ker(X)\), \(\alpha\) answers with a ball \(B(y_n,s_n)\) whose closure lies in \(U_n\). At the first round \(N\) with \(y_N \notin \Ker(X)\), \(\alpha\) switches to a winning strategy of a strongly Choquet neighbourhood \(V\) of \(y_N\), applied to the moves \((y_{N+k}, U_{N+k}\cap V)\). If the switch happens, \(\alpha\) wins by the choice of that strategy. Otherwise all \(y_n\) lie in \(C\); a cluster point \(a\) exists, and since \(y_m \in \overline{B}(y_n,s_n)\) for \(m > n\), \(a \in \overline{B}(y_n,s_n) \subseteq U_n\) for every \(n\). For the second statement, the range of a sequence without cluster points in \(\overline{B}(z,r/2)\cap\Ker(X)\) is infinite and closed discrete.
+\end{proof}
+
+\begin{theorem}[Choquet]\label{thm:choquet}
+A strongly Choquet metric space is completely metrizable.
+\end{theorem}
+
+\begin{proof}
+Let \(\sigma\) be a winning strategy for \(X\) and \(\widehat X\) the completion. By recursion we build families \(\mathcal F_n\) of triples \((y,U,W)\), where \((y_i,U_i)_{i\le n}\) is a partial play consistent with \(\sigma\), \(W \subseteq \widehat X\) is open with \(W \cap X \subseteq \sigma(n,y,U)\) and \(\mathrm{diam} W \le 2^{-n}\), such that the sets \(W\) cover \(X\) and are point-finite. For \(\mathcal F_{n+1}\), extend each \((y,U,W) \in \mathcal F_n\) and each \(x \in X \cap W\) by the move \((x, W\cap X)\), take a small ball around \(x\) inside \(W\) whose trace lies in \(\alpha\)'s answer, and replace the resulting cover by a point-finite open refinement; metric spaces are paracompact. Each new triple has a parent in \(\mathcal F_n\). Put \(G_n = \bigcup\{W : (y,U,W) \in \mathcal F_n\}\). If \(z \in \bigcap_n G_n\), the triples containing \(z\) form finite nonempty levels with parent maps, so K\H{o}nig's lemma gives a branch. The branch is a play consistent with \(\sigma\); a point \(a \in X\) in the intersection of \(\alpha\)'s answers lies in every \(W\) of the branch, hence \(z = a \in X\). So \(X = \bigcap_n G_n\) is a \(G_\delta\) in \(\widehat X\), and a \(G_\delta\) subset of a complete metric space is completely metrizable.
+\end{proof}
+
+\section{Isolation metrics}\label{sec:metric}
+
+\begin{lemma}\label{lem:isometric}
+Let \((X,\rho)\) be a metric space, \(q_j \in X\), \(r_j > 0\) and \(O_j\) open \((j \in J)\) such that
+\begin{enumerate}
+\item \(\rho(q_k,q_j) \ge r_j\) for \(k \neq j\), \(q_j \notin O_k\) for all \(j,k\), and \(\rho(z,q_j) \ge r_j\) for \(z \in O_j\);
+\item every point has a neighbourhood meeting at most one ball \(B(q_j,r_j)\).
+\end{enumerate}
+Then there is a compatible metric \(D\) on \(X\) with \(\{z : D(q_j,z) \le 1\} = X \setminus O_j\) for every \(j\).
+\end{lemma}
+
+\begin{proof}
+Let \(g_j(z) = \min(1, \rho(z,q_j)/r_j) + \tfrac14\min(1, \rho(z, X\setminus O_j))\) and
+\[
+D(x,y) = \max\Bigl(\min(1,\rho(x,y)),\ \sup_{j} |g_j(x) - g_j(y)|\Bigr).
+\]
+This is a metric with \(D \ge \min(1,\rho)\). The second summand of \(g_j\) is \(\tfrac14\)-Lipschitz for every \(j\); near a point \(x\) only one first summand is non-constant, and it is \(1/r_j\)-Lipschitz. Hence \(D(x,y) \le (L_x+1)\rho(x,y)\) near \(x\), so \(D\) is compatible. We have \(g_j(q_j) = 0\) and \(g_k(q_j) = 1\) for \(k \ne j\). If \(z \in O_j\) then \(g_j(z) = 1 + \tfrac14\min(1,\rho(z,X\setminus O_j)) > 1\), so \(D(q_j,z) > 1\). If \(z \notin O_j\), then \(g_j(z) \le 1\) and \(|1 - g_k(z)| \le 1\) because \(0 \le g_k \le \tfrac54\), so \(D(q_j,z) \le 1\).
+\end{proof}
+
+For a set \(R \subseteq X\) let \(\mathrm{sep}(R)\) be the supremum of the cardinalities of \(\varepsilon\)-separated subsets of \(R\) over all \(\varepsilon > 0\).
+
+\begin{proposition}\label{prop:centres}
+Let \(Z \subseteq X\) be nonempty and assume that every ball around a point of \(Z\) contains an infinite closed discrete subset of \(Z\). Then there are \(x_1 \in Z\), \(\delta > 0\) (as small as desired) and data \((q_j,r_j,O_j)_{j\in J}\) as in Lemma~\ref{lem:isometric} with \(O_j \subseteq W = B(x_1,\delta)\), such that for every finite family of pairs \((b_i,G_i)\) with \(b_i \in G_i \subseteq W\) open there is \(j\) with \(b_i \in O_j \subseteq \bigcup_i G_i\) for all \(i\).
+\end{proposition}
+
+\begin{proof}
+Call an open set meeting \(Z\) a region, and let \(\kappa\) be the least value of \(\mathrm{sep}\) on regions; it is infinite because regions contain arbitrarily large finite separated sets. Either some region \(R\) has no separated subset of size \(\kappa\), or every region has one. In the first case take \(x_1 \in R \cap Z\) and the bound ``\(< \kappa\)''; in the second take \(x_1\) in a region \(R_0\) with \(\mathrm{sep}(R_0) = \kappa\) and the bound ``\(\le \kappa\)''. In both cases separated subsets of \(W \subseteq R\) satisfy the bound, the bound passes from \(S\) to the set of finite subsets of \(S\), and every region contains a separated set of any cardinality satisfying the bound.
+
+Choose \(x_2 \in Z\) with \(d(x_1,x_2) \ge 8\delta\), an infinite closed discrete set \(\{z_m\} \subseteq Z \cap B(x_2,\delta/2)\), and radii \(s_m\) such that the balls \(B(z_m,s_m)\) form a discrete family. For each \(m\) let \(E_m\) be a maximal \(2^{-m}\)-separated subset of \(W\) and choose a separated set \(Q_m \subseteq B(z_m,s_m/2)\) with an injection of the finite subsets of \(E_m\) into \(Q_m\). Index \(J = \{(m,S) : S \subseteq E_m \text{ finite}\}\), let \(q_{m,S}\) be the image of \(S\), and \(O_{m,S} = \bigcup_{c\in S} B(c,2^{-m}) \cap W\). The conditions of Lemma~\ref{lem:isometric} hold with \(r_{m,S} = \min(\varepsilon_m, s_m)/4\), where \(\varepsilon_m\) is the separation of \(Q_m\). Given \((b_i,G_i)\), take \(m\) with \(B(b_i,4\cdot 2^{-m}) \subseteq G_i\) for all \(i\) and \(c_i \in E_m\) with \(d(b_i,c_i) < 2^{-m}\); then \(S = \{c_i\}\) works.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:main2} and~\ref{thm:main3}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2}]
+(1)\(\Rightarrow\)(2) is trivial and (3)\(\Rightarrow\)(1) is Theorem~\ref{thm:main1}. Assume (2) and that \(X\) is not completely metrizable. By Theorem~\ref{thm:choquet} \(X\) is not strongly Choquet, so \(\Ker(X) \ne \emptyset\) by Lemma~\ref{lem:local}. Lemma~\ref{lem:escape} lets us apply Proposition~\ref{prop:centres} with \(Z = \Ker(X)\); let \(D\) be the metric of Lemma~\ref{lem:isometric}. Let \(\sigma\) be a winning strategy in the strong Choquet game on \((\CL(X),\TW(D))\). We describe a winning strategy on \(W\). When \(\beta\) plays \((y_k,G_k)\), pick \(j_k\) with \(y_k \in O_{j_k} \subseteq G_k\) and let \(\beta\) play \((\{y_k\}, \mathcal B_k)\) in the hyperspace, where \(\mathcal B_0 = \{A : D(q_{j_0},A) > 1\}\) and \(\mathcal B_{k+1} = \mathcal V_k \cap \{A : D(q_{j_{k+1}},A) > 1\}\), \(\mathcal V_k\) being the answer of \(\sigma\). Player \(\alpha\) answers \(O_{j_k} \cap \{y : \{y\} \in \mathcal V_k\}\) on \(W\). If \(A \in \bigcap_k \mathcal V_k\), then \(D(q_{j_k},A) > 1\), so \(A \subseteq O_{j_k} \subseteq G_k\) for all \(k\), and any point of \(A\) lies in \(\bigcap_k G_k\). Hence \(W\) is strongly Choquet, contradicting \(x_1 \in \Ker(X)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}]
+Suppose \(X\) is not Baire: there are dense open \(f_n\) and a nonempty open \(V\) with \(V \cap \bigcap_n f_n = \emptyset\). By Lemma~\ref{lem:meager} \(V \subseteq \Ker(X)\), and Lemma~\ref{lem:escape} lets us apply Proposition~\ref{prop:centres} with \(Z = V\) and \(W \subseteq V\). Let \(D\) be the metric of Lemma~\ref{lem:isometric}, fix \(j_0\) with \(x_1 \in O_{j_0}\), and set \(\mathcal O = \{A : D(q_{j_0},A) > 1\}\), a nonempty open set of hyperspace elements contained in \(O_{j_0}\). Let
+\[
+\mathcal H_k = \bigcup \bigl\{\{A : D(q_j,A) > 1\} \cap \mathcal O : O_j \subseteq f_k\bigr\}.
+\]
+Each \(\mathcal H_k\) is open and dense in \(\mathcal O\): given \(A \in \mathcal O\) and a basic neighbourhood \(N(A;I,\varepsilon)\), enlarge \(I\) to a nonempty finite set \(I' \supseteq I\) (adding any point of \(A \neq \emptyset\) if \(I = \emptyset\)), choose for each \(x \in I'\) a point \(p_x \in A \subseteq O_{j_0}\) with \(D(x,p_x) < D(x,A) + \varepsilon/2\), and take open sets \(G_x \ni p_x\) with \(G_x \subseteq O_{j_0}\) on which \(D(x,\cdot) < D(x,A) + \varepsilon\) and \(D(x',\cdot) > D(x',A) - \varepsilon\) (\(x' \in I'\)) persist. Pick \(b_x \in G_x \cap f_k\) for each \(x \in I'\), and choose \(j\) with \(b_x \in O_j \subseteq \bigcup_{x \in I'} (G_x \cap f_k) \subseteq O_{j_0} \cap f_k\); then the nonempty finite set \(F = \{b_x : x \in I'\} \subseteq O_j \subseteq O_{j_0} \cap f_k\) satisfies \(D(q_j, F) > 1\), \(D(q_{j_0}, F) > 1\), and \(F \in N(A;I',\varepsilon) \subseteq N(A;I,\varepsilon)\), so \(F \in N(A;I,\varepsilon) \cap \mathcal H_k\). If \(A \in \mathcal O \cap \bigcap_k \mathcal H_k\) and \(a \in A\), then \(a \notin f_k\) for some \(k\), but \(A \subseteq O_j \subseteq f_k\) for some \(j\). Hence the dense open sets \(\mathcal H_k \cup (\CL(X) \setminus \overline{\mathcal O})\) have an intersection missing \(\mathcal O\), and \((\CL(X),\TW(D))\) is not Baire.
+\end{proof}
+
+\section{Formalization}
+
+The Lean file defines the hyperspace of nonempty closed sets, the Wijsman topology of a metric \(m\) (the topology induced by \(A \mapsto (\mathrm{infDist}(x,A))_{x}\)), compatible metrics, strategies (maps of the round and of \(\beta\)'s moves that depend only on the moves already played), tactics, and the strong Choquet and strong \(\alpha\)-favorability predicates. The main declarations are:
+\begin{itemize}
+\item \texttt{question\_3\_9}: Theorem~\ref{thm:main1};
+\item \texttt{question\_3\_10}: Theorem~\ref{thm:main2}, stated with \texttt{List.TFAE};
+\item \texttt{beer\_problem\_2}: the equivalence of (2) and (3) in Theorem~\ref{thm:main2};
+\item \texttt{question\_4\_7}: Theorem~\ref{thm:main3}.
+\end{itemize}
+The supporting results are Theorem~\ref{thm:choquet}, Lemma~\ref{lem:escape}, Lemma~\ref{lem:isometric} and Proposition~\ref{prop:centres}. The script \texttt{verify.py} checks the finite-model inequalities behind the discrete balls, separated sets and isolation metrics with exact rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{beer91} G.~Beer, A Polish topology for the closed subsets of a Polish space, \emph{Proc.\ Amer.\ Math.\ Soc.} 113 (1991), 1123--1133.
+\bibitem{cao17} J.~Cao, Three open problems on the Wijsman topology, \emph{Questions Answers Gen.\ Topology} 35 (2017), 49--58; arXiv:1609.03119.
+\bibitem{costantini95} C.~Costantini, Every Wijsman topology relative to a Polish space is Polish, \emph{Proc.\ Amer.\ Math.\ Soc.} 123 (1995), 2569--2574.
+\bibitem{kechris} A.~S.~Kechris, \emph{Classical Descriptive Set Theory}, Springer, 1995.
+\bibitem{pz10} L.~Pi\k{a}tkiewicz and L.~Zsilinszky, On (strong) \(\alpha\)-favorability of the Wijsman hyperspace, \emph{Topology Appl.} 157 (2010), 2555--2561.
+\bibitem{zs07} L.~Zsilinszky, On Baireness of the Wijsman hyperspace, \emph{Boll.\ Unione Mat.\ Ital.} (8) 10-B (2007), 1071--1079.
+\end{thebibliography}
+
+\end{document}
