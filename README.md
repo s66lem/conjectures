@@ -202,6 +202,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **190.** [Smoothability defect of finite schemes (Jelisiejew Problem XXXV / `ARXM-30168`)](results/jelisiejew-smoothability-defect/) | Resolved affirmatively over every algebraically closed field: $\delta(\Gamma) > \deg\Gamma$ for every $d \ge 25$ ($\mathfrak{m}^3 = 0$) and every even $d \ge 48$ (compressed Gorenstein $(1,n,n,1)$), $\delta_{\max}(d) = \Theta(d^2)$ for $\mathfrak{m}^3=0$, $\delta = \Theta((\deg\Gamma)^{1-1/n})$ on fixed $\mathbb{A}^n$ ($n \ge 3$), plus intrinsic/additivity/submultiplicativity/semicontinuity structure | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **191.** [Associated forms, universal simple pole, and Veronese boundary formula (Isaev Open Problems 5.1 & 5.5 / `ARXM-30084`)](results/isaev-associated-forms/) | Proved universal pole order $p = 1$ for all $n \ge 2, d \ge 3$, exact finite-morphism resultant theorem, exact Veronese boundary formula on $\{\Delta = 0\}_{\mathrm{sm}}$, and exact zero-locus theorem $V(\Delta\Phi) = \{\Delta = 0\}_{\mathrm{sing}}$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **192.** [Weakly ample versus virtually ample fields in characteristic 3 (Bary-Soroker–Fehm Question IV / `ARXM-30047`)](results/bary-soroker-fehm-weakly-ample/) | Resolved negatively in characteristic $3$ via regular towers and hyperelliptic obstructions $y^2 = x^{6m+1} + 1$, establishing both strict inclusions $\text{ample} \subsetneq \text{virtually ample} \subsetneq \text{weakly ample}$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **193.** [Smaller Betti numbers on non-coherent toric Hilbert schemes (Peeva–Stillman Problem 6.4 / `FORM-20069`)](results/peeva-stillman-toric-betti/) | Disproved unconditionally over every field via an $8$-variable projective normal Cohen–Macaulay toric ideal $P = I_{A_8}$ and Schönhardt-twisted square-free monomial ideal $M$ with identical $\mathbb{Z}^4$-Hilbert function and $b(S/M) = (1,8,16,13,4) < (1,10,20,15,4) = b(S/P)$, plus two infinite families | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **194.** [Distributional Bergman Toeplitz symbols and sharp order shift (Perälä–Taskinen–Virtanen Problem 8 / `FORM-20299`)](results/perala-taskinen-virtanen-toeplitz/) | Resolved completely: negative at exact order $m$ for all $m \ge 0$ (explicit $C^\infty \cap L^1 \cap W_\nu^{-m,\infty}$ counterexample) and sharp affirmative vanishing representation at order $m+1$ for all $a \in W_\nu^{-m,\infty}(\mathbb{D})$ with $\tilde a(z) \to 0$, directly recovering the $A^p$ compactness criterion ($1 < p < \infty$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **195.** [Singular value asymptotics for composite Hausdorff moment operators (Gerth–Hofmann Open Question 2 / The Hofmann Problem / `FORM-21844`)](results/hofmann-problem-hausdorff-moment/) | Proved exact stretched-exponential asymptotics $-\ln\sigma_i(D_\alpha B^{(H)})/\sqrt{i} \to \pi\sqrt{\alpha}$ and $-\ln\sigma_i(B^{(H)} \circ J)/\sqrt{i} \to \pi$: $A x = y$ is not moderately ill-posed and is exponentially ill-posed with sharp exponent $\theta = 1/2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **196.** [Non-isotrivial polynomial with smooth contractible zero fibre (Zaidenberg Question 2.2 / `ARXM-30040`)](results/zaidenberg-contractible-fiber/) | Disproved in $\mathbb{C}^4$ via $p(x,y,z,t) = x^2y + z^2 + t^3 + x(1+t)$: every fibre is smooth and irreducible, $X_0$ is uniquely contractible, and every nonempty Zariski-open parameter set contains uncountably many pairwise non-isomorphic nonzero fibres | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -400,6 +404,10 @@ python3 results/macdonald-superpolynomial-second-duality/verify.py
 python3 results/jelisiejew-smoothability-defect/verify.py
 python3 results/isaev-associated-forms/verify.py
 python3 results/bary-soroker-fehm-weakly-ample/verify.py
+python3 results/peeva-stillman-toric-betti/verify.py
+python3 results/perala-taskinen-virtanen-toeplitz/verify.py
+python3 results/hofmann-problem-hausdorff-moment/verify.py
+python3 results/zaidenberg-contractible-fiber/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

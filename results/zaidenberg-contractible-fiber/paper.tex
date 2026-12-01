@@ -1,0 +1,396 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Res}{Res}
+
+\title{A polynomial with smooth contractible zero fibre\\ whose general fibres are pairwise
+non-isomorphic}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Zaidenberg asked whether a polynomial $p\in\C[x_1,\dots,x_n]$ whose zero fibre is contractible
+must be isotrivial, i.e.\ whether its generic fibres are pairwise isomorphic. We show that
+$p=x^2y+z^2+t^3+x(1+t)$ on $\C^4$ is a counterexample. All fibres $X_c=p^{-1}(c)$ are smooth
+and irreducible, $X_0$ is contractible and is the only contractible fibre, and each algebraic
+isomorphism class among the fibres $X_c$, $c\ne0$, occurs for at most countably many $c$.
+Hence every nonempty Zariski-open set of parameters contains uncountably many pairwise
+non-isomorphic fibres. The invariant is the projective period functional of the canonical
+volume form on $H_3(X_c;\Z)\cong\Z^2$; it varies although all curves $z^2+t^3=c$ have
+$j$-invariant $0$. The algebraic and several analytic steps are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+In the Montreal 1994 problem list \emph{Open problems on open algebraic varieties} \cite{Z},
+Section~2.2 (\emph{Exotic $\C^n$'s}), Zaidenberg asks:
+
+\begin{quote}
+Let $p\in\C[x_1,\dots,x_n]$ be such that the hypersurface $X=\{p=0\}$ in $\C^n$ is
+contractible. Is then $p$ an isotrivial polynomial, i.e.\ such that its generic fibres are
+pairwise isomorphic hypersurfaces in $\C^n$?
+\end{quote}
+
+Contractibility is in the complex topology. Throughout, write
+\[
+p(x,y,z,t)=x^2y+z^2+t^3+x(1+t),\qquad X_c=p^{-1}(c)\subset\C^4,
+\]
+\[
+D_c=X_c\cap\{x=0\},\qquad U_c=X_c\setminus D_c,\qquad C_c=\{(z,t)\in\C^2:z^2+t^3=c\}.
+\]
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item Every fibre $X_c$ is a smooth irreducible affine threefold.
+\item $X_0$ is contractible.
+\item For $c\ne0$, $H_3(X_c;\Z)\cong\Z^2$; in particular $X_0$ is the only contractible fibre.
+\item Each isomorphism class of algebraic varieties among $\{X_c:c\ne0\}$ contains at most
+countably many fibres. Consequently every nonempty Zariski-open $S\subset\C$ contains an
+uncountable set of parameters whose fibres are pairwise non-isomorphic, and $p$ is not
+isotrivial.
+\end{enumerate}
+\end{theorem}
+
+Since abstract non-isomorphism implies that no automorphism of $\C^4$ carries one fibre onto
+another, the answer is negative in either reading of ``isomorphic hypersurfaces''. The zero fibre
+belongs to the class $x^dy+r_0(z,t)+xg(x,z,t)=0$ studied by Kaliman and Zaidenberg \cite{KZ} and
+by Dubouloz, Moser-Jauslin and Poloni \cite{DMP}; contractibility of such zero fibres is studied
+in \cite{KZ}, and we give a self-contained proof. The well-known Russell cubic $x+x^2y+z^2+t^3$ is weighted
+homogeneous, so its nonzero fibres are mutually isomorphic; the term $xt$ breaks this symmetry.
+
+\paragraph{Conventions.} Homology is singular homology with integer coefficients. For a closed
+submanifold $S$ of a manifold $M$ with oriented normal bundle of rank $r$, excision to a tubular
+neighbourhood and the Thom isomorphism give
+\begin{equation}\label{eq:thom}
+\tau:H_k(M,M\setminus S)\xrightarrow{\ \sim\ }H_{k-r}(S),
+\end{equation}
+and a relative cycle represented by an oriented submanifold with boundary transverse to $S$ is
+sent to its oriented intersection with $S$ \cite[VI.11]{Br}. Complex submanifolds carry their
+complex orientations.
+
+\section{Smoothness, irreducibility, and the fibre decomposition}
+
+The partial derivatives of $p$ are
+\[
+p_x=2xy+1+t,\qquad p_y=x^2,\qquad p_z=2z,\qquad p_t=3t^2+x .
+\]
+
+\begin{lemma}\label{lem:smooth}
+The gradient of $p$ vanishes nowhere on $\C^4$; more precisely, with $m=2xy+t$,
+\[
+9=9(1-m+m^2-m^3+m^4)\,p_x-\bigl(t+10xy+9R\bigr)\,p_y-(t+10xy)(3t^2-x)\,p_t,
+\]
+where $R=40t^3y^2+80t^2xy^3+80tx^2y^4+32x^3y^5$. Hence every fibre $X_c$ is smooth.
+\end{lemma}
+
+\begin{proof}
+Expand. Directly: $p_y=0$ forces $x=0$, then $p_z=p_t=0$ force $z=t=0$, and then $p_x=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:irr}
+Every fibre $X_c$ is irreducible.
+\end{lemma}
+
+\begin{proof}
+As a polynomial in $y$ over the factorial ring $\C[x,z,t]$, $p-c=x^2\cdot y+f$ with
+$f=z^2+t^3+x(1+t)-c$. Since $f(0,z,t)=z^2+t^3-c\ne0$, $x\nmid f$, so $\gcd(x^2,f)=1$ and $p-c$ is
+primitive of degree one in $y$, hence irreducible in $\C[x,z,t][y]$ by Gauss's lemma.
+\end{proof}
+
+The map $(x,y,z,t)\mapsto(x,z,t)$ is an isomorphism of $U_c$ onto $\C^*\times\C^2$ with inverse
+$y=(c-z^2-t^3-x(1+t))/x^2$, and $(x,y,z,t)\mapsto(y,(z,t))$ is an isomorphism of $D_c$ onto
+$\C\times C_c$. In particular $\cO(U_c)=\C[x,x^{-1},z,t]$, $U_c\simeq S^1$ and
+$H_k(U_c)=0$ for $k\ge2$.
+
+\section{The zero fibre is contractible}
+
+Write $X=X_0$, $D=D_0$, $U=U_0$. The cusp $C_0$ is the image of the injective map
+$u\mapsto(u^3,-u^2)$, with inverse $u=-z/t$ for $t\ne0$ and $u=0$ at the vertex: if
+$z^2+t^3=0$ and $t\ne0$ then $(-z/t)^3=-z^3/t^3=z$ because $z^3+zt^3=z(z^2+t^3)=0$, and
+$-(-z/t)^2=-z^2/t^2=t$. The map is
+proper, so it is a homeomorphism $\C\to C_0$, and it is biholomorphic from $\C^*$ onto the
+smooth locus $C_0\setminus\{0\}$.
+
+Let $L=\{x=z=t=0\}\subset X$, the line over the vertex, and $X'=X\setminus L$. Then $L\cong\C$ is
+a closed complex submanifold of complex codimension $2$ in $X$, and $D\setminus L\cong
+\C_y\times\C^*_u$ is a closed complex submanifold of complex codimension $1$ in $X'$. By
+\eqref{eq:thom},
+\[
+H_k(X',U)\cong H_{k-2}(D\setminus L)=\begin{cases}\Z&k=2,3,\\0&\text{otherwise,}\end{cases}
+\qquad
+H_k(X,X')\cong H_{k-4}(L)=\begin{cases}\Z&k=4,\\0&\text{otherwise.}\end{cases}
+\]
+
+\begin{lemma}\label{lem:link}
+The boundary map $\partial:H_4(X,X')\to H_3(X',U)$ of the triple $(X,X',U)$ is an isomorphism.
+\end{lemma}
+
+\begin{proof}
+Near the origin of $\C^4$ the surface $Y=X\cap\{y=0\}=\{z^2+t^3+x(1+t)=0\}$ is the graph
+$x=-(z^2+t^3)/(1+t)$ over $(z,t)$, since $p_x=1+t\ne0$. It is transverse to $L$ at the origin
+(the $y$-axis is complementary to $T_0Y$ in $T_0X$). Let $B=\{q\in Y:|z|^2+|t|^2\le\varepsilon^2\}$
+for small $\varepsilon>0$, a normal $4$-ball to $L$ at the origin; $[B,\partial B]$ generates
+$H_4(X,X')$, and $\partial[B]$ is the class of the sphere $\partial B$ in $H_3(X',U)$.
+
+On $Y$, $x=0$ exactly when $z^2+t^3=0$, so $\partial B\cap D$ is the set of cusp points
+$(u^3,-u^2)$ with $|u|^6+|u|^4=\varepsilon^2$. The function $r\mapsto r^6+r^4$ is strictly
+increasing on $r\ge0$ with positive derivative for $r>0$, so this set is the single circle
+$K=\{|u|=r_\varepsilon\}$, and $\partial B$ meets the cusp transversely inside $Y$. At a point of
+$K$, $T(D\setminus L)$ is spanned by $\partial_y$ and the tangent line of the cusp, while
+$TB$ contains the cusp tangent and a direction on which $dx\ne0$ (because $d(z^2+t^3)\ne0$ off the
+vertex); hence $TB+T(D\setminus L)=TX$ and $\partial B$ is transverse to $D\setminus L$ in $X'$,
+with intersection $K$. Under $\tau$, $\partial[B]$ maps to $[K]\in H_1(D\setminus L)$, and $K$ is
+a circle $|u|=r_\varepsilon$ in the $\C^*_u$-factor at $y=0$, a generator of
+$H_1(\C\times\C^*)$.
+\end{proof}
+
+\begin{proposition}\label{prop:contr}
+$X_0$ is contractible.
+\end{proposition}
+
+\begin{proof}
+In the exact sequence
+$\cdots\to H_k(X',U)\to H_k(X,U)\to H_k(X,X')\xrightarrow{\partial}H_{k-1}(X',U)\to\cdots$
+of the triple, Lemma~\ref{lem:link} and the groups above give $H_2(X',U)\cong H_2(X,U)\cong\Z$
+and $H_k(X,U)=0$ for $k\ne2$ (for $k=3$, $H_3(X',U)$ is the image of $\partial$; for $k=4$,
+$\partial$ is injective on $H_4(X,X')$).
+
+The generator of $H_2(X,U)$ is the image of $\tau^{-1}$ of a point of $D\setminus L$: a small
+disc $\Delta$ transverse to $D$ at a point $q$ with $z(q)\ne0$. Near $q$, $x$ restricts to a
+coordinate transverse to $D=\{x=0\}$ in $X$, because $dx|_{TX}=0$ would make $dx$ proportional to
+$dp$, which is impossible as $p_z(q)=2z(q)\ne0$. So we may take $\Delta=\{|x|\le\delta\}$ in a
+chart, and the loop $\partial\Delta\subset U$ has winding number one around $x=0$. Under
+$U\cong\C^*\times\C^2$, $H_1(U)\cong\Z$ via the winding number of $x$, so the boundary
+$H_2(X,U)\to H_1(U)$ is an isomorphism.
+
+The sequence of the pair $(X,U)$, with $H_k(U)=0$ for $k\ge2$, now gives $H_k(X)=0$ for $k\ge1$,
+and $H_0(U)\to H_0(X)$ is onto because $H_0(X,U)=0$, so $X$ is connected.
+
+The set $D=(D\setminus L)\cup L$ is a union of submanifolds of real codimension $2$ and $4$, so
+every loop in $X$ is homotopic to a loop in $U$ by transversality, and $\pi_1(U)\to\pi_1(X)$ is
+onto. The generator $\partial\Delta$ of $\pi_1(U)\cong\Z$ bounds the disc $\Delta$ in $X$, so
+$\pi_1(X)=1$. A smooth manifold has the homotopy type of a CW complex \cite{Mi}. By the Hurewicz
+theorem a simply connected space with vanishing reduced homology has all homotopy groups
+trivial, and by Whitehead's theorem it is contractible \cite[4.32, 4.5]{H}.
+\end{proof}
+
+\section{Nonzero fibres: topology and an intrinsic period invariant}
+
+\begin{lemma}\label{lem:curve}
+For $c\ne0$, $C_c$ is a smooth affine curve whose projective closure is a smooth plane cubic with
+one point at infinity. Hence $C_c$ is a once-punctured torus, $H_1(C_c)\cong\Z^2$, and
+$H_3(X_c)\xrightarrow{\sim}H_3(X_c,U_c)\xrightarrow{\tau}H_1(D_c)=H_1(C_c)\cong\Z^2$.
+\end{lemma}
+
+\begin{proof}
+On $C_c$, $2z=3t^2=0$ would give $c=0$. The closure $z^2w+t^3=cw^3$ meets $w=0$ only at
+$[z:t:w]=[1:0:0]$, where $\partial_w(z^2w+t^3-cw^3)=1$. A smooth plane cubic has genus one, and
+removing one point leaves $H_1\cong\Z^2$. The divisor $D_c\cong\C\times C_c$ is a smooth closed
+complex hypersurface of $X_c$, so $\tau:H_3(X_c,U_c)\cong H_1(D_c)$, and the pair sequence with
+$H_3(U_c)=H_2(U_c)=0$ gives the first isomorphism.
+\end{proof}
+
+In particular $X_c$ is not contractible for $c\ne0$, proving part~3 of Theorem~\ref{thm:main}.
+The Weierstrass form of $C_c$ is $Y^2=X^3+c$ with $(X,Y)=(-t,z)$, discriminant $-432c^2$ and
+$j=0$; indeed $(Z,T)\mapsto(s^3Z,s^2T)$ maps $C_1$ isomorphically onto $C_{s^6}$. The fibres are
+distinguished not by $C_c$ but by the position of a differential on it.
+
+\paragraph{The volume form.} Let $\Omega_c$ be the Gelfand--Leray (Poincar\'e residue) form of
+$X_c$: the unique $3$-form on $X_c$ with $\Omega_c\wedge dp=dx\wedge dy\wedge dz\wedge dt$ along
+$X_c$. Where $p_v\ne0$ for a coordinate $v$, $\Omega_c$ is $\pm(p_v)^{-1}$ times the wedge of the
+other three coordinate differentials, so by Lemma~\ref{lem:smooth} $\Omega_c$ is a regular,
+nowhere vanishing algebraic $3$-form on $X_c$. On $U_c$, where $p_y=x^2$,
+\[
+\Omega_c=x^{-2}\,dx\wedge dz\wedge dt,
+\]
+since $x^{-2}dx\wedge dz\wedge dt\wedge x^2dy=dx\wedge dy\wedge dz\wedge dt$.
+
+\begin{lemma}\label{lem:units}
+For every $c$, $\cO(X_c)^*=\C^*$. Consequently every isomorphism $\varphi:X_c\to X_{c'}$
+satisfies $\varphi^*\Omega_{c'}=\lambda\Omega_c$ with $\lambda\in\C^*$.
+\end{lemma}
+
+\begin{proof}
+A unit $f$ of $\cO(X_c)$ restricts to a unit of $\C[x,x^{-1},z,t]$, so $f|_{U_c}=ax^m$ with
+$a\in\C^*$, $m\in\Z$. As $X_c$ is irreducible, $U_c$ is dense and $f=ax^m$ on $X_c$. If $m>0$,
+$f$ vanishes on $D_c\ne\emptyset$; if $m<0$, $f^{-1}$ does. So $m=0$. The form
+$\varphi^*\Omega_{c'}$ is regular and nowhere zero, hence equals $h\Omega_c$ with $h$ a unit.
+\end{proof}
+
+For $c\ne0$ let $I_c:H_3(X_c;\Z)\to\C$, $I_c(\sigma)=\int_\sigma\Omega_c$ (a closed holomorphic
+top-degree form, integrated over smooth cycles). By Lemma~\ref{lem:units},
+$I_{c'}(\varphi_*\sigma)=\lambda I_c(\sigma)$. Choosing $\Z$-bases of $H_3(X_c)$ and $H_3(X_{c'})$
+and writing $v_c,v_{c'}\in\C^2$ for the vectors of values of $I_c,I_{c'}$, we get
+\begin{equation}\label{eq:inv}
+v_c=\lambda^{-1}G\,v_{c'}\qquad\text{for an integral matrix }G\text{ (the transpose of the matrix
+of }\varphi_*).
+\end{equation}
+
+\section{Computing the period functional}
+
+Let $\omega_c=(1+t)\,dt/(2z)$ on $C_c$, $c\ne0$. It is holomorphic: at points with $z=0$ we have
+$t\ne0$ and $dt/(2z)=-dz/(3t^2)$.
+
+\begin{proposition}\label{prop:period}
+For $\sigma\in H_3(X_c)$ with image $\gamma=\tau(\sigma)\in H_1(C_c)$,
+$I_c(\sigma)=-2\pi i\int_\gamma\omega_c$.
+\end{proposition}
+
+\begin{proof}
+Since $C_c$ is a surface and $\{z=0\}\cap C_c$ is finite, $H_1(C_c)$ is generated by smooth
+loops $\gamma$ avoiding $z=0$; by linearity it suffices to treat such a loop. On $\gamma$ the
+function $|z|$ is bounded below and $|1+t|$ above, so there is $\delta>0$ with
+$\delta|1+t|<|z|^2/2$ along $\gamma$. For $(z_0,t)\in\gamma$ and $|x|\le\delta$ put
+\[
+Z(x)=z_0\Bigl(1-\frac{x(1+t)}{z_0^2}\Bigr)^{1/2}
+\]
+with the principal branch; it depends smoothly on $(x,(z_0,t))$, is holomorphic in $x$,
+satisfies $Z(0)=z_0$ and $Z(x)^2+t^3+x(1+t)=c$, so $(x,0,Z(x),t)\in X_c$. Differentiating this
+identity at $x=0$ gives $Z'(0)=-(1+t)/(2z_0)$. Let $T$ be the $3$-chain
+$\{(x,0,Z(x),t):(z_0,t)\in\gamma,\ |x|\le\delta\}$, oriented with the $x$-disc first. It meets
+$D_c$ exactly along the copy $\{y=0\}\times\gamma$ of $\gamma$, transversally with $x$ as normal
+coordinate, so $[T]\in H_3(X_c,U_c)$ corresponds to $[\gamma]$ under $\tau$. Its boundary
+$\partial T=\{|x|=\delta\}\times\gamma$ lies in $U_c$, and as $H_2(U_c)=0$ there is a $3$-chain
+$B$ in $U_c$ with $\partial B=\partial T$. The cycle $\Sigma=T-B$ maps to $[T]$, so
+$[\Sigma]=\sigma$ by Lemma~\ref{lem:curve}.
+
+The chain $T$ lies in the surface $X_c\cap\{y=0\}$, which is a complex submanifold near $T$
+(there $p_z=2Z\ne0$); a holomorphic $3$-form restricts to zero on a complex surface, so
+$\int_T\Omega_c=0$. On $U_c$, $\Omega_c=d\eta$ with $\eta=-zx^{-2}\,dx\wedge dt$. By Stokes'
+theorem and Fubini on the torus $\partial T$, parametrized with the $x$-circle first,
+\[
+I_c(\sigma)=-\int_B d\eta=-\int_{\partial T}\eta
+=-\int_\gamma\Bigl(\oint_{|x|=\delta}-\frac{Z(x)}{x^2}\,dx\Bigr)dt
+=-\int_\gamma 2\pi i\,\frac{1+t}{2z_0}\,dt,
+\]
+using Cauchy's formula $\oint Z(x)x^{-2}dx=2\pi iZ'(0)$.
+\end{proof}
+
+\section{Variation of the period line}
+
+Let $\alpha=dT/(2Z)$ and $\beta=T\,dT/(2Z)$ on $C_1=\{Z^2+T^3=1\}$. For $s\ne0$ let
+$\psi_s:C_1\to C_{s^6}$, $(Z,T)\mapsto(s^3Z,s^2T)$. Then
+\begin{equation}\label{eq:pull}
+\psi_s^*\omega_{s^6}=\frac{(1+s^2T)\,s^2dT}{2s^3Z}=s^{-1}\alpha+s\beta .
+\end{equation}
+
+\begin{lemma}\label{lem:indep}
+The period functionals $P_\alpha,P_\beta:H_1(C_1)\to\C$ of $\alpha$ and $\beta$ are linearly
+independent over $\C$.
+\end{lemma}
+
+\begin{proof}
+Both forms are holomorphic on $C_1$ (as for $\omega_c$). Write the closure $\bar C_1$ as
+$Z_h^2W+T_h^3=W^3$ and use the chart $u=T_h/Z_h$, $v=W/Z_h$ at the point at infinity
+$[T_h:Z_h:W]=[0:1:0]$, where the equation is $v+u^3=v^3$. Since $\partial_v(v+u^3-v^3)=1$ at the
+origin, there is a holomorphic $V$ near $0$ with $V(0)=0$ and $v=V(u)$, and $u$ is a local
+coordinate at infinity; $V'(0)=0$ from $V'(1-3V^2)=-3u^2$, and $V=-u^3+V^3$ gives
+$V=-u^3(1+O(u^3))$. The function $u\mapsto-V(-u)$ also solves $v+u^3=v^3$ with small values, and
+small solutions are unique because $v_1-v_1^3=v_2-v_2^3$ factors as
+$(v_1-v_2)(1-v_1^2-v_1v_2-v_2^2)=0$, the second factor being nonzero for $|v_i|<1/2$. So $V$ is
+odd. With $T=u/V$, $Z=1/V$ and $V'=-3u^2/(1-3V^2)$,
+\[
+\alpha=\frac{V-uV'}{2V}\,du=-\frac{du}{1-3V^2},\qquad
+\beta=T\alpha=-\frac{u/V}{1-3V^2}\,du ,
+\]
+where the first equality uses $u^3=V^3-V$. Thus $\alpha$ is holomorphic and nonzero at infinity,
+and the coefficient of $\beta$ is $u^{-2}(1+O(u^3))$ and even in $u$; its Laurent series has no
+$u^{-1}$ term, so $\beta$ has a double pole with zero residue at infinity.
+
+Suppose $A\alpha+B\beta$ has zero periods on $H_1(C_1)$. Then $F(q)=\int_{q_0}^q(A\alpha+B\beta)$
+is a single-valued holomorphic function on $C_1$. Near infinity
+$dF=(Aa(u)+Bu^{-2}+B\,b_0(u))\,du$ with $a,b_0$ holomorphic, so $F=-Bu^{-1}+(\text{holomorphic})$
+and $F$ is meromorphic on $\bar C_1$. If $B\ne0$, the meromorphic differential $F\alpha$ on the
+compact Riemann surface $\bar C_1$ is holomorphic on $C_1$ and has residue $(-B)(-1)=B\ne0$ at its
+only pole, contradicting the residue theorem. So $B=0$, $F$ is holomorphic on $\bar C_1$, hence
+constant, and $A\alpha=0$ gives $A=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part 4]
+Fix a $\Z$-basis $b_1,b_2$ of $H_1(C_1)$ and let $P_\alpha,P_\beta\in\C^2$ be the period vectors.
+For $c\ne0$ and any $s$ with $s^6=c$, transport the basis to $H_3(X_c)$ by
+$\tau^{-1}\circ(\psi_s)_*$. By Proposition~\ref{prop:period} and \eqref{eq:pull}, the period
+vector of $X_c$ in this basis is $-2\pi i\,s^{-1}(P_\alpha+s^2P_\beta)$. If $X_{s^6}\cong
+X_{s'^6}$, then \eqref{eq:inv} gives an integral matrix $G$ and $\mu\in\C$ with
+\[
+P_\alpha+s^2P_\beta=\mu\,G\,(P_\alpha+s'^2P_\beta).
+\]
+For fixed $s'$ and $G$ there is at most one value of $s^2$, hence of $c=(s^2)^3$, satisfying this:
+by Lemma~\ref{lem:indep}, $P_\alpha+rP_\beta\ne0$ for all $r$, and
+$P_\alpha+rP_\beta=\nu(P_\alpha+r'P_\beta)$ forces $\nu=1$, $r=r'$. Since integral matrices form
+a countable set, each isomorphism class meets $\C^*$ in a countable set. A nonempty Zariski-open
+$S\subset\C$ is cofinite, so $S\setminus\{0\}$ is uncountable and is not covered by countably many
+classes; choosing one parameter in each class that meets $S\setminus\{0\}$ gives an uncountable set
+of pairwise non-isomorphic fibres. In particular the general fibres of $p$ are not pairwise
+isomorphic.
+\end{proof}
+
+\section{Higher dimensions}
+
+For $n\ge4$ let $p_n(x_1,\dots,x_n)=p(x_1,x_2,x_3,x_4)$. Its fibres are $X_c\times\C^{n-4}$:
+smooth by Lemma~\ref{lem:smooth}, irreducible, with contractible zero fibre, and with
+$H_3\cong\Z^2$ for $c\ne0$, so $p_n$ again has a contractible zero fibre that is the only
+contractible fibre. Whether the nonzero fibres of $p_n$ are pairwise non-isomorphic for $n\ge5$ is
+a cancellation question that the invariant above does not decide, since the top-degree homology
+of $X_c\times\C^{n-4}$ vanishes. The question of \cite{Z} is posed for arbitrary $n$, and the case
+$n=4$ already answers it.
+
+\section{Formal and computational verification}
+
+The Lean~4 file \texttt{lean/Conjectures/ZaidenbergContractibleFiber.lean} (Lean v4.33.1 with
+Mathlib) proves, using only the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}: the strict derivative of $p$ and its surjectivity at every point, with an
+implicit-function chart showing every fibre is a $3$-dimensional complex submanifold; the
+certificate of Lemma~\ref{lem:smooth} in $\C[x,y,z,t]$; the homeomorphisms
+$U_c\cong\C^*\times\C^2$ and $D_c\cong\C\times C_c$; the cusp parametrization and the link
+computation of Lemma~\ref{lem:link}; smoothness of $C_c$, simplicity of its branch points, the
+Weierstrass model with discriminant $-432c^2$ and $j=0$; the scaling $C_1\cong C_{s^6}$ and
+\eqref{eq:pull}; the existence of the holomorphic lifts $Z$ and the residue identity
+$\oint_{|x|=\delta}-Z(x)x^{-2}dx=2\pi i(1+t)/(2z_0)$ of Proposition~\ref{prop:period}; the
+uniqueness and oddness of the small branch $V$, the formula $\alpha=-du/(1-3V^2)$, evenness of the
+coefficient of $\beta$ and vanishing of circle integrals of even functions; and the deduction in
+the proof of part~4 from the invariance \eqref{eq:inv} and Lemma~\ref{lem:indep} to an uncountable
+pairwise non-isomorphic family in every cofinite set. Not formalized are irreducibility,
+Proposition~\ref{prop:contr}, Lemma~\ref{lem:curve} (beyond smoothness of $C_c$),
+Lemma~\ref{lem:units}, the invariance \eqref{eq:inv}, the topological part of
+Proposition~\ref{prop:period} (the chain $T-B$ and Stokes), and the residue-theorem argument of
+Lemma~\ref{lem:indep}. The script \texttt{verify.py} checks the polynomial identities in exact
+rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{Z} P.~Russell (preface), \emph{Open problems on open algebraic varieties (Montreal 1994
+problems)}, arXiv:alg-geom/9506006, Section~2.2 (M.~Zaidenberg), p.~17.
+\bibitem{KZ} S.~Kaliman and M.~Zaidenberg, \emph{Affine modifications and affine hypersurfaces
+with a very transitive automorphism group}, Transform.\ Groups 4 (1999), 53--95,
+arXiv:math/9801076.
+\bibitem{DMP} A.~Dubouloz, L.~Moser-Jauslin and P.-M.~Poloni, \emph{Automorphism groups of
+certain rational hypersurfaces in complex four-space}, arXiv:1309.7363.
+\bibitem{Br} G.~E.~Bredon, \emph{Topology and Geometry}, Graduate Texts in Mathematics 139,
+Springer, 1993.
+\bibitem{H} A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002.
+\bibitem{Mi} J.~Milnor, \emph{On spaces having the homotopy type of a CW-complex}, Trans.\ Amer.\
+Math.\ Soc.\ 90 (1959), 272--280.
+\end{thebibliography}
+
+\end{document}

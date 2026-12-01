@@ -190,3 +190,7 @@ import Conjectures.MacdonaldSuperpolynomialSecondDuality
 import Conjectures.JelisiejewSmoothabilityDefect
 import Conjectures.IsaevAssociatedForms
 import Conjectures.BarySorokerFehmWeaklyAmple
+import Conjectures.PeevaStillmanToricBetti
+import Conjectures.PeralaTaskinenVirtanenToeplitz
+import Conjectures.HofmannProblemHausdorffMoment
+import Conjectures.ZaidenbergContractibleFiber

@@ -1,0 +1,654 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\BH}{B^{(H)}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Tt}{\widetilde T_\alpha}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\dist}{dist}
+
+\title{The Hofmann problem: sub-exponential singular value asymptotics\\
+for composite Hausdorff moment operators}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\BH\colon L^2(0,1)\to\ell^2$ be the Hausdorff moment operator $[\BH z]_j=\int_0^1t^{j-1}z(t)\,dt$
+and $J$ the Volterra integration operator. Gerth and Hofmann asked whether the equation $Ax=y$ with
+$A=\BH\circ J$ is moderately or exponentially ill-posed (Open Question~2 of their 2022 list). We
+prove that the weighted operators $T_\alpha=D_\alpha\BH$, $D_\alpha=\mathrm{diag}(j^{-\alpha})$,
+satisfy $-\ln\sigma_i(T_\alpha)/\sqrt i\to\pi\sqrt\alpha$ for every $\alpha>0$, with an
+$O(i^{1/3})$ remainder in the upper bound, and that
+$\sigma_{i+2}(T_1)\le\sigma_i(A)\le2\sigma_{i-1}(T_1)$. Hence
+$-\ln\sigma_i(A)/\sqrt i\to\pi$: the equation is not moderately ill-posed, it is exponentially
+ill-posed with exponent $\theta=1/2$, and no exponent $\theta>1/2$ is possible. The same method gives
+the rates $\pi$ for $\BH\circ C^*$ and $\pi\sqrt k$ for $\BH\circ J^k$ and $\BH\circ E^k$.
+The approximation-number calculus, the interlacing theorems, the moment identities and the
+asymptotic bookkeeping are verified in Lean~4.
+\end{abstract}
+
+\section{Problem and results}
+
+Let $\BH\colon L^2(0,1)\to\ell^2=\ell^2(\N)$, $[\BH z]_j=\int_0^1 t^{j-1}z(t)\,dt$ ($j\ge1$), let
+$[Jx](s)=\int_0^sx(t)\,dt$, and $A=\BH\circ J$. Gerth and Hofmann \cite{GH} use the following
+terminology for a compact operator $A$ with non-closed range between Hilbert spaces and its
+singular values $\sigma_1(A)\ge\sigma_2(A)\ge\dots$.
+
+\begin{definition}[{\cite[Definition 1]{GH}}]\label{def:GH}
+The equation $Ax=y$ is \emph{moderately ill-posed} if there are $C>0$ and $\kappa\in(0,\infty)$
+with $C i^{-\kappa}\le\sigma_i(A)$ for all $i\in\N$; it is \emph{severely ill-posed} if no such
+$C,\kappa$ exist. It is \emph{exponentially ill-posed} if there are $C_1,C_2,\theta>0$ with
+$\sigma_i(A)\le C_1\exp(-C_2 i^{\theta})$ for all $i\in\N$.
+\end{definition}
+
+\noindent\textbf{Open Question 2 of \cite{GH}.} \emph{Is the operator equation $Ax=y$ with the
+composite operator $A=\BH\circ J$ moderately ill-posed or, in contrast, even exponentially
+ill-posed?}
+
+\smallskip
+The question is called the Hofmann problem in \cite{Ki,KH,MH}; the known bounds were of the form
+$c\,e^{-bi}\le\sigma_i(A)\le C i^{-3/2}$. For $\alpha>0$ let $D_\alpha=\mathrm{diag}(j^{-\alpha})$ on
+$\ell^2$ and $T_\alpha=D_\alpha\BH$.
+
+\begin{theorem}\label{thm:A}
+For every $\alpha>0$,
+\[
+\lim_{i\to\infty}\frac{-\ln\sigma_i(T_\alpha)}{\sqrt i}=\pi\sqrt\alpha .
+\]
+More precisely, there are $C_1,C_2>0$ (depending on $\alpha$) with
+$\sigma_i(T_\alpha)\le C_1\exp(-\pi\sqrt{\alpha i}+C_2i^{1/3})$ for all $i\ge1$, and for every
+$\eps>0$ there is $c>0$ with $\sigma_i(T_\alpha)\ge c\exp(-(\pi\sqrt\alpha+\eps)\sqrt i)$ for all
+$i\ge1$.
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+\begin{enumerate}
+\item $\sigma_{i+2}(T_1)\le\sigma_i(A)\le2\sigma_{i-1}(T_1)$ for $i\ge2$, and
+$\lim_{i\to\infty}-\ln\sigma_i(A)/\sqrt i=\pi$.
+\item Consequently $Ax=y$ is severely (not moderately) ill-posed and exponentially ill-posed with
+$\theta=1/2$; for every $\theta>1/2$ there are no $C_1,C_2>0$ with
+$\sigma_i(A)\le C_1\exp(-C_2i^\theta)$ for all $i$.
+\item With the Ces\`aro operator $(Cx)(t)=t^{-1}\int_0^tx$, $\BH\circ C^*=T_1$; hence
+$-\ln\sigma_i(\BH C^*)/\sqrt i\to\pi$.
+\item For $k\ge1$ and $A_k=\BH\circ J^k$:
+$\frac1{k!}\sigma_{i+2k}(T_k)\le\sigma_i(A_k)\le(1+k)^k\sigma_{i-k}(T_k)$ for $i>k$, and
+$-\ln\sigma_i(A_k)/\sqrt i\to\pi\sqrt k$.
+\item For $k\ge1$, the embedding $E^k\colon H^k(0,1)\to L^2(0,1)$ with
+$\|f\|_{H^k}^2=\sum_{r=0}^k\|f^{(r)}\|^2$ satisfies
+$\frac1{\sqrt2}\sigma_i(A_k)\le\sigma_i(\BH E^k)$ and $\sigma_{i+k}(\BH E^k)\le\sigma_i(A_k)$;
+hence $-\ln\sigma_i(\BH E^k)/\sqrt i\to\pi\sqrt k$.
+\end{enumerate}
+\end{theorem}
+
+Part~(3) concerns the operator studied in \cite{KH}; part~(5) answers the question left open for
+$\BH E^k$ in \cite[Example on the Hausdorff moment problem]{MH}.
+
+\paragraph{Relation to earlier work.}
+Under the substitution $t=e^{-w}$, $T_\alpha T_\alpha^*=\big(j^{-\alpha}k^{-\alpha}/(j+k-1)\big)$
+is the operator with kernel $(x+y)^{-1}$ on $L^2(\mu)$ for the atomic measure
+$\mu=\sum_{j\ge1}j^{-2\alpha}\delta_{j-1/2}$. For absolutely continuous measures, Widom
+\cite[\S3, Theorem~3.3 and the closing remark on kernels $k(s+t)$]{W} obtained eigenvalue
+asymptotics $\lambda_n=\exp(-\pi\sqrt{2\sigma n}+o(\sqrt n))$, which for $\sigma=2\alpha$ give the
+same constant $\pi\sqrt\alpha$. Theorem~\ref{thm:A} is the counterpart for the atomic measure $\mu$;
+we prove it directly. Zolotarev-type displacement-rank bounds \cite{BT} applied to a cutoff of the
+weighted Cauchy matrix give a non-sharp bound $\sigma_i(T_\alpha)\le C\exp(-c\sqrt i)$ with a
+smaller constant; they exclude moderate ill-posedness but do not give the constant or the lower
+bound.
+
+\begin{remark}[Open Question 3 of \cite{GH}]\label{rem:OQ3}
+Open Question~3 of \cite{GH} asks under which conditions a Hilbert--Schmidt operator whose kernel
+$k$ of $A^*A$ is not $C^\infty$ on $[0,1]^2$ can be severely ill-posed. By \cite[Proposition~1]{GH}
+the kernel of $A^*A$ for $A=\BH J$ is $k(s,t)=\sum_{j\ge1}(1-s^j)(1-t^j)/j^2$, which is continuous
+but not $C^1$ on $[0,1]^2$. By Theorem~\ref{thm:B} this operator is severely ill-posed, so limited
+smoothness of $k$ on the closed square does not force polynomial decay. One example does not
+characterize the class asked about in Open Question~3.
+\end{remark}
+
+\begin{remark}[finite sections; heuristic]\label{rem:trunc}
+The proofs below localize the $i$-th singular vector of $T_\alpha$ at indices
+$j\lesssim\exp(\pi\sqrt{i/\alpha})$. An $N\times N$ section therefore misses the relevant range
+once $i\gtrsim\alpha(\ln N)^2/\pi^2$, and for such $i$ a pure exponential regime
+$\approx\exp(-c\,i/\ln N)$ is to be expected for the section. This explains why numerical
+experiments on finite sections can suggest exponential decay. We do not prove a statement about
+finite sections.
+\end{remark}
+
+\section{Preliminaries}
+
+For a compact operator $X$ between Hilbert spaces, $\sigma_i(X)$ denotes the $i$-th singular value
+(counted with multiplicity, $\sigma_i=0$ beyond the rank). We use the approximation numbers
+$a_n(X)=\inf\{\|X-K\|:\rank K\le n\}$ and the standard identity $\sigma_{n+1}(X)=a_n(X)$
+\cite[Ch.~II, \S2]{GK}. The following facts are proved for approximation numbers of bounded operators
+between normed spaces in the Lean formalization (Section~\ref{sec:lean}); we include the short
+proofs.
+
+\begin{lemma}\label{lem:sv}
+Let $X,Y$ be bounded, $S,U$ bounded, $k,n\ge0$.
+\begin{enumerate}
+\item If $\rank Y\le k$ then $a_{n+k}(X+Y)\le a_n(X)$.
+\item $a_n(SXU)\le\|S\|\,a_n(X)\,\|U\|$.
+\item If $V$ is a subspace of dimension $>n$ and $\|Xv\|\ge c\|v\|$ for $v\in V$, then $a_n(X)\ge c$.
+\item If $\rank F\le N$ then $\sigma_{N+1}(X)\le\|X-F\|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $\rank K\le n$ then $\rank(K+Y)\le n+k$ and $\|X+Y-(K+Y)\|=\|X-K\|$. (2) $\rank SKU\le
+\rank K$ and $\|SXU-SKU\|\le\|S\|\|X-K\|\|U\|$. (3) If $\rank K\le n<\dim V$ then $K|_V$ has a
+nonzero kernel vector $v$, and $\|(X-K)v\|=\|Xv\|\ge c\|v\|$. (4) is the definition of $a_N$.
+\end{proof}
+
+\begin{lemma}\label{lem:basic}
+$\|\BH\|\le\sqrt\pi$. For $\alpha>0$ the operator $T_\alpha$ is Hilbert--Schmidt and has infinite
+rank, so $\sigma_i(T_\alpha)>0$ for all $i$.
+\end{lemma}
+
+\begin{proof}
+$\BH(\BH)^*$ is the Hilbert matrix $(1/(j+k-1))_{j,k\ge1}$, whose norm is $\pi$ by Hilbert's
+inequality \cite[Theorem~323]{HLP}. Further
+$\sum_j\|T_\alpha^*e_j\|^2=\sum_jj^{-2\alpha}\|t^{j-1}\|^2=\sum_jj^{-2\alpha}/(2j-1)<\infty$, and
+the vectors $T_\alpha^*e_j=j^{-\alpha}t^{j-1}$ are linearly independent.
+\end{proof}
+
+We work with complex scalars; complexifying the real operators does not change singular values.
+
+\section{The Mellin representation}
+
+Put $x_j=j-\frac12$, $u_j=\ln x_j$, $\rho_j=j^{-\alpha}x_j^{-1/2}$,
+$W(\xi)=\sqrt{\pi/\cosh(\pi\xi)}$, and let
+$(\F\phi)(u)=(2\pi)^{-1/2}\int_\R\phi(\xi)e^{-i\xi u}d\xi$ be the unitary Fourier transform on
+$L^2(\R)$, with inverse $(\F^{-1}\phi)(\xi)=(2\pi)^{-1/2}\int_\R\phi(u)e^{i\xi u}du$.
+
+\begin{lemma}\label{lem:gamma}
+$|\Gamma(\tfrac12+i\xi)|^2=\pi/\cosh(\pi\xi)$, and
+$\pi e^{-\pi|\xi|}\le\pi/\cosh(\pi\xi)\le2\pi e^{-\pi|\xi|}$ for $\xi\in\R$.
+\end{lemma}
+
+\begin{proof}
+With $s=\frac12+i\xi$ we have $1-s=\bar s$ and $\Gamma(\bar s)=\overline{\Gamma(s)}$, so the
+reflection formula gives $|\Gamma(s)|^2=\pi/\sin(\pi s)=\pi/\cos(i\pi\xi)=\pi/\cosh(\pi\xi)$. The
+bounds follow from $\frac12e^{|y|}\le\cosh y\le e^{|y|}$.
+\end{proof}
+
+\begin{lemma}\label{lem:mellin}
+There is a unitary $V\colon L^2(0,1)\to L^2(\R)$ such that $\Tt:=T_\alpha V^*$ satisfies, for all
+$g\in L^2(\R)$ and $j\ge1$,
+\[
+(\Tt g)_j=\rho_j\,(2\pi)^{-1/2}\int_\R W(\xi)g(\xi)e^{-i\xi u_j}\,d\xi=\rho_j\,\F(Wg)(u_j).
+\]
+In particular $\sigma_i(\Tt)=\sigma_i(T_\alpha)$.
+\end{lemma}
+
+\begin{proof}
+$(Ux)(w)=e^{-w/2}x(e^{-w})$ is unitary $L^2(0,1)\to L^2(0,\infty)$ and, with $t=e^{-w}$,
+$[\BH x]_j=\int_0^\infty (Ux)(w)h_j(w)\,dw$ for $h_j(w)=e^{-x_jw}$. The Mellin transform
+$(\mathcal Mf)(\xi)=(2\pi)^{-1/2}\int_0^\infty f(w)w^{-1/2-i\xi}dw$ is the Fourier transform of
+$s\mapsto e^{s/2}f(e^s)$, so it extends to a unitary $L^2(0,\infty)\to L^2(\R)$. Since
+$w^{-1/2}h_j\in L^1(0,\infty)$, Euler's integral gives
+$(\mathcal Mh_j)(\xi)=(2\pi)^{-1/2}\Gamma(\frac12-i\xi)x_j^{-1/2+i\xi}$. By Parseval,
+\[
+[\BH x]_j=\langle \mathcal MUx,\mathcal Mh_j\rangle
+=(2\pi)^{-1/2}x_j^{-1/2}\int_\R(\mathcal MUx)(\xi)\,\Gamma(\tfrac12+i\xi)\,e^{-i\xi u_j}\,d\xi.
+\]
+By Lemma~\ref{lem:gamma}, $\Theta=\Gamma(\frac12+i\xi)/W(\xi)$ is unimodular, so
+$Vx=\Theta\cdot\mathcal MUx$ is unitary and $[\BH x]_j=(2\pi)^{-1/2}x_j^{-1/2}\int W\,(Vx)\,
+e^{-i\xi u_j}d\xi$. Multiplying by $j^{-\alpha}$ gives the claim; the integral converges absolutely
+since $W\in L^2$.
+\end{proof}
+
+\section{Gaussian-windowed sampling}
+
+\begin{lemma}\label{lem:tail}
+If $Z\sim N(0,\gamma)$ and $a\ge0$, then $\mathbb P(Z\ge a)\le\frac12e^{-a^2/(2\gamma)}$ and
+$\mathbb P(|Z|\ge a)\le e^{-a^2/(2\gamma)}$.
+\end{lemma}
+
+\begin{proof}
+For $u\ge0$, $(a+u)^2\ge a^2+u^2$, so $\int_a^\infty e^{-t^2/(2\gamma)}dt\le
+e^{-a^2/(2\gamma)}\int_0^\infty e^{-u^2/(2\gamma)}du=e^{-a^2/(2\gamma)}\sqrt{\pi\gamma/2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:sampling}
+Let $\Delta>0$, $\Xi>0$, $\delta\in(0,\frac12)$, $L\ge2$, and put
+\[
+h=\frac{\pi}{(1+\delta)\Xi},\quad \Omega=\Big(1+\frac\delta2\Big)\Xi,\quad
+\gamma=\frac{\delta^2\Xi^2}{8L},\quad W_0=\frac{4L}{\delta\Xi},
+\]
+$R=\lceil(\Delta/2+W_0)/h\rceil$ and $K(t)=(\pi t)^{-1}\sin(\Omega t)\,e^{-\gamma t^2/2}$.
+Then for $|v|\le\Delta/2$ and $|\xi|\le\Xi$,
+\[
+\Big|e^{-i\xi v}-h\sum_{|r|\le R}K(v-rh)e^{-i\xi rh}\Big|\le5e^{-L}.
+\]
+\end{lemma}
+
+\begin{proof}
+$K$ is a Schwartz function and its Fourier transform $\widehat K(\eta)=\int K(s)e^{-i\eta s}ds$ is
+$(2\pi)^{-1}$ times the convolution of $\mathbf 1_{[-\Omega,\Omega]}$ with
+$\sqrt{2\pi/\gamma}\,e^{-\eta^2/(2\gamma)}$, i.e.\ $\widehat K(\eta)=\mathbb P(|Z-\eta|\le\Omega)$ for
+$Z\sim N(0,\gamma)$; in particular $0\le\widehat K\le1$ and $\widehat K$ is even. The Schwartz
+function $f(t)=K(v-t)e^{-i\xi t}$ has $\widehat f(\omega)=e^{-i(\xi+\omega)v}\widehat K(\xi+\omega)$,
+and Poisson summation gives
+\[
+h\sum_{r\in\Z}K(v-rh)e^{-i\xi rh}=\sum_{\ell\in\Z}e^{-i(\xi+2\pi\ell/h)v}\,\widehat K(\xi+2\pi\ell/h).
+\]
+\emph{Passband.} $\Omega-|\xi|\ge\delta\Xi/2$, so by Lemma~\ref{lem:tail}
+$|1-\widehat K(\xi)|\le\mathbb P(|Z|\ge\delta\Xi/2)\le e^{-(\delta\Xi/2)^2/(2\gamma)}=e^{-L}$.
+
+\emph{Aliases.} $2\pi/h=2(1+\delta)\Xi$; for $\ell\ne0$,
+$|\xi+2\pi\ell/h|-\Omega\ge(2(1+\delta)|\ell|-2-\frac\delta2)\Xi\ge|\ell|\delta\Xi/2$, because
+$2(|\ell|-1)+\delta(\frac32|\ell|-\frac12)\ge0$. Hence
+$\widehat K(\xi+2\pi\ell/h)\le\mathbb P(|Z|\ge|\ell|\delta\Xi/2)\le e^{-\ell^2L}$ and
+$\sum_{\ell\ne0}\le2\sum_{\ell\ge1}e^{-\ell^2L}\le2e^{-L}/(1-e^{-L})\le3e^{-L}$, using
+$e^{-L}\le e^{-2}\le\frac13$.
+
+\emph{Truncation.} For $|r|=R+m$, $m\ge1$, we have $|v-rh|\ge Rh-\Delta/2+mh\ge W_0+mh$, so
+$|K(v-rh)|\le(\pi W_0)^{-1}e^{-\gamma W_0^2/2}e^{-\gamma m^2h^2/2}$. Since
+$\sum_{m\ge1}he^{-\gamma m^2h^2/2}\le\int_0^\infty e^{-\gamma s^2/2}ds=\sqrt{\pi/(2\gamma)}$ and
+$\gamma W_0^2=2L$,
+\[
+h\sum_{|r|>R}|K(v-rh)|\le\frac{2}{\pi W_0}e^{-L}\sqrt{\frac\pi{2\gamma}}
+=\frac{e^{-L}}{\sqrt{\pi L}}\le e^{-L}.
+\]
+The three errors add up to at most $5e^{-L}$.
+\end{proof}
+
+\section{The upper bound}
+
+\begin{proposition}\label{prop:upper}
+Let $\alpha>0$, $L\ge10$, $M\ge2$ an integer, $\delta\in(0,\frac12)$, and
+\[
+N=\Big\lfloor(1+\delta)\Big(1+\frac1M\Big)\frac{L^2}{4\alpha\pi^2}+\frac{8(1+\delta)ML}{\pi\delta}
++3M+1\Big\rfloor .
+\]
+Then $\sigma_{N+1}(T_\alpha)\le\big(\pi+\frac{L}{2\alpha}+M\big)^{1/2}e^{-L/2}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:mellin} we bound $\sigma_{N+1}(\Tt)$. Put $\Delta=L/(2\alpha M)$, $a_m=m\Delta$,
+$B_m=\{j\ge2:u_j\in(a_{m-1},a_m]\}$ for $1\le m\le M$ and $I=\{j\ge2:u_j>a_M\}$. Since
+$u_j\ge\ln\frac32>0$ for $j\ge2$, the sets $\{1\},B_1,\dots,B_M,I$ partition $\N$; let
+$P_{\{1\}},P_m,P_I$ be the coordinate projections.
+
+\emph{Tail.} For $j\in I$, $j>x_j>e^{L/(2\alpha)}$, so $j^{-\alpha}<e^{-L/2}$ and
+$\|P_I\Tt\|=\|P_ID_\alpha\BH V^*\|\le\sqrt\pi e^{-L/2}$ by Lemma~\ref{lem:basic}.
+
+\emph{Block sums.} Each $B_m$ is a set of consecutive integers. For $j\ge3$,
+$u_j-u_{j-1}=\int_{x_{j-1}}^{x_j}dx/x\ge1/x_j$; summing over $j\in B_m$ except the smallest
+element $j_1$ and adding $1/x_{j_1}\le\frac23$ gives $\sum_{j\in B_m}1/x_j\le\Delta+1$. Also
+$j^{-\alpha}<e^{-\alpha a_{m-1}}$ on $B_m$, so $\sum_{j\in B_m}\rho_j^2\le e^{-2\alpha a_{m-1}}
+(\Delta+1)$.
+
+\emph{High frequencies.} Let $\Xi_m=(L-2\alpha a_{m-1})/\pi=\frac{M-m+1}{M}\frac L\pi>0$. For
+$g\in L^2(\R)$, Cauchy--Schwarz and Lemma~\ref{lem:gamma} give
+\[
+\Big|(2\pi)^{-1/2}\int_{|\xi|>\Xi_m}Wge^{-i\xi u}d\xi\Big|^2\le\frac12\int_{|\xi|>\Xi_m}\sech(\pi\xi)
+d\xi\,\|g\|^2\le\frac2\pi e^{-\pi\Xi_m}\|g\|^2 .
+\]
+With $Q_m$ the multiplication by $\mathbf 1_{|\xi|>\Xi_m}$ this yields
+$\|P_m\Tt Q_m\|\le\sqrt{2(\Delta+1)/\pi}\,e^{-\alpha a_{m-1}-\pi\Xi_m/2}
+=\sqrt{2(\Delta+1)/\pi}\,e^{-L/2}$.
+
+\emph{Low frequencies.} Let $c_m=(a_{m-1}+a_m)/2$, so $v_j=u_j-c_m\in[-\Delta/2,\Delta/2]$ for
+$j\in B_m$, and apply Lemma~\ref{lem:sampling} with $(\Delta,\Xi_m,\delta,L)$, obtaining
+$h_m,W_m,R_m,K_m$. Define $F_m\colon L^2(\R)\to\ell^2(B_m)$ by
+\begin{gather*}
+(F_mg)_j=\rho_j\sum_{|r|\le R_m}h_mK_m(v_j-rh_m)\,\phi_{m,r}(g),\
+\phi_{m,r}(g)=(2\pi)^{-1/2}\int_{-\Xi_m}^{\Xi_m}W(\xi)g(\xi)e^{-i\xi(c_m+rh_m)}d\xi .
+\end{gather*}
+It has rank at most $2R_m+1\le(\Delta+2W_m)/h_m+3$. Since $e^{-i\xi u_j}=e^{-i\xi c_m}e^{-i\xi v_j}$,
+Lemma~\ref{lem:sampling}, Cauchy--Schwarz and $\int W^2=\pi$ give
+$|(P_m\Tt(1-Q_m)g-F_mg)_j|\le\rho_j(2\pi)^{-1/2}5e^{-L}\sqrt\pi\|g\|$, hence
+$\|P_m\Tt(1-Q_m)-F_m\|\le\frac5{\sqrt2}\sqrt{\Delta+1}\,e^{-L}$.
+
+\emph{Assembly.} Let $F=P_{\{1\}}\Tt+\sum_mF_m$. The ranges of $P_{\{1\}},P_m,P_I$ are orthogonal
+and $P_{\{1\}}(\Tt-F)=0$, so
+\[
+\|\Tt-F\|^2\le\pi e^{-L}+\sum_{m=1}^M(\Delta+1)\Big(\sqrt{2/\pi}+\tfrac5{\sqrt2}e^{-L/2}\Big)^2
+e^{-L}\le\Big(\pi+\frac L{2\alpha}+M\Big)e^{-L},
+\]
+because $(\sqrt{2/\pi}+\frac5{\sqrt2}e^{-5})^2<0.7$ and $M(\Delta+1)=\frac L{2\alpha}+M$. Finally,
+$\Delta/h_m=(1+\delta)\Delta\Xi_m/\pi$, $2W_m/h_m=8(1+\delta)L/(\pi\delta)$ and
+$\sum_{m=1}^M\Xi_m=\frac{L(M+1)}{2\pi}$, so
+\[
+\rank F\le1+\sum_{m=1}^M\Big(\frac{\Delta+2W_m}{h_m}+3\Big)=(1+\delta)\Big(1+\frac1M\Big)
+\frac{L^2}{4\alpha\pi^2}+\frac{8(1+\delta)ML}{\pi\delta}+3M+1,
+\]
+and $\rank F\le N$. Lemma~\ref{lem:sv}(4) completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:upper}
+There are $C_1,C_2>0$ with $\sigma_i(T_\alpha)\le C_1\exp(-\pi\sqrt{\alpha i}+C_2i^{1/3})$ for all
+$i\ge1$. Moreover, for every $\eta>0$ there is $L_0$ such that for all $L\ge L_0$ and all integers
+$n\ge(\frac1{4\alpha\pi^2}+\eta)L^2$ we have $\sigma_{n+1}(T_\alpha)\le e^{-(1-\eta)L/2}$.
+\end{corollary}
+
+\begin{proof}
+Take $t\ge3$, $L=t^3$, $\delta=1/t$ and $M=\lceil t\rceil$. Then $L\ge10$, $\delta<\frac12$,
+$t\le M\le t+1$, and Proposition~\ref{prop:upper} applies with
+\[
+N\le\frac{t^6}{4\alpha\pi^2}+C\,t^5,\qquad C=\frac{3}{4\alpha\pi^2}+\frac{18}\pi+1,
+\]
+because $(1+\frac1t)(1+\frac1M)\le1+\frac3t$, $8(1+\frac1t)Mt^4/\pi\le18t^5/\pi$ and
+$3M+1\le t^5$ for $t\ge2$. Also $\pi+\frac L{2\alpha}+M\le C't^3$. For $i\ge i_0$ let $t\ge3$ solve
+$t^6/(4\alpha\pi^2)+Ct^5=i-1$. Then $N\le i-1$, so
+$\sigma_i(T_\alpha)\le\sigma_{N+1}(T_\alpha)\le\sqrt{C't^3}\,e^{-t^3/2}$. From
+$t^6\le4\alpha\pi^2i$ we get $t^5\le(4\alpha\pi^2i)^{5/6}$, hence
+$t^6\ge4\alpha\pi^2(i-1-C(4\alpha\pi^2)^{5/6}i^{5/6})$ and, using $\sqrt{x-y}\ge\sqrt x-y/\sqrt x$
+for $0\le y\le x$,
+\[
+\frac{t^3}{2}\ge\pi\sqrt\alpha\Big(\sqrt i-\frac{1+C(4\alpha\pi^2)^{5/6}i^{5/6}}{\sqrt i}\Big)
+=\pi\sqrt{\alpha i}-O(i^{1/3}).
+\]
+The factor $\sqrt{C't^3}=O(i^{1/4})$ is absorbed into $e^{O(i^{1/3})}$, and the finitely many
+$i<i_0$ are absorbed into $C_1$ since $\sigma_i\le\|T_\alpha\|$. For the second statement, given
+$\eta$ and $L=t^3$ large, $N\le L^2/(4\alpha\pi^2)+CL^{5/3}\le(\frac1{4\alpha\pi^2}+\eta)L^2-1$ and
+$\sqrt{\pi+L/(2\alpha)+M}\le e^{\eta L/2}$, so $\sigma_{n+1}\le\sigma_{N+1}\le e^{-(1-\eta)L/2}$ for
+$n\ge(\frac1{4\alpha\pi^2}+\eta)L^2$.
+\end{proof}
+
+\section{The lower bound}
+
+\begin{proposition}\label{prop:lower}
+Let $\alpha>0$, $M\ge3$ an integer and $\eps\in(0,\frac1{12})$. There is $L_0$ such that for all
+$L\ge L_0$ there is $N\ge\kappa\frac{L^2}{4\alpha\pi^2}-M$, with
+$\kappa=(1-6\eps)\frac{(M-2)(M-1-2\eps)}{M^2}$, such that
+\[
+\sigma_N(T_\alpha)\ge\Big(\frac{3\pi}{200M}\Big)^{1/2}\Big(\frac34\Big)^\alpha e^{-L/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Set-up.} Put $\Delta=L/(2\alpha M)$, $a_m=m\Delta$, $B_m$ as in Proposition~\ref{prop:upper},
+and for $2\le m\le M-1$:
+$\widetilde I_m=[a_{m-1}+2\eps\Delta,a_m-2\eps\Delta]$, $C_m=[a_{m-1}+3\eps\Delta,a_m-3\eps\Delta]$,
+$P=(1-6\eps)\Delta=|C_m|$, $\Xi_m=(L-2\alpha a_m)/\pi=\frac{M-m}{M}\frac L\pi$,
+$\tau=\frac{\eps L}{\pi M}$, and $\Lambda_m=\frac{2\pi}P\Z\cap[-(\Xi_m-\tau),\Xi_m-\tau]$,
+$n_m=|\Lambda_m|$. Counting lattice points, $n_m\ge(\Xi_m-\tau)P/\pi-1$, and, since
+$\Xi_m\le L/\pi$ and $P\le\Delta$, $n_m\le\bar n:=L^2/(2\alpha M\pi^2)+1$. With $\psi(t)=(2\pi)^{-1/2}e^{-t^2/2}$ let
+$w_m=\mathbf 1_{\widetilde I_m}*\psi$, a Schwartz function with $0<w_m\le1$. By
+Lemma~\ref{lem:tail} (with $\gamma=1$):
+\begin{itemize}
+\item[(W1)] $1-w_m(u)\le e^{-\eps^2\Delta^2/2}$ for $u\in C_m$;
+\item[(W2)] $w_m(u)\le\frac12e^{-d^2/2}$ if $d=\dist(u,\widetilde I_m)>0$; in particular
+$w_m\le\frac12e^{-2\eps^2\Delta^2}$ on $[a_{m'-1},a_{m'}]$ for $m'\ne m$, and
+$w_m(u)^2\le\frac14e^{-4\eps^2\Delta^2}e^{-s^2}$ when $s=\dist(u,[a_{m-1},a_m])>0$.
+\end{itemize}
+
+\emph{Block functions.} For $c=(c_\lambda)\in\C^{\Lambda_m}$ let $p(u)=\sum_\lambda c_\lambda
+e^{i\lambda u}$ and $\Phi=w_mp$. The lattice $\frac{2\pi}P\Z$ is orthonormal (after scaling) on
+every interval of length $P$, so $\int_{C_m}|p|^2=P\|c\|^2$, $\int_I|p|^2\le2P\|c\|^2$ for every
+interval $I$ of length $\Delta\le2P$, and $\sup|p|\le\|c\|_1\le\sqrt{\bar n}\|c\|$. With (W1), (W2):
+\begin{gather*}
+\|\Phi\|^2\ge(1-e^{-\eps^2\Delta^2/2})^2P\|c\|^2,\qquad
+\|\Phi\|^2\le\Big(2P+\tfrac{\sqrt\pi}4\bar ne^{-4\eps^2\Delta^2}\Big)\|c\|^2 .
+\end{gather*}
+Since
+\[
+\F^{-1}w_m(\eta)=(2\pi)^{-1/2}\Big(\int_{\widetilde I_m}e^{i\eta s}ds\Big)e^{-\eta^2/2},
+\]
+the function $\Psi=\F^{-1}\Phi$ is $\Psi(\xi)=\sum_\lambda c_\lambda(\F^{-1}w_m)(\xi+\lambda)$.
+For $|\xi|>\Xi_m$ and $\lambda\in\Lambda_m$ we have $|\xi+\lambda|\ge|\xi|-\Xi_m+\tau$, hence
+\[
+|\Psi(\xi)|\le\|c\|_1\Delta(2\pi)^{-1/2}e^{-(|\xi|-\Xi_m+\tau)^2/2}\qquad(|\xi|>\Xi_m).
+\]
+Using $\cosh y\le e^{|y|}$, $(s+\tau)^2\ge s^2+\tau^2$ and
+$K_0:=\int_\R e^{\pi s-s^2}ds=\sqrt\pi e^{\pi^2/4}$,
+\[
+\int_{|\xi|>\Xi_m}\cosh(\pi\xi)|\Psi(\xi)|^2d\xi\le\bar n\|c\|^2\frac{\Delta^2K_0}{\pi}
+e^{\pi\Xi_m-\tau^2}.
+\]
+
+\emph{Conditions on $L$.} Since $\Delta$, $P$, $\tau$ are fixed multiples of $L$ and $\bar n$ is
+quadratic in $L$, the following hold for all large $L$:
+(i) $e^{-\eps^2\Delta^2/2}\le\frac1{10}$;
+(ii) $\frac{\sqrt\pi}4\bar ne^{-4\eps^2\Delta^2}\le P$;
+(iii) $\vartheta_1:=\frac{2\bar n\Delta^2K_0}{\pi P}e^{L-\tau^2}\le1$;
+(iv) $e^{a_1}\ge2$, $e^{a_m}-e^{a_{m-1}}\ge2$ and $e^{-\Delta}\le3\eps\Delta$;
+(v) $\frac{25}{12}e^{-\Delta}\sqrt{L^2+1}\le\frac18$;
+(vi) $\vartheta_2:=\frac{M^2(\Delta+1)\bar n}{2P}e^{L-4\eps^2\Delta^2}\le\frac3{100}(\frac34)^{2\alpha}$.
+
+By (i), (ii): $0.81P\|c\|^2\le\|\Phi\|^2\le3P\|c\|^2$, so $\|c\|^2\le2\|\Phi\|^2/P$ and
+$\int_{C_m}|\Phi|^2\ge0.81P\|c\|^2\ge\frac14\|\Phi\|^2$. Then (iii) and Plancherel give
+\begin{equation}\label{eq:D}
+\int_\R\cosh(\pi\xi)|\Psi|^2\le(e^{\pi\Xi_m}+\vartheta_1)\|\Phi\|^2\le2e^{\pi\Xi_m}\|\Phi\|^2,
+\qquad \|\Phi'\|^2=\int\xi^2|\Psi|^2\le(L^2+1)\|\Phi\|^2,
+\end{equation}
+where we used $\xi^2\le\cosh(\pi\xi)$ and $\Xi_m\le L$.
+
+\emph{Sampling on $B_m$.} For $j\ge2$ let $E_j=[\ln(j-1),\ln j]\ni u_j$. With $y=1/(2j-1)\le\frac13$,
+$|E_j|=\ln\frac{1+y}{1-y}\le2y(1+\frac{3y^2}8)\le\frac{25}{24}x_j^{-1}$, so
+$x_j^{-1}\ge\frac{24}{25}|E_j|$ and $|E_j|\le\frac{25}{24}e^{-a_{m-1}}\le\frac{25}{24}e^{-\Delta}$ for
+$j\in B_m$, $m\ge2$. By (iv), $B_m$ is a nonempty interval of integers and
+$U_m=\bigcup_{j\in B_m}E_j\supseteq[a_{m-1}+e^{-\Delta},a_m-e^{-\Delta}]\supseteq C_m$. For
+$f=|\Phi|^2$ and $u\in E_j$, $|f(u)-f(u_j)|\le\int_{E_j}|f'|$ and $|f'|\le2|\Phi||\Phi'|$, so by
+\eqref{eq:D} and (v),
+\[
+\sum_{j\in B_m}|E_j||\Phi(u_j)|^2\ge\int_{U_m}|\Phi|^2-\frac{25}{24}e^{-\Delta}\cdot2\|\Phi\|\|\Phi'\|
+\ge\Big(\frac14-\frac18\Big)\|\Phi\|^2,
+\]
+hence $\sum_{j\in B_m}x_j^{-1}|\Phi(u_j)|^2\ge\frac3{25}\|\Phi\|^2$.
+
+\emph{The subspace.} Let $\Lambda=\bigsqcup_{m=2}^{M-1}\Lambda_m$, $N=\sum_mn_m$, and for
+$c=(c_m)_m\in\C^\Lambda$ let $\Phi_m$ be the block functions, $\Phi=\sum_m\Phi_m$,
+$\Psi=\F^{-1}\Phi$ and $g=\Psi/W$. By the Gaussian decay of $\Psi$, $g\in L^2(\R)$, and
+$\F(Wg)=\Phi$, so Lemma~\ref{lem:mellin} gives $(\Tt g)_j=\rho_j\Phi(u_j)$. By the
+Cauchy--Schwarz inequality and \eqref{eq:D},
+\[
+\|g\|^2=\frac1\pi\int\cosh(\pi\xi)\Big|\sum_m\Psi_m\Big|^2\le\frac M\pi\sum_m\int\cosh(\pi\xi)
+|\Psi_m|^2\le\frac{2M}\pi\,\mathcal Q,\qquad \mathcal Q=\sum_me^{\pi\Xi_m}\|\Phi_m\|^2 .
+\]
+For $j\in B_m$ write $\Phi(u_j)=\Phi_m(u_j)+E(u_j)$ with $E=\sum_{m'\ne m}\Phi_{m'}$; then
+$|\Phi(u_j)|^2\ge\frac12|\Phi_m(u_j)|^2-|E(u_j)|^2$. By (W2),
+$|E(u)|^2\le M\sum_{m'}\frac14e^{-4\eps^2\Delta^2}\bar n\|c_{m'}\|^2\le\frac{M\bar n}{2P}
+e^{-4\eps^2\Delta^2}\sum_{m'}\|\Phi_{m'}\|^2$ on $[a_{m-1},a_m]$. For $j\in B_m$ we have
+$j\le\frac43x_j\le\frac43e^{a_m}$, so $\rho_j^2\ge(\frac34)^{2\alpha}e^{-2\alpha a_m}x_j^{-1}$, and
+$e^{-2\alpha a_m}=e^{-L}e^{\pi\Xi_m}$. Using $\sum_{j\in B_m}\rho_j^2\le\Delta+1$ and
+$\sum_{m'}\|\Phi_{m'}\|^2\le\mathcal Q$,
+\[
+\|\Tt g\|^2\ge\sum_{m=2}^{M-1}\sum_{j\in B_m}\rho_j^2|\Phi(u_j)|^2
+\ge\frac3{50}\Big(\frac34\Big)^{2\alpha}e^{-L}\mathcal Q-\vartheta_2e^{-L}\mathcal Q
+\ge\frac3{100}\Big(\frac34\Big)^{2\alpha}e^{-L}\mathcal Q
+\]
+by (vi). Hence $\|\Tt g\|^2\ge\frac{3\pi}{200M}(\frac34)^{2\alpha}e^{-L}\|g\|^2$. Since
+$\|\Phi_m\|^2\ge0.81P\|c_m\|^2$, $c\ne0$ implies $\mathcal Q>0$ and $\Tt g\ne0$, so $c\mapsto g$
+is injective and its image has dimension $N$. Lemma~\ref{lem:sv}(3) with $n=N-1$ gives the bound on
+$\sigma_N$. Finally, with $q=M-1-m$,
+\[
+N\ge\sum_{q=0}^{M-3}\Big(\frac P\pi\cdot\frac{L}{\pi M}(q+1-\eps)-1\Big)
+=(1-6\eps)\frac{(M-2)(M-1-2\eps)}{M^2}\frac{L^2}{4\alpha\pi^2}-(M-2).
+\qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:lower}
+For every $\eta>0$ there is $L_0$ such that for every $L\ge L_0$ there is an integer
+$n\ge(\frac1{4\alpha\pi^2}-\eta)L^2$ with $\sigma_{n+1}(T_\alpha)\ge e^{-(1+\eta)L/2}$.
+\end{corollary}
+
+\begin{proof}
+Choose $\eps$ and $M$ with $\kappa\ge1-2\alpha\pi^2\eta$, apply Proposition~\ref{prop:lower} and
+take $n=N-1$; for large $L$, $N-1\ge\kappa\frac{L^2}{4\alpha\pi^2}-M-1\ge
+(\frac1{4\alpha\pi^2}-\eta)L^2$ and $(\frac{3\pi}{200M})^{1/2}(\frac34)^\alpha\ge e^{-\eta L/2}$.
+\end{proof}
+
+\section{Proof of Theorem \ref{thm:A}}
+
+\begin{lemma}\label{lem:calc}
+Let $\sigma_0\ge\sigma_1\ge\dots>0$ and $a>0$. Suppose that for every $\eta>0$ and all large $L$,
+(a) $n\ge(a+\eta)L^2$ implies $\sigma_n\le e^{-(1-\eta)L/2}$, and (b) some $n\ge(a-\eta)L^2$ has
+$\sigma_n\ge e^{-(1+\eta)L/2}$. Then $-\ln\sigma_n/\sqrt n\to1/(2\sqrt a)$.
+\end{lemma}
+
+\begin{proof}
+Given $\eps>0$ choose $\eta\in(0,\min(\frac12,\frac a2))$ with
+$\frac{1-\eta}{2\sqrt{a+\eta}}\ge\frac1{2\sqrt a}-\eps$ and
+$\frac{1+\eta}{2\sqrt{a-\eta}}\le\frac1{2\sqrt a}+\eps$. For large $n$ apply (a) with
+$L=\sqrt{n/(a+\eta)}$: $-\ln\sigma_n\ge\frac{1-\eta}2L\ge(\frac1{2\sqrt a}-\eps)\sqrt n$. Apply (b)
+with $L=\sqrt{n/(a-\eta)}$ to get $m\ge n$ with $\sigma_n\ge\sigma_m\ge e^{-(1+\eta)L/2}$, i.e.\
+$-\ln\sigma_n\le(\frac1{2\sqrt a}+\eps)\sqrt n$.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+Let $s_n,t_n>0$, $k\ge0$, $c_U,c_L>0$ with $s_{n+k}\le c_Ut_n$ and $t_{n+2k}\le c_Ls_n$ for all
+$n$. If $-\ln t_n/\sqrt n\to c$, then $-\ln s_n/\sqrt n\to c$.
+\end{lemma}
+
+\begin{proof}
+$-\ln s_{n+k}\ge-\ln t_n-\ln c_U$ and $-\ln s_{n+k}\le-\ln t_{n+3k}+\ln c_L$. Divide by
+$\sqrt{n+k}$ and use $\sqrt{n}/\sqrt{n+k}\to1$, $\sqrt{n+3k}/\sqrt{n+k}\to1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Apply Lemma~\ref{lem:calc} to $\sigma_n=\sigma_{n+1}(T_\alpha)>0$ (Lemma~\ref{lem:basic}) with
+$a=1/(4\alpha\pi^2)$, using Corollaries~\ref{cor:upper} and~\ref{cor:lower}; then
+$1/(2\sqrt a)=\pi\sqrt\alpha$, and the index shift does not change the limit. The explicit upper
+bound is Corollary~\ref{cor:upper}. For the lower bound, the limit gives
+$\sigma_i\ge e^{-(\pi\sqrt\alpha+\eps)\sqrt i}$ for $i\ge i_0$, and the finitely many positive
+$\sigma_i$, $i<i_0$, are absorbed into $c$.
+\end{proof}
+
+\section{Interlacing and the proof of Theorem \ref{thm:B}}
+
+Let $S^*$ be the left shift $(S^*y)_j=y_{j+1}$ on $\ell^2$, $S$ its adjoint, and $P_k=I-S^kS^{*k}$
+the projection onto the first $k$ coordinates. For $j\ge1$, $k\ge0$ write
+$(j)_k=j(j+1)\cdots(j+k-1)$.
+
+\begin{lemma}\label{lem:ibp}
+For $x\in L^2(0,1)$ and $j\ge1$: $[\BH Jx]_j=\frac1j([\BH x]_1-[\BH x]_{j+1})$ and
+$[\BH C^*x]_j=\frac1j[\BH x]_j$. For $k\ge1$,
+\[
+[\BH J^kx]_j=\sum_{r=0}^{k-1}\frac{(-1)^r}{(j)_{r+1}}[\BH J^{k-1-r}x]_1+\frac{(-1)^k}{(j)_k}
+[\BH x]_{j+k}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Fubini, $\int_0^1t^{j-1}\int_0^tx(s)\,ds\,dt=\int_0^1x(s)\frac{1-s^j}{j}ds$, which is the first
+identity. With $(C^*x)(t)=\int_t^1x(s)s^{-1}ds$, Fubini (the integrand
+$t^{j-1}|x(s)|s^{-1}\mathbf 1_{t<s}$ is integrable with integral $\int|x(s)|s^{j-1}ds/j$) gives
+$\int_0^1t^{j-1}(C^*x)(t)\,dt=\int_0^1x(s)s^{j-1}ds/j$. The third identity follows by induction on
+$k$, applying the first to $J^{k-1}x$:
+$[\BH J^kx]_j=\frac1j[\BH J^{k-1}x]_1-\frac1j[\BH J^{k-1}x]_{j+1}$, inserting the formula for
+$k-1$ at index $j+1$ and using $j\,(j+1)_r=(j)_{r+1}$.
+\end{proof}
+
+\begin{lemma}\label{lem:weights}
+For $j\ge1$, $k\ge0$: $j^k\le(j)_k\le j^kk!$, hence
+$\frac1{k!}\le\frac{(j+k)^k}{(j)_k}\le(1+k)^k$.
+\end{lemma}
+
+\begin{proof}
+Each factor satisfies $j\le j+i\le j(1+i)$. Then $(j+k)^k\ge j^k\ge(j)_k/k!$ and
+$(j+k)^k\le((1+k)j)^k\le(1+k)^k(j)_k$.
+\end{proof}
+
+\begin{proposition}\label{prop:interlace}
+Let $A,T$ be bounded operators into $\ell^2$, and suppose $A=R+M_wS^{*k}T$ and $T=P_kT+S^kS^{*k}T$
+with $\rank R\le k$, $M_w$ invertible, $\|M_w\|\le c_U$, $\|M_w^{-1}\|\le c_L$. Then
+$a_{n+k}(A)\le c_Ua_n(T)$ and $a_{n+2k}(T)\le c_La_n(A)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:sv}, $a_{n+k}(A)\le a_n(M_wS^{*k}T)\le c_Ua_n(T)$, and
+$a_{n+2k}(T)\le a_{n+k}(S^kS^{*k}T)\le a_{n+k}(S^{*k}T)=a_{n+k}(M_w^{-1}(A-R))\le c_La_n(A)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+(4) By Lemma~\ref{lem:ibp}, $A_k=R_k+M_wS^{*k}T_k$, where
+\[
+(R_kx)_j=\sum_{r<k}\frac{(-1)^r}{(j)_{r+1}}[\BH J^{k-1-r}x]_1,\qquad
+M_w=\mathrm{diag}\Big(\frac{(-1)^k(j+k)^k}{(j)_k}\Big);
+\]
+$R_k$ is bounded of rank at most $k$ since each sequence $1/(j)_{r+1}\le1/j$ is in $\ell^2$, and
+$[T_kx]_{j+k}=(j+k)^{-k}[\BH x]_{j+k}$. By Lemma~\ref{lem:weights} and
+Proposition~\ref{prop:interlace} with $c_U=(1+k)^k$, $c_L=k!$, and $\sigma_{n+1}=a_n$, we obtain
+$\sigma_i(A_k)\le(1+k)^k\sigma_{i-k}(T_k)$ for $i>k$ and $\sigma_{i+2k}(T_k)\le k!\,\sigma_i(A_k)$.
+In particular $\sigma_i(A_k)>0$ for all $i$, and Lemma~\ref{lem:transfer} with
+Theorem~\ref{thm:A} for $\alpha=k$ gives the rate $\pi\sqrt k$.
+
+(1) is the case $k=1$, where $(j+1)/j\le2$ and $k!=1$.
+
+(2) Let $c=\pi$ be the rate of (1). For $C,\kappa>0$, eventually
+$-\ln\sigma_i(A)\ge\frac\pi2\sqrt i>\kappa\ln i-\ln C$, i.e.\ $\sigma_i(A)<Ci^{-\kappa}$, so $A$ is
+not moderately ill-posed. Eventually $\sigma_i(A)\le e^{-\pi\sqrt i/2}$, and the finitely many
+remaining $i$ are absorbed into $C_1$, which gives exponential ill-posedness with $\theta=1/2$. If
+$\sigma_i(A)\le C_1e^{-C_2i^\theta}$ with $\theta>\frac12$, then
+$C_2i^\theta-\ln C_1\le-\ln\sigma_i(A)\le(\pi+1)\sqrt i$ for large $i$, which is false since
+$i^{\theta-1/2}\to\infty$.
+
+(3) is Lemma~\ref{lem:ibp} together with Theorem~\ref{thm:A} for $\alpha=1$.
+
+(5) For $f\in H^k(0,1)$, Taylor's formula gives
+$f=\sum_{r<k}f^{(r)}(0)t^r/r!+J^kf^{(k)}$, and $f\mapsto f^{(r)}(0)$ is bounded on $H^k(0,1)$ for
+$r<k$. Hence $\BH E^k=R'+A_kD^k$ with $\rank R'\le k$ and $\|D^kf\|=\|f^{(k)}\|\le\|f\|_{H^k}$, so
+$a_{n+k}(\BH E^k)\le a_n(A_k)$. Conversely $\Phi=J^k\colon L^2\to H^k$ satisfies
+$\BH E^k\Phi=A_k$ and, since $\|J\|\le\|J\|_{\mathrm{HS}}=1/\sqrt2$,
+$\|J^kx\|_{H^k}^2=\sum_{r=0}^k\|J^{k-r}x\|^2\le\sum_{s\ge0}2^{-s}\|x\|^2=2\|x\|^2$; thus
+$a_n(A_k)\le\sqrt2\,a_n(\BH E^k)$. The rate follows from (4) and Lemma~\ref{lem:transfer}.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The file \texttt{lean/Conjectures/HofmannProblemHausdorffMoment.lean} (Lean~4 with Mathlib)
+verifies, with no axioms beyond \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}:
+approximation numbers of bounded operators between normed spaces and Lemma~\ref{lem:sv}(1)--(3);
+Proposition~\ref{prop:interlace} in abstract form and the Sobolev step of Theorem~\ref{thm:B}(5);
+the identities of Lemma~\ref{lem:ibp} for continuous $x$ and the bounds of
+Lemma~\ref{lem:weights}; Lemma~\ref{lem:gamma}; Lemma~\ref{lem:tail} on finite windows; the
+parameter identities, the aliasing gap and the aliasing sum of Lemma~\ref{lem:sampling}; lattice
+orthogonality; the rank count of Proposition~\ref{prop:upper} and its estimate in
+Corollary~\ref{cor:upper}; the count identity of Proposition~\ref{prop:lower};
+Lemma~\ref{lem:calc}; the transfer of rates under interlacing; and the consequences in
+Theorem~\ref{thm:B}(2) for any positive sequence with a positive rate. Not formalized: the Mellin
+representation, Poisson summation and the operator-norm estimates of
+Propositions~\ref{prop:upper} and~\ref{prop:lower}, the identification of approximation numbers
+with singular values, the passage from continuous functions to $L^2(0,1)$, and the Sobolev-space
+estimates.
+
+\begin{thebibliography}{99}
+\bibitem{BT} B.~Beckermann and A.~Townsend, \emph{On the singular values of matrices with
+displacement structure}, SIAM J. Matrix Anal. Appl. 38 (2017), 1227--1248.
+\bibitem{GH} D.~Gerth and B.~Hofmann, \emph{Open questions asked to analysis and numerics
+concerning the Hausdorff moment problem}, Eurasian J. Math. Comput. Appl. 10(1) (2022), 40--50;
+arXiv:2206.04127.
+\bibitem{GK} I.~C.~Gohberg and M.~G.~Krein, \emph{Introduction to the Theory of Linear
+Nonselfadjoint Operators}, Transl. Math. Monographs 18, AMS, Providence, 1969.
+\bibitem{HLP} G.~H.~Hardy, J.~E.~Littlewood and G.~P\'olya, \emph{Inequalities}, 2nd ed.,
+Cambridge University Press, 1952.
+\bibitem{Ki} S.~Kindermann, \emph{On the type of ill-posedness of generalized Hilbert matrices
+and related operators}, Numer. Funct. Anal. Optim. (2024); arXiv:2402.05503.
+\bibitem{KH} S.~Kindermann and B.~Hofmann, \emph{Curious ill-posedness phenomena in the composition
+of non-compact linear operators in Hilbert spaces}, J. Inverse Ill-Posed Probl. (2024);
+arXiv:2401.14701.
+\bibitem{MH} P.~Math\'e and B.~Hofmann, \emph{Comparing the ill-posedness for linear operators in Hilbert spaces},
+Adv. Oper. Theory (2025); arXiv:2410.17729.
+\bibitem{W} H.~Widom, \emph{Hankel matrices}, Trans. Amer. Math. Soc. 121 (1966), 1--35.
+\end{thebibliography}
+
+\end{document}
