@@ -1,0 +1,474 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Salem Levinstein}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\trdeg}{trdeg}
+\newcommand{\F}{\mathbb F}
+
+\title{Weakly ample and virtually ample fields in characteristic three}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a countable field of characteristic three over which every
+geometrically integral curve has infinitely many points over a quadratic
+extension, although no finite extension of the field is ample. For each
+finite extension we give an obstruction from a single family of
+hyperelliptic curves. This answers the remaining implication in
+Question IV of Bary-Soroker and Fehm. A second tower gives a direct
+construction of the previously known separation of ample and virtually
+ample fields, also in characteristic three.
+\end{abstract}
+
+\section{Statement}
+
+We use the terminology of Bary-Soroker and Fehm \cite[\S\S2, 5]{BSF}.
+A field is \emph{ample} if every smooth geometrically integral curve
+with a rational point has infinitely many rational points. It is
+\emph{virtually ample} if it has a finite ample extension and
+\emph{weakly ample} if every geometrically integral curve over it has
+infinitely many rational points over some finite extension. The smooth
+locus of a geometrically integral curve is dense, so this last
+definition agrees with the version using smooth curves. Curves are
+separated schemes of finite type and dimension one over the indicated
+field. For a geometrically integral curve \(X\), write \(g(X)\) for
+the genus of its smooth projective model over an algebraic closure.
+This genus is invariant under extending the ground field, since the
+smooth projective model over an algebraically closed field remains such
+a model after extending algebraically closed constants.
+
+\begin{theorem}\label{thm:weak}
+There is a countable field \(K\) of characteristic three such that
+every geometrically integral \(K\)-curve has infinitely many points
+over some quadratic extension of \(K\). For each finite extension
+\(E/K\) there is a smooth projective geometrically integral curve
+defined over \(\F_3\) with finitely many and at least one \(E\)-point.
+Consequently \(K\) is weakly ample and has no ample finite extension.
+\end{theorem}
+
+\begin{theorem}\label{thm:virtual}
+There is a countable non-ample field of characteristic three with an
+ample quadratic extension. In characteristic three the inclusions
+\[
+  \{\text{ample fields}\}\subsetneq\{\text{virtually ample fields}\}
+  \subsetneq\{\text{weakly ample fields}\}
+\]
+are both strict.
+\end{theorem}
+
+Srinivasan proved the first strict inclusion \cite[Theorem 3.7]{Srinivasan}.
+The product with its factors exchanged that we use below is the
+function-field description of the restriction of scalars in her
+construction \cite[Lemmas 3.3--3.6]{Srinivasan}. For
+Theorem~\ref{thm:weak}, the quadratic class varies with the curve. For
+each finite extension, we bound the number of assigned classes that
+split there, then select an obstruction curve whose genus exceeds that
+of every scheduled curve with one of those classes.
+
+\section{Rational maps to curves of genus at least two}
+
+We first record the genus bound in positive characteristic. Let \(U\)
+and \(B\) be smooth projective integral curves over an algebraically
+closed field \(h\) of characteristic \(p>0\), and suppose there is a
+nonconstant rational map \(U\dashrightarrow B\). It extends to a
+morphism by properness and the valuative criterion at each closed
+point. Put \(T=h(U)\) and view \(h(B)\) as a subfield of \(T\). The
+largest \(r\) with \(h(B)\subseteq T^{p^r}\) is finite, since the
+pole order of any nonconstant element of \(h(B)\) is a positive
+integer divisible by \(p^r\). A function in \(h(B)\) outside
+\((T^{p^r})^p\) is a separating variable of \(T^{p^r}/h\), by the
+separating-variable criterion for one-variable function fields over a
+perfect field. Thus \(T^{p^r}/h(B)\) is finite separable. The
+Frobenius isomorphism from \(T\) to \(T^{p^r}\) acts on constants
+by an automorphism of \(h\), so the two function fields have the same
+genus. Riemann--Hurwitz for the finite separable map gives
+\[
+  2g(U)-2 \ \geq\ [T^{p^r}:h(B)](2g(B)-2).
+\]
+In particular \(g(U)\geq g(B)\) when \(g(B)\geq2\).
+
+\begin{lemma}\label{lem:product}
+Let \(X,Y,B\) be smooth projective integral curves over an
+algebraically closed field \(h\) of characteristic \(p>0\), with
+\(g(B)\geq2\). Every rational map \(X\times Y\dashrightarrow B\)
+factors through one of the projections.
+\end{lemma}
+
+\begin{proof}
+Restrict to the generic fiber over \(X\) and extend to a morphism
+\(f:Y_{h(X)}\to B_{h(X)}\) by properness. If the image is a closed
+point of \(B_{h(X)}\), its residue field lies in the relative
+algebraic closure of \(h(X)\) in \(h(X)(Y)\). Geometric integrality
+of \(Y\) makes this closure equal to \(h(X)\). The resulting
+\(h(X)\)-point gives a rational map from \(X\).
+
+Suppose instead that \(f\) is nonconstant. Choose a separating
+variable \(s\) for \(h(X)/h\). The derivation sending \(s\) to
+\(1\) extends uniquely from \(h(s)\) to \(h(X)\) because the
+extension is separable. Let \(\partial\) act on \(Y_{h(X)}\) through
+the coefficients in \(h(X)\). It preserves the coordinate rings of
+base-changed affine charts and extends to their localizations, so it
+acts on the structure sheaf. The rule
+\(a\mapsto\partial(f^*a)\) for local functions on \(B/h\) is an
+\(h\)-derivation along \(f\). It defines a global section of the
+pullback of the tangent line bundle of \(B/h\). This bundle on
+\(Y_{h(X)}\) has degree \(\deg(f)(2-2g(B))<0\), so the section
+vanishes and \(\partial\) kills the pullbacks.
+
+Write \(T=h(X)\) and \(V=h(Y)\), with both fields embedded by
+projection in \(h(X\times Y)=VT\). Since Frobenius preserves
+\([T:h(s)]\) and \([h(s):h(s)^p]=p\), one has \([T:T^p]=p\).
+The field \(VT^p\) is killed by \(\partial\). Because
+\(\partial(s)=1\) and \(s^p\in VT^p\), the element \(s\) has
+degree \(p\) over \(VT^p\) and generates \(VT\) over it.
+Differentiating in the basis \(1,s,\ldots,s^{p-1}\) shows that the
+kernel on \(VT\) is exactly \(VT^p\).
+
+The pullback of \(h(B)\) therefore lands in \(VT^p\). The smooth
+projective curve with function field \(T^p/h\) replaces \(X\) and
+the restriction over its generic point is still nonconstant.
+Iterating shows that the pullback lands in \(VT^{p^r}\) for every
+\(r\geq 1\). After enlarging the constants \(V\) to an algebraic
+closure, every element of \(VT^{p^r}\) becomes a \(p^r\)-th
+power. Any pole of a pullback function has order divisible by all
+\(p^r\). Thus it has no pole on the projective curve over these
+enlarged constants and is constant there. The intersection of
+\(VT\) with the algebraic closure of \(V\) is \(V\), by
+geometric integrality of \(X\). This gives the factorization
+through \(Y\).
+\end{proof}
+
+Replacing either source curve by its smooth projective model over an
+algebraically closed field preserves the product function field.
+Hence the lemma also applies to rational maps from products of
+geometrically integral curves after that base change. The two
+projection subfields in the product function field intersect in
+\(h\). Indeed, a rational function pulled back from both factors
+agrees with a constant on a closed fiber of either projection on which
+the equality holds at the generic point. Such a fiber can be chosen
+over \(h\) since the field is algebraically closed and the equality
+holds on a dense open.
+
+\section{One step of the tower}
+
+\begin{lemma}\label{lem:step}
+Let \(F\) have characteristic three, let \(q\in F^\times\) be
+nonsquare, and let \(X/F\) be a geometrically integral curve. There
+is a finitely generated regular extension \(F^*/F\) such that
+\(X(F^*(\sqrt q))\) contains a point outside \(X(F(\sqrt q))\).
+Let \(E/F\) be any field extension and put
+\(E^*=\Frac(E\otimes_F F^*)\). If \(B/E\) is a smooth projective
+geometrically integral curve of genus at least two, then
+\(B(E^*)=B(E)\) whenever \(q\) is nonsquare in \(E\) or
+\(g(B)>g(X)\).
+\end{lemma}
+
+\begin{proof}
+Set \(L=F(\sqrt q)\), \(M=L(X_L\times_L X_L)\), and let
+\(\tau\) act by the nontrivial automorphism of \(L/F\) on
+coefficients and exchange the two factors. Set \(F^*=M^{\tau}\).
+For any \(z\in M\), the elements \((z+\tau z)/2\) and
+\((z-\tau z)/(2\sqrt q)\) are fixed by \(\tau\), and
+\[
+ z=\frac{z+\tau z}{2}+\frac{z-\tau z}{2\sqrt q}\sqrt q .
+\]
+Since \(\sqrt q\) is not fixed, \(M=F^*(\sqrt q)\) and
+\(F^*\otimes_F L\simeq M\) via multiplication. For every
+algebraic closure \(\overline F\) with an embedding of \(L\),
+the ring \(F^*\otimes_F\overline F\) identifies with
+\(M\otimes_L\overline F\), a domain by geometric integrality of
+the product. This proves regularity, using the criterion that the
+tensor with an algebraic closure is a domain. Equivalently the
+tensor with any field extension of \(F\) is a domain.
+
+The first projection gives a point of \(X(M)\) with generic
+image on \(X_L\). An \(L\)-rational point has closed image on
+\(X_L\), so it cannot give this point after base change. To see
+finite generation, take finitely many generators of \(M/F\).
+Adjoin to \(F\) the coefficients of their minimal polynomials over
+\(F^*\) to obtain a finitely generated subfield of \(F^*\).
+Then \(M\), and hence \(F^*\), is finite over that subfield.
+
+The extension \(E^*/E\) is regular by base change and localization
+in the domain criterion. Over an algebraic closure \(\overline E\),
+choose an embedding of \(L\) compatible with \(F\to E\).
+The fraction field of
+\(E^*\otimes_E\overline E\) is the function field of the product
+over \(\overline E\), by the tensor identity above. This also
+holds if \(q\) is a square in \(E\), by using either embedding
+of \(L\) into \(E\).
+
+A point of \(B(E^*)\) gives a rational map from this product to
+\(B_{\overline E}\). When \(g(B)>g(X)\), the product lemma and the
+genus bound force that map to be constant. If \(q\) is nonsquare
+in \(E\), then \(E^*(\sqrt q)\) identifies with
+\(E(\sqrt q)(X\times X)\) by the same tensor identity and
+localization. Its automorphism over \(E^*\) acts semilinearly and
+exchanges the factors. Extend the nontrivial automorphism of
+\(E(\sqrt q)/E\) to \(\overline E\). The rational map is
+invariant under the resulting semilinear action, in the sense that
+on the source the action swaps factors and on the target it only
+acts on coefficients. If it factors through one projection, it
+therefore factors through the other. The intersection of the
+projection subfields shows that it is constant.
+
+A point over \(E^*\) giving a constant map after base change must
+have closed image in \(B/E\): a generic image embeds \(E(B)\),
+whose nonconstant functions remain transcendental over
+\(\overline E\). The residue field of a closed image is finite
+over \(E\) and lies in \(E^*\). Regularity forces it to be \(E\).
+\end{proof}
+
+The same construction works for a curve \(D/L\), using
+\(M=L(D\times_L D^\sigma)\), where \(\sigma\) is the nontrivial
+automorphism of \(L/F\) and \(D^\sigma\) is the conjugate curve.
+The semilinear exchange is an involution because double conjugation
+identifies with the original curve. The calculation of \(F^*\),
+regularity, finite generation, and the new point of \(D(M)\) are
+unchanged. The nonsquare part of the preservation argument also
+applies, since Lemma~\ref{lem:product} allows different factors.
+
+\section{The tower with independent quadratic classes}
+
+Put \(k=\F_3\) and \(F_0=k(t)\). For each stage \(i\), as soon as
+\(F_i\) is constructed, enumerate the geometrically integral affine
+curves over \(F_i\) up to isomorphism as \(X_{ij}\), \(j\geq0\).
+There are only countably many finite presentations over the
+countable field \(F_i\), and an enumeration may repeat entries.
+Use the pairing bijection \(P:\mathbb N^2\to\mathbb N\) given by
+\(P(a,b)=b^2+a\) for \(a<b\) and \(P(a,b)=a^2+a+b\) for
+\(a\geq b\). For each \(d=\max(a,b)\), these two parts fill the
+interval from \(d^2\) to \((d+1)^2-1\) without repetitions.
+At stage \(n=P(P(i,j),r)\), use the curve indexed by \((i,j)\).
+The inequality \(P(a,b)\geq\max(a,b)\) gives \(i\leq n\), and
+varying \(r\) gives arbitrarily late occurrences. On the first
+occurrence assign the next monic irreducible polynomial
+\(q_{ij}\in k[t]\), ordered by degree and then lexicographically
+by the coefficients starting with the constant term. There are
+infinitely many such polynomials by Euclid's argument in \(k[t]\).
+
+At stage \(n\) use Lemma~\ref{lem:step} for \(X_{ij}\) after
+base change to \(F_n\), with the assigned \(q_{ij}\), and put
+\(F_{n+1}=F_n^*\). Regular extensions compose by the domain criterion:
+for regular \(A/F\) and \(C/A\), first form the domain
+\(D=A\otimes_F H\) for a field extension \(H/F\). Tensor the
+inclusion \(D\hookrightarrow\Frac(D)\) with \(C\) over \(A\).
+This embeds \(C\otimes_F H\) in the domain
+\(C\otimes_A\Frac(D)\). Thus all stages are regular over
+\(k(t)\). This makes every assigned polynomial nonsquare at
+every stage, since its valuation at its own prime in \(k[t]\)
+is one, and any square root is algebraic over \(k(t)\). The
+construction therefore proceeds for all \(n\). Each stage is
+finitely generated over \(k\). The union \(K\) is countable and
+regular over \(k(t)\), since the tensors with any field over
+\(k(t)\) form an increasing union of domains.
+
+For any nonempty finite product of distinct assigned polynomials,
+the valuation at each selected prime is one. A square root in
+\(K\) would belong to \(k(t)\) by regularity, contradicting the odd
+valuation. Hence the assigned classes are independent in
+\(K^\times/K^{\times2}\). The field generated by roots of \(s\)
+distinct assignments has degree \(2^s\) over \(K\). For the
+induction, the previously adjoined roots give a basis of all
+products of their subsets, and all independent sign changes act
+as automorphisms. An element of that field with nonzero square
+in \(K\) is an eigenvector for each sign change, with eigenvalue
+\(1\) or \(-1\). The subset products have distinct simultaneous
+characters, so any such element is a \(K\)-multiple of one
+subset product. The next class is consequently still nonsquare.
+Adjoining its root doubles the degree, extends the basis by
+multiplying by that root, and permits both extensions of each
+previous sign change. This completes the induction.
+
+Every geometrically integral \(K\)-curve has a dense affine open
+defined over some \(F_i\). Indeed, take a finite presentation of
+the affine coordinate ring and include all its coefficients at
+one stage. The resulting affine scheme is a geometrically
+integral curve, by descent of geometric integrality and invariance
+of dimension under field extension. Fix an index \(j\) for this
+model. Each repetition of \((i,j)\) gives a new point over
+\(F_{n+1}(\sqrt{q_{ij}})\) outside the points over
+\(F_n(\sqrt{q_{ij}})\). Base extension maps on points are
+injective because equality of morphisms descends along field
+extensions. The stages are nested, so all these new points remain
+distinct over \(K(\sqrt{q_{ij}})\). This field has degree two
+over \(K\), and the open immersion gives infinitely many points
+on the original curve.
+
+\section{Obstructions to ampleness}
+
+\begin{lemma}\label{lem:finite}
+If \(H/\F_3\) is finitely generated, there is \(b(H)\geq1\) such
+that every smooth projective geometrically integral \(\F_3\)-curve
+of genus greater than \(b(H)\) has finitely many \(H\)-points.
+\end{lemma}
+
+\begin{proof}
+Write \(k=\F_3\). If \(H/k\) is algebraic, \(H\) is finite, so
+we can take \(b(H)=1\). Otherwise choose a transcendence basis
+\(x_1,\ldots,x_d\) and set \(L_j=k(x_i:i\ne j)\).
+In an algebraic closure of \(H\) take the algebraic closure
+\(\overline{L_j}\) of \(L_j\). The compositum
+\(H\overline{L_j}\) is finitely generated of transcendence
+degree one over \(\overline{L_j}\). Let \(g_j\) be the genus
+of its smooth projective model, and put
+\(b(H)=\max(1,g_1,\ldots,g_d)\).
+
+A point with generic image embeds the function field of the
+curve \(B\) into \(H\). The image \(v\) of a nonconstant
+function is transcendental over \(k\). It is transcendental over
+at least one of the \(L_j\). To see this, suppose \(v\) is
+algebraic over the fields generated by subsets \(I,J\) of the
+basis. Submodularity of transcendence degree on the sets
+\(I\cup\{v\}\) and \(J\cup\{v\}\) gives
+\[
+ |I|+|J|\ \geq\ |I\cup J| + \trdeg_k k(I\cap J,v).
+\]
+Thus \(v\) is algebraic over the field generated by \(I\cap J\).
+If \(v\) were algebraic over every \(L_j\), iteration would
+make it algebraic over \(k\). For the chosen \(j\), the point
+over \(H\overline{L_j}\) has generic image on
+\(B_{\overline{L_j}}\), since \(v\) is still transcendental
+over those constants. This gives a nonconstant rational map from
+the curve of genus \(g_j\) to the curve of genus \(g(B)\),
+which contradicts the genus bound when \(g(B)>b(H)\).
+
+Every \(H\)-point therefore has closed image and factors through
+the relative algebraic closure of \(k\) in \(H\).
+That constant field is finite: for every finite constant
+subextension \(k'/k\) in \(H\),
+\[
+ [k':k]=[k'(x_1,\ldots,x_d):k(x_1,\ldots,x_d)]
+ \leq [H:k(x_1,\ldots,x_d)] .
+\]
+The first equality holds for a rational function field since
+adjoining independent indeterminates preserves a constant basis.
+The degrees are bounded, so a finite subextension of maximal
+degree contains every algebraic constant, by taking composita.
+A finite type scheme over a finite field has finitely many
+rational points over that field.
+\end{proof}
+
+\begin{lemma}\label{lem:hyperelliptic}
+For each integer \(m\geq1\), the smooth projective curve \(B_m\)
+over \(k=\F_3\) given by
+\[
+ y^2=x^{6m+1}+1
+\]
+is geometrically integral, has genus \(3m\), and has a
+\(k\)-rational point.
+\end{lemma}
+
+\begin{proof}
+The polynomial on the right has derivative \(x^{6m}\) and
+constant term one, so it has \(6m+1\) distinct roots over an
+algebraic closure. Its odd pole order at infinity makes it
+nonsquare even over the algebraic closure, giving a geometrically
+integral quadratic function field. The displayed affine chart is
+smooth by the two partial derivatives. On the second chart set
+\(u=1/x\) and \(v=y/x^{3m+1}\); then \(v^2=u+u^{6m+2}\).
+At \(u=0\) this chart has the smooth rational point \((0,0)\),
+since the derivative with respect to \(u\) at the origin is
+\(-1\). Away from \(u=0\) the charts agree under the indicated
+change of coordinates. The glued map to the projective line is
+finite, since it is finite on both standard affine charts.
+The glued curve is thus smooth and projective.
+
+At a simple root of \(x^{6m+1}+1\) the quadratic map has
+ramification index two. The second chart gives the same index at
+infinity. Elsewhere the map is unramified by the derivative with
+respect to the quadratic coordinate. The ramification is tame
+because the characteristic is three. Riemann--Hurwitz over the
+algebraic closure gives
+\[
+ 2g(B_m)-2=2(-2)+(6m+2)=6m-2 .
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak}]
+Let \(E/K\) be finite. If \(s\) distinct assignments become
+squares in \(E\), their roots generate a subextension of degree
+\(2^s\). Thus there are only finitely many such assignments.
+Choose \(N\) and a finite extension \(E_N/F_N\) inside \(E\)
+with \(E=KE_N\). Take a finite set of generators for \(E/K\) and
+choose a monic equation for each generator. Choose \(N\) to
+include all the coefficients of these equations, and adjoin
+the generators to \(F_N\).
+
+For \(n\geq N\) put \(E_n=E_NF_n\) inside \(E\). The tensor
+\(E_n\otimes_{F_n}F_{n+1}\) is a domain by regularity and finite
+dimensional over \(F_{n+1}\). Hence it is a field and the
+multiplication map identifies it with \(E_{n+1}\).
+Neither this argument nor the construction of \(E_N\) requires
+separability of \(E/K\).
+
+Choose \(m\geq1\) with \(3m>b(E_N)\) and \(3m>g(X_{ij})\)
+for every assignment that splits in \(E\). The curve \(B_m\)
+has finitely many \(E_N\)-points by Lemma~\ref{lem:finite} and
+at least one by Lemma~\ref{lem:hyperelliptic}. At each later
+stage the scheduled class is either nonsquare in \(E_n\), or
+square there and therefore square in \(E\). In the first case
+use the nonsquare clause of Lemma~\ref{lem:step}, and in the
+second use the genus clause. In both cases
+\(B_m(E_{n+1})=B_m(E_n)\). Since \(E=\bigcup_{n\geq N}E_n\),
+every \(E\)-point is defined at a finite stage: take an affine
+chart containing its image and include the images of its finitely
+many coordinate generators. Hence \(B_m(E)=B_m(E_N)\). This
+violates the smooth curve criterion for ampleness of \(E\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:virtual}]
+Start a separate tower at \(F_0=k(t)\), this time using only the
+class \(t\). With \(L_i=F_i(\sqrt t)\), enumerate the
+geometrically integral affine curves over \(L_i\) and use the
+same schedule. If \(D\) is the scheduled curve after base change
+to \(L_n\), use the conjugate-product step over \(F_n\) to form
+\(F_{n+1}\). Regularity at every step keeps \(t\) nonsquare and
+the projection supplies a new \(D\)-point over \(L_{n+1}\).
+Repetition and finite presentation give infinitely many points on
+each geometrically integral curve over \(L_\infty=\bigcup_nL_n\),
+as in the first tower. In particular \(L_\infty\) is ample.
+It has degree two over \(F_\infty=\bigcup_nF_n\), since
+\(F_\infty/k(t)\) is regular and \(L_\infty=F_\infty(\sqrt t)\).
+
+For \(B_1\) of genus three, the nonsquare preservation argument
+gives \(B_1(F_{n+1})=B_1(F_n)\) throughout this tower.
+Lemma~\ref{lem:finite} gives finiteness over \(k(t)\), with
+bound \(b(k(t))=1\), and Lemma~\ref{lem:hyperelliptic} supplies
+a rational point. Finite-stage descent of points then makes
+\(F_\infty\) non-ample. The fields in the tower and their
+unions are countable.
+
+Every ample field is virtually ample by taking degree one.
+If \(F\) has a finite ample extension \(L\), take a closed
+point in the smooth locus of the base change to \(L\) of a
+geometrically integral \(F\)-curve. Its residue field is
+finite over \(L\) by the finite type hypothesis, and is ample
+by permanence of ampleness under algebraic extensions
+\cite[\S2.3]{BSF}. Over that residue field the smooth locus
+has a rational point and therefore infinitely many. This shows
+virtual ampleness implies weak ampleness. The two towers give
+the strict inclusions.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BSF}
+L. Bary-Soroker and A. Fehm,
+\emph{Open problems in the theory of ample fields},
+\href{https://arxiv.org/abs/1106.1310v1}{arXiv:1106.1310v1}, 2011.
+
+\bibitem{Srinivasan}
+P. Srinivasan,
+\emph{A virtually ample field that is not ample},
+\href{https://arxiv.org/abs/1810.05184v1}{arXiv:1810.05184v1}, 2018.
+\end{thebibliography}
+
+\end{document}

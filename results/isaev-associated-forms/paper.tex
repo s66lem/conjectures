@@ -1,0 +1,481 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Res}{\mathrm{Res}}
+\newcommand{\Jac}{\mathrm{Jac}}
+\newcommand{\Hess}{\mathrm{Hess}}
+\newcommand{\adj}{\mathrm{adj}}
+\newcommand{\rk}{\mathrm{rank}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\eval}[1]{\left\langle z^*,#1\right\rangle}
+\title{The Discriminant Pole and Boundary of Associated Forms}
+\author{Salem Levinstein}
+\hypersetup{pdftitle={The Discriminant Pole and Boundary of Associated Forms},
+  pdfauthor={Salem Levinstein}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For forms of degree \(d\geq 3\) in \(n\geq 2\) variables, the Hessian-normalized
+associated form has exactly a simple pole along the discriminant. This answers
+Isaev's Open Problems 5.1 and 5.5. The same pole bound is sharp for associated
+forms of tuples of \(n\) homogeneous polynomials of degree \(d-1\). We compute
+the boundary value of the polynomial contravariant at every smooth point of
+the discriminant. Its projective value is the Veronese image of the node,
+and its affine zero locus is the singular locus of the discriminant.
+\end{abstract}
+
+\section{Statements and normalization}
+
+Write \(S=\C[z_1,\ldots,z_n]\), \(e=d-1\), \(N=n(e-1)\), and \(V=S_d\).
+For a tuple \(F=(f_1,\ldots,f_n)\in S_e^n\), let \(R(F)=\Res(F)\) be the
+ordinary homogeneous resultant, normalized by \(R(z_1^e,\ldots,z_n^e)=1\).
+When \(R(F)\ne0\), the graded complete intersection \(S/(f_1,\ldots,f_n)\)
+has a one-dimensional component in degree \(N\), spanned by the class
+of \(\Jac(F)=\det(\partial_j f_i)_{i,j=1}^n\).
+These are the complete-intersection and Jacobian-socle facts used in
+Isaev's definition \cite[Section 2.2]{Isaev}. Let
+\(\omega_F:S_N\to\C\) kill \((f_1,\ldots,f_n)_N\) and send \(\Jac(F)\) to \(1\).
+The associated form of the tuple is
+\[
+  \Psi(F)(z^*)=\omega_F\bigl((\textstyle\sum_j z_j^*z_j)^N\bigr).
+\]
+In particular, \(\Phi(f)=\Psi(\nabla f)\) is Isaev's associated form.
+The discriminant \(\Delta\) is any fixed irreducible equation of the
+singular-form hypersurface in \(V\), with degree \(n e^{n-1}\).
+Euler's identity gives \(R(\nabla f)=c_{n,d}\Delta(f)\) for a nonzero
+constant \(c_{n,d}\): the zero sets agree, \(R(\nabla f)\) is nonzero at
+the Fermat form, and the degrees agree by resultant multihomogeneity
+\cite[Chapter 13]{GKZ}.
+
+\begin{theorem}\label{thm:resultant}
+The map \(R\Psi\) extends polynomially to \(S_e^n\).
+The pole of \(\Psi\) along \(R=0\) is exactly simple.
+\end{theorem}
+
+\begin{theorem}\label{thm:isaev}
+The least \(p\geq0\) for which \(\Delta^p\Phi\) extends polynomially to
+\(V\) is \(p=1\). In Isaev's convention the contravariant
+\(P=\Delta\Phi\) has weight \(d e^{n-1}-2\), degree \(n e^{n-1}-n\),
+and class \(N\).
+\end{theorem}
+
+\begin{theorem}\label{thm:boundary}
+If \(f\) is a smooth point of \(\Delta=0\), it has a unique projective
+singularity, an ordinary double point \([a]\). For a representative
+\(a=(a_1,\ldots,a_n)\) with \(a_1\ne0\), put
+\(H_a=(\partial_i\partial_j f(a))_{2\leq i,j\leq n}\).
+For every \(h\in V\) with \(h(a)\ne0\),
+\begin{equation}\label{eq:boundary}
+ P(f)(z^*)=
+ \frac{a_1^2\,d\Delta_f(h)}{d e^n\,h(a)\,\det H_a}\,\eval{a}^{\,N}.
+\end{equation}
+This is nonzero. The tangent hyperplane is \(h(a)=0\), and projectivizing
+\(P\) gives a regular surjection from the smooth discriminant onto the
+\(N\)-th Veronese variety.
+\end{theorem}
+
+\begin{theorem}\label{thm:zero}
+In the affine coefficient space,
+\[
+  V(P)=\{\Delta=0\}_{\mathrm{sing}}
+      =\Sigma_{A_2}\cup\Sigma_{A_1+A_1}.
+\]
+The two sets on the right are the closures of forms whose only
+singularities are one ordinary cusp or two ordinary double points,
+respectively. The second set is empty for binary cubics.
+\end{theorem}
+
+\section{The affine residue and the resultant}
+
+In the chart \(z_1=1\), write \(F_i(u)=f_i(1,u)\) and
+\(R_\infty=\Res(f_2|_{z_1=0},\ldots,f_n|_{z_1=0})\).
+Suppose \(R_\infty\ne 0\). Then
+\[
+ A=\C[u_2,\ldots,u_n]/(F_2,\ldots,F_n)
+   =\prod_{q\in Z} A_q,\qquad
+ Z=V(F_2,\ldots,F_n)\subset\C^{n-1}.
+\]
+The affine intersection is finite since its projective closure avoids
+the hyperplane at infinity. B\'ezout gives
+\(\dim_\C A=e^{n-1}\), and the summands are the local Artin algebras.
+The Poisson formula for the homogeneous resultant is
+\begin{equation}\label{eq:poisson}
+ R(F)=R_\infty^e\,\det(m_{F_1}:A\to A),
+\end{equation}
+with \(m_{F_1}\) multiplication by the class of \(F_1\)
+\cite[Chapter 13]{GKZ}.
+
+Let \(\lambda_q\) be the local Grothendieck residue on \(A_q\) with
+ordered denominator \(F_2,\ldots,F_n\) and volume form
+\(du_2\wedge\cdots\wedge du_n\). Set \(\lambda=\sum_q\lambda_q\) on \(A\).
+We use the ideal-annihilation and Jacobian-residue identities
+\(\lambda_q(J')=\dim_\C A_q\) for \(J'=\det(\partial_j F_i)_{i,j=2}^n\).
+At a simple point, \(\lambda_q(g)=g(q)/J'(q)\).
+These are the local residue formulas of \cite[Chapter 5, Section 2]{GH}.
+
+\begin{lemma}\label{lem:euler}
+On \(R_\infty\ne0\), \(\lambda\) kills polynomials of degree at most \(N-e\).
+In \(A\) one has
+\(\Jac(F)(1,u)=e F_1 J'\). Consequently, for \(R(F)\ne0\),
+\begin{equation}\label{eq:omega}
+ \omega_F(g)=e^{-n}\lambda\bigl(m_{F_1}^{-1}[g(1,u)]\bigr)
+ \qquad (g\in S_N).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Homogenize a polynomial of degree at most \(N-e\) to \(q\in S_{N-e}\).
+In a chart \(z_j=1\) for \(j\ne1\), put \(w_1=z_1/z_j\).
+Under the change of charts the affine volume form contributes a factor
+\(\pm w_1^{-n}\), the numerator \(w_1^{-(N-e)}\), and the
+denominators together \(w_1^{-(n-1)e}\). The net exponent is
+\((n-1)e-(N-e)-n=0\). The meromorphic top form therefore has its poles
+among the \(n-1\) divisors \(f_2=0,\ldots,f_n=0\), with no extra pole at
+infinity. The global residue theorem on \(\PP^{n-1}\)
+\cite[Chapter 5, Section 2]{GH} gives \(\lambda(q(1,u))=0\).
+
+Euler's identity replaces the first column of
+\((\partial_j f_i)(1,u)\) by \((e F_i)_i\) upon adding \(u_j\) times
+column \(j\) for all \(j\ge2\). Expansion in that column proves the
+identity in \(A\), and at a common zero of the last equations it
+gives \(\Jac(F)(1,u)=e F_1(u)J'(u)\) pointwise.
+The functional in \eqref{eq:omega} kills \(q f_j\) for \(j\ge2\) by
+ideal-annihilation and kills \(q f_1\) by the vanishing just proved.
+Its value at the Jacobian is
+\(e^{1-n}\lambda(J')=e^{1-n}\dim A=1\).
+The defining normalization therefore identifies it with \(\omega_F\).
+\end{proof}
+
+The algebras \(A\) of the preceding construction form a locally free
+algebra on the open set \(R_\infty\ne0\). Indeed, the projective family
+of intersections is proper with finite fibers and lies in the affine
+chart. It is finite over the base. The resulting finite module has
+constant fiber dimension \(e^{n-1}\) by B\'ezout. Over the reduced base,
+a presentation matrix of constant rank can be reduced locally to an
+identity block and a zero block by inverting a maximal minor.
+This gives local bases, in which multiplication matrices are regular.
+
+Multiplying \eqref{eq:omega} by \eqref{eq:poisson} now gives
+\begin{equation}\label{eq:adj}
+ R(F)\omega_F(g)=
+ R_\infty^e e^{-n}\lambda\bigl(\adj(m_{F_1})[g(1,u)]\bigr).
+\end{equation}
+On the open set where all roots of the last equations are simple,
+they move holomorphically locally by the implicit function theorem.
+The residue there is the sum of evaluations divided by their
+nonvanishing Jacobian determinants, so the right side of
+\eqref{eq:adj} extends holomorphically across \(R=0\) in this set.
+For an arbitrary fixed intersection \(A\), the right side is
+a polynomial in the coefficients of \(f_1\), since \(\lambda\)
+is fixed and the adjugate is polynomial.
+
+Each coordinate of \(\Psi\) is a regular function on \(R\ne0\):
+locally, solve the linear equations defining \(\omega_F\) using a
+nonvanishing maximal minor and the Jacobian column. Its coordinate
+ring is the localization of the polynomial ring at \(R\). Thus the
+coordinates of \(R\Psi\) can only have a pole on the irreducible
+hypersurface \(R=0\). The simple-root open set meets this
+hypersurface by Lemma \ref{lem:nodal} below. It is Zariski open:
+on \(R_\infty\ne0\) the locus with a zero of the homogenized \(J'\)
+at a common root of the last equations is a closed projective image.
+Thus \eqref{eq:adj} rules out a pole. Indeed, a reduced expression \(b/R^k\),
+\(k>0\), would have a pole at every smooth point of \(R=0\) with
+\(b\ne0\), a dense open subset. The polynomial extension is unique
+by density. For fixed \(f_2,\ldots,f_n\) with \(R_\infty\ne0\),
+it still equals \eqref{eq:adj} at every \(f_1\), since the two
+polynomial expressions agree whenever \(R(F)\ne0\). This is a dense
+open set of choices of \(f_1\), containing \(z_1^e\).
+In particular the extension vanishes wherever \(m_{F_1}\) has
+corank at least two. The derivative of \(R\) vanishes there as well,
+by the differential of the determinant in a local basis of \(A\).
+The denominator statement for tuple residues is related to
+\cite[Theorem 1.4]{CDS}, which proves polynomiality after multiplication
+by the sparse resultant in the toric setting.
+
+\section{Sharpness and the transformation law}
+
+\begin{lemma}\label{lem:nodal}
+Set \(c_j=3^{(d-2)(j-2)}\) for \(j\ge2\) and
+\[
+ f_0=z_1^{d-2}\sum_{j=2}^n c_jz_j^2+\sum_{j=2}^n z_j^d.
+\]
+The last \(n-1\) gradient equations have \(e^{n-1}\) simple affine
+roots and none at infinity. The only common root of the full gradient
+is \(u=0\), a node.
+\end{lemma}
+
+\begin{proof}
+The restrictions at infinity are \(d z_j^e\), and the affine
+equations are \(u_j(2c_j+d u_j^{d-2})=0\).
+Their derivatives at zero and at a nonzero root are \(2c_j\) and
+\(-2(d-2)c_j\), respectively, so the Cartesian product is reduced.
+On that product \(F_1=(d-2)\sum c_j u_j^2\). At any nonzero
+coordinate, \(|c_j u_j^2|=(2/d)^{2/(d-2)}3^{d(j-2)}\).
+The sum of the magnitudes of all earlier terms is at most
+\(|c_j u_j^2|/(3^d-1)\) for the largest occupied index \(j\).
+Hence \(F_1\ne0\) away from zero. The affine Hessian at zero is
+\(\mathrm{diag}(2c_j)\).
+\end{proof}
+
+On the line \(f_\tau=f_0+\tau z_1^d\), the last equations are fixed
+and \(F_1\) increases by \(d\tau\). The factor of the norm at zero is
+\(d\tau\), and every other factor is a unit at \(\tau=0\).
+Equation \eqref{eq:omega} at \(g=z_1^N\) gives
+\(\omega_{\nabla f_\tau}(g)=(d e^n J'(0)\tau)^{-1}+O(1)\).
+Since this is the coefficient of \((z_1^*)^N\) in \(\Phi\), it proves
+sharpness for \(\Phi\) and for \(\Psi\), using the same line of
+gradient tuples for the latter. The polynomial extension of
+\(\Delta\Phi\) follows by restriction of \(R\Psi/c_{n,d}\).
+This proves Theorem \ref{thm:resultant} and the pole assertion in
+Theorem \ref{thm:isaev}.
+
+For an invertible matrix \(B\) acting by substitution \(f\mapsto f\circ B\),
+the chain rule gives
+\(\Hess(f\circ B)=\det(B)^2\,\Hess(f)\circ B\) and identifies the
+Jacobian ideals under substitution. Thus
+\[
+ \Phi(f\circ B)(y)=\det(B)^{-2}\Phi(f)(B^{-T}y).
+\]
+The irreducible equation \(\Delta\) spans a line preserved by
+substitution. Its algebraic character on \(\mathrm{GL}_n\) is a
+power of the determinant, and scalar substitutions determine the
+power as \(d e^{n-1}\). It follows that
+\[
+ P(f\circ B)(y)=\det(B)^{d e^{n-1}-2}P(f)(B^{-T}y).
+\]
+With \(B=C^{-T}\) this is Isaev's contravariant convention. Also
+\(\Phi(s f)=s^{-n}\Phi(f)\) for \(s\ne0\), because the Hessian scales
+by \(s^n\) and the Jacobian ideal is fixed. The nonzero polynomial \(P\)
+therefore has coefficient degree \(n e^{n-1}-n\). Its dual-variable
+degree is \(N\). This finishes Theorem \ref{thm:isaev}.
+
+\section{The smooth boundary}
+
+Suppose first that the only singular point of \(f\) is a node at
+\([1:0:\cdots:0]\) and \(R_\infty(\nabla f)\ne0\).
+The zero at \(u=0\) of the last gradient equations is simple,
+with Jacobian determinant \(J'(0)=\det H_{(1,0,\ldots,0)}\).
+For every other local factor the class of \(F_1\) is a unit.
+On the line \(f+\tau z_1^d\) the local algebra at zero contributes
+exactly \(d\tau\) to the norm. Thus
+\(\gamma=d\Delta_f(z_1^d)\ne0\).
+In \eqref{eq:omega}, the only nonholomorphic contribution is the
+simple point term \(g(1,0)/(d e^n J'(0)\tau)\).
+Consequently
+\begin{equation}\label{eq:coordinate}
+ P(f)(z^*)=\frac{\gamma}{d e^n J'(0)}(z_1^*)^N.
+\end{equation}
+Other points of the intersection may be nonreduced; their contributions
+are holomorphic by invertibility on the corresponding local algebras.
+
+For a general direction \(h\), the implicit function theorem gives
+a nearby critical point \(u(\tau)\) of \((f+\tau h)(1,u)\) with
+\(u(0)=0\). The Poisson formula near \(f\) writes \(\Delta\) as a
+holomorphic unit times the critical value
+\((f+\tau h)(1,u(\tau))\), by the Euler identity for \(f+\tau h\)
+and the local factor of length one. Its derivative at zero is
+\(h(1,0)\), since the affine gradient of \(f\) vanishes there.
+This yields \(d\Delta_f(h)=\gamma h(1,0)\).
+
+To remove the condition at infinity, choose a generic hyperplane
+avoiding the node and transverse to the smooth hypersurface away
+from it by Bertini. Its section is smooth. The restriction then has
+no projective common zero of its gradient, by Euler's identity.
+This also applies in two variables, by choosing a point outside the
+hypersurface. The hyperplane can be written \(z_1+\sum_{j\ge2}\alpha_j
+z_j=0\). The shear \(B(w)=(w_1-\sum_{j\ge2}\alpha_jw_j,w_2,\ldots,w_n)\)
+fixes the coordinate node and has determinant one. At the node its
+affine Hessian block is unchanged: the full Hessian kills the first
+coordinate vector by the derivative of Euler's identity and
+singularity. The transformation law for \(P\) and \(\Delta\)
+then transports \eqref{eq:coordinate} and the directional derivative
+formula through the shear.
+
+For \(a_1\ne0\), use instead the invertible matrix \(B\) with columns
+\((a,e_2,\ldots,e_n)\), with \(e_j\) the coordinate vectors.
+The form \(f\circ B\) has its node at the first coordinate point;
+the affine Hessian block there is \(H_a\), and \(\det B=a_1\).
+Its discriminant derivative in the direction \(h\circ B\) is
+\(a_1^{d e^{n-1}}d\Delta_f(h)\). Undoing the transformation of \(P\)
+contributes \(a_1^{-(d e^{n-1}-2)}\) and replaces \(z_1^*\) by
+\(\eval{a}\). This proves \eqref{eq:boundary} for every unique node
+and shows that each such \(f\) is smooth on \(\Delta=0\).
+The lacunary example and linear substitutions give a unique node
+at every projective point, proving surjectivity. The extension \(P\)
+is polynomial and everywhere nonzero on this locus, so its
+projectivization there is regular.
+
+\section{The singular discriminant}
+
+Work in the affine coefficient space, including the zero form.
+Let \(I_{\mathrm{deg}}\subset V\times\PP^{n-1}\) consist of
+\((f,x)\) with \(\nabla f(x)=0\) and degenerate affine Hessian at
+\(x\). This is closed; equivalently the full Hessian has rank
+less than \(n-1\) at \(x\), since it kills a representative of \(x\).
+Over any fixed \(x\), the first-jet conditions are \(n\) independent
+linear equations and the remaining second-jet coefficients range
+freely over symmetric matrices. The fiber is a product of the
+singular symmetric-matrix variety and a vector space. The matrix
+variety is irreducible, since every symmetric matrix of rank at most
+\(n-2\) is \(Q Q^T\) for some \((n-1)\)-by-\((n-2)\) complex matrix
+\(Q\), by diagonalization by congruence. Transitivity of
+\(\mathrm{GL}_n\) gives a surjection from the product of this fixed
+fiber and \(\mathrm{GL}_n\) onto \(I_{\mathrm{deg}}\).
+The projection to \(V\) is proper, so its image is closed and irreducible.
+
+Let \(I_2\) be the incidence of two ordered distinct projective
+singular points. At the first two coordinate points, the corresponding
+linear conditions involve disjoint monomials \(z_i^d,z_i^{d-1}z_j\)
+for \(i=1,2\) and \(j\ne i\), since \(d\ge3\).
+The fibers are linear spaces, and transitivity on ordered distinct
+points again proves irreducibility. For \((n,d)=(2,3)\) only the
+zero form can have two distinct singular points, and that form
+already lies in the image of \(I_{\mathrm{deg}}\).
+For any \(f\) with distinct singular points \(x,y\), the two linear
+spaces of forms singular at \(x\) and at \(y\) span \(V\) by the
+independence of their defining conditions. Both spaces are contained
+in \(\Delta=0\) and contain \(f\), so \(d\Delta_f=0\).
+
+We need dense subsets of these incidences on which there is
+one cusp or exactly two nodes, respectively, and \(R_\infty\ne0\).
+We give representatives in the chosen chart.
+
+\paragraph{One cusp.}
+Take \(c_j=3^{(d-2)(j-1)}\) for \(j\ge3\) and homogenize
+\[
+ q(u_2)+\sum_{j=3}^n(c_j u_j^2+u_j^d),\qquad
+ q(v)=
+ \begin{cases}v^3&d=3,\\ v^3+v^d&d\ge4.\end{cases}
+\]
+The last equations at infinity are nonzero multiples of the pure
+powers \(z_j^e\). At \(u=0\) the Hessian has corank one and the
+cubic term on its kernel is \(u_2^3\). These two jet conditions
+characterize an ordinary cusp: the holomorphic Morse lemma with
+the kernel coordinate as parameter splits off the nondegenerate
+quadratic part, and the remaining univariate germ is a cube times
+a unit. Taking a local cube root of that unit gives the \(A_2\)
+normal form. For any simultaneous root
+of the last equations with \(u_2\ne0\), necessarily \(d\ge4\) and
+\(u_2^{d-3}=-3/d\). Its contribution to \(F_1\) is then
+\((d-3)u_2^3\), nonzero and of magnitude at most \(d-3\).
+For \(j\ge3\), the occupied terms in \(F_1\) have magnitudes
+\((d-2)(2/d)^{2/(d-2)}3^{d(j-1)}\).
+They grow geometrically and the largest dominates the sum of the
+others by the same bound as in Lemma \ref{lem:nodal}.
+For \(d\ge4\), even half the smallest such magnitude is at
+least \(3^{2d}/2>d-3\). For \(d=3\) there is no \(u_2\)
+contribution. The only projective singularity is therefore the cusp.
+
+\paragraph{Two nodes.}
+For \(d\ge4\), let \(q(v)=v^2(v-1)^2\prod_{k=2}^{d-3}(v-k)\).
+The empty product is \(1\). Choose real \(c_j>0\) for \(j\ge3\)
+and homogenize \(q(u_2)+\sum_{j=3}^n(c_j u_j^2+u_j^d)\).
+At infinity the last equations again have no common zero. At a
+root of the affine equations the \(u_2\) contribution to \(F_1\)
+is \(d q(u_2)\), by Euler's identity.
+The common zeros of \(q,q'\) are \(0,1\), both simple zeros of \(q'\).
+For \(j\ge3\), choose \(c_j\) recursively so that each possible
+nonzero term \((d-2)c_j u_j^2\) has magnitude exceeding
+\(\max_{q'=0} d|q| \) plus the sum of the preceding magnitudes.
+This is possible since the magnitude is a positive constant
+times \(c_j^{d/(d-2)}\). Thus \(F_1=0\) only at the two claimed
+points, both with invertible affine Hessian.
+
+For \(d=3\) and \(n\ge3\), take
+\[
+ f=z_2(z_2-z_1)z_3+z_1\sum_{j=3}^n c_j z_j^2+\sum_{j=3}^n z_j^3,
+ \qquad c_3=1,\quad c_j=10^{j-3}\ (j\ge4).
+\]
+At infinity the last equations read
+\(2z_2z_3=z_2^2+3z_3^2=0\), with \(3z_j^2=0\) for \(j\ge4\).
+In the affine chart they force either \(u_3=0,\ u_2=0\) or \(1\),
+or \(u_2=1/2,\ 3u_3^2+2u_3-1/4=0\). For \(j\ge4\) they
+force \(u_j=0\) or \(u_j=-2c_j/3\).
+In the latter \(u_2=1/2\) case both possible \(u_3\) are real
+with \(|u_3|<1\), and \(u_3(u_3-1/2)\ne0\) with magnitude
+less than \(2\). The additional nonzero terms \(c_j u_j^2\)
+are positive real numbers at least \(4000/9\).
+It follows that \(F_1=-u_2u_3+\sum_{j\ge3}c_j u_j^2\)
+vanishes exactly at \((u_2,u_3)=(0,0),(1,0)\) with all
+other coordinates zero. At either point the \((u_2,u_3)\)
+Hessian block has diagonal \((0,2)\) and off-diagonal \(\pm1\).
+The other diagonal entries \(2c_j\) are nonzero.
+
+\paragraph{Density.}
+The conditions \(R_\infty\ne0\), nondegenerate Hessian at a marked
+node, and corank one with nonzero cubic on the kernel at a marked
+cusp are open on their respective incidences. Near the marked
+points of each representative, the implicit function theorem
+gives one simple critical point near each node. Near the cusp,
+solve for the transverse coordinates first. The remaining
+critical-point equation in one variable has a zero of order
+two. For a sufficiently small fixed disk, it continues to have
+two zeros counted with multiplicity by Rouch\'e's theorem.
+The marked corank-one point accounts for both. Compactness of
+\(\PP^{n-1}\) excludes additional singular points away from these
+neighborhoods for nearby forms. Thus the representatives have
+relatively Euclidean open neighborhoods in their incidences with
+exactly the indicated singularities. Nonempty Euclidean open
+subsets of irreducible complex algebraic varieties are Zariski
+dense. This proves that the image of \(I_{\mathrm{deg}}\) is
+\(\Sigma_{A_2}\) and the closure of the image of \(I_2\) is
+\(\Sigma_{A_1+A_1}\) in the nonexceptional cases.
+
+\paragraph{Vanishing.}
+For a tuple of gradient forms with two nodes and \(R_\infty\ne0\),
+two local factors of \(A\) are one-dimensional and \(F_1\) kills
+both. At an ordinary cusp with \(R_\infty\ne0\), the cusp local
+factor is \(\C\{v\}/(v^2)\). Indeed, in affine coordinates centered at
+the cusp the nondegenerate transverse quadratic part allows
+elimination of all transverse coordinates by the implicit function
+theorem, giving them as \(O(v^2)\). The reduced critical equation is
+the derivative of a function starting with a nonzero cubic term.
+In the quotient that function is zero. Euler's identity gives
+\(F_1=d f(1,u)\) in the same quotient, so \(F_1\) kills this
+two-dimensional local factor. In both cases \(m_{F_1}\) has
+corank at least two. Equation \eqref{eq:adj} and the determinant
+differential therefore give \(P=0\) and \(d\Delta=0\).
+For the indicated cusp and two-node forms, \(f+\tau z_1^d\) has
+discriminant order exactly two by \eqref{eq:poisson}, since
+the vanishing factors become multiplication by \(d\tau\).
+Its residues in \eqref{eq:omega} have at most a simple pole.
+Polynomiality and the density proved above extend \(P=0\)
+and \(d\Delta=0\) to the respective closures.
+
+Every singular form without a unique node has either a degenerate
+singular point or two distinct singular points. Forms with a unique
+node have \(d\Delta\ne0\) and \(P\ne0\) by \eqref{eq:boundary};
+forms with \(\Delta\ne0\) have \(P\ne0\) by the normalization of
+\(\omega_{\nabla f}\) and the fact that \(N\)-th powers of linear forms
+span \(S_N\) in characteristic zero. This proves Theorems
+\ref{thm:boundary} and \ref{thm:zero}.
+For example, the extension vanishes at \(z_1^2z_2^2\) among binary
+quartics and at \(z_1z_2z_3\) among ternary cubics, since each of
+these has at least two distinct projective singular points.
+
+\begin{thebibliography}{9}
+\bibitem{CDS}
+E. Cattani, A. Dickenstein, and B. Sturmfels,
+\textit{Residues and resultants},
+J. Math. Sci. Univ. Tokyo \textbf{5} (1998), 119--148.
+\bibitem{GKZ}
+I. M. Gelfand, M. M. Kapranov, and A. V. Zelevinsky,
+\textit{Discriminants, Resultants, and Multidimensional Determinants},
+Birkh\"auser, 1994.
+\bibitem{GH}
+P. Griffiths and J. Harris, \textit{Principles of Algebraic Geometry},
+Wiley, 1978.
+\bibitem{Isaev}
+A. V. Isaev, \textit{Associated forms: current progress and open problems},
+J. Geom. Anal. \textbf{29} (2019), 1706--1743,
+\href{https://arxiv.org/abs/1803.04005v1}{arXiv:1803.04005v1}.
+\end{thebibliography}
+\end{document}

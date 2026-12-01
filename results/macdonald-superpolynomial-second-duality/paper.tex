@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\A}{\mathsf{A}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\rh}{\widehat{\rho}}
+\newcommand{\om}{\widehat{\omega}}
+\newcommand{\La}{\Lambda}
+\newcommand{\Om}{\Omega}
+\newcommand{\sg}{\epsilon_m}
+\newcommand{\fa}{\mathsf{a}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{The second duality for Macdonald superpolynomials}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove the second duality for Macdonald polynomials in superspace, which was conjectured by
+Blondeau-Fournier and recorded as an open problem in the compendium of Alarie-V\'ezina,
+Blondeau-Fournier, Desrosiers, Lapointe and Mathieu (arXiv:1903.07777). Under the conventions of
+the compendium the correct identity is
+$\rh_{q,t}(P_\La(q,t))=(-1)^{\binom m2}t^{|\La'^{\fa}|}Q_{\La'}(t,q)$, where $m$ is the fermionic
+degree. The printed form, without the sign, fails for every $\La$ with $m\equiv 2,3\pmod 4$, already
+for $\La=(1,0;)$. Along the way we show that $\rh_{t,q}\rh_{q,t}=\mathrm{id}$, that
+$\rh_{q,t}(g_\La(q,t))=q^{-|\La^{\fa}|}e_\La$, and that
+$\rh_{q,t}=\om_{q,t}\circ\T_{q^{-1}}^{\perp}$. We also give an elementary derivation of the
+norm-inversion ratio $b_\La(q^{-1},t^{-1})/b_\La(q,t)$. The algebraic core is formalized in Lean~4.
+\end{abstract}
+
+\section{Setting}
+
+We follow the conventions of \cite{comp}. Let $F=\mathbb Q(q,t)$. A superpartition
+$\La=(\La^{\fa};\La^{s})\vdash(n|m)$ consists of a strictly decreasing $m$-tuple
+$\La^{\fa}=(\La_1>\dots>\La_m\ge0)$ and a partition $\La^{s}$ with
+$|\La^{\fa}|+|\La^{s}|=n$. Equivalently, it is a pair of Young diagrams $\La^*\subseteq\La^\circledast$
+whose difference is both a horizontal and a vertical strip with $m$ cells. Conjugation $\La'$
+transposes both diagrams. Dominance is $\La\le\Om$ iff $\La^*\le\Om^*$ and
+$\La^\circledast\le\Om^\circledast$. We write $\sg=(-1)^{\binom m2}$.
+
+The ring $\A$ is the free supercommutative $F$-algebra on the even power sums $p_r$ ($r\ge1$) and
+the odd power sums $\tilde p_r$ ($r\ge0$). We set
+$p_\La=\tilde p_{\La_1}\cdots\tilde p_{\La_m}p_{\La_{m+1}}\cdots$ and
+$\ip{p_\La}{p_\Om}_{q,t}=\sg\, z_\La(q,t)\,\delta_{\La\Om}$, where
+$z_\La(q,t)=q^{|\La^{\fa}|}z_{\La^s}\prod_i(1-q^{\La^s_i})/(1-t^{\La^s_i})$. The bases
+$e_\La,g_\La(q,t),m_\La$ are as in \cite{comp}, and $\ip{g_\La(q,t)}{m_\Om}_{q,t}=\sg\delta_{\La\Om}$.
+The generating series are
+\begin{align*}
+E(y,\phi)&=\exp\Big(\textstyle\sum_{k\ge1}\frac{(-1)^{k-1}}{k}y^kp_k+\phi\sum_{r\ge0}(-y)^r\tilde p_r\Big),\\
+G(y,\phi)&=\exp\Big(\textstyle\sum_{k\ge1}\frac{1-t^k}{k(1-q^k)}y^kp_k+\phi\sum_{r\ge0}q^{-r}y^r\tilde p_r\Big).
+\end{align*}
+The automorphism $\om_{q,t}$ sends $p_k\mapsto c_k p_k$ and $\tilde p_r\mapsto(-q)^r\tilde p_r$,
+where $c_k=(-1)^{k-1}(1-q^k)/(1-t^k)$, $\omega_\La=(-1)^{|\La|-\ell(\La^s)}$, and $z_\La:=z_{\La^s}$. The automorphism $\rh_{q,t}$ also sends $p_k\mapsto c_kp_k$, and
+\begin{align*}
+\rh_{q,t}(\tilde p_r)&=\sum_{\La\vdash(r|1)}z_\La^{-1}\omega_\La\prod_i(1-q^{\La^s_i})\,p_\La\\
+&=\sum_{a=0}^r(-1)^a\tilde p_a\,[u^{r-a}]\beta_q(u),\\
+\beta_q(u)&=\exp\sum_{k\ge1}\tfrac{(-1)^{k-1}}{k}(1-q^k)u^kp_k .
+\end{align*}
+The linear operator $\T_q$ acts by $\T_q m_\La=q^{|\La^{\fa}|}m_\La$. The Macdonald
+superpolynomials $P_\La(q,t)$ are the unique family that is unitriangular in $m_\La$ for dominance
+and pairwise orthogonal \cite{BF2}. We set $b_\La(q,t)=\sg\ip{P_\La}{P_\La}_{q,t}^{-1}$ and
+$Q_\La=b_\La P_\La$. Two facts from \cite{comp} are used: parameter inversion,
+$\T_qP_\La(q,t)=q^{|\La^{\fa}|}P_\La(q^{-1},t^{-1})$, and the elementary--monomial triangularity
+$e_{\La'}=\sg m_\La+\sum_{\Om<\La}a_{\La\Om}m_\Om$ (Lemma~\ref{lem:tri}).
+
+The conjecture of \cite[\S4.6.2]{comp} reads $\rh_{q,t}(P_\La(q,t))=t^{|\La'^{\fa}|}Q_{\La'}(t,q)$.
+
+\section{The automorphism $\rh_{q,t}$}
+
+\begin{lemma}\label{lem:g}
+$\rh_{q,t}(g_n)=e_n$ and $\rh_{q,t}(\tilde g_n)=q^{-n}\tilde e_n$. Hence
+$\rh_{q,t}(g_\La(q,t))=q^{-|\La^{\fa}|}e_\La$.
+\end{lemma}
+
+\begin{proof}
+The even exponent of $G$ maps to $\sum_k(-1)^{k-1}y^kp_k/k=\log E(y,0)$. By the second formula for
+$\rh_{q,t}(\tilde p_r)$, the odd part maps to
+$\phi\big(\sum_a(-q^{-1}y)^a\tilde p_a\big)\beta_q(q^{-1}y)$. Since $\phi^2=0$, the $\phi$-component
+of $\rh_{q,t}G$ is this expression multiplied by $E(y,0)$. Moreover $\beta_q(q^{-1}y)E(y,0)=E(q^{-1}y,0)$,
+because the exponents add to $\sum_k(-1)^{k-1}q^{-k}y^kp_k/k$. Hence
+$\rh_{q,t}G=E(y,0)+\phi\sum_n(q^{-1}y)^n\tilde e_n$.
+\end{proof}
+
+\begin{lemma}\label{lem:inv}
+$\rh_{t,q}\circ\rh_{q,t}=\mathrm{id}$, and $\rh_{q,t}(e_\La)=t^{|\La^{\fa}|}g_\La(t,q)$.
+\end{lemma}
+
+\begin{proof}
+On $p_k$ the composite multiplies by $c_k(q,t)c_k(t,q)=1$. On the series
+$\sum_r u^r\tilde p_r$, applying $\rh_{t,q}$ to $\big(\sum_a(-u)^a\tilde p_a\big)\beta_q(u)$ gives
+$\big(\sum_b u^b\tilde p_b\big)\beta_t(-u)\cdot\rh_{t,q}(\beta_q(u))$. The two exponentials cancel,
+since $(-1)^{k-1}(1-t^k)(-1)^k+(-1)^{k-1}(1-q^k)c_k(t,q)=0$. The second claim follows from
+Lemma~\ref{lem:g} with $(q,t)$ swapped.
+\end{proof}
+
+\section{Adjointness and the factorization of $\rh_{q,t}$}
+
+\begin{lemma}\label{lem:adj}
+For $f,g\in\A[n|m]$:
+\begin{enumerate}
+\item $\ip{\om_{q,t}f}{g}_{t,q}=\ip{f}{\om_{t,q}g}_{q,t}$ and
+$\ip{\om_{q,t}f}{g}_{t^{-1},q^{-1}}=\ip{f}{\om_{t^{-1},q^{-1}}g}_{q,t}$;
+\item $\om_{t^{-1},q^{-1}}\om_{q,t}=\om_{q,t}\om_{t^{-1},q^{-1}}=(q/t)^n$ on $\A[n|m]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All the operators are diagonal on $p_\La$, so each claim reduces to an identity of weights. For
+example $z_\La(t,q)\,\mathrm{eig}_{q,t}(\La)=\omega_\La(qt)^{|\La^{\fa}|}z_{\La^s}$ (equivalently
+$\ip{\om_{q,t}p_\La}{p_\La}_{t,q}=\sg\,\omega_\La(qt)^{|\La^{\fa}|}z_{\La^s}$), which is
+symmetric in $(q,t)$. Also $c_k(q,t)\,c_k(t^{-1},q^{-1})=(q/t)^k$.
+\end{proof}
+
+\begin{lemma}\label{lem:fact}
+Let $\T^{\perp}_{q^{-1}}$ be the $\ip\cdot\cdot_{q,t}$-adjoint of $\T_{q^{-1}}$ on $\A[n|m]$. Then
+$\rh_{q,t}=\om_{q,t}\circ\T^{\perp}_{q^{-1}}$. Equivalently, for $f,z\in\A[n|m]$,
+$\ip{\rh_{q,t}f}{z}_{t,q}=\ip{f}{\T_{q^{-1}}\om_{t,q}z}_{q,t}$.
+\end{lemma}
+
+\begin{proof}
+Duality with $m_\Om$ gives $\T^\perp_{q^{-1}}g_\La(q,t)=q^{-|\La^{\fa}|}g_\La(q,t)$. Since
+$\om_{q,t}g_\La=e_\La$, both sides send $g_\La(q,t)$ to $q^{-|\La^{\fa}|}e_\La$ by Lemma~\ref{lem:g}.
+The second form follows from Lemma~\ref{lem:adj}(1).
+\end{proof}
+
+\section{Triangularity and the first duality}
+
+\begin{lemma}\label{lem:tri}
+$e_{\La'}=\sg m_\La+\sum_{\Om<\La}a_{\La\Om}m_\Om$ with $a_{\La\Om}\in\mathbb Z$.
+\end{lemma}
+
+\begin{proof}
+A term of $e_{\La'}=\tilde e_{a_1}\cdots\tilde e_{a_m}e_{b_1}\cdots$ is a filling of columns. Each
+fermionic column holds one circle $\theta_i$ and $a_c$ boxes in distinct rows; each bosonic column
+holds $b_c$ boxes. The top $r$ rows contain at most $\sum_c\min(r,(\La')^*_c)=\sum_{j\le r}\La^*_j$
+boxes, and the analogous bound holds for boxes together with circles. Hence every monomial that
+occurs has $\Om\le\La$. For $\Om=\La$ the filling is forced: the circle of the column
+$\tilde e_{a_c}$ lies in row $a_c+1$. The circles therefore occur in the order
+$\theta_m\cdots\theta_1=\sg\,\theta_1\cdots\theta_m$.
+\end{proof}
+
+\begin{lemma}\label{lem:conj}
+If $\Om<\La$ then $\La'<\Om'$.
+\end{lemma}
+
+\begin{proof}
+For a finite set $D\subset\mathbb N^2$ of $0$-indexed cells, $\#\{(i,j)\in D:j<l\}+\#\{(i,j)\in D:i<k\}\le kl+|D|$. For a Young
+diagram equality holds when $k$ is the length of column $l$ (taking $k=0$ if $l$ exceeds all columns). Taking $D=\La^*$ (resp.\
+$\La^\circledast$) and comparing with the equality case for $\Om^*$ (resp.\ $\Om^\circledast$) gives $\La'\le\Om'$, and involutivity $(\cdot)''=\mathrm{id}$ gives strictness $\La'<\Om'$ from $\Om\ne\La$.
+\end{proof}
+
+\begin{theorem}[First duality {\cite[Thm.~18]{BF2}}]\label{thm:fd}
+$\om_{q,t}(P_\La(q,t))=\sg(q/t)^n\,Q_{\La'}(t^{-1},q^{-1})$.
+\end{theorem}
+
+\begin{proof}
+Let $u_\La=\om_{q,t}P_\La(q,t)$ and $(a,b)=(t^{-1},q^{-1})$. By Lemma~\ref{lem:tri},
+$P_\La=\sg e_{\La'}+\sum_{\Sigma<\La}d_\Sigma e_{\Sigma'}$. Lemma~\ref{lem:adj}(2) gives
+$\om_{q,t}e_\Sigma=(q/t)^ng_\Sigma(a,b)$. Duality with $m_\Gamma$ then shows
+$\ip{u_\La}{m_\Gamma}_{a,b}=0$ unless $\La'\le\Gamma$ (Lemma~\ref{lem:conj}), and
+$\ip{u_\La}{m_{\La'}}_{a,b}=(q/t)^n$. The same holds for $A(\La,\Delta):=\ip{u_\La}{P_\Delta(a,b)}_{a,b}$.
+By Lemma~\ref{lem:adj}, the $u_\La$ are pairwise orthogonal for $\ip\cdot\cdot_{a,b}$. Expand each
+$u_\Om$ in the orthogonal basis $P_\Delta(a,b)$. By downward induction on $\Om'$ along dominance,
+$u_\Om=A(\Om,\Om')\,P_{\Om'}(a,b)/\ip{P_{\Om'}}{P_{\Om'}}$ with $A(\Om,\Om')\ne0$. Pairing with
+$u_\La$ for $\La\ne\Om$ then forces $A(\La,\Om')=0$. Hence $u_\La$ is a multiple of $P_{\La'}(a,b)$,
+and the constant is $(q/t)^n/\ip{P_{\La'}}{P_{\La'}}_{a,b}=\sg(q/t)^nb_{\La'}(a,b)$.
+\end{proof}
+
+\section{The second duality}
+
+\begin{theorem}\label{thm:main}
+For every superpartition $\La\vdash(n|m)$,
+\[
+\rh_{q,t}(P_\La(q,t))=\sg\,t^{|\La'^{\fa}|}Q_{\La'}(t,q),\qquad
+\rh_{q,t}(Q_\La(q,t))=\sg\,q^{-|\La^{\fa}|}P_{\La'}(t,q).
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:fact}, Theorem~\ref{thm:fd} applied at $(t,q)$, and parameter inversion,
+\begin{equation}\label{eq:pair}
+\ip{\rh_{q,t}P_\La(q,t)}{P_\Gamma(t,q)}_{t,q}
+=\sg(t/q)^n\,b_{\Gamma'}(q^{-1},t^{-1})\,q^{-|\Gamma'^{\fa}|}\,\ip{P_\La(q,t)}{P_{\Gamma'}(q,t)}_{q,t}.
+\end{equation}
+This vanishes for $\Gamma\ne\La'$, so $\rh_{q,t}P_\La(q,t)=c\,P_{\La'}(t,q)$. To find $c$, pair with
+$m_{\La'}$. On one side, $\ip{P_{\La'}(t,q)}{m_{\La'}}_{t,q}=\ip{P_{\La'}}{P_{\La'}}_{t,q}$ by
+unitriangularity and orthogonality. On the other side, write $P_\La=\sg e_{\La'}+\sum_{\Sigma<\La}d_\Sigma e_{\Sigma'}$
+and apply Lemma~\ref{lem:inv}: only $\sg t^{|\La'^{\fa}|}g_{\La'}(t,q)$ contributes, giving
+$t^{|\La'^{\fa}|}$. Therefore $c=t^{|\La'^{\fa}|}/\ip{P_{\La'}}{P_{\La'}}_{t,q}=\sg t^{|\La'^{\fa}|}b_{\La'}(t,q)$.
+The second identity follows by applying $\rh_{t,q}=\rh_{q,t}^{-1}$ (Lemma~\ref{lem:inv}) to the
+first, with the roles of $(q,t)$ and of $\La,\La'$ exchanged.
+\end{proof}
+
+\begin{corollary}
+$b_\La(q^{-1},t^{-1})/b_\La(q,t)=q^{|\La|+|\La^{\fa}|}\,t^{|\La'^{\fa}|-|\La|}$.
+\end{corollary}
+
+\begin{proof}
+Evaluate \eqref{eq:pair} at $\Gamma=\La'$ using Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proposition}\label{prop:ref}
+The printed statement $\rh_{q,t}(P_\La)=t^{|\La'^{\fa}|}Q_{\La'}(t,q)$ fails for every $\La$
+with $m\equiv2,3\pmod4$. For $\La=(1,0;)$ one has $\mathrm{SPar}(1|2)=\{\La\}$,
+$P_\La=\tilde p_1\tilde p_0$ and $\ip{P_\La}{P_\La}_{t,q}=-t$. Hence $t\,Q_\La(t,q)=\tilde p_1\tilde p_0$,
+whereas $\rh_{q,t}(\tilde p_1\tilde p_0)=(-\tilde p_1+(1-q)\tilde p_0p_1)\tilde p_0=-\tilde p_1\tilde p_0$.
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{thm:main} gives the sign $\sg$, and $\sg=-1$ exactly when $m\equiv2,3\pmod4$. Both sides
+are nonzero, so the printed form fails. The case $(1,0;)$ is the displayed direct computation.
+\end{proof}
+
+\begin{remark}
+In \cite{comp} the dual basis is normalized so that $\ip{P_\La}{Q_\Om}=\sg\delta_{\La\Om}$. The sign
+$\sg$ appears in the first duality \cite[Eq.~(4.93)]{comp} but is missing from the second. With the
+normalization $\ip{P_\La}{P_\La}^{-1}P_\La$ of \cite{GL}, both dualities hold without the sign.
+\end{remark}
+
+\section{Formal verification}
+
+The file \texttt{lean/Conjectures/MacdonaldSuperpolynomialSecondDuality.lean} (Lean~4.33.1 with
+Mathlib) constructs $\A$ as $\bigwedge(\mathbb N\to_0F)\otimes_FF[X_0,X_1,\dots]$ over any field $F$
+of characteristic~$0$. It defines $\rh_{q,t}$, $\om_{q,t}$, the scalar product, $g_\La$, $e_\La$,
+superpartitions as diagram pairs, and conjugation. It proves Lemmas~\ref{lem:g}, \ref{lem:inv},
+\ref{lem:adj} and~\ref{lem:conj} and the computation in Proposition~\ref{prop:ref} outright, for
+generic $(q,t)$ (nonzero, not roots of unity). Lemma~\ref{lem:fact}, Theorem~\ref{thm:fd},
+Theorem~\ref{thm:main}, the corollary, and the sign failure for $m\equiv2,3\pmod4$ are proved for
+any \emph{sector datum}. A sector datum is a family $m_\La$ spanning $\A[n|m]$ with the Cauchy
+duality $\ip{g_\Gamma(x,y)}{m_\Om}_{x,y}=\sg\delta_{\Gamma\Om}$, satisfying Lemma~\ref{lem:tri},
+together with families $P_\La(x,y)$ that are unitriangular, orthogonal and satisfy parameter
+inversion, for $(x,y)$ in the orbit of $(q,t)$ under $(q,t)\mapsto(t,q)$ and
+$(q,t)\mapsto(q^{-1},t^{-1})$. These hypotheses are the cited inputs listed in Section~1; the first
+duality is derived, not assumed. All main theorems depend only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. A stdlib-only script, \texttt{verify.py}, checks
+the theorem, the corollary and every lemma in exact arithmetic for all superpartitions with
+$m\le4$ in a range of degrees (102 cases), and symbolically over $\mathbb Q(q,t)$ for 16 cases.
+
+\begin{thebibliography}{9}
+\bibitem{comp} L.~Alarie-V\'ezina, O.~Blondeau-Fournier, P.~Desrosiers, L.~Lapointe, P.~Mathieu,
+\emph{Symmetric functions in superspace: a compendium of results and open problems},
+arXiv:1903.07777v1 (2019).
+\bibitem{BF2} O.~Blondeau-Fournier, P.~Desrosiers, L.~Lapointe, P.~Mathieu,
+\emph{Macdonald polynomials in superspace as eigenfunctions of commuting operators},
+J.\ Comb.\ 3 (2012), 495--562.
+\bibitem{GL} C.~Gonz\'alez, L.~Lapointe, \emph{The norm and the evaluation of the Macdonald
+polynomials in superspace}, European J.\ Combin.\ 83 (2020), 103018.
+\end{thebibliography}
+
+\end{document}

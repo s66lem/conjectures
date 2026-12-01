@@ -198,6 +198,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **186.** [Approximately equal normal PEPS and exponential orthogonality (Cirac–Garre-Rubio–Pérez-García Q12 / `ARXP-30027`)](results/cirac-normal-peps-rigidity/) | Proved volume-law exponential orthogonality for non-equivalent normal PEPS in every dimension $n \ge 1$ (sharp normalized threshold $\sqrt{2}$, sharp 2D phase rigidity threshold $2\sin(\pi/5)$); disproved the general PEPS version ($\mathcal{A} = \mathcal{B} \oplus c\,\mathcal{C}$) and proved 2D undecidability | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **187.** [Jones polynomial span versus skein tree depth (Jabłonowski Candidate (c7) / `ARXM-30128`)](results/jablonowski-jones-span-skein-depth/) | Disproved via prime non-alternating $13$-crossing pretzel knot $K = P(-3,-3,-3,1,3)$ ($\mathrm{sp}V_t(K) = 11$, $\mathrm{td}(K) = 5$, $\lceil 11/2\rceil = 6 > 5$), infinite four-parameter family, and unbounded gap on $K^{\# m}$; proved sharp replacement $\mathrm{sp}V_t(K) \le 4\,\mathrm{td}(K) - 2$ and $\mathrm{td} \le 2$ validity | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **188.** [Essential singularities of complex affine fibrations (Ruzhansky Open Problem & Conjecture / `ARXM-30178`)](results/ruzhansky-complex-affine-fibrations/) | Proved affine $(n-k)$-space ruling unconditionally, corrected Ruzhansky's printed Theorem 1 lower bound via explicit quartic gradient counterexamples to the sharp bound $\lceil n-k+(k-1)/(n-k+1)\rceil \le d \le n-2$, and established flatness rigidity & complete $n=4$ affine $2$-plane classification | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **189.** [Second duality for Macdonald superpolynomials (Alarie-Vézina–Blondeau-Fournier–Desrosiers–Lapointe–Mathieu §4.6.2 / `ARXP-30070`)](results/macdonald-superpolynomial-second-duality/) | Proved with exact fermionic sign correction $\widehat{\rho}_{q,t}(P_\Lambda(q,t)) = (-1)^{\binom{m}{2}} t^{|\Lambda'^a|} Q_{\Lambda'}(t,q)$ (and derived First Duality); disproved the signless printed formula for all $m \equiv 2,3 \pmod 4$ (minimal witness $\Lambda = (1,0;)$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **190.** [Smoothability defect of finite schemes (Jelisiejew Problem XXXV / `ARXM-30168`)](results/jelisiejew-smoothability-defect/) | Resolved affirmatively over every algebraically closed field: $\delta(\Gamma) > \deg\Gamma$ for every $d \ge 25$ ($\mathfrak{m}^3 = 0$) and every even $d \ge 48$ (compressed Gorenstein $(1,n,n,1)$), $\delta_{\max}(d) = \Theta(d^2)$ for $\mathfrak{m}^3=0$, $\delta = \Theta((\deg\Gamma)^{1-1/n})$ on fixed $\mathbb{A}^n$ ($n \ge 3$), plus intrinsic/additivity/submultiplicativity/semicontinuity structure | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **191.** [Associated forms, universal simple pole, and Veronese boundary formula (Isaev Open Problems 5.1 & 5.5 / `ARXM-30084`)](results/isaev-associated-forms/) | Proved universal pole order $p = 1$ for all $n \ge 2, d \ge 3$, exact finite-morphism resultant theorem, exact Veronese boundary formula on $\{\Delta = 0\}_{\mathrm{sm}}$, and exact zero-locus theorem $V(\Delta\Phi) = \{\Delta = 0\}_{\mathrm{sing}}$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **192.** [Weakly ample versus virtually ample fields in characteristic 3 (Bary-Soroker–Fehm Question IV / `ARXM-30047`)](results/bary-soroker-fehm-weakly-ample/) | Resolved negatively in characteristic $3$ via regular towers and hyperelliptic obstructions $y^2 = x^{6m+1} + 1$, establishing both strict inclusions $\text{ample} \subsetneq \text{virtually ample} \subsetneq \text{weakly ample}$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -392,6 +396,10 @@ python3 results/neher-savage-equivariant-map-uce/verify.py
 python3 results/cirac-normal-peps-rigidity/verify.py
 python3 results/jablonowski-jones-span-skein-depth/verify.py
 python3 results/ruzhansky-complex-affine-fibrations/verify.py
+python3 results/macdonald-superpolynomial-second-duality/verify.py
+python3 results/jelisiejew-smoothability-defect/verify.py
+python3 results/isaev-associated-forms/verify.py
+python3 results/bary-soroker-fehm-weakly-ample/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):
