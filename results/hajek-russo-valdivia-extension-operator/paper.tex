@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Lim}{\mathrm{Lim}}
+\newcommand{\one}{\vec{1}}
+\newcommand{\fz}{\alpha}
+\newcommand{\supp}{\mathrm{supp}}
+
+\title{A Scattered Valdivia Compactum Containing $[0,\omega_1]$ Without an Extension Operator}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Problem~5.10 of H\'ajek and Russo asks whether every scattered Valdivia compactum $K$ containing $[0,\omega_1]$ admits a linear extension operator from $C([0,\omega_1])$ to $C(K)$. We answer this question negatively in ZFC. For every $k \ge 1$ we construct a scattered Valdivia compactum $K_k \subseteq \{0,1\}^{\omega_1}$ containing a canonical copy $L$ of $[0,\omega_1]$ such that the least norm of a linear extension operator $C(L) \to C(K_k)$ equals $2k+1$; the union $K = \bigcup_k K_k$ is a scattered Valdivia compactum containing $L$ with no bounded linear extension operator $C(L) \to C(K)$. The lower bound is proved by a $k$-step pressing-down argument applied to the scalars $(T\mathbf 1_B)(x)$ for clopen $B \subseteq L$. The space $K$ has a P-point and a commutative retractional skeleton, and $C([0,\omega_1])$ is isometric to a $1$-complemented subspace of $C(K)$, so the second question of Problem~5.10 has a positive answer for this $K$. All results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+A compact space $K$ is \emph{Valdivia} if there are a set $\Gamma$ and a homeomorphic embedding $h : K \to [-1,1]^\Gamma$ such that $h^{-1}(\Sigma(\Gamma))$ is dense in $K$, where $\Sigma(\Gamma)$ is the set of points with countable support. It is \emph{scattered} if every nonempty subset has an isolated point. If $L \subseteq K$ is closed, a \emph{linear extension operator} is a bounded linear map $T : C(L) \to C(K)$ with $(Tf)|_L = f$ for all $f \in C(L)$.
+
+H\'ajek and Russo~\cite{hr} ask the following.
+
+\medskip
+\noindent\textbf{Problem 5.10.} \emph{Let $K$ be a scattered Valdivia compactum that contains $[0,\omega_1]$. Is there a linear extension operator from $C([0,\omega_1])$ to $C(K)$? More generally, does $C([0,\omega_1])$ embed into $C(K)$?}
+\medskip
+
+They record examples of Avil\'es and Plebanek showing that the answer is negative when either hypothesis is dropped: $\{0,1\}^{\omega_1}$ is Valdivia but not scattered, and a compactification $\gamma\omega$ of $\omega$ with remainder $[0,\omega_1]$ is scattered but not Valdivia. We show that the first question has a negative answer with both hypotheses in place.
+
+Throughout, $\omega_1$ is the first uncountable ordinal, $\Omega = [0,\omega_1)$, the cube $\{0,1\}^{\omega_1} = \{0,1\}^\Omega$ carries the product topology, and $\mathbf 1_A \in \{0,1\}^\Omega$ is the indicator of $A \subseteq \Omega$. Let $\Lim$ be the set of nonzero countable limit ordinals and $\one = \mathbf 1_\Omega$. Put
+\[
+  L = \{\mathbf 1_{[0,\alpha)} : \alpha \le \omega_1\}.
+\]
+Fix pairwise disjoint stationary sets $\Lambda_1, \Lambda_2, \dots \subseteq \Lim$ (Lemma~\ref{lem:ulam}) and define
+\[
+  K_k = \{\mathbf 1_{A \cup F} : \mathbf 1_A \in L,\ F \subseteq \Lambda_k,\ |F| \le k\}, \qquad K = \bigcup_{k \ge 1} K_k .
+\]
+
+\begin{theorem}[Optimal extension norm]\label{thm:A}
+For every $k \ge 1$ the operator
+\[
+  (T_k f)(\mathbf 1_{[0,\alpha) \cup F}) = f(\alpha) + \sum_{\beta \in F} \bigl(f(\beta+1) - f(\beta)\bigr) \qquad (F \subseteq (\alpha,\omega_1))
+\]
+is a linear extension operator $C(L) \to C(K_k)$ with $\|T_k\| = 2k+1$, and every linear extension operator $T : C(L) \to C(K_k)$ satisfies $\|T\| \ge 2k+1$. Here $L$ is identified with $[0,\omega_1]$ via $\alpha \mapsto \mathbf 1_{[0,\alpha)}$.
+\end{theorem}
+
+\begin{theorem}[Answer to Problem 5.10, first question]\label{thm:B}
+$K$ is a scattered Valdivia compactum containing $L \cong [0,\omega_1]$, and there is no bounded linear extension operator $C(L) \to C(K)$.
+\end{theorem}
+
+\begin{theorem}[Structure of $K$]\label{thm:C}
+$K$ and each $K_k$ are closed in $\{0,1\}^{\omega_1}$; $K \cap \Sigma(\omega_1) = K \setminus \{\one\}$ is dense in $K$; $K$ is scattered; $\one$ is a P-point of $K$; and the maps $r_\gamma(x) = x \cdot \mathbf 1_{[0,\gamma)}$, $\gamma < \omega_1$, form a commutative retractional skeleton on $K$.
+\end{theorem}
+
+\begin{theorem}[Complemented copy of $C({[0,\omega_1]})$]\label{thm:D}
+There are continuous maps $q : K \to [0,\omega_1]$ and $s : [0,\omega_1] \to L$ with $q \circ s = \mathrm{id}$. Consequently $Jf = f \circ q$ is a linear isometry $C([0,\omega_1]) \to C(K)$, $Pg = g \circ s$ has $\|P\| \le 1$ and $PJ = \mathrm{id}$, and $JP$ is a projection of norm at most $1$ onto $J(C([0,\omega_1]))$.
+\end{theorem}
+
+Theorem~\ref{thm:D} shows that the obstruction in Theorem~\ref{thm:B} concerns the particular copy $L$: the copy $s([0,\omega_1]) \subseteq L$ is a retract of $K$. Whether $C([0,\omega_1])$ embeds into $C(K)$ for every scattered Valdivia $K \supseteq [0,\omega_1]$ remains open.
+
+\section{Stationary sets}
+
+A set $C \subseteq \Omega$ is \emph{club} if it is unbounded and closed under suprema of nonempty subsets; $S \subseteq \Omega$ is \emph{stationary} if it meets every club. Countable intersections of clubs are clubs. For $\beta < \omega_1$ the set $(\beta,\omega_1)$ and the set $\Lim$ are clubs.
+
+\begin{lemma}[Fodor]\label{lem:fodor}
+If $S \subseteq \Omega$ is stationary and $h : S \to \Omega$ satisfies $h(\beta) < \beta$, then $h$ is constant on a stationary subset of $S$.
+\end{lemma}
+
+\begin{proof}
+Otherwise for each $\eta$ there is a club $C_\eta$ disjoint from $\{\beta \in S : h(\beta) = \eta\}$. The diagonal intersection $D = \{\beta : \beta \in C_\eta \text{ for all } \eta < \beta\}$ is closed: if $a = \sup d$ with $d \subseteq D$ and $\eta < a$, then $\{b \in d : b > \eta\}$ is a nonempty subset of $C_\eta$ with supremum $a$. It is unbounded: starting from $a_0$, choose $a_{n+1} > a_n$ in the club $\bigcap_{\eta \le a_n} C_\eta$; then $\sup_n a_n \in D$. Any $\beta \in S \cap D$ satisfies $\beta \in C_{h(\beta)}$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Ulam]\label{lem:ulam}
+There are pairwise disjoint stationary sets $\Lambda_1, \Lambda_2, \dots \subseteq \Lim$.
+\end{lemma}
+
+\begin{proof}
+Fix injections $f_\beta : [0,\beta) \to \N$ and let $A_{\alpha,n} = \{\beta > \alpha : f_\beta(\alpha) = n\}$. For fixed $n$ the sets $A_{\alpha,n}$ are pairwise disjoint in $\alpha$. For fixed $\alpha$ the stationary set $\Lim \cap (\alpha,\omega_1)$ is the countable union $\bigcup_n A_{\alpha,n} \cap \Lim$, so some $A_{\alpha,n(\alpha)} \cap \Lim$ is stationary. Some value $n_*$ of $n(\cdot)$ is taken on an infinite set $\{\alpha_1, \alpha_2, \dots\}$; put $\Lambda_k = A_{\alpha_k,n_*} \cap \Lim$.
+\end{proof}
+
+\section{The spaces}
+
+For $x \in \{0,1\}^\Omega$ let $\fz(x) = \min\{\gamma : x(\gamma) = 0\}$ (or $\omega_1$) and $F(x) = \{\gamma \ge \fz(x) : x(\gamma) = 1\}$. Then $x(\gamma) = 1$ iff $\gamma < \fz(x)$ or $\gamma \in F(x)$, and $\fz(x) \notin F(x)$.
+
+\begin{lemma}\label{lem:canonical}
+\begin{enumerate}
+\item $L$ is the set of downward closed points, and $\iota(\alpha) = \mathbf 1_{[0,\alpha)}$ is a homeomorphism $[0,\omega_1] \to L$.
+\item If $x = \mathbf 1_A \vee \mathbf 1_F \in K_k$ with $\mathbf 1_A \in L$, then $F(x) \subseteq F$. Hence every $x \in K_k$ equals $\mathbf 1_{[0,\fz(x)) \cup F(x)}$ with $F(x) \subseteq \Lambda_k \cap (\fz(x),\omega_1)$ and $|F(x)| \le k$.
+\item If $x \in K$ and $x(\gamma+1) = 1$, then $x(\xi) = 1$ for all $\xi \le \gamma+1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The coordinate $\iota(\cdot)(\gamma)$ is the indicator of the clopen set $(\gamma,\omega_1]$, so $\iota$ is continuous and injective from a compact space, and a downward closed point $x$ equals $\iota(\fz(x))$.
+(2) If $\gamma \in F(x) \setminus F$ then $\mathbf 1_A(\gamma) = 1$, so $x$ is $1$ on $[0,\gamma]$ and $\fz(x) > \gamma$, contradicting $\gamma \ge \fz(x)$.
+(3) Write $x = \mathbf 1_A \vee \mathbf 1_F$ with $F \subseteq \Lambda_k \subseteq \Lim$; since $\gamma+1 \notin \Lim$, $\mathbf 1_A(\gamma+1) = 1$ and $\mathbf 1_A$ is downward closed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+\emph{Compactness.} $L$ is closed, being an intersection of the clopen conditions $x(\delta) = 1 \Rightarrow x(\gamma) = 1$ for $\gamma \le \delta$. Let $P_k = \{\mathbf 1_F : F \subseteq \Lambda_k, |F| \le k\}$; it is the closed set of $z$ with $z(\xi) = 1 \Rightarrow \xi \in \Lambda_k$ and with no $(k+1)$-element set on which $z \equiv 1$. Thus $K_k$ is the image of the compact set $L \times P_k$ under the continuous map $(a,z) \mapsto a \vee z$. Likewise $\bigcup_k P_k$ is the closed set of $z$ whose support lies in $\bigcup_i \Lambda_i$, meets at most one $\Lambda_i$, and contains no $(i+1)$-element subset of $\Lambda_i$; hence $K$ is compact.
+
+\emph{Valdivia.} Use $h(x)(\gamma) = x(\gamma) \in \{0,1\} \subseteq [-1,1]$. If $x \in K$ and $x(\gamma_0) = 0$, the support of $x$ lies in $[0,\gamma_0) \cup F$, which is countable. Thus $K \cap \Sigma(\omega_1) = K \setminus \{\one\}$, and it is dense since $\mathbf 1_{[0,\gamma)} \to \one$ as $\gamma \to \omega_1$.
+
+\emph{Scattered.} Let $A \subseteq K$ be nonempty and $o = \min_{x \in A} \fz(x)$. If $o = \omega_1$ then $A = \{\one\}$. Otherwise $W = \{x : x(o) = 0\}$ is clopen and $A \cap W = \{x \in A : \fz(x) = o\}$. If every $x \in A \cap W$ has $F(x) = \emptyset$, then $A \cap W$ is a singleton. Otherwise pick $x_1 \in A \cap W$ and $\gamma_0 \in F(x_1) \cap \Lambda_{i_0}$; on $W_0 = W \cap \{x(\gamma_0) = 1\}$ each $x \in A$ has $\gamma_0 \in F(x)$, hence $F(x) \subseteq \Lambda_{i_0}$ and $|F(x)| \le i_0$. Choose $x_* \in A \cap W_0$ with $|F(x_*)|$ maximal. If $x \in A$ lies in the open set $W \cap \{x(\gamma) = 1 \ \forall \gamma \in F(x_*)\}$, then $\fz(x) = o$ and $F(x_*) \subseteq F(x)$, so $F(x) = F(x_*)$ and $x = x_*$.
+
+\emph{P-point.} Basic neighbourhoods of $\one$ are given by finitely many coordinates equal to $1$. Given countably many neighbourhoods, all their coordinates lie below some $\gamma < \omega_1$, and by Lemma~\ref{lem:canonical}(3) the clopen set $\{x : x(\gamma+1) = 1\}$ is contained in each of them.
+
+\emph{Skeleton.} If $x = \mathbf 1_A \vee \mathbf 1_F$ then $r_\gamma(x) = \mathbf 1_{A \cap [0,\gamma)} \vee \mathbf 1_{F \cap [0,\gamma)} \in K$. Clearly $r_\gamma r_\delta = r_{\min(\gamma,\delta)}$, $r_\gamma(K)$ embeds in the metrizable cube $\{0,1\}^{[0,\gamma)}$, $r_\gamma(x) \to x$ as $\gamma \to \omega_1$, and $r_{\gamma_n}(x) \to r_\gamma(x)$ when $\gamma_n \uparrow \gamma$.
+\end{proof}
+
+\section{The upper bound}
+
+For $\gamma < \omega_1$ let $e_\gamma \in C(L)$ be the coordinate $e_\gamma(y) = y(\gamma)$; under $\iota$ it is $\mathbf 1_{(\gamma,\omega_1]}$. Define $\Phi f(x) = f(\fz(x)) + \sum_{\beta \in F(x)} (f(\beta+1) - f(\beta))$ for $x \in K_k$.
+
+\begin{lemma}\label{lem:upper}
+$\Phi f$ is continuous on $K_k$ for every $f \in C(L)$, $|\Phi f(x)| \le (2k+1)\|f\|$, and $\Phi f|_L = f$.
+\end{lemma}
+
+\begin{proof}
+The bound follows from $|F(x)| \le k$, and $F(x) = \emptyset$ on $L$ gives the extension property. Since $\mathbf 1_{(\gamma,\omega_1]}(\beta+1) - \mathbf 1_{(\gamma,\omega_1]}(\beta) = [\beta = \gamma]$,
+\[
+  \Phi e_\gamma(x) = [\gamma < \fz(x)] + [\gamma \in F(x)] = x(\gamma),
+\]
+which is continuous; also $\Phi 1 = 1$. On $L$ we have $e_\gamma e_\delta = e_{\max(\gamma,\delta)}$, so the span of $1$ and the $e_\gamma$ is a subalgebra separating the points of $L$; by the Stone--Weierstrass theorem it is dense in $C(L)$. The set of $f$ with $\Phi f$ continuous is a linear subspace containing this span, and it is closed because $\|\Phi f - \Phi g\|_\infty \le (2k+1)\|f - g\|$ and uniform limits of continuous functions are continuous.
+\end{proof}
+
+Thus $T_k = \Phi$ is a linear extension operator with $\|T_k\| \le 2k+1$; equality follows from the lower bound.
+
+\section{The lower bound}
+
+Fix $k \ge 1$, a linear extension operator $T : C(L) \to C(K_k)$, and $\varepsilon > 0$. Write $E_x(\gamma) = (Te_\gamma)(x)$. For a finite list $\ell$ of countable ordinals and $x \in K_k$, say that $x$ is \emph{good for $\ell$} if
+\[
+  E_x(\beta) - E_x(\beta+1) > 1 - \varepsilon \quad\text{and}\quad |E_x(\beta+1)| < \varepsilon \qquad (\beta \in \ell).
+\]
+The first quantity is $(T\mathbf 1_{\{\beta+1\}})(x)$ and the second is $|(T\mathbf 1_{(\beta+1,\omega_1]})(x)|$. Both are continuous in $x$, so goodness is an open condition. Since $T$ extends, $x = \mathbf 1_{[0,\beta+1)}$ is good for $[\beta]$: the two values are $1$ and $0$. For a list $\ell$ write $p(\alpha,\ell) = \mathbf 1_{[0,\alpha) \cup \ell}$.
+
+\begin{lemma}[Convergence]\label{lem:conv}
+\begin{enumerate}
+\item If $\beta \in \Lim$, then $p(\alpha, \beta :: \ell) \to p(\beta+1, \ell)$ as $\alpha \uparrow \beta$.
+\item If the lists $\ell_n$ satisfy $\xi < \xi'$ whenever $\xi \in \ell_n$, $\xi' \in \ell_m$, $n < m$, then $p(\alpha,\ell_n) \to \mathbf 1_{[0,\alpha)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Coordinatewise. In (1), a coordinate $\xi < \beta$ is eventually below $\alpha$ because $\xi+1 < \beta$, and a coordinate $\xi \ge \beta$ equals $[\xi = \beta \text{ or } \xi \in \ell]$ on both sides. In (2), each $\xi$ lies in at most one $\ell_n$.
+\end{proof}
+
+\begin{lemma}[Pressing down]\label{lem:claim}
+For $1 \le j \le k$ there are $\eta_j < \omega_1$, a stationary set $S_j \subseteq \Lambda_k \cap (\eta_j,\omega_1)$, and lists $\ell_j(\beta) = [\beta = \beta_1, \beta_2, \dots, \beta_j] \subseteq \Lambda_k$ with $\beta_r + 1 \le \beta_{r+1}$ such that $p(\alpha,\ell_j(\beta))$ is good for $\ell_j(\beta)$ whenever $\beta \in S_j$ and $\eta_j \le \alpha < \beta$.
+\end{lemma}
+
+\begin{proof}
+For $j = 1$ and $\beta \in \Lambda_k$, Lemma~\ref{lem:conv}(1) with $\ell = []$ and openness give $h(\beta) < \beta$ with $p(\alpha,[\beta])$ good for $[\beta]$ on $[h(\beta),\beta)$. Fodor's lemma makes $h$ constant, equal to $\eta_1$, on a stationary $S_1 \subseteq \Lambda_k$.
+
+Given the data for $j < k$, let $\beta \in \Lambda_k \cap (\eta_j, \omega_1)$. Choose $\gamma_0 < \gamma_1 < \dots$ in $S_j$, all above $\beta+1$, with every element of $\ell_j(\gamma_n)$ below $\gamma_{n+1}$. By Lemma~\ref{lem:conv}(2), $z_n = p(\beta+1, \ell_j(\gamma_n)) \to \mathbf 1_{[0,\beta+1)}$, which is good for $[\beta]$, so some $z_n$ is good for $[\beta]$. Since $\eta_j \le \beta+1 < \gamma_n$, $z_n$ is also good for $\ell_j(\gamma_n)$, hence for $\ell = \beta :: \ell_j(\gamma_n)$. By Lemma~\ref{lem:conv}(1), $p(\alpha,\ell) \to z_n$ as $\alpha \uparrow \beta$, giving $h(\beta) < \beta$ with $p(\alpha,\ell)$ good for $\ell$ on $[h(\beta),\beta)$. Fodor's lemma on the stationary set $\Lambda_k \cap (\eta_j,\omega_1)$ yields $\eta_{j+1}$ and $S_{j+1}$.
+\end{proof}
+
+\begin{lemma}[Chain inequality]\label{lem:chain}
+Let $a \le \beta_1$, $\beta_r + 1 \le \beta_{r+1}$, and $x \in K_k$. Then
+\[
+  \sum_{r=1}^{m} \Bigl( |E_x(\beta_{r-1}+1) - E_x(\beta_r)| + |E_x(\beta_r) - E_x(\beta_r+1)| \Bigr) \le \|T\|, \qquad \beta_0 + 1 := a .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $f = \sum_r \sigma_r (e_{\beta_{r-1}+1} - e_{\beta_r}) + \tau_r (e_{\beta_r} - e_{\beta_r+1})$ with signs $\sigma_r, \tau_r \in \{\pm 1\}$ chosen so that $(Tf)(x)$ equals the left side. At every $y \in L$ the values $e_a(y) \ge e_{\beta_1}(y) \ge e_{\beta_1+1}(y) \ge \cdots \ge 0$ decrease, so by induction on $m$, $|f(y)| \le e_a(y) \le 1$. Hence $(Tf)(x) \le \|T\|\,\|f\| \le \|T\|$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:A}]
+Take the data of Lemma~\ref{lem:claim} for $j = k$ and put $\alpha_* = \eta_k + 1$. As in the inductive step, some $z = p(\alpha_*, \ell_k(\gamma))$ with $\gamma \in S_k$, $\gamma > \alpha_*$, is good for $[\eta_k]$ and for $\ell_k(\gamma) = [\beta_1, \dots, \beta_k]$. Apply Lemma~\ref{lem:chain} to the list $[\eta_k, \beta_1, \dots, \beta_k]$ starting at $a = \eta_k$. The first block contributes $|E_z(\eta_k) - E_z(\alpha_*)| > 1 - \varepsilon$. For each $r$, goodness gives $|E_z(\beta_r) - E_z(\beta_r+1)| > 1 - \varepsilon$ and $E_z(\beta_r) > 1 - 2\varepsilon$, while the previous endpoint satisfies $|E_z(\beta_{r-1}+1)| < \varepsilon$; hence the interval term exceeds $1 - 3\varepsilon$. Therefore
+\[
+  \|T\| \ge (1-\varepsilon) + k(2 - 4\varepsilon) = 2k+1 - (4k+1)\varepsilon,
+\]
+and $\varepsilon \to 0$ gives $\|T\| \ge 2k+1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+By Theorem~\ref{thm:C}, $K$ is a scattered Valdivia compactum, and $L \subseteq K$ is homeomorphic to $[0,\omega_1]$. If $T : C(L) \to C(K)$ were a bounded extension operator, then $f \mapsto (Tf)|_{K_k}$ would be an extension operator into $C(K_k)$ of norm at most $\|T\|$, so $\|T\| \ge 2k+1$ for all $k$.
+\end{proof}
+
+\section{A complemented copy of \texorpdfstring{$C([0,\omega_1])$}{C([0,omega1])}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Define $q_0(x)(\gamma) = x(\gamma+1)$ and $s_0(y)(\gamma) = y(\gamma^-)$, where $\gamma^-$ is the predecessor of a successor ordinal and $\gamma^- = \gamma$ otherwise. Both are continuous, since each coordinate of the output is a coordinate of the input. By Lemma~\ref{lem:canonical}(3), $q_0$ maps $K$ into $L$; $s_0$ maps $L$ into $L$ because $\gamma \mapsto \gamma^-$ is monotone; and $q_0(s_0(y))(\gamma) = y((\gamma+1)^-) = y(\gamma)$. Put $q = \iota^{-1} \circ q_0$ and $s = s_0 \circ \iota$. Then $q \circ s = \mathrm{id}$, $J$ and $P$ have norm at most $1$, $PJ = \mathrm{id}$, and $\|f\| = \|PJf\| \le \|Jf\|$, so $J$ is an isometry.
+\end{proof}
+
+\section{Formalization}
+
+All statements above are formalized in Lean~4 (version 4.33.1) with Mathlib in the file
+\begin{center}
+\nolinkurl{lean/Conjectures/HajekRussoValdiviaExtensionOperator.lean},
+\end{center}
+using Mathlib's definitions of club and stationary sets. Fodor's and Ulam's lemmas are proved there. The proofs use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{hr}
+P.~H\'ajek and T.~Russo, \emph{Norming Markushevich bases: recent results and open problems}, arXiv:2402.18442v3, 2025.
+\bibitem{fodor}
+G.~Fodor, \emph{Eine Bemerkung zur Theorie der regressiven Funktionen}, Acta Sci. Math. (Szeged) \textbf{17} (1956), 139--142.
+\bibitem{jech}
+T.~Jech, \emph{Set Theory}, third millennium edition, Springer, 2003.
+\bibitem{kalenda}
+O.~Kalenda, \emph{Valdivia compact spaces in topology and Banach space theory}, Extracta Math. \textbf{15} (2000), 1--85.
+\bibitem{kubis}
+W.~Kubi\'s, \emph{Banach spaces with projectional skeletons}, J. Math. Anal. Appl. \textbf{350} (2009), 758--776.
+\bibitem{ulam}
+S.~Ulam, \emph{Zur Masstheorie in der allgemeinen Mengenlehre}, Fund. Math. \textbf{16} (1930), 140--150.
+\end{thebibliography}
+
+\end{document}

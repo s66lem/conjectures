@@ -178,3 +178,7 @@ import Conjectures.GasullLaSallePlanarGAS
 import Conjectures.HofmannMorrisProdiscreteCompactness
 import Conjectures.AbateNonRecurrentAttractionRate
 import Conjectures.TabachnikovOuterSymplecticBilliardIvrii
+import Conjectures.HajekRussoValdiviaExtensionOperator
+import Conjectures.CaoBeerWijsmanTopology
+import Conjectures.DimcaFreenessDefect
+import Conjectures.XuZhuangChevalleyInvolution

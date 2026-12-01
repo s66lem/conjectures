@@ -190,6 +190,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **178.** [Prodiscrete locally compact abelian groups and compact generation (Hofmann–Morris Open Problem 1 / `ARXM-30108`)](results/hofmann-morris-prodiscrete-compactness/) | Proved affirmatively: every compactly generated prodiscrete abelian group splits topologically as $C \times \mathbb{Z}^r$ with $C$ compact (and unique rank $r$) | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **179.** [Non-recurrent attraction rates of superattracting holomorphic germs (Abate OP6 & Favre–Wulcan / `ARXM-30050`)](results/abate-nonrecurrent-attraction-rate/) | Resolved OP6 negatively for all $n \ge 3$ (monomial and finite holomorphic germs with non-eventually-linear-recurrent $c(f^k)$) and refuted the Favre–Wulcan projective-degree recurrence question | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **180.** [Outer symplectic billiards and Ivrii's conjecture on 3-periodic orbits (Tabachnikov Conjecture / `ARXM-30066`)](results/tabachnikov-outer-symplectic-billiard-ivrii/) | Proved affirmatively for $C^2$ strongly convex closed hypersurfaces in $\mathbb{R}^{2n}$: the set of $3$-periodic outer symplectic billiard orbits has measure zero (confirming Sharipova for $n=1$ and resolving all $n \ge 2$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **181.** [Scattered Valdivia compactum containing $[0, \omega_1]$ without an extension operator (Hájek–Russo Problem 5.10, Part 1 / `ARXM-30127`)](results/hajek-russo-valdivia-extension-operator/) | Resolved negatively in ZFC via Ulam's $\omega_1$-splitting + $k$-step Fodor pressing-down: exact optimal extension norm $2k+1$ on $K_k$, no bounded linear extension operator $C([0,\omega_1]) \to C(K)$, while $C([0,\omega_1])$ embeds isometrically as a $1$-complemented subspace | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **182.** [Strong Choquet games and Baire property on Wijsman hyperspaces without separability (Cao Questions 3.9, 3.10, 4.7 / Zsilinszky 2006 / `ARXM-30058`)](results/cao-beer-wijsman-topology/) | Resolved Questions 3.9, 3.10, and 4.7 affirmatively in ZFC for arbitrary metrizable spaces (including non-separable Choquet theorem and isolation-metric construction), giving the all-compatible-metrics counterpart to Beer's Problem 3.1 | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **183.** [Freeness defect of reduced plane curves with identical ADE singularities (Dimca Conjecture 3.8 / `ARXM-30031`)](results/dimca-freeness-defect/) | Disproved via explicit degree-$7$ pair over $\mathbb{Z}$ with identical $3 \times D_8$ singularities ($\tau = 24$), $\mathrm{mdr}(f_1) = 2 \neq 4 = \mathrm{mdr}(f_2)$, and $\nu(C_1) = 4 \neq 3 = \nu(C_2)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **184.** [Graded Chevalley involutions on conical symplectic singularities (Xu–Zhuang 2026 Problem 30(3) Strong / `ARXM-30105`)](results/xu-zhuang-chevalley-involution/) | Disproved unconditionally via flat hyperkähler cones $(W \oplus W^*)/\Gamma_{p,d}$ ($d \ge 3$) covering both weights $r=2$ ($\dim 6$, $|\Gamma_{7,3}|=63$) and $r=1$ ($\dim 8$, $|\Gamma_{5,4}|=80$), with sharp positive threshold in dimensions $2$ and $4$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -376,6 +380,10 @@ python3 results/gasull-lasalle-planar-gas/verify.py
 python3 results/hofmann-morris-prodiscrete-compactness/verify.py
 python3 results/abate-nonrecurrent-attraction-rate/verify.py
 python3 results/tabachnikov-outer-symplectic-billiard-ivrii/verify.py
+python3 results/hajek-russo-valdivia-extension-operator/verify.py
+python3 results/cao-beer-wijsman-topology/verify.py
+python3 results/dimca-freeness-defect/verify.py
+python3 results/xu-zhuang-chevalley-involution/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):
