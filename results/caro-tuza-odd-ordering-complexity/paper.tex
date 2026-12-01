@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={NP-completeness of Type-A and Type-B vertex orderings},
+  pdfauthor={Salem Levinstein}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\RP}{\mathsf{RP}}
+
+\title{NP-completeness of Type-A and Type-B vertex orderings}
+\author{Salem Levinstein}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve Problems~7.1 and~7.2 posed by Zsolt Tuza at the 32nd Workshop on Cycles and Colourings (\texttt{arXiv:2411.10046v1}, originally raised in Caro and Tuza, \texttt{arXiv:2408.04257}) on the algorithmic complexity of Type-A vertex orderings (odd-majority orientations, OMO) and Type-B vertex orderings (odd-even orderings, OEO). We prove that both decision problems are $\NP$-complete and that neither ordering can be constructed in polynomial time (even on YES-instances) unless $\PP = \NP$ (or in randomized polynomial time unless $\NP = \RP$). More sharply, deciding Type-A orderability remains $\NP$-complete on planar bipartite graphs of maximum degree $\Delta \le 5$---establishing a sharp dichotomy on bipartite graphs, where Type-B orderings always exist and are linear-time constructible---while deciding Type-B orderability remains $\NP$-complete on planar graphs of maximum degree $\Delta \le 6$. Under the Exponential Time Hypothesis (ETH), both problems require $2^{\Omega(|V|)}$ time on bounded-degree graphs and $2^{\Omega(\sqrt{|V|})}$ time on planar bounded-degree graphs. The structural characterizations, gadget equivalences, CNF reductions, Tovey $(2,1)$-SAT splitting, size and degree bounds, and an explicit $18$-vertex bipartite dichotomy witness are formally verified in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple undirected graph on $n = |V|$ vertices. Given a linear ordering $\pi = (v_1, \dots, v_n)$ of $V$, write $u <_\pi v$ if $u$ precedes $v$ in $\pi$, and define for each $v \in V$:
+\[
+  d^-_\pi(v) = |\{u \in N_G(v) : u <_\pi v\}|, \qquad
+  d^+_\pi(v) = |\{u \in N_G(v) : v <_\pi u\}|.
+\]
+In the study of monochromatic graph decompositions, anti-Ramsey problems, and odd colorings, Caro and Tuza~\cite{CT24} introduced two classes of vertex orderings (termed \emph{odd-majority orientations} and \emph{odd-even orderings}), which Tuza~\cite{Tuza24} reformulated as follows:
+\begin{itemize}
+  \item A \emph{Type-A order} of $G$ satisfies $d^-_\pi(v) = 0$ or $d^-_\pi(v)$ odd for every $v \in V(G)$.
+  \item A \emph{Type-B order} of $G$ satisfies, for every $v \in V(G)$, either $d^-_\pi(v) = 0$ or $d^-_\pi(v)$ odd, or else $d^-_\pi(v)$ is even and $d^+_\pi(v) = 0$.
+\end{itemize}
+Tuza~\cite[Section~7]{Tuza24} posed two open algorithmic problems:
+\begin{itemize}
+  \item \textbf{Problem 7.1.} Can it be decided in polynomial time whether a graph $G$ admits a Type-A order, or a Type-B order?
+  \item \textbf{Problem 7.2.} If a Type-A or Type-B order exists, can it be found in polynomial time?
+\end{itemize}
+
+In this paper we answer both questions in the negative under standard complexity assumptions, and we obtain tight graph-class, maximum-degree, and fine-grained lower bounds. All graph-theoretic theorems---including the structural characterizations, pendant gadget equivalences, arbitrary-CNF and Tovey $(2,1)$-CNF reductions, linear size and maximum-degree bounds ($\Delta \le 5$ and $\Delta \le 6$), and an explicit $18$-vertex bipartite graph separating Type-A and Type-B orderability---have been formally verified in Lean~4 (v4.33.1) with Mathlib without additional axioms; standard complexity-theoretic results (Cook--Levin for \textsc{3-SAT}, planar embedding preservation for \textsc{Planar 3-SAT}, and the Sparsification Lemma for ETH) are invoked in prose.
+
+\section{Structural Characterizations}
+
+Let $V_{\mathrm{even}}(G) = \{v \in V(G) : \deg_G(v) \equiv 0 \pmod{2}\}$. Note that $d^-_\pi(v) + d^+_\pi(v) = \deg_G(v)$ for every linear ordering $\pi$ and every $v \in V(G)$.
+
+\begin{lemma}[Backward odd-peeling characterization]\label{lem:peeling}
+A finite simple graph $G = (V, E)$ admits a Type-A order if and only if $G$ can be reduced to the empty graph by repeatedly deleting a vertex whose current degree is $0$ or odd.
+\end{lemma}
+\begin{proof}
+If $\pi = (v_1, \dots, v_n)$ is a Type-A order, then deleting $v_n, v_{n-1}, \dots, v_1$ in reverse order removes at step $k$ the vertex $v_k$, whose degree in $G[\{v_1, \dots, v_k\}]$ equals $d^-_\pi(v_k) \in \{0, 1, 3, \dots\}$. Conversely, given a peeling sequence deleting $v$ of degree $0$ or odd from $G$ followed by a Type-A order $\pi'$ of $G - v$, placing $v$ after $\pi'$ leaves $d^-(u) = d^-_{\pi'}(u)$ unchanged for $u \neq v$ and gives $d^-(v) = \deg_G(v) \in \{0, 1, 3, \dots\}$.
+\end{proof}
+
+\begin{lemma}[Independent even-sink characterization]\label{lem:typeb}
+A finite simple graph $G = (V, E)$ admits a Type-B order if and only if there exists an independent set $B \subseteq V_{\mathrm{even}}(G)$ such that $G - B$ admits a Type-A order.
+\end{lemma}
+\begin{proof}
+($\Rightarrow$) Given a Type-B order $\pi$, set $B = \{v \in V(G) : d^-_\pi(v) > 0 \text{ is even}\}$. Every $v \in B$ fails the Type-A condition and therefore satisfies $d^+_\pi(v) = 0$. Hence $\deg_G(v) = d^-_\pi(v)$ is even, so $B \subseteq V_{\mathrm{even}}(G)$. If $u, v \in B$ were adjacent with $u <_\pi v$, then $d^+_\pi(u) \ge 1$, a contradiction; thus $B$ is independent. Restricting $\pi$ to $V \setminus B$ gives a linear order $\pi'$ of $G - B$: no neighbor $v \in B$ of $u \in V \setminus B$ can satisfy $v <_\pi u$ (else $d^+_\pi(v) \ge 1$), so $d^-_{\pi'}(u) = d^-_\pi(u)$ is $0$ or odd.
+
+($\Leftarrow$) Given an independent set $B \subseteq V_{\mathrm{even}}(G)$ and a Type-A order $\pi'$ of $G - B$, place $\pi'$ before $B$ (ordered arbitrarily). Every $u \in V \setminus B$ retains $d^-_\pi(u) = d^-_{\pi'}(u) \in \{0, 1, 3, \dots\}$, and every $v \in B$ has all its neighbors in $V \setminus B$ (by independence of $B$), yielding $d^+_\pi(v) = 0$ and $d^-_\pi(v) = \deg_G(v)$ even.
+\end{proof}
+
+\begin{proposition}[Caro--Tuza~{\cite[Theorem~3.7(i)]{CT24}}]\label{prop:bip}
+Every finite bipartite graph admits a Type-B order, constructible in linear time.
+\end{proposition}
+\begin{proof}
+Given a proper $2$-coloring $c : V(G) \to \{0, 1\}$, place all color-$0$ vertices before all color-$1$ vertices. Every color-$0$ vertex has $d^- = 0$, and every color-$1$ vertex has $d^+ = 0$ (so either $d^-$ is odd, or $d^-$ is even with $d^+ = 0$).
+\end{proof}
+
+\section{Tagged Type-A Orders and Gadget Lemmas}
+
+\begin{definition}
+Given a finite simple graph $H = (V, E)$ and a subset $R \subseteq V$ of \emph{tagged} vertices, a linear ordering $\pi$ of $V(H)$ is a \emph{Tagged Type-A order} of $(H, R)$ if $d^-_\pi(v)$ is odd for every $v \in R$, and $d^-_\pi(u)$ is $0$ or odd for every $u \in V(H) \setminus R$.
+\end{definition}
+
+For a tagged graph $(H, R)$, form three simple graphs by attaching to each $v \in R$ a private set of fresh satellite vertices adjacent to no vertex outside the gadget:
+\begin{itemize}
+  \item $G_{K_3}(H, R)$ (Pendant-$K_3$): fresh vertices $b_v, c_v$ forming a triangle $\{v, b_v, c_v\}$;
+  \item $G_{C_4}(H, R)$ (Pendant-$C_4$): fresh vertices $a_v, b_v, c_v$ forming a $4$-cycle $(v, a_v, b_v, c_v)$;
+  \item $G_{K_4}(H, R)$ (Pendant-$K_4$): fresh vertices $a_v, b_v, c_v$ forming a $4$-clique $\{v, a_v, b_v, c_v\}$.
+\end{itemize}
+
+\begin{lemma}[Gadget tagging lemma]\label{lem:gadgets}
+Let $(H, R)$ be a tagged finite simple graph.
+\begin{enumerate}
+  \item $G_{K_3}(H, R)$ admits a Type-A order if and only if $(H, R)$ admits a Tagged Type-A order.
+  \item $G_{C_4}(H, R)$ admits a Type-A order if and only if $(H, R)$ admits a Tagged Type-A order. Moreover, if $H$ is bipartite (resp.\ planar), then $G_{C_4}(H, R)$ is bipartite (resp.\ planar).
+  \item $G_{K_4}(H, R)$ admits a Type-A order if and only if $(H, R)$ admits a Tagged Type-A order. Moreover, if every untagged vertex $u \in V(H) \setminus R$ has odd degree in $H$, then every Type-B order of $G_{K_4}(H, R)$ is a Type-A order; hence
+  \begin{align*}
+    G_{K_4}(H, R) \text{ has a Type-B order}
+      &\iff G_{K_4}(H, R) \text{ has a Type-A order} \\
+      &\iff (H, R) \text{ has a Tagged Type-A order}.
+  \end{align*}
+  If $H$ is planar, then $G_{K_4}(H, R)$ is planar.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) In any Type-A order $\pi$ of $G_{K_3}(H, R)$ and any $v \in R$, neither $b_v$ nor $c_v$ can appear last among $\{v, b_v, c_v\}$ (otherwise its $d^-_\pi$ would be $2$). Thus $v$ is last among $\{v, b_v, c_v\}$, so $d^-_\pi(v) = d^-_{\pi_H}(v) + 2 \ge 2$, forcing $d^-_{\pi_H}(v)$ to be odd. Conversely, placing all pairs $(b_v, c_v)$ ($v \in R$) before a Tagged Type-A order $\pi_H$ gives $d^-(b_v) = 0$, $d^-(c_v) = 1$, and $d^-(v) = d^-_{\pi_H}(v) + 2$.
+
+(2) In any Type-A order $\pi$ of $G_{C_4}(H, R)$ and any $v \in R$, each satellite $a_v, b_v, c_v$ has degree $2$ inside $C_v = (v, a_v, b_v, c_v)$ and no other neighbors. The last vertex of $C_v$ in $\pi$ has $2$ cycle predecessors, so it must be $v$. Hence $a_v$ and $c_v$ precede $v$, giving $d^-_\pi(v) = d^-_{\pi_H}(v) + 2$ and forcing $d^-_{\pi_H}(v)$ odd. Conversely, placing all triples $(b_v, a_v, c_v)$ ($v \in R$) before $\pi_H$ gives $d^-(b_v) = 0$ and $d^-(a_v) = d^-(c_v) = 1$. Setting $c(a_v) = c(c_v) = 1 - c(v)$ and $c(b_v) = c(v)$ extends any proper $2$-coloring of $H$, and embedding each $C_4$ inside an incident face preserves planarity.
+
+(3) Given a Tagged Type-A order $\pi_H$, placing all pairs $(a_v, b_v)$ first ($d^-(a_v)=0$, $d^-(b_v)=1$), then $\pi_H$ ($d^-(v) = d^-_{\pi_H}(v) + 2$ odd for $v \in R$), then all $c_v$ last ($d^-(c_v) = 3$) yields a Type-A (hence Type-B) order of $G_{K_4}(H, R)$. Conversely, in any Type-A order $\pi$ of $G_{K_4}(H, R)$, the third vertex of $Q_v = \{v, a_v, b_v, c_v\}$ has exactly $2$ predecessors in $Q_v$; since no satellite can have $d^- = 2$, $v$ must be third, giving $d^-_\pi(v) = d^-_{\pi_H}(v) + 2$ and forcing $d^-_{\pi_H}(v)$ odd.
+
+Finally, assume every $u \in V(H) \setminus R$ has odd degree in $H$ and let $\pi$ be any Type-B order of $G = G_{K_4}(H, R)$. Suppose for contradiction some $x \in V(G)$ fails the Type-A condition; then $d^+_\pi(x) = 0$ and $\deg_G(x) = d^-_\pi(x)$ is even. No $u \in V(H) \setminus R$ qualifies ($\deg_G(u) = \deg_H(u)$ is odd), nor does any satellite ($\deg_G(s) = 3$). If $x = v \in R$, then $d^+_\pi(v) = 0$ forces all three satellites $a_v, b_v, c_v$ to precede $v$; letting $s^*$ be the last of $\{a_v, b_v, c_v\}$ in $\pi$, we have $d^-_\pi(s^*) = 2$ and $d^+_\pi(s^*) = 1$, violating Type-B at $s^*$. Thus $\pi$ is a Type-A order. Drawing each $K_4$ with $v$ on its outer face inside a face incident to $v$ preserves planarity.
+\end{proof}
+
+\section{Main Reduction and Hardness Results}
+
+Let $\Phi = C_1 \wedge \dots \wedge C_m$ be a CNF formula with nonempty clauses $C_j = (\ell_{j,1} \vee \dots \vee \ell_{j, s_j})$ ($s_j \ge 1$) and $L = \sum_{j=1}^m s_j$ literal occurrences. Construct tagged simple graphs $(H(\Phi), R)$ and $(H_{\mathrm{bip}}(\Phi), R)$ as follows:
+\begin{enumerate}
+  \item \emph{Literal occurrences (untagged):} For each $(j, k)$, create $u_{j,k} \notin R$. Let $U = \{u_{j,k}\}$.
+  \item \emph{Clause paths (tagged):} For each clause $j$, create a tagged path $W_j \subseteq R$ with edges $u_{j,k} w_{j,k}$: in $H(\Phi)$ the $s_j$-vertex path $w_{j,1} - w_{j,2} - \dots - w_{j, s_j}$, and in $H_{\mathrm{bip}}(\Phi)$ the $(2s_j - 1)$-vertex subdivided path $w_{j,1} - z_{j,1} - w_{j,2} - \dots - z_{j, s_j - 1} - w_{j, s_j}$.
+  \item \emph{Consistency $2$-bridges (tagged):} For every unordered pair $\{u, v\} \subseteq U$ of complementary literal occurrences ($X_i$ and $\neg X_i$), add two fresh tagged vertices $p, q \in R$ with $N(p) = N(q) = \{u, v\}$.
+\end{enumerate}
+Every $u \in U$ has odd degree $1 + 2 \cdot |\{v \in U : v \text{ complementary to } u\}|$ in $H(\Phi)$. Moreover, $H_{\mathrm{bip}}(\Phi)$ is properly $2$-colored by giving color $0$ to $U \cup \{z_{j,r}\}$ and color $1$ to $\{w_{j,k}\} \cup \{p, q\}$.
+
+\begin{theorem}[Core CNF reduction]\label{thm:core}
+For every CNF formula $\Phi$ with nonempty clauses and $L$ literal occurrences, let $G_B(\Phi) = G_{K_4}(H(\Phi), R)$ and $G_{\mathrm{bip}, A}(\Phi) = G_{C_4}(H_{\mathrm{bip}}(\Phi), R)$. Then:
+\begin{enumerate}
+  \item $\Phi$ is satisfiable $\iff$ $G_B(\Phi)$ admits a Type-A order $\iff$ $G_B(\Phi)$ admits a Type-B order, with $|V(G_B(\Phi))| \le 5L + 8L^2$.
+  \item $\Phi$ is satisfiable $\iff$ $G_{\mathrm{bip}, A}(\Phi)$ admits a Type-A order, $G_{\mathrm{bip}, A}(\Phi)$ is bipartite, and $|V(G_{\mathrm{bip}, A}(\Phi))| \le 9L + 8L^2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:gadgets} and the odd-degree invariant on $U$, it suffices to show that $\Phi$ is satisfiable if and only if $(H(\Phi), R)$ (respectively $(H_{\mathrm{bip}}(\Phi), R)$) admits a Tagged Type-A order.
+
+($\Rightarrow$) Let $\alpha$ satisfy $\Phi$. Pick one true occurrence $u_{j, k_j}$ per clause and set $S = \{u_{j, k_j} : 1 \le j \le m\}$. Since all literals in $S$ are true under $\alpha$, no $2$-bridge has both endpoints in $S$. Form a four-layer ordering $\pi$:
+\begin{itemize}
+  \item \emph{Layer 1:} all $u \in S$ (each has $d^- = 0$, valid since $u \notin R$);
+  \item \emph{Layer 2:} all $2$-bridge pairs $\{p, q\}$ with exactly one endpoint in $S$ (each has $d^- = 1$);
+  \item \emph{Layer 3:} for each clause $j$, order $W_j$ outward from $w_{j, k_j}$ to $w_{j, 1}$ and to $w_{j, s_j}$ (interleaving $z_{j,r}$ in $H_{\mathrm{bip}}$); since $u_{j, k_j}$ is in Layer~1 and every other $u_{j, k}$ is in Layer~4, every vertex of $W_j$ has $d^- = 1$;
+  \item \emph{Layer 4:} list $U \setminus S = (v_1, \dots, v_r)$ arbitrarily, inserting immediately after each $v_t$ every remaining $2$-bridge pair $\{p, q\}$ joining $v_t$ to some $v_{t'}$ with $t' > t$. Every such bridge vertex lies strictly between $v_t$ and $v_{t'}$ ($d^- = 1$), while every $v_t \in U \setminus S$ has $d^-(v_t) = 1 + 2 c_t$ (its clause neighbor from Layer~3 plus both vertices of each bridge whose other endpoint precedes $v_t$), which is odd.
+\end{itemize}
+
+($\Leftarrow$) Given any Tagged Type-A order $\pi$, define $S = \{u_{j,k} \in U : u_{j,k} <_\pi w_{j,k}\}$.
+For each clause $j$, let $y$ be the earliest vertex of $W_j$ in $\pi$. In $H_{\mathrm{bip}}(\Phi)$, $y$ cannot be any $z_{j,r}$ (whose neighbors all lie in $W_j$, which would yield $d^-_\pi(z_{j,r}) = 0$, contradicting $z_{j,r} \in R$). Thus $y = w_{j, k}$ for some $k$, and $d^-_\pi(w_{j,k}) \ge 1$ forces $u_{j,k} <_\pi w_{j,k}$, so every clause meets $S$.
+
+For each $2$-bridge $\{p, q\} \subseteq R$ between $u$ and $v$, $\deg(p) = \deg(q) = 2$ and oddness of $d^-_\pi$ force $d^-_\pi(p) = d^-_\pi(q) = 1$, so both $p$ and $q$ lie strictly between $u$ and $v$ in $\pi$. If two complementary occurrences $u, v \in S$ existed with $u <_\pi v$, then $v <_\pi w_v$ (as $v \in S$) and every $2$-bridge incident to $v$ contributes $+2$ if its other endpoint precedes $v$ and $0$ otherwise. Since $u$ is a preceding complementary partner of $v$, $d^-_\pi(v) \ge 2$ is positive and even, contradicting the Tagged Type-A condition at $v$. Thus $S$ contains no complementary pair, and setting $\alpha(X_i) = \mathrm{true}$ iff $X_i$ occurs positively in $S$ satisfies $\Phi$.
+\end{proof}
+
+\begin{theorem}[Resolution of Problems~7.1 and~7.2]\label{thm:np}
+\begin{enumerate}
+  \item Both \textsc{Type-A Order} (OMO) and \textsc{Type-B Order} (OEO) are $\NP$-complete.
+  \item Unless $\PP = \NP$, no deterministic polynomial-time algorithm constructs a Type-A (resp.\ Type-B) order on every YES-instance. Unless $\NP = \RP$, no randomized polynomial-time algorithm succeeds with probability at least $1/2$ on every YES-instance.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Verifying a candidate ordering takes $O(|V| + |E|)$ time, placing both decision problems in $\NP$. $\NP$-hardness follows from Theorem~\ref{thm:core} and Cook--Levin (\textsc{3-SAT} is $\NP$-complete). For part~(2), simulating any polynomial-time search algorithm $\mathcal{A}$ for its time bound $p(n)$ and verifying its output in linear time yields a polynomial-time decision algorithm (with one-sided error in the randomized case), implying $\PP = \NP$ (resp.\ $\NP = \RP$).
+\end{proof}
+
+\section{Bounded-Degree, Planar, and ETH Sharpenings}
+
+Call a CNF formula a \emph{$(2,1)$-CNF} if every clause has size $2$ or $3$ and every variable occurs at most $3$ times in total, with at most $2$ occurrences of either sign.
+
+\begin{theorem}[Tovey splitting and bounded-degree linear reductions]\label{thm:tovey}
+Every \textsc{3-CNF} formula $\Phi$ with $L$ literal occurrences can be transformed in linear time into an equisatisfiable $(2,1)$-CNF formula $\Phi'$ with $L(\Phi') \le 3L$ such that:
+\begin{enumerate}
+  \item $G_{\mathrm{bip}, A}(\Phi')$ is bipartite, has maximum degree $\Delta \le 5$, has at most $51 L$ vertices, and admits a Type-A order iff $\Phi$ is satisfiable;
+  \item $G_B(\Phi')$ has maximum degree $\Delta \le 6$, has at most $39 L$ vertices, and admits a Type-A order iff it admits a Type-B order iff $\Phi$ is satisfiable.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Apply Tovey's cycle-of-implications splitting~\cite{Tovey84}: replace the $d$ occurrences of each variable $X$ by fresh variables $X^{(0)}, \dots, X^{(d-1)}$ and, when $d \ge 2$, append the $d$ binary clauses $(\neg X^{(i)} \vee X^{(i+1 \bmod d)})$. These force $X^{(0)} = \dots = X^{(d-1)}$, preserving satisfiability, giving a $(2,1)$-CNF $\Phi'$ with $L(\Phi') \le L + 2L = 3L$.
+
+Since every literal in $\Phi'$ has at most $2$ complementary occurrences, double counting gives at most $L(\Phi')$ complementary pairs, yielding $|V(G_B(\Phi'))| \le 13 L(\Phi') \le 39 L$ and $|V(G_{\mathrm{bip}, A}(\Phi'))| \le 17 L(\Phi') \le 51 L$. Every $u \in U$ has degree at most $1 + 2 \cdot 2 = 5$; every $w$ has degree at most $1 + 2 + 2 = 5$ in $G_{\mathrm{bip}, A}(\Phi')$ and at most $1 + 2 + 3 = 6$ in $G_B(\Phi')$; every $z$ and bridge vertex has degree $4$ in $G_{\mathrm{bip}, A}(\Phi')$ and $5$ in $G_B(\Phi')$; $C_4$-satellites have degree $2$ and $K_4$-satellites have degree $3$.
+\end{proof}
+
+\begin{corollary}[Planar, ETH, and bipartite dichotomy strengthenings]
+\leavevmode
+\begin{enumerate}
+  \item \textsc{Type-A Order} is $\NP$-complete on planar bipartite graphs ($\Delta \le 5$), and \textsc{Type-B Order} is $\NP$-complete on planar graphs ($\Delta \le 6$).
+  \item Under ETH, neither \textsc{Type-A Order} on bipartite graphs ($\Delta \le 5$) nor \textsc{Type-B Order} on general graphs ($\Delta \le 6$) admits a $2^{o(|V|)}$ algorithm, and neither planar restriction admits a $2^{o(\sqrt{|V|})}$ algorithm.
+  \item The $18$-vertex bipartite graph $G_{\mathrm{bip}, A}((x_0) \wedge (\neg x_0))$ admits a Type-B order (Proposition~\ref{prop:bip}) yet admits no Type-A order (Theorem~\ref{thm:core}).
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(1) Starting from \textsc{Planar 3-SAT}~\cite{Lichtenstein82}, ordering each variable's occurrences cyclically around its vertex preserves planarity under Tovey splitting~\cite{DJPSY94}. Around each $(2,1)$-variable the complementary pairs form at most a $K_{1,2}$ star (planar); replacing each star edge by a $2$-bridge, each clause vertex by a path, and attaching pendant $C_4$'s or $K_4$'s inside incident faces preserves planarity.
+
+(2) By the Sparsification Lemma~\cite{IPZ01}, \textsc{3-SAT} requires $2^{\Omega(n+m)}$ time under ETH; Theorem~\ref{thm:tovey}'s linear vertex bound transfers this to $2^{\Omega(|V|)}$ on bounded-degree graphs, and combining Lichtenstein's quadratic planar reduction with our linear blowup gives $2^{\Omega(\sqrt{|V|})}$ on planar graphs.
+
+(3) Immediate from Proposition~\ref{prop:bip} and Theorem~\ref{thm:core}: $(x_0) \wedge (\neg x_0)$ has $L = 2$, $0$ subdividers, and $1$ complementary pair, giving $5 \cdot 2 + 4 \cdot 0 + 8 \cdot 1 = 18$ vertices.
+\end{proof}
+
+\section{Formalization and Verification}
+
+The structural characterizations (Lemmas~\ref{lem:peeling}--\ref{lem:typeb}), Proposition~\ref{prop:bip}, the three pendant gadget equivalences (Lemma~\ref{lem:gadgets}), the arbitrary-CNF reductions (Theorem~\ref{thm:core}), Tovey's $(2,1)$-CNF reduction and bounded-degree linear-size theorems (Theorem~\ref{thm:tovey}), and the $18$-vertex bipartite dichotomy witness are formally verified in Lean~4.33.1 with Mathlib in the standalone module
+\[
+  \texttt{Conjectures.CaroTuzaOddOrderingComplexity},
+\]
+depending only on Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). An independent Python standard-library verification script confirms the characterizations exhaustively on all $1024$ labeled $5$-vertex graphs, checks all local gadget lemmas by exhaustive permutation enumeration, verifies exact SAT/graph equivalence across small SAT and UNSAT CNF instances by bitmask dynamic programming, and tests constructive ordering synthesis, assignment extraction, and degree bounds on $120$ random \textsc{3-SAT} instances.
+
+\begin{thebibliography}{9}
+\bibitem{CT24}
+Y.~Caro and Z.~Tuza,
+\emph{Monochromatic graph decompositions inspired by anti-Ramsey theory and the odd-coloring problem},
+arXiv:2408.04257 (2024).
+
+\bibitem{DJPSY94}
+E.~Dahlhaus, D.~S.~Johnson, C.~H.~Papadimitriou, P.~D.~Seymour, and M.~Yannakakis,
+\emph{The complexity of multiterminal cuts},
+SIAM J.\ Comput.\ \textbf{23} (1994), 864--894.
+
+\bibitem{IPZ01}
+R.~Impagliazzo, R.~Paturi, and F.~Zane,
+\emph{Which problems have strongly exponential complexity?},
+J.\ Comput.\ System Sci.\ \textbf{63} (2001), 512--530.
+
+\bibitem{Lichtenstein82}
+D.~Lichtenstein,
+\emph{Planar formulae and their uses},
+SIAM J.\ Comput.\ \textbf{11} (1982), 329--343.
+
+\bibitem{Tovey84}
+C.~A.~Tovey,
+\emph{A simplified NP-complete satisfiability problem},
+Discrete Appl.\ Math.\ \textbf{8} (1984), 85--89.
+
+\bibitem{Tuza24}
+Z.~Tuza,
+\emph{Special orderings of vertices}, in: A.~Onderko (ed.),
+\emph{Open problems of the 32nd Workshop on Cycles and Colourings},
+arXiv:2411.10046v1 (2024), Section~7.
+\end{thebibliography}
+
+\end{document}

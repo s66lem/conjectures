@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\Per}{\mathcal P_3}
+
+\title{Ivrii's Conjecture for 3-Periodic Multidimensional\\ Outer Symplectic Billiards}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tabachnikov asked for a proof of Ivrii's conjecture for 3-periodic orbits of multidimensional outer symplectic billiards about a strictly convex closed hypersurface. We prove it in every dimension \(2n \ge 2\) for every \(C^2\) strongly convex (positively curved) closed hypersurface—the standard hypothesis under which the outer symplectic billiard map \(T\) is a global \(C^1\) symplectomorphism (weakly curved strictly convex hypersurfaces with vanishing-curvature points, such as \(x^4+y^4=1\), lie outside this \(C^2\) positive-curvature scope). Specifically, the set of 3-periodic points of \(T\) has Lebesgue (equivalently, Liouville) measure zero and empty interior. The key step is that the differential of \(T^3\) is never the identity at a 3-periodic point; the proof is a short quadratic-form argument in a chart given by the support function. The same conclusion holds for non-backtracking 3-periodic orbits of the exterior unoriented outer symplectic billiard correspondence, all of which are orbits of \(T\) or of \(T^{-1}\). The round sphere shows that codimension one is optimal. All numbered theorems and Proposition~\ref{prop:sphere} are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let \(\omega\) be the standard symplectic form on \(\R^{2n}\) and let \(M = \partial K\) be a strictly convex closed hypersurface. At \(m \in M\) the restriction of \(\omega\) to \(T_m M\) has a one-dimensional kernel, the characteristic line. Outer symplectic billiards, introduced by Albers, Ch\'avez C\'aliz and Tabachnikov~\cite{ACT}, extend Tabachnikov's multidimensional outer billiards~\cite{Tab95}: a point \(x\) outside \(K\) is reflected to \(y\) when the midpoint of \(xy\) lies on \(M\) and \(y - x\) spans the characteristic line there. Using the co-orientation of \(M\) one obtains a map \(T\) of \(\R^{2n} \setminus K\); without it one has a correspondence \(G\).
+
+Ivrii's conjecture~\cite{Ivrii} asserts that periodic points of a billiard form a set of measure zero. For Birkhoff billiards it is known for period 3 in all dimensions and period 4 in the plane; for planar outer billiards (which coincide with outer symplectic billiards for \(n = 1\)), several period classes are known, and Sharipova~\cite{Sh} (Corollary~2.4) proved measure zero for 3- and 4-periodic orbits on smooth strongly convex planar tables as well as empty interior for 3- and 4-periodic higher-dimensional inner symplectic billiards. Tabachnikov~\cite{OP} posed the following problem: \emph{prove Ivrii's conjecture for 3-periodic multidimensional outer symplectic billiards with respect to a strictly convex closed hypersurface.}
+
+We prove this conjecture for all \(C^2\) strongly convex (positively curved) closed hypersurfaces in every dimension \(2n \ge 2\), recovering the known planar case \(n = 1\) uniformly and establishing all previously open higher-dimensional cases \(2n \ge 4\). Theorem~\ref{thm:map} sets up the map, Theorem~\ref{thm:nondeg} is the infinitesimal obstruction, Theorem~\ref{thm:ivrii} gives measure zero and empty interior, Theorem~\ref{thm:corr} treats the exterior unoriented correspondence, and Proposition~\ref{prop:sphere} shows sharpness. Smooth strictly convex hypersurfaces with vanishing-curvature points (such as \(x^4+y^4=1\), where the support function fails to be \(C^2\) and \(T\) is not \(C^1\)) lie outside this \(C^2\) positive-curvature scope.
+
+\section{Setting}
+
+Let \(\ip{\cdot}{\cdot}\) be the Euclidean inner product on \(E = \R^{2n}\), \(n \ge 1\), and let \(J\) be a linear map with \(J^2 = -I\) and \(\ip{Ju}{Jv} = \ip uv\). Then \(\ip{Ju}{v} = -\ip{u}{Jv}\), \(\ip{Ju}{u} = 0\), \(|Ju| = |u|\), and \(\omega(u,v) = \ip{Ju}{v}\) is a linear symplectic form. Every linear symplectic structure is of this form in suitable coordinates, and Liouville measure is Lebesgue measure there.
+
+\paragraph{The convex body.} We describe \(K\) by its support function \(h\). We assume:
+\begin{enumerate}
+\item[(H1)] \(h(c w) = c\, h(w)\) for all \(c > 0\) and \(w \in E\);
+\item[(H2)] \(h\) is \(C^2\) on \(E \setminus \{0\}\); write \(\gamma = \nabla h\) and \(H_w = D\gamma(w)\);
+\item[(H3)] \(\ip{H_w v}{v} > 0\) whenever \(w \ne 0\), \(v \ne 0\) and \(\ip vw = 0\).
+\end{enumerate}
+Set \(K = \{ z : \ip zu \le h(u) \text{ for all } u \}\). For a compact convex body with \(C^2\) boundary and positive definite Weingarten map \(S\), the support function satisfies (H1)--(H3); on \(u^\perp\), \(|u| = 1\), the Hessian \(H_u\) is \(S^{-1}\) at the boundary point with outward normal \(u\), and \(\gamma\) restricted to the unit sphere is the inverse of the Gauss map. Conversely, Lemma~\ref{lem:support} shows that under (H1)--(H3), \(\partial K = \gamma(E \setminus \{0\})\) and \(w/|w|\) is the outward unit normal at \(\gamma(w)\).
+
+\begin{lemma}\label{lem:hom}
+For \(w \ne 0\) and \(c > 0\): \(\gamma(cw) = \gamma(w)\), \(\ip{\gamma(w)}{w} = h(w)\), \(H_w w = 0\), \(H_w\) is symmetric, \(\ip{H_w v}{v} \ge 0\) for all \(v\), and \(\ip{H_w v}{v} = 0\) only for \(v \in \R w\).
+\end{lemma}
+
+\begin{proof}
+Differentiating \(h(cy) = c h(y)\) in \(y\) at \(w\) gives \(c\,\nabla h(cw) = c\,\nabla h(w)\). Differentiating \(s \mapsto h(sw) = s h(w)\) at \(s = 1\) gives Euler's identity, and differentiating \(s \mapsto \gamma(sw) = \gamma(w)\) gives \(H_w w = 0\). \(H_w\) is the Hessian of the \(C^2\) function \(h\), hence symmetric. For \(v = \alpha w + p\) with \(p \perp w\), symmetry and \(H_w w = 0\) give \(\ip{H_w v}{v} = \ip{H_w p}{p}\), which is positive unless \(p = 0\) by (H3).
+\end{proof}
+
+\begin{lemma}\label{lem:support}
+Let \(w \ne 0\).
+\begin{enumerate}
+\item \(\ip{\gamma(w)}{u} \le h(u)\) for all \(u\); in particular \(\gamma(w) \in K\).
+\item If \(z \in K\), \(u \ne 0\) and \(\ip zu = h(u)\), then \(z = \gamma(u)\).
+\item If \(z \in K\) and \(z \ne \gamma(u)\), \(u \ne 0\), then \(\ip{z - \gamma(u)}{u} < 0\).
+\item \(\partial K = \gamma(E \setminus \{0\})\), \(K\) is compact, and if \(m \in K\) and \(\ip{z - m}{u} \le 0\) for all \(z \in K\), \(u \ne 0\), then \(m = \gamma(u)\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose first that \(p_s = w + s(u - w) \ne 0\) for \(s \in [0,1]\). Then \(\varphi(s) = h(p_s)\) is \(C^2\) with \(\varphi'(s) = \ip{\gamma(p_s)}{u - w}\) and \(\varphi''(s) = \ip{H_{p_s}(u-w)}{u-w} \ge 0\) by Lemma~\ref{lem:hom}. By the mean value theorem, \(h(u) - h(w) = \varphi'(\xi) \ge \varphi'(0) = \ip{\gamma(w)}{u} - h(w)\), using Euler's identity. Otherwise \(u = -c w\) with \(c \ge 0\). The segments from \(Jw\) to \(\pm w\) avoid \(0\): pairing \(Jw + s(\pm w - Jw)\) with \(w\) gives \(\pm s |w|^2\). Hence \(h(w) \ge \ip{\gamma(Jw)}{w}\) and \(h(-w) \ge -\ip{\gamma(Jw)}{w}\), so \(h(w) + h(-w) \ge 0\), and then \(h(-cw) = c\,h(-w) \ge -c\,h(w) = \ip{\gamma(w)}{-cw}\). For \(u = 0\) both sides vanish.
+
+(2) The function \(v \mapsto h(v) - \ip zv\) is nonnegative and vanishes at \(u\), so its derivative there vanishes: \(\gamma(u) = z\).
+
+(3) follows from \(\ip{z}{u} \le h(u) = \ip{\gamma(u)}{u}\) and (2).
+
+(4) \(K\) is closed and bounded, since \(|z| \le \max_{|u| = 1} h(u)\) for \(z \in K\). Each \(\gamma(w)\) lies in \(K\), and \(\gamma(w) + \varepsilon w \notin K\) for \(\varepsilon > 0\); so \(\gamma(w) \in \partial K\). If \(m \in \partial K\) is not of the form \(\gamma(u)\), then by (2) the continuous function \(u \mapsto h(u) - \ip mu\) is positive on the unit sphere, hence at least some \(\delta > 0\), and the ball of radius \(\delta\) about \(m\) lies in \(K\), a contradiction. Finally, if \(u\) supports \(K\) at \(m\), then \(h(u) = \ip{\gamma(u)}{u} \le \ip mu \le h(u)\), and (2) gives \(m = \gamma(u)\).
+\end{proof}
+
+\section{The outer symplectic billiard map}
+
+For \(w \ne 0\) define
+\[
+P(w) = \gamma(w) - Jw, \qquad Q(w) = \gamma(w) + Jw .
+\]
+Writing \(w = \tau u\) with \(|u| = 1\), \(\tau > 0\), these are \(m \mp \tau J u\) with \(m = \gamma(u) \in M\) and \(u\) its outward normal, and \(\R J u\) is the characteristic line of \(M\) at \(m\). So \(x = P(w) \mapsto y = Q(w)\) is exactly the oriented outer symplectic billiard reflection: the midpoint of \(xy\) is \(m\) and \(y - x = 2\tau J u\). Replacing \(J\) by \(-J\) exchanges \(P\) and \(Q\) and gives the opposite orientation.
+
+\begin{proposition}\label{prop:chart}
+\(P\) is a \(C^1\) diffeomorphism from \(E \setminus \{0\}\) onto \(E \setminus K\), with \(dP_w = H_w - J\).
+\end{proposition}
+
+\begin{proof}
+\emph{Image outside \(K\).} If \(P(w) \in K\), then \(\ip{P(w)}{w} = h(w)\) (Euler and \(\ip{Jw}{w} = 0\)), so \(P(w) = \gamma(w)\) by Lemma~\ref{lem:support}(2), i.e.\ \(Jw = 0\), impossible.
+
+\emph{Invertible differential.} If \((H_w - J)v = 0\), then \(\ip{H_w v}{v} = \ip{Jv}{v} = 0\), so \(v \in \R w\) by Lemma~\ref{lem:hom}; then \(H_w v = 0\) and \(Jv = 0\), so \(v = 0\).
+
+\emph{Injectivity.} Let \(P(w) = P(w')\). If \(\gamma(w) = \gamma(w')\) then \(Jw = Jw'\). Otherwise \(\gamma(w') - \gamma(w) = J(w' - w)\), and Lemma~\ref{lem:support}(3) at \(\gamma(w)\) and at \(\gamma(w')\) gives \(\ip{Jw'}{w} < 0\) and \(\ip{Jw}{w'} < 0\). But \(\ip{Jw}{w'} = -\ip{Jw'}{w}\), a contradiction.
+
+\emph{Surjectivity.} By the inverse function theorem the image \(U = P(E \setminus\{0\})\) is open. It is closed in \(E \setminus K\): if \(P(w_j) \to x \notin K\), then \(|w_j| = |Jw_j| \le |\gamma(w_j)| + |P(w_j)|\) is bounded, so a subsequence \(w_j \to w\). If \(w = 0\), then \(\gamma(w_j) = P(w_j) + J w_j \to x\) and \(x \in K\) since \(K\) is closed; so \(w \ne 0\) and \(x = P(w)\). Finally \(E \setminus K\) is connected: it contains the connected set \(\{|y| > R\}\) for \(R > \max_K |z|\) (here \(2n \ge 2\)), and each \(y \notin K\) is joined to it by a ray \(y + s u\), \(s \ge 0\), where \(\ip yu > h(u)\), which stays outside \(K\). As \(U \ne \emptyset\), \(U = E \setminus K\).
+\end{proof}
+
+\begin{definition}
+The outer symplectic billiard map is \(T = Q \circ P^{-1} : E \setminus K \to E \setminus K\), and \(\Per(T) = \{ x \notin K : T^3 x = x \}\).
+\end{definition}
+
+\begin{theorem}\label{thm:map}
+\(T\) is a \(C^1\) diffeomorphism of \(E \setminus K\), its inverse is the map obtained from \(-J\), \(dT_{P(w)} = (H_w + J)(H_w - J)^{-1}\), and \(T^*\omega = \omega\).
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:chart} for \(J\) and for \(-J\), \(P\) and \(Q\) are \(C^1\) diffeomorphisms of \(E \setminus\{0\}\) onto \(E \setminus K\), so \(T = Q \circ P^{-1}\) is a \(C^1\) diffeomorphism with inverse \(P \circ Q^{-1}\), and the chain rule gives \(dT\). For \(a, b \in E\) and \(H = H_w\),
+\[
+\omega((H+J)a, (H+J)b) - \omega((H-J)a, (H-J)b) = 2\ip{JHa}{Jb} + 2\ip{J^2 a}{Hb} = 2\ip{Ha}{b} - 2\ip{a}{Hb} = 0
+\]
+by symmetry of \(H\). Since \(dP_w\) is onto, \(\omega(dT\,\xi, dT\,\eta) = \omega(\xi, \eta)\) for all \(\xi, \eta\).
+\end{proof}
+
+\section{Non-degeneracy of 3-periodic points}
+
+\begin{theorem}\label{thm:nondeg}
+For every \(x \in \Per(T)\), \(d(T^3)_x \ne I\). Equivalently, \(\dim \ker(d(T^3)_x - I) \le 2n - 1\).
+\end{theorem}
+
+\begin{proof}
+Write \(x_1 = x\), \(x_2 = Tx_1\), \(x_3 = Tx_2\), \(x_i = P(w_i)\), \(H_i = H_{w_i}\), \(\gamma_i = \gamma(w_i)\). Then \(Q(w_1) = P(w_2)\), \(Q(w_2) = P(w_3)\), \(Q(w_3) = P(w_1)\), that is,
+\[
+\gamma_1 + Jw_1 = \gamma_2 - Jw_2, \quad \gamma_2 + Jw_2 = \gamma_3 - Jw_3, \quad \gamma_3 + Jw_3 = \gamma_1 - Jw_1 .
+\]
+Adding gives \(J(w_1 + w_2 + w_3) = 0\), so \(w_1 + w_2 + w_3 = 0\), and the third equation becomes \(\gamma_3 - \gamma_1 = Jw_2 \ne 0\). Lemma~\ref{lem:support}(3) at \(\gamma_1\) gives \(\ip{Jw_2}{w_1} < 0\), that is,
+\[
+\sigma := \ip{Jw_1}{w_2} > 0 .
+\]
+Let \(D_i = dT_{x_i}\), so \(D_i (H_i - J) = H_i + J\), and suppose \(D_3 D_2 D_1 = I\). Start from \(\xi_1 = (H_1 - J) w_1 = -Jw_1\); then \(D_1 \xi_1 = (H_1 + J) w_1 = Jw_1\). Choose \(a_2, a_3\) with
+\[
+(H_2 - J)a_2 = Jw_1, \qquad (H_3 - J) a_3 = (H_2 + J) a_2 .
+\]
+Then \(D_2 D_1 \xi_1 = (H_2 + J)a_2\) and \(D_3 D_2 D_1 \xi_1 = (H_3 + J) a_3\), so
+\[
+(H_3 + J) a_3 = -Jw_1 .
+\]
+Since \(H_i\) is symmetric with \(H_i w_i = 0\), \(\ip{H_i v}{w_i} = 0\) for all \(v\). Pair the first equation with \(w_2\), \(w_3\) and \(a_2\), and the second and third with \(w_3\):
+\begin{align*}
+-\ip{Ja_2}{w_2} &= \sigma, &
+\ip{H_2 a_2}{w_3} - \ip{Ja_2}{w_3} &= \ip{Jw_1}{w_3}, \\
+\ip{H_2 a_2}{a_2} &= \ip{Jw_1}{a_2}, &
+-\ip{Ja_3}{w_3} &= \ip{H_2 a_2}{w_3} + \ip{Ja_2}{w_3}, \\
+& & \ip{Ja_3}{w_3} &= -\ip{Jw_1}{w_3} ,
+\end{align*}
+where we used \(\ip{Ja_2}{a_2} = 0\). The right column gives \(\ip{Ja_2}{w_3} = 0\). With \(w_3 = -w_1 - w_2\) this yields \(\ip{Ja_2}{w_1} = -\ip{Ja_2}{w_2} = \sigma\), and therefore
+\[
+\ip{H_2 a_2}{a_2} = \ip{Jw_1}{a_2} = -\ip{Ja_2}{w_1} = -\sigma < 0 ,
+\]
+contradicting \(H_2 \ge 0\). Hence \(d(T^3)_x \ne I\).
+\end{proof}
+
+\begin{remark}
+The proof uses only that \(H_2\) is positive semidefinite, that each \(H_i\) is symmetric with \(H_i w_i = 0\), and strict convexity in the form \(\sigma > 0\). The witness \(\xi_1 = -Jw_1\) spans the characteristic line at the chord midpoint \(\gamma(w_1)\).
+\end{remark}
+
+\section{Measure zero and empty interior}
+
+\begin{lemma}\label{lem:null}
+Let \(F : E \to E\), \(S \subseteq E\), and suppose that for each \(x \in S\), \(F(x) = 0\) and \(F\) is differentiable at \(x\) with \(dF_x \ne 0\). Then \(S\) has Lebesgue measure zero.
+\end{lemma}
+
+\begin{proof}
+If not, by the Lebesgue density theorem there is \(x \in S\) at which \(S\) has density \(1\). Let \(L = dF_x\), pick \(v\) with \(c = |Lv| > 0\), and let \(\rho = c / (2(\|L\| + 1))\) and \(\varepsilon = c / (4(|v| + \rho))\). Choose \(\delta > 0\) with \(|F(x + k) - Lk| \le \varepsilon |k|\) for \(|k| < \delta\). Since \(B(v, \rho)\) has positive measure and \(x\) is a density point, for all small \(r > 0\) the set \(S \cap (x + r B(v, \rho))\) is nonempty. Take such \(r < \delta / (|v| + \rho)\) and \(x + rq \in S\) with \(|q - v| < \rho\). Then \(|Lq| \ge c - \|L\|\rho \ge c/2\), while \(F(x + rq) = 0\) gives \(r|Lq| \le \varepsilon r |q| \le \varepsilon r (|v| + \rho) = rc/4\), a contradiction.
+\end{proof}
+
+\begin{theorem}[Ivrii's conjecture, period 3]\label{thm:ivrii}
+\(\Per(T)\) has Lebesgue (Liouville) measure zero and empty interior.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:null} to \(F(y) = T^3 y - y\) on \(S = \Per(T)\); by Theorem~\ref{thm:nondeg}, \(dF_x = d(T^3)_x - I \ne 0\). If \(\Per(T)\) contained an open set \(U\), then \(T^3 = \mathrm{id}\) on \(U\) and \(d(T^3) = I\) there, contradicting Theorem~\ref{thm:nondeg}.
+\end{proof}
+
+\begin{remark}
+Equivalently, by the implicit function theorem each point of \(\Per(T)\) has a neighbourhood in which \(\Per(T)\) lies in a \(C^1\) graph over \(2n - 1\) coordinates; a countable subcover then also gives Hausdorff dimension at most \(2n - 1\). The density argument above is the one used in the formalization.
+\end{remark}
+
+\section{The unoriented correspondence}
+
+Let \(G\) be the set of pairs \((x, y)\) with \(x, y \notin K\) such that the midpoint \(m = (x+y)/2\) lies in \(K\) and has a supporting unit outward normal \(u\), and \(y - x = \tau J u\) with \(\tau \ne 0\). By Lemma~\ref{lem:support}(4), \(m = \gamma(u) \in \partial K\). A non-backtracking 3-periodic orbit is a triple of pairwise distinct points with \((x_1,x_2), (x_2,x_3), (x_3,x_1) \in G\).
+
+\begin{theorem}\label{thm:corr}
+Every non-backtracking 3-periodic orbit of \(G\) is an orbit of \(T\) or of \(T^{-1}\). In particular its points lie in \(\Per(T)\), and the set of such points has measure zero and empty interior.
+\end{theorem}
+
+\begin{proof}
+Let \(m_i = \gamma(u_i)\) be the midpoint of \(x_i x_{i+1}\) and \(x_{i+1} - x_i = \tau_i J u_i\) (indices mod 3). Distinctness of the \(x_i\) makes the \(m_i\) distinct (e.g.\ \(m_1 = m_2\) forces \(x_1 = x_3\)). The midpoint differences are
+\[
+m_2 - m_3 = \tfrac{\tau_1}{2} Ju_1, \quad m_3 - m_1 = \tfrac{\tau_2}{2} J u_2, \quad m_1 - m_2 = \tfrac{\tau_3}{2} Ju_3 ,
+\]
+so \(\sum \tau_i u_i = 0\). Put \(A = \ip{Ju_2}{u_1}\), \(B = \ip{Ju_1}{u_3}\), \(C = \ip{Ju_3}{u_2}\). Lemma~\ref{lem:support}(3) gives \(\tau_2 A < 0\), \(\tau_3 C < 0\), \(\tau_1 B < 0\). Pairing \(\sum \tau_i u_i = 0\) with \(Ju_1\) and \(Ju_2\) gives \(\tau_3 B = \tau_2 A\) and \(\tau_1 A = \tau_3 C\). Hence \(\tau_1 B\) and \(\tau_3 B\) are negative, so \(\tau_1\tau_3 > 0\); and \(\tau_1 A\), \(\tau_2 A\) are negative, so \(\tau_1 \tau_2 > 0\). If all \(\tau_i > 0\), then \(x_i = P(\tfrac{\tau_i}{2} u_i)\) and \(x_{i+1} = Q(\tfrac{\tau_i}{2}u_i)\), so \(Tx_i = x_{i+1}\). If all \(\tau_i < 0\), the same argument with the chords reversed gives \(T x_{i+1} = x_i\). In both cases \(T^3 x_1 = x_1\), and Theorem~\ref{thm:ivrii} applies.
+\end{proof}
+
+\section{Sharpness: the round sphere}
+
+\begin{proposition}\label{prop:sphere}
+Let \(h(w) = |w|\), so \(K\) is the unit ball. For \(|x| > 1\),
+\[
+T x = \frac{2 - |x|^2}{|x|^2}\, x + \frac{2\sqrt{|x|^2 - 1}}{|x|^2}\, Jx ,
+\]
+and \(\Per(T) = \{ x : |x| = 2 \}\).
+\end{proposition}
+
+\begin{proof}
+Here \(\gamma(w) = w/|w|\) and (H1)--(H3) hold, with \(\ip{H_w v}{v} = |v|^2/|w|\) for \(v \perp w\). Let \(r = |x| > 1\), \(s = \sqrt{r^2 - 1}\) and \(w = \frac{s}{1+s^2}(x + sJx)\). Since \(x \perp Jx\), \(|x + sJx| = r^2 = 1 + s^2\), so \(|w| = s\) and \(\gamma(w) = (x + sJx)/(1+s^2)\). A direct computation gives \(P(w) = x\) and \(Q(w) = a x + b Jx\) with \(a = (1 - s^2)/(1+s^2)\), \(b = 2s/(1+s^2)\), which is the stated formula. As \(a^2 + b^2 = 1\), \(T\) preserves \(|x|\) and acts on \(\mathrm{span}\{x, Jx\}\) as multiplication by \(z = a + ib\), with \(J\) playing the role of \(i\). Hence \(T^3 x = \mathrm{Re}(z^3)\, x + \mathrm{Im}(z^3)\, Jx\), and \(T^3 x = x\) if and only if \(z^3 = 1\). Since \(b > 0\), \(\mathrm{Im}(z^3) = b(3a^2 - b^2) = 0\) gives \(a^2 = 1/4\), and then \(\mathrm{Re}(z^3) = a(4a^2 - 3) = -2a = 1\) gives \(a = -1/2\), that is, \(r^2 = 4\). Conversely \(r = 2\) gives \(a = -1/2\), \(b^2 = 3/4\) and \(z^3 = 1\).
+\end{proof}
+
+Thus \(\Per(T)\) can be a smooth hypersurface, and the bound \(\dim \ker (d(T^3) - I) \le 2n - 1\) of Theorem~\ref{thm:nondeg} is attained there: \(T^3 = \mathrm{id}\) on the sphere \(|x| = 2\), so \(d(T^3) = I\) on its tangent space.
+
+\section{Formalization and verification}
+
+All numbered theorems (Theorems~\ref{thm:map}--\ref{thm:corr}), Lemma~\ref{lem:null}, and Proposition~\ref{prop:sphere} are formalized in Lean~4 with Mathlib in the file
+\begin{center}
+\texttt{TabachnikovOuterSymplecticBilliardIvrii.lean}.
+\end{center}
+(The Hausdorff-dimension remark after Theorem~\ref{thm:ivrii} and the exact kernel dimension \(2n-1\) on the sphere after Proposition~\ref{prop:sphere} are proved in prose only.) A table is a structure containing \(J\), \(h\), \(\gamma\) and hypotheses (H1)--(H3), with \(\gamma\) given as the gradient of \(h\) (\texttt{HasGradientAt}) and of class \(C^1\). The formal results include the identity \(\partial K = \gamma(E \setminus \{0\})\), bijectivity, smoothness and symplecticity of \(T\), the non-degeneracy \(d(T^3) \ne I\), the vanishing of every Haar measure on \(\Per(T)\), empty interior, the sign consistency for the exterior correspondence \(G\), the main theorem on \(\R^{2n}\) with Lebesgue measure, and the computation \(\Per(T) = \{|x| = 2\}\) for the unit sphere with the standard \(J\). The proofs depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+An accompanying standard-library Python script checks the linear algebra in exact rational arithmetic, the sphere computation in \(\mathbb Q(\sqrt 3)\), and computes 3-periodic orbits numerically on spheres, ellipsoids and non-quadratic strictly convex hypersurfaces in \(\R^2\), \(\R^4\), \(\R^6\), confirming \(\mathrm{rank}(d(T^3) - I) \ge 1\).
+
+{\raggedright
+\begin{thebibliography}{9}
+\bibitem{ACT} P.~Albers, A.~Ch\'avez C\'aliz, S.~Tabachnikov, \emph{Outer symplectic billiards}, arXiv:2409.07990.
+\bibitem{OP} B.~Albach et al., \emph{Open problems in billiards and quantitative symplectic geometry}, arXiv:2602.12896v1, 2026.
+\bibitem{Ivrii} V.~Ivrii, The second term of the spectral asymptotics for a Laplace--Beltrami operator on manifolds with boundary, \emph{Funct.\ Anal.\ Appl.} 14 (1980), 98--106.
+\bibitem{Sh} A.~Sharipova, Ivrii's conjecture for some cases in outer and symplectic billiards, \emph{Discrete Contin.\ Dyn.\ Syst.} 45 (2025), 896--907; arXiv:2402.18782.
+\bibitem{Tab95} S.~Tabachnikov, On the dual billiard problem, \emph{Adv.\ Math.} 115 (1995), 221--249.
+\end{thebibliography}
+}
+
+\end{document}

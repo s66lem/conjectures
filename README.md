@@ -182,6 +182,14 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **170.** [Centers of distances rigidity and extreme Cantorval boundary Hausdorff dimensions (Głąb–Prus-Wiśniowski Problems 23(i), 23(ii), 34 / `ARXM-30078`)](results/glab-prus-wisniowski-achievement-sets/) | Disproved Problem 34 via structural rigidity (+ sharp positive contrast); resolved Problems 23(i) and 23(ii) with explicit achievable Cantorvals of boundary Hausdorff dimension $1$ and $0$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **171.** [Finite Kolmogorov 0–1 law for complexity profiles (Romashchenko–Shen–Zimand Question 5 / `ARXC-30014`)](results/kolmogorov-finite-zero-one-law/) | Proved affirmatively for every fixed $k \ge 1$ (including $k \ge 3$ beyond the non-Shannon wall), plus mutually independent $m$-tuple extension, $m$-copy sampling, and Gács–Körner cover bound | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **172.** [Adjoint Cantorvals, interval unions, and non-achievable Cantorval boundaries (Głąb–Prus-Wiśniowski Problems 36, 20, 19 / `ARXM-30078`)](results/glab-prus-wisniowski-adjoint-cantorvals/) | Disproved Kula 2023 / Problem 36 conjecture via $\widehat{E(126,12;\frac{1}{14})} = E(42,35,28,21,12;\frac{1}{14})$; proved Problem 20 ($E_1 \cup E_2 = [0, \frac{23}{8}]$); resolved Problem 19 negatively via $E(6,5,4,3;\frac{1}{8})$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **173.** [NP-completeness of Type-A (Odd-Majority) and Type-B (Odd-Even) vertex orderings (Caro–Tuza / Tuza Problems 7.1–7.2 / `ARXM-30134`)](results/caro-tuza-odd-ordering-complexity/) | Proved NP-completeness of both `TYPE-A ORDER` (even on planar bipartite graphs with $\Delta \le 5$) and `TYPE-B ORDER` (even on planar graphs with $\Delta \le 6$), plus ETH lower bounds and bipartite dichotomy | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **174.** [Non-convex Riemann-sum limit sets in $c_0$ (Kadets–Kadets Open Problem 3.3 / `ARXM-30107`)](results/kadets-riemann-sum-nonconvex/) | Resolved negatively: explicit $f : [0,1] \to c_0$ with non-convex Riemann-sum limit set $I(f)$, extending to every Banach space containing an isomorphic copy of $c_0$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **175.** [Steinberg groups of division-graded Jordan pairs (Neher Conjecture (C), §3.2(a) / `ARXM-30122`)](results/neher-steinberg-jordan-pair/) | Disproved unconditionally via rank-$2$ $V = \mathbb{H}_2(\mathbb{F}_4, *)$ over $\mathbb{F}_2 = \Gamma(V)$: $\dim_{\mathbb{F}_2} V_{\epsilon_1+\epsilon_2} = 2 \neq 1$, $\mathrm{St}(V, \mathcal{R})$ perfect yet not centrally closed via $\mathrm{St}(V, \mathcal{R}) \twoheadrightarrow \mathrm{PSp}_4(\mathbb{F}_3)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **176.** [Minimal presentations of numerical semigroups (Moscariello–Sammartano Conjecture 4.8 / `ARXM-30032`)](results/moscariello-sammartano-minimal-presentation/) | Disproved for every embedding dimension $e \ge 2$ and proved the sharp upper bound $\beta_1(S) \le 2m - 2e + 1$ for $2 \le e < m$ (tight for every $(e,m)$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **177.** [Planar global asymptotic stability and LaSalle's Condition $C_2$ (Gasull Problem 20 / LaSalle 1976 / `ARXM-30086`)](results/gasull-lasalle-planar-gas/) | Disproved both the smooth ($C^\infty$) and real-analytic planar Condition $C_2$ conjectures via explicit period-$3$ orbit obstructions with $\rho(DF) \le 1/2$ everywhere | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **178.** [Prodiscrete locally compact abelian groups and compact generation (Hofmann–Morris Open Problem 1 / `ARXM-30108`)](results/hofmann-morris-prodiscrete-compactness/) | Proved affirmatively: every compactly generated prodiscrete abelian group splits topologically as $C \times \mathbb{Z}^r$ with $C$ compact (and unique rank $r$) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **179.** [Non-recurrent attraction rates of superattracting holomorphic germs (Abate OP6 & Favre–Wulcan / `ARXM-30050`)](results/abate-nonrecurrent-attraction-rate/) | Resolved OP6 negatively for all $n \ge 3$ (monomial and finite holomorphic germs with non-eventually-linear-recurrent $c(f^k)$) and refuted the Favre–Wulcan projective-degree recurrence question | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **180.** [Outer symplectic billiards and Ivrii's conjecture on 3-periodic orbits (Tabachnikov Conjecture / `ARXM-30066`)](results/tabachnikov-outer-symplectic-billiard-ivrii/) | Proved affirmatively for $C^2$ strongly convex closed hypersurfaces in $\mathbb{R}^{2n}$: the set of $3$-periodic outer symplectic billiard orbits has measure zero (confirming Sharipova for $n=1$ and resolving all $n \ge 2$) | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -360,6 +368,14 @@ python3 results/projective-geodesic-riesz-phase-transition/verify.py
 python3 results/glab-prus-wisniowski-achievement-sets/verify.py
 python3 results/kolmogorov-finite-zero-one-law/verify.py
 python3 results/glab-prus-wisniowski-adjoint-cantorvals/verify.py
+python3 results/caro-tuza-odd-ordering-complexity/verify.py
+python3 results/kadets-riemann-sum-nonconvex/verify.py
+python3 results/neher-steinberg-jordan-pair/verify.py
+python3 results/moscariello-sammartano-minimal-presentation/verify.py
+python3 results/gasull-lasalle-planar-gas/verify.py
+python3 results/hofmann-morris-prodiscrete-compactness/verify.py
+python3 results/abate-nonrecurrent-attraction-rate/verify.py
+python3 results/tabachnikov-outer-symplectic-billiard-ivrii/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

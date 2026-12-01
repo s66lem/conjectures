@@ -1,0 +1,345 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title[Non-convex Riemann-sum limit sets in $c_0$]{A bounded $c_0$-valued function with non-convex Riemann-sum limit set}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+We answer negatively an open question of M.~I.~Kadets and V.~M.~Kadets (1997), highlighted as Problem~3.3 in J.~Rodr\'iguez's survey (2016/2017): whether the limit set $I(f)$ of Riemann integral sums is convex for every bounded function $f:[0,1]\to c_0$. We construct an explicit function $f:[0,1]\to c_0$ with $\|f(t)\|_\infty \le 1$ taking values in $c_{00}$ and vanishing outside a countable subset of $(0,1)$ (hence Borel measurable and Bochner integrable with integral $0$) whose Riemann-sum limit set is identically the non-convex L-shaped union $I(f) = [0,e_1] \cup [0,e_2]$. Quantitatively, every tagged partition $P$ whose first two Riemann-sum coordinates lie within $1/100$ of $1/2$ satisfies $\|S(f,P) - \frac{1}{2}(e_1+e_2)\|_\infty > 1/17$. Consequently, no Banach space containing an isomorphic copy of $c_0$ has the Riemann-sum convexity property. All results are formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $X$ be a real or complex Banach space and let $f:[0,1]\to X$ be a bounded function, not necessarily Riemann integrable. A \emph{tagged partition} of $[0,1]$ is a tuple $P = (t_0, t_1, \dots, t_M;\, \xi_1, \dots, \xi_M)$ with $M \ge 1$, $0 = t_0 \le t_1 \le \dots \le t_M = 1$, and $\xi_j \in [t_{j-1}, t_j]$ for each $1 \le j \le M$. Its \emph{mesh} is $\delta(P) := \max_{1 \le j \le M} (t_j - t_{j-1})$ and its \emph{Riemann sum} is
+\[
+S(f, P) := \sum_{j=1}^M (t_j - t_{j-1}) f(\xi_j) \in X.
+\]
+The \emph{Riemann-sum limit set} of $f$ is
+\[
+I(f) := \bigl\{ x \in X : \exists (P_q)_{q=1}^\infty,\ \delta(P_q) \to 0 \text{ and } \|S(f,P_q) - x\|_X \to 0 \bigr\}.
+\]
+
+The geometry of $I(f)$ has been studied extensively since the work of Halperin and Miller~\cite{HalperinMiller1954} and M.~I.~Kadets and V.~M.~Kadets~\cite{KadetsKadets1997}, where it serves as a continuous analogue of the Steinitz theorem for rearrangements of series. In finite-dimensional spaces and more generally in super-reflexive (in fact $B$-convex) Banach spaces, $I(f)$ is always convex, whereas counterexamples exist in $\ell_1$~\cite{KadetsKadets1997}. The case of the classical separable space $c_0$ of scalar sequences vanishing at infinity remained open: it was posed in~\cite[Appendix]{KadetsKadets1997}, restated as Problem~3.3 in Rodr\'iguez's survey~\cite{Rodriguez2017}, and noted as still unresolved by Slobodianiuk~\cite{Slobodianiuk2023}.
+
+In this paper we resolve this question in the negative with an explicit unit-norm counterexample. Let $e_1, e_2$ denote the first two standard unit basis vectors of $c_0$, and write $[0,x] := \{\alpha x : 0 \le \alpha \le 1\}$.
+
+\begin{theorem}\label{thm:main}
+There exists an explicit function $f:[0,1]\to c_0$ (valid over both $\R$ and $\C$) such that:
+\begin{enumerate}
+\item For every $t \in [0,1]$, $f(t) \in c_{00}$ and $\|f(t)\|_\infty \le 1$.
+\item $f$ vanishes outside a countable subset of $(0,1)$, so $f$ is Borel measurable and Bochner integrable with $\int_0^1 f(t)\,dt = 0$.
+\item The Riemann-sum limit set of $f$ is identically
+\[
+I(f) = [0, e_1] \cup [0, e_2].
+\]
+\item For every tagged partition $P$ of $[0,1]$ satisfying $\max\bigl(|S_1(f,P)-\tfrac{1}{2}|, |S_2(f,P)-\tfrac{1}{2}|\bigr) \le \tfrac{1}{100}$,
+\[
+\left\| S(f, P) - \frac{e_1 + e_2}{2} \right\|_\infty > \frac{1}{17}.
+\]
+\end{enumerate}
+In particular, $e_1, e_2 \in I(f)$ while $\frac{1}{2}(e_1+e_2) \notin I(f)$, so $I(f)$ is not convex.
+\end{theorem}
+
+\begin{corollary}\label{cor:embedding}
+Let $X$ be any Banach space containing an isomorphic copy of $c_0$. Then there exists a bounded, Borel-measurable, Bochner-integrable function $g:[0,1]\to X$ with $\int_0^1 g(t)\,dt = 0$ whose Riemann-sum limit set $I(g)$ is not convex.
+\end{corollary}
+
+In particular, $I(g)$ can fail to be convex in $C[0,1]$, $c$, $\ell_\infty$, and $L^\infty[0,1]$.
+
+\section{Construction of the Counterexample}
+
+We define $f$ with values in $c_0(\Gamma)$ for a countably infinite index set $\Gamma$; any bijection $\Gamma \leftrightarrow \N$ sending the two distinguished indices $1, 2 \in \Gamma$ to $1, 2 \in \N$ identifies $c_0(\Gamma)$ isometrically with the standard sequence space $c_0$.
+
+\subsection*{Interleaved dyadic scales and disjoint tag sets}
+For each integer $r \ge 1$, set
+\[
+n_r := (2r + 4)^2, \qquad m_r := (2r + 5)^2.
+\]
+Then $36 = n_1 < m_1 = 49 < n_2 = 64 < m_2 = 81 < \cdots$ is strictly increasing and strictly interleaved, with consecutive gaps
+\begin{equation}\label{eq:gaps}
+m_r - n_r = 4r + 9 \ge 13, \qquad n_{r+1} - m_r = 4r + 11 \ge 15.
+\end{equation}
+For each integer $e \ge 1$, let
+\[
+L(e) := \left\{ \frac{2j - 1}{2^e} : j \in \{1, 2, \dots, 2^{e-1}\} \right\} \subset (0, 1).
+\]
+Then $|L(e)| = 2^{e-1}$, and the sets $L(e)$ ($e \ge 1$) are pairwise disjoint: if $(2j_1-1)/2^{e_1} = (2j_2-1)/2^{e_2}$ with $e_1 < e_2$, then $(2j_1-1)2^{e_2-e_1} = 2j_2-1$, impossible by parity. Set
+\[
+A_r := L(n_r), \quad B_r := L(m_r) \quad (r \ge 1), \qquad A := \bigcup_{r=1}^\infty A_r, \quad B := \bigcup_{r=1}^\infty B_r,
+\]
+and $C := [0,1] \setminus (A \cup B)$. Then $[0,1] = A \sqcup B \sqcup C$ is a disjoint partition, with $A \cup B \subset (0,1)$ countable and $C$ co-countable of Lebesgue measure $1$.
+
+\subsection*{Coordinate index set and definition of $f$}
+For each integer $k \ge 1$, let $\mathcal{F}_k$ be the finite family of all unions of level-$k$ half-open dyadic intervals:
+\[
+\mathcal{F}_k := \left\{ \bigcup_{i \in S} \left[\frac{i-1}{2^k},\, \frac{i}{2^k}\right) : S \subseteq \{1, 2, \dots, 2^k\} \right\}.
+\]
+Each $D = \bigcup_{i \in S} \bigl[\frac{i-1}{2^k}, \frac{i}{2^k}\bigr) \in \mathcal{F}_k$ has Lebesgue measure $\lambda(D) = |S|/2^k \in [0,1]$, and $|\mathcal{F}_k| = 2^{2^k} < \infty$. Define the countably infinite index set
+\[
+\Gamma := \{1, 2\} \cup \bigl( \{A, B\} \times \{(k, D) : k \ge 1,\, D \in \mathcal{F}_k\} \bigr),
+\]
+and write $e_1, e_2 \in c_0(\Gamma)$ for the unit basis vectors at indices $1, 2$.
+
+Define $f:[0,1]\to \R^\Gamma$ coordinatewise as follows:
+\begin{itemize}
+\item If $t \in C$, set $f_\gamma(t) := 0$ for all $\gamma \in \Gamma$.
+\item If $t \in A_r$ ($r \ge 1$), set $f_1(t) := 1$, $f_2(t) := 0$, $f_{(B,k,D)}(t) := 0$ for all $(k,D)$, and
+\[
+f_{(A,k,D)}(t) := \begin{cases}
+\ind_D(t) - \lambda(D), & 1 \le k \le n_r - 1,\\
+0, & k \ge n_r.
+\end{cases}
+\]
+\item If $t \in B_s$ ($s \ge 1$), set $f_1(t) := 0$, $f_2(t) := 1$, $f_{(A,k,D)}(t) := 0$ for all $(k,D)$, and
+\[
+f_{(B,k,D)}(t) := \begin{cases}
+\ind_D(t) - \lambda(D), & 1 \le k \le m_s - 1,\\
+0, & k \ge m_s.
+\end{cases}
+\]
+\end{itemize}
+
+\begin{lemma}[Boundedness, finite support, and integrability]\label{lem:basic}
+For every $t \in [0,1]$, $f(t) \in c_{00}(\Gamma) \subset c_0(\Gamma)$ and $\|f(t)\|_\infty \le 1$. Moreover, $f$ is Borel measurable and Bochner integrable on $[0,1]$ with $\int_0^1 f(t)\,dt = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $C, A_1, B_1, A_2, B_2, \dots$ partition $[0,1]$, $f(t)$ is uniquely defined. If $t \in C$, then $f(t) = 0$. If $t \in A_r$, then $f_\gamma(t) = 0$ outside the finite set $\{1\} \cup \{(A,k,D) : 1 \le k \le n_r - 1,\, D \in \mathcal{F}_k\}$, and $|\ind_D(t) - \lambda(D)| \le 1$ because $\ind_D(t) \in \{0,1\}$ and $\lambda(D) \in [0,1]$; thus $f(t) \in c_{00}(\Gamma)$ and $\|f(t)\|_\infty = 1$. The case $t \in B_s$ is identical.
+
+Since $A \cup B$ is countable, for every Borel set $U \subseteq c_0(\Gamma)$ we have
+\[
+f^{-1}(U) = \bigl(\text{$C$ if $0 \in U$, else $\emptyset$}\bigr) \cup \bigl((A \cup B) \cap f^{-1}(U)\bigr),
+\]
+which is Borel because $A \cup B$ and all its subsets are countable. As $A \cup B$ has Lebesgue measure $0$, $f = 0$ almost everywhere, so $f$ is Bochner integrable with $\int_0^1 f(t)\,dt = 0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:embedding}}
+
+\begin{lemma}[Inclusion {$[0,e_1] \cup [0,e_2] \subseteq I(f)$}]\label{lem:inclusion}
+For every $\alpha \in [0,1]$, both $\alpha e_1 \in I(f)$ and $\alpha e_2 \in I(f)$.
+\end{lemma}
+
+\begin{proof}
+For $\alpha = 0$, partition $[0,1]$ into $N$ equal intervals $\bigl[\frac{j-1}{N}, \frac{j}{N}\bigr]$ and choose a tag $\zeta_j \in \bigl(\frac{j-1}{N}, \frac{j}{N}\bigr) \cap C$ in each (possible since $C$ is co-countable). The resulting partition $R_N$ has $\delta(R_N) = 1/N \to 0$ and $S(f,R_N) = 0$, giving $0 \in I(f)$.
+
+Now fix $\alpha \in (0,1]$ and $r \ge 1$. Set $h := 2^{-(n_r - 1)}$, $I_j := [(j-1)h, jh]$, and $\xi_j := (j - \frac{1}{2})h = (2j-1)/2^{n_r} \in A_r$ for $1 \le j \le 2^{n_r-1}$.
+If $\alpha = 1$, let $P_r^{(1)}$ consist of the intervals $I_j$ with tags $\xi_j$, so $\delta(P_r^{(1)}) = h$.
+If $0 < \alpha < 1$, split each $I_j = [a_j, b_j]$ into
+\[
+\left[a_j,\, \xi_j - \frac{\alpha h}{2}\right], \qquad \left[\xi_j - \frac{\alpha h}{2},\, \xi_j + \frac{\alpha h}{2}\right], \qquad \left[\xi_j + \frac{\alpha h}{2},\, b_j\right],
+\]
+assigning $C$-tags to the outer intervals and $\xi_j$ to the middle interval of length $\alpha h$; call this partition $P_r^{(\alpha)}$, which has mesh $\delta(P_r^{(\alpha)}) \le h$.
+
+In both cases, $C$-tagged intervals contribute $0$, so for every $\gamma \in \Gamma$,
+\[
+S_\gamma\bigl(f, P_r^{(\alpha)}\bigr) = \alpha h \sum_{j=1}^{2^{n_r-1}} f_\gamma(\xi_j).
+\]
+We evaluate each coordinate:
+\begin{itemize}
+\item $S_1(f, P_r^{(\alpha)}) = \alpha h \cdot 2^{n_r-1} = \alpha$.
+\item $S_2(f, P_r^{(\alpha)}) = 0$, and also $S_{(B,k,D)}(f, P_r^{(\alpha)}) = 0$ for all $(k,D)$ and $S_{(A,k,D)}(f, P_r^{(\alpha)}) = 0$ for all $k \ge n_r$, because $f_\gamma(\xi_j) = 0$ for every $j$.
+\item Let $1 \le k \le n_r - 1$ and $D = \bigcup_{i \in S} \bigl[\frac{i-1}{2^k}, \frac{i}{2^k}\bigr) \in \mathcal{F}_k$. Put $q := 2^{n_r - 1 - k} \in \N$. For each $i \in \{1,\dots,2^k\}$ and $j \in \{1,\dots,2^{n_r-1}\}$,
+\begin{align*}
+\frac{i-1}{2^k} \le \frac{2j-1}{2^{n_r}} < \frac{i}{2^k}
+  &\iff 2(i-1)q \le 2j - 1 < 2iq \\
+  &\iff (i-1)q + 1 \le j \le iq.
+\end{align*}
+Hence each cell $\bigl[\frac{i-1}{2^k}, \frac{i}{2^k}\bigr)$ contains $q$ tags $\xi_j$, and summing over $i \in S$ yields $|S|q$ tags in $D$. Therefore
+\[
+S_{(A,k,D)}\bigl(f, P_r^{(\alpha)}\bigr) = \alpha \cdot 2^{-(n_r-1)}\!\left(|S| 2^{n_r-1-k} - 2^{n_r-1}\frac{|S|}{2^k}\right) = 0.
+\]
+\end{itemize}
+Thus $S(f, P_r^{(\alpha)}) = \alpha e_1$ for every $r \ge 1$, while $\delta(P_r^{(\alpha)}) \le 2^{-(n_r-1)} \to 0$, so $\alpha e_1 \in I(f)$. Replacing $(A_r, n_r)$ with $(B_s, m_s)$ yields $\alpha e_2 \in I(f)$.
+\end{proof}
+
+\begin{lemma}[Inner dyadic approximation]\label{lem:dyadic}
+Let $P = (t_0, \dots, t_M;\allowbreak\, \xi_1, \dots, \xi_M)$ be a tagged partition of $[0,1]$, let $F \subset (0,1)$ be finite, and set $J_+ := \{j \in \{1,\dots,M\} : t_{j-1} < t_j\}$. Then:
+\begin{enumerate}
+\item For each $x \in \R$, the fiber $J_x := \{j \in J_+ : \xi_j = x\}$ has cardinality at most $2$. Consequently,
+\begin{equation}\label{eq:mesh-bound}
+\sum_{j : \xi_j \in F} (t_j - t_{j-1}) \le 2 |F|\, \delta(P).
+\end{equation}
+\item For every integer $k \ge 1$, there exists $D_{\mathrm{out}} \in \mathcal{F}_k$ such that $D := [0,1) \setminus D_{\mathrm{out}} \in \mathcal{F}_k$ satisfies
+\[
+\lambda(D_{\mathrm{out}}) \ge \sum_{j : \xi_j \in F} (t_j - t_{j-1}) - \frac{2 |F|}{2^k},
+\]
+and $\xi_j \in D$ for every $j \in J_+$ with $\xi_j \in [0,1) \setminus F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $x \in \R$ with $J_x \neq \emptyset$, and set $j_{\min} := \min J_x$ and $j_{\max} := \max J_x$. If $j \in J_x$ satisfied $j_{\min} < j < j_{\max}$, then
+\[
+x = \xi_{j_{\min}} \le t_{j_{\min}} \le t_{j-1} < t_j \le t_{j_{\max}-1} \le \xi_{j_{\max}} = x,
+\]
+a contradiction. Thus $J_x \subseteq \{j_{\min}, j_{\max}\}$, so $|J_x| \le 2$, and if $j_{\min} < j_{\max}$ then $x \le t_{j_{\min}} \le t_{j_{\max}-1} \le x$ forces $t_{j_{\min}} = t_{j_{\max}-1}$. Summing $t_j - t_{j-1} \le \delta(P)$ over $j \in \bigcup_{x \in F} J_x$ (degenerate intervals contribute $0$) yields~\eqref{eq:mesh-bound}.
+
+(2) Let $F_{\mathrm{act}} := \{x \in F : J_x \neq \emptyset\}$. For each $x \in F_{\mathrm{act}}$, define $L_x := t_{\min J_x - 1}$ and $R_x := t_{\max J_x}$, so $0 \le L_x < R_x \le 1$. By part~(1),
+\[
+R_x - L_x = \sum_{j \in J_x} (t_j - t_{j-1}), \qquad \sum_{x \in F_{\mathrm{act}}} (R_x - L_x) = \sum_{j : \xi_j \in F} (t_j - t_{j-1}).
+\]
+If $x, y \in F_{\mathrm{act}}$ satisfy $x < y$, then $\max J_x < \min J_y$: equality would yield $x = y$, while $\min J_y < \max J_x$ would give $y \le t_{\min J_y} \le t_{\max J_x - 1} \le x$. Hence $R_x \le L_y$, so the open intervals $(L_x, R_x)$ ($x \in F_{\mathrm{act}}$) are pairwise disjoint.
+
+Define
+\[
+I_x := \left\{ i \in \{1,\dots,2^k\} : L_x < \frac{i-1}{2^k} \text{ and } \frac{i}{2^k} < R_x \right\},
+\]
+put $I_{\mathrm{out}} := \bigcup_{x \in F_{\mathrm{act}}} I_x$, and set $D_{\mathrm{out}} := \bigcup_{i \in I_{\mathrm{out}}} \bigl[\frac{i-1}{2^k}, \frac{i}{2^k}\bigr) \in \mathcal{F}_k$. Because the intervals $(L_x, R_x)$ are pairwise disjoint, the sets $I_x$ are pairwise disjoint. For each $x \in F_{\mathrm{act}}$, set $p_x := \lfloor 2^k L_x \rfloor + 1$ and $q_x := \lceil 2^k R_x \rceil - 1$. Then $2^k L_x < p_x \le 2^k L_x + 1$ and $2^k R_x - 1 \le q_x < 2^k R_x$. Every integer $i$ with $p_x + 1 \le i \le q_x$ satisfies $1 \le i \le 2^k$ and $i \in I_x$, so
+\[
+|I_x| \ge \max(0, q_x - p_x) \ge q_x - p_x \ge (2^k R_x - 1) - (2^k L_x + 1) = 2^k(R_x - L_x) - 2.
+\]
+Summing over $x \in F_{\mathrm{act}}$ and using $|F_{\mathrm{act}}| \le |F|$ gives
+\[
+|I_{\mathrm{out}}| = \sum_{x \in F_{\mathrm{act}}} |I_x| \ge 2^k \sum_{j : \xi_j \in F} (t_j - t_{j-1}) - 2 |F|,
+\]
+and dividing by $2^k$ yields the desired lower bound on $\lambda(D_{\mathrm{out}})$.
+
+Finally, let $j \in J_+$ with $\xi_j \in [0,1) \setminus F$, and suppose for contradiction that $\xi_j \in D_{\mathrm{out}}$. Then $\xi_j \in \bigl[\frac{i-1}{2^k}, \frac{i}{2^k}\bigr)$ for some $i \in I_x$ with $x \in F_{\mathrm{act}}$, so $L_x < \xi_j < R_x$. Put $j_{\min} := \min J_x$ and $j_{\max} := \max J_x$. Since $\xi_j \notin F$ and $x \in F$, we have $j \neq j_{\min}$ and $j \neq j_{\max}$. If $j < j_{\min}$ then $\xi_j \le t_j \le t_{j_{\min}-1} = L_x$, while if $j > j_{\max}$ then $R_x = t_{j_{\max}} \le t_{j-1} \le \xi_j$. Hence $j_{\min} < j < j_{\max}$, so part~(1) gives $t_{j_{\min}} = t_{j_{\max}-1}$ and therefore $t_{j_{\min}} \le t_{j-1} < t_j \le t_{j_{\max}-1} = t_{j_{\min}}$, a contradiction. Thus $\xi_j \in D$.
+\end{proof}
+
+\begin{lemma}[Interleaving separation]\label{lem:sep}
+Let $P$ be a tagged partition of $[0,1]$ with $\lambda_A := S_1(f,P) > 0$ and $\lambda_B := S_2(f,P) > 0$, and put $\eta := \min(\lambda_A, \lambda_B) > 0$. For each $r \ge 1$, define
+\[
+\alpha_r := \sum_{j:\xi_j \in A_r} (t_j - t_{j-1}), \qquad \beta_r := \sum_{j:\xi_j \in B_r} (t_j - t_{j-1}),
+\]
+and let $r_0, s_0 \ge 1$ be the least integers satisfying
+\[
+\sum_{r=1}^{r_0} \alpha_r \ge \frac{\eta}{2}, \qquad \sum_{s=1}^{s_0} \beta_s \ge \frac{\eta}{2}.
+\]
+Set $t^* := \min(r_0, s_0) \ge 1$. Then there exists an auxiliary coordinate $\gamma^* = (\mathrm{kind}, k^*, D^*) \in \Gamma$ with $k^* \ge 4 t^* + 12$ such that
+\[
+S_{\gamma^*}(f, P) > \frac{\eta}{2}\left(\frac{\eta}{2} - 2^{-(4t^* + 7)}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $P$ has finitely many intervals and $\sum_{r=1}^\infty \alpha_r = \lambda_A \ge \eta > \frac{\eta}{2}$ and $\sum_{s=1}^\infty \beta_s = \lambda_B \ge \eta > \frac{\eta}{2}$, the minimal indices $r_0, s_0 \ge 1$ exist. We split into two cases.
+
+\smallskip\noindent
+\textbf{Case 1: $r_0 \le s_0$ (so $t^* = r_0$).}
+By minimality of $s_0$ and $r_0 - 1 < s_0$, we have $\sum_{s=1}^{r_0-1} \beta_s < \frac{\eta}{2}$, hence
+\[
+\sum_{s=r_0}^\infty \beta_s = \lambda_B - \sum_{s=1}^{r_0-1} \beta_s > \eta - \frac{\eta}{2} = \frac{\eta}{2}.
+\]
+Apply Lemma~\ref{lem:dyadic}(2) to $F := \bigcup_{r=1}^{r_0} A_r \subset (0,1)$ and level $k^* := m_{r_0} - 1 \ge 48 \ge 4t^* + 12$. Because $1 \le n_1 < \dots < n_{r_0}$, we have $|F| = \sum_{r=1}^{r_0} 2^{n_r-1} < 2^{n_{r_0}}$. Using~\eqref{eq:gaps}, $m_{r_0} - n_{r_0} = 4t^* + 9$, so Lemma~\ref{lem:dyadic}(2) gives $D_{\mathrm{out}}, D \in \mathcal{F}_{k^*}$ with $D = [0,1) \setminus D_{\mathrm{out}}$ and
+\[
+\lambda(D_{\mathrm{out}}) \ge \sum_{r=1}^{r_0} \alpha_r - \frac{2|F|}{2^{k^*}} > \frac{\eta}{2} - \frac{2 \cdot 2^{n_{r_0}}}{2^{m_{r_0}-1}} = \frac{\eta}{2} - 2^{-(4t^* + 7)}.
+\]
+Consider the coordinate $\gamma^* := (B, k^*, D)$. For each interval $[t_{j-1}, t_j]$ of $P$ with $t_{j-1} < t_j$:
+\begin{itemize}
+\item if $\xi_j \in A \cup C$, then $f_{\gamma^*}(\xi_j) = 0$;
+\item if $\xi_j \in B_s$ with $s < r_0$, then $m_s \le m_{r_0-1} < m_{r_0} - 1 = k^*$, so $f_{\gamma^*}(\xi_j) = 0$;
+\item if $\xi_j \in B_s$ with $s \ge r_0$, then $1 \le k^* \le m_s - 1$ and $\xi_j \in (0,1) \setminus F$, so Lemma~\ref{lem:dyadic}(2) yields $\xi_j \in D$, hence $f_{\gamma^*}(\xi_j) = 1 - \lambda(D) = \lambda(D_{\mathrm{out}})$.
+\end{itemize}
+Summing over $j$ gives
+\[
+S_{\gamma^*}(f, P) = \left(\sum_{s=r_0}^\infty \beta_s\right) \lambda(D_{\mathrm{out}}).
+\]
+If $\frac{\eta}{2} - 2^{-(4t^*+7)} \ge 0$, then $\lambda(D_{\mathrm{out}}) > \frac{\eta}{2} - 2^{-(4t^*+7)} \ge 0$ and $\sum_{s=r_0}^\infty \beta_s > \frac{\eta}{2} > 0$, whence
+\[
+S_{\gamma^*}(f,P) > \frac{\eta}{2}\left(\frac{\eta}{2} - 2^{-(4t^*+7)}\right).
+\]
+If $\frac{\eta}{2} - 2^{-(4t^*+7)} < 0$, the right-hand side is strictly negative while $S_{\gamma^*}(f,P) \ge 0$, so the strict inequality still holds.
+
+\smallskip\noindent
+\textbf{Case 2: $s_0 < r_0$ (so $t^* = s_0$).}
+By minimality of $r_0$, $\sum_{r=1}^{s_0} \alpha_r < \frac{\eta}{2}$, so $\sum_{r=s_0+1}^\infty \alpha_r > \frac{\eta}{2}$. Apply Lemma~\ref{lem:dyadic}(2) to $F' := \bigcup_{s=1}^{s_0} B_s \subset (0,1)$ and level $k^* := n_{s_0+1} - 1 \ge 63 \ge 4t^* + 12$. We have $|F'| = \sum_{s=1}^{s_0} 2^{m_s-1} < 2^{m_{s_0}}$, and by~\eqref{eq:gaps}, $n_{s_0+1} - m_{s_0} = 4t^* + 11$, yielding $D'_{\mathrm{out}}, D' \in \mathcal{F}_{k^*}$ with $D' = [0,1) \setminus D'_{\mathrm{out}}$ and
+\[
+\lambda(D'_{\mathrm{out}}) > \frac{\eta}{2} - \frac{2 \cdot 2^{m_{s_0}}}{2^{n_{s_0+1}-1}} = \frac{\eta}{2} - 2^{-(4t^* + 9)} > \frac{\eta}{2} - 2^{-(4t^* + 7)}.
+\]
+At $\gamma^* := (A, k^*, D')$: tags in $B \cup C$ give $0$; tags in $A_r$ with $r \le s_0$ satisfy $n_r < m_{s_0} < k^*$ and give $0$; tags in $A_r$ with $r \ge s_0 + 1$ satisfy $1 \le k^* \le n_r - 1$ and lie in $D'$ by Lemma~\ref{lem:dyadic}(2), giving $\lambda(D'_{\mathrm{out}})$. Thus
+\[
+S_{\gamma^*}(f,P) = \left(\sum_{r=s_0+1}^\infty \alpha_r\right)\lambda(D'_{\mathrm{out}}) > \frac{\eta}{2}\left(\frac{\eta}{2} - 2^{-(4t^*+7)}\right). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Parts~(1) and~(2) are Lemma~\ref{lem:basic}.
+
+For part~(4), suppose $\max\bigl(|S_1(f,P) - \tfrac{1}{2}|, |S_2(f,P) - \tfrac{1}{2}|\bigr) \le \tfrac{1}{100}$. Then $\eta := \min(S_1(f,P), S_2(f,P)) \ge \frac{49}{100}$. Since $t^* \ge 1$, Lemma~\ref{lem:sep} produces an auxiliary coordinate $\gamma^* \in \Gamma \setminus \{1,2\}$ (where $\frac{1}{2}(e_1+e_2)$ vanishes) such that
+\begin{align*}
+\left\|S(f,P) - \frac{e_1+e_2}{2}\right\|_\infty
+  &\ge S_{\gamma^*}(f,P) \\
+  &> \frac{49}{200}\left(\frac{49}{200} - \frac{1}{2048}\right)
+   = \frac{613431}{10240000} > \frac{1}{17}.
+\end{align*}
+
+For part~(3), Lemma~\ref{lem:inclusion} gives $[0,e_1] \cup [0,e_2] \subseteq I(f)$. Conversely, let $z \in I(f) \subseteq c_0(\Gamma)$, witnessed by tagged partitions $(P_q)_{q=1}^\infty$ with $\delta(P_q) \to 0$ and $\|S(f,P_q) - z\|_\infty \to 0$.
+
+First, since $f_1(t), f_2(t) \ge 0$ and $f_1(t) + f_2(t) \le 1$ for all $t$, we have $S_1(f,P_q) \ge 0$, $S_2(f,P_q) \ge 0$, and $S_1(f,P_q) + S_2(f,P_q) \le 1$, so $z_1 \ge 0$, $z_2 \ge 0$, and $z_1 + z_2 \le 1$.
+
+Second, we show $z_1 = 0$ or $z_2 = 0$. Suppose for contradiction that $z_1 > 0$ and $z_2 > 0$, and set $\eta_0 := \min(z_1, z_2) > 0$. Since $z \in c_0(\Gamma)$, only finitely many coordinates $\gamma \in \Gamma$ satisfy $|z_\gamma| \ge \frac{1}{32}\eta_0^2$, so there exists $K \ge 1$ such that $|z_{(\mathrm{kind}, k, D)}| < \frac{1}{32}\eta_0^2$ whenever $k \ge K$. Choose $R \ge 1$ so large that $4R + 12 \ge K$ and $2^{-(4R+7)} \le \frac{1}{8}\eta_0$, and set $E_R := \bigcup_{r=1}^R (A_r \cup B_r)$. Choose $q$ large enough that $\|S(f,P_q) - z\|_\infty < \min(\frac{1}{4}\eta_0, \frac{1}{16}\eta_0^2)$ and $2|E_R|\,\delta(P_q) < \frac{3}{8}\eta_0$. Then $\eta_q := \min(S_1(f,P_q), S_2(f,P_q)) \ge \frac{3}{4}\eta_0$, and by~\eqref{eq:mesh-bound},
+\[
+\sum_{r=1}^R \bigl(\alpha_r(P_q) + \beta_r(P_q)\bigr) \le 2|E_R|\,\delta(P_q) < \frac{3}{8}\eta_0 \le \frac{\eta_q}{2},
+\]
+forcing $t^*(P_q) = \min(r_0(P_q), s_0(P_q)) > R$. Lemma~\ref{lem:sep} therefore gives an auxiliary coordinate $\gamma^* = (\mathrm{kind}, k^*, D^*)$ with $k^* \ge 4t^*(P_q) + 12 > 4R + 12 \ge K$ (so $|z_{\gamma^*}| < \frac{1}{32}\eta_0^2$) and
+\[
+S_{\gamma^*}(f, P_q) > \frac{3\eta_0}{8}\left(\frac{3\eta_0}{8} - \frac{\eta_0}{8}\right) = \frac{3}{32}\eta_0^2.
+\]
+Hence $\|S(f,P_q) - z\|_\infty \ge S_{\gamma^*}(f,P_q) - |z_{\gamma^*}| > \frac{1}{16}\eta_0^2$, contradicting our choice of $q$. Thus $z_1 = 0$ or $z_2 = 0$.
+
+Third, we show that every auxiliary coordinate of $z$ vanishes. Fix $k_0 \ge 1$ and $D_0 \in \mathcal{F}_{k_0}$. For every $k \ge k_0$, the same subset $D_0 \subseteq [0,1)$ belongs to $\mathcal{F}_k$. Comparing $f_{(A,k,D_0)}$ and $f_{(A,k_0,D_0)}$, they agree identically on $B \cup C$ and on every $A_r$ with $n_r > k$; they can differ only on the finite set $F_k := \bigcup_{r : n_r \le k} A_r$, where $|f_{(A,k,D_0)}(t) - f_{(A,k_0,D_0)}(t)| \le 1$. By~\eqref{eq:mesh-bound},
+\[
+\bigl|S_{(A,k,D_0)}(f,P_q) - S_{(A,k_0,D_0)}(f,P_q)\bigr| \le 2|F_k|\,\delta(P_q) \xrightarrow{q\to\infty} 0,
+\]
+so $z_{(A,k,D_0)} = z_{(A,k_0,D_0)}$ for every $k \ge k_0$. Since the coordinates $(A,k,D_0)$ ($k \ge k_0$) are pairwise distinct and $z \in c_0(\Gamma)$, $\lim_{k\to\infty} z_{(A,k,D_0)} = 0$, forcing $z_{(A,k_0,D_0)} = 0$. By symmetry, $z_{(B,k_0,D_0)} = 0$ for all $(k_0, D_0)$.
+
+Combining all three steps gives $I(f) \subseteq [0,e_1] \cup [0,e_2]$, hence $I(f) = [0,e_1] \cup [0,e_2]$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:embedding}]
+Let $T:c_0 \to X$ be a continuous linear isomorphic embedding, so there exists $c > 0$ such that $c\|x\|_\infty \le \|Tx\|_X$ for all $x \in c_0$. Set $g := T \circ f$. Then $\|g(t)\|_X \le \|T\|$ for all $t \in [0,1]$, $g$ vanishes outside the countable set $A \cup B$ (hence is Borel measurable and Bochner integrable with $\int_0^1 g(t)\,dt = 0$), and $S(g,P) = T(S(f,P))$ for every tagged partition $P$.
+
+If $x \in I(f)$ is witnessed by $(P_q)$, then $S(g, P_q) = T(S(f,P_q)) \to Tx$ by continuity of $T$, so $T(I(f)) \subseteq I(g)$. Conversely, if $y \in I(g)$ is witnessed by $(P_q)$, then $(T(S(f,P_q)))$ is Cauchy in $X$; since $T$ is bounded below by $c > 0$, $(S(f,P_q))$ is Cauchy in $c_0$ and thus converges to some $x \in c_0$ by completeness of $c_0$. Then $x \in I(f)$ and $y = Tx \in T(I(f))$. Hence $I(g) = T(I(f)) = [0, Te_1] \cup [0, Te_2]$. Because $T$ is injective, $I(g)$ is not convex (otherwise $T(\frac{1}{2}(e_1+e_2)) \in T(I(f))$ would yield $\frac{1}{2}(e_1+e_2) \in I(f)$).
+\end{proof}
+
+\begin{remark}
+The real-valued coordinates of $f$ make Theorem~\ref{thm:main} hold verbatim over both $\R$ and $\C$: in complex $c_0$, every Riemann sum $S(f,P)$ has real entries, so every $z \in I(f)$ lies in the real subspace of $c_0$, and the proof above applies unchanged.
+\end{remark}
+
+\begin{remark}
+Every step of the proof has been formally verified in Lean~4 (v4.33.1 with Mathlib) under the namespace \texttt{KadetsRiemannSumNonConvex}, relying solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{remark}
+
+\begin{thebibliography}{9}
+
+\bibitem{HalperinMiller1954}
+I.~Halperin and N.~Miller,
+\emph{An inequality of Steinitz and the limits of Riemann sums},
+Trans.\ Roy.\ Soc.\ Canada (3) \textbf{48} (1954), 27--29.
+
+\bibitem{KadetsKadets1997}
+M.~I.~Kadets and V.~M.~Kadets,
+\emph{Series in Banach Spaces: Conditional and Unconditional Convergence},
+Operator Theory: Advances and Applications, vol.~94, Birkh\"auser Verlag, Basel, 1997.
+
+\bibitem{Rodriguez2017}
+J.~Rodr\'iguez,
+\emph{Open problems in Banach spaces and measure theory},
+Quaest.\ Math.\ \textbf{40} (2017), no.~3, 413--443; arXiv:1607.07787v1 (2016).
+
+\bibitem{Slobodianiuk2023}
+D.~Slobodianiuk,
+\emph{The set of limits of Riemann integral sums of a multifunction and Banach space geometry},
+arXiv:2308.03178v1 (2023).
+
+\end{thebibliography}
+
+\end{document}

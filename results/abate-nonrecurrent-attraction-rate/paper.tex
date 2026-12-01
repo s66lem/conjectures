@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\Jac}{\mathrm{Jac}}
+
+\title{Orders of Iterates of Superattracting Germs Need Not Satisfy a Linear Recurrence}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open Problem (OP6) in Abate's survey \emph{Open problems in local discrete holomorphic dynamics} (2011) asks whether, for a non-invertible dominant holomorphic germ \(f\) of \((\C^n, O)\), the sequence of orders \(c(f^k)\) eventually satisfies a linear recursion. Gignac and Ruggiero proved this in dimension two. We show that the answer is negative in every dimension \(n \ge 3\): there are superattracting dominant monomial germs, and also finite superattracting dominant polynomial germs, whose order sequences satisfy no eventual linear recurrence over \(\C\), even along any arithmetic progression of iterates. The same mechanism produces a dominant polynomial monomial map of \(\C^n\) whose exponent matrix has a simple real dominant eigenvalue \(3\) and two non-real eigenvalues of modulus \(\sqrt2\), but whose projective degrees satisfy no linear recurrence; this contradicts a remark of Favre and Wulcan that strict dominance \(|\rho_1| > |\rho_2|\) suffices for recurrence. The non-recurrence argument is elementary: it uses Cayley--Hamilton, density of an irrational rotation, and the corner of \(|\sin|\) at zero. All results are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let \(f = (f_1, \dots, f_n)\) be a holomorphic germ fixing the origin of \(\C^n\). Its \emph{order} \(c(f) \ge 1\) is the least degree of a nonzero homogeneous term of some component \(f_i\) at \(O\). The germ is \emph{superattracting} if \(c(f) \ge 2\) and \emph{dominant} if \(\det \Jac(f) \not\equiv 0\). Abate~\cite{abate} records the following question, attributed to M.~Jonsson.
+
+\begin{quote}
+(OP6) Let \(f \in \mathrm{End}(\C^n, O)\) be non-invertible and dominant. Is it true that the sequence \(\{c(f^k)\}_{k \in \N}\) satisfies, at least for \(k\) large enough, a linear recursion formula with integer coefficients?
+\end{quote}
+
+For \(n = 2\) the answer is positive by Gignac and Ruggiero~\cite{gr}. We say that \((a_k)_{k \ge 0} \subset \C\) is \emph{eventually linearly recurrent} if there are \(d \ge 1\), \(\alpha_0, \dots, \alpha_{d-1} \in \C\) and \(k_0\) such that
+\[
+a_{k+d} + \alpha_{d-1} a_{k+d-1} + \dots + \alpha_0 a_k = 0 \qquad (k \ge k_0).
+\]
+An integer recursion is a special case, so the following theorems answer (OP6) negatively for every \(n \ge 3\).
+
+\begin{theorem}[Monomial germs]\label{thm:mono}
+For \(n \ge 3\) let
+\[
+f_{0}(z) = \bigl(z_2 z_3,\; z_1^2 z_2,\; z_2^4 z_3,\; z_4^4, \dots, z_n^4\bigr).
+\]
+Then \(f_0\) is superattracting and dominant, \(c(f_0^k) \ge 2\) for all \(k \ge 1\), and for every \(q \ge 1\) and \(r_0 \ge 0\) the sequence \(m \mapsto c(f_0^{qm + r_0})\) is not eventually linearly recurrent.
+\end{theorem}
+
+\begin{theorem}[Finite germs]\label{thm:finite}
+For \(n \ge 3\) let
+\[
+f(z) = \bigl(z_2 z_3 + z_1^6,\; z_1^2 z_2 + z_2^6,\; z_2^4 z_3 + z_3^6,\; z_4^4, \dots, z_n^4\bigr).
+\]
+Then \(f\) is superattracting and dominant, the only zero of \(f\) in the open unit polydisc is \(O\), \(c(f^k) = c(f_0^k)\) for every \(k\), and the conclusion of Theorem~\ref{thm:mono} holds for \(f\).
+\end{theorem}
+
+\begin{theorem}[Projective degrees]\label{thm:deg}
+For \(n \ge 3\) let \(g(z) = (z_1 z_2^2,\; z_2^2 z_3^2,\; z_1 z_3,\; z_4, \dots, z_n)\), with exponent block
+\[
+B = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 2 & 2 \\ 1 & 0 & 1 \end{pmatrix}, \qquad \chi_B(t) = (t - 3)(t^2 - t + 2).
+\]
+Then \(g\) is dominant, \(B\) has the simple eigenvalue \(3\) and two non-real eigenvalues of modulus \(\sqrt 2 < 3\), and for every \(q \ge 1\), \(r_0 \ge 0\) the sequence \(m \mapsto \deg(g^{qm + r_0})\) is not eventually linearly recurrent. Here \(\deg\) is the largest total degree of a monomial of a component, i.e.\ the degree of the extension of \(g^k\) to \(\mathbb P^n\).
+\end{theorem}
+
+Favre and Wulcan~\cite{fw} write, after their Theorem~D, that by Bedford and Kim~\cite{bk} the degrees \(\deg_1(\phi_A^n)\) of a monomial map satisfy a linear recurrence whenever \(|\rho_1| > |\rho_2|\). Theorem~\ref{thm:deg} shows that this fails. Bedford and Kim's criterion~\cite{bk} concerns all eigenvalues of modulus at least one; for \(B\) the subdominant pair \(\mu, \bar\mu\) has \(|\mu| = \sqrt2 > 1\) and \(\mu/\bar\mu\) is not a root of unity, which is the case not covered by strict dominance alone. Hasselblatt and Propp~\cite{hp} found non-recurrent degree sequences for rational monomial maps whose \emph{dominant} eigenvalues are non-real; here the dominant eigenvalue is real and simple.
+
+\paragraph{Mechanism.} For a monomial map \(z \mapsto z^A\) with \(A \in M_3(\Z_{\ge 0})\) the \(i\)-th component of the \(k\)-th iterate is a monomial of degree \(r_i(k) = (A^k \one)_i\), so \(c = \min_i r_i(k)\) and \(\deg = \max_i r_i(k)\). If the Perron eigenvector of \(A\) has two equal minimal (or maximal) coordinates, the dominant terms cancel in the difference of the two corresponding row sums, and the minimum (or maximum) equals a recurrent sequence plus \(\mp\tfrac12 |r_1(k) - r_2(k)|\), where \(r_1 - r_2\) is driven by the subdominant pair. The absolute value of a rotating sinusoid is not recurrent.
+
+\section{Preliminaries}
+
+\subsection{Row sums}
+
+Let \(A = \begin{pmatrix} 0 & 1 & 1 \\ 2 & 1 & 0 \\ 0 & 4 & 1 \end{pmatrix}\), so \(f_0(z_1,z_2,z_3) = z^A\), \(\det A = 6\) and \(\chi_A(t) = t^3 - 2t^2 - t - 6 = (t-3)(t^2 + t + 2)\). Put \(r(k) = A^k \one\), i.e.\ \(r(0) = (1,1,1)\) and
+\[
+r_1(k+1) = r_2(k) + r_3(k), \quad r_2(k+1) = 2 r_1(k) + r_2(k), \quad r_3(k+1) = 4 r_2(k) + r_3(k).
+\]
+
+\begin{lemma}\label{lem:cone}
+For all \(k \ge 0\): \(r_i(k) \ge 1\), \(r_1 \le r_3\), \(r_2 + r_3 \le 6 r_1\), \(2 r_1 \le 5 r_2\), \(4 r_2 \le 5 r_3\) (at argument \(k\)), \(2 r_1(k) + 3 r_2(k) + r_3(k) = 6 \cdot 3^k\), and \(\min(r_1(k), r_2(k)) \le 4^k\).
+\end{lemma}
+
+\begin{proof}
+The inequalities hold at \(k = 0\) and are preserved by the recursion: \(r_3' - r_1' = 3 r_2\); \(r_2' + r_3' \le 6 r_1'\) reduces to \(2 r_1 \le r_2 + 5 r_3\); \(2 r_1' \le 5 r_2'\) reduces to \(2 r_3 \le 10 r_1 + 3 r_2\), which follows from \(r_3 \le 6 r_1 - r_2\) and \(2 r_1 \le 5 r_2\); \(4 r_2' \le 5 r_3'\) reduces to \(8 r_1 \le 16 r_2 + 5 r_3\). The identity holds because \((2,3,1)\) is a left eigenvector of \(A\) for the eigenvalue \(3\). For \(k \ge 1\) it gives \(5 \min(r_1, r_2) \le 2 r_1 + 3 r_2 \le 6 \cdot 3^k \le 5 \cdot 4^k\).
+\end{proof}
+
+Similarly let \(s(k) = B^k \one\): \(s_1' = s_1 + 2 s_2\), \(s_2' = 2 s_2 + 2 s_3\), \(s_3' = s_1 + s_3\). By the same induction, \(s_i(k) \ge 1\), \(s_3 \le s_1\), \(s_3 \le s_2\) and \(s_1 \le 2 s_2 + s_3\) for all \(k\).
+
+\subsection{The difference sequences}
+
+Put \(d_A(k) = r_1(k) - r_2(k)\) and \(d_B(k) = s_1(k) - s_2(k)\). Substituting the recursions twice gives
+\[
+d_A(k+2) = -d_A(k+1) - 2 d_A(k), \qquad d_B(k+2) = d_B(k+1) - 2 d_B(k),
+\]
+with \(d(0) = 0\), \(d(1) = -1\) in both cases.
+
+\begin{lemma}\label{lem:closed}
+Let \(p \in \{1, -1\}\) and let \(d\) be an integer sequence with \(d(0) = 0\), \(d(1) = -1\) and \(d(k+2) = p\, d(k+1) - 2 d(k)\). Put \(\theta = \arccos(p\sqrt2/4)\). Then there is \(K > 0\) with
+\[
+|d(k)| = K (\sqrt2)^k |\sin(k\theta)| \qquad (k \ge 0),
+\]
+and \(\sin(k\theta) \ne 0\) for all \(k \ge 1\). In particular \(\theta/\pi\) is irrational.
+\end{lemma}
+
+\begin{proof}
+We have \(\cos\theta = p\sqrt2/4\) and \(\sin\theta = \sqrt{7/8} > 0\). Let \(y(k) = (\sqrt2)^k \sin(k\theta)\). From \(\sin((k+2)\theta) + \sin(k\theta) = 2\cos\theta \sin((k+1)\theta)\) and \(4\cos\theta = p\sqrt2\) we get \(y(k+2) = p\, y(k+1) - 2 y(k)\). Since \(y(0) = 0\) and \(y(1) = \sqrt2 \sin\theta\), induction gives \(d(k) = -K y(k)\) with \(K = 1/(\sqrt2 \sin\theta)\). Reducing the recursion modulo \(2\) gives \(d(k+2) \equiv d(k+1)\), so \(d(k)\) is odd for \(k \ge 1\), hence \(\sin(k\theta) \ne 0\). If \(\theta/\pi = a/b\) with \(b \ge 1\), then \(\sin(b\theta) = \sin(a\pi) = 0\), a contradiction.
+\end{proof}
+
+\section{The non-recurrence criterion}
+
+For \(\alpha, \varphi \in \R\) write \(x(m) = |\sin(m\alpha + \varphi)|\).
+
+\begin{lemma}[Density]\label{lem:dense}
+If \(\sin(n\alpha) \ne 0\) for every integer \(n \ge 1\), then for every \(M\) the set \(\{m\alpha + \varphi + K\pi : m \ge M,\ K \in \Z\}\) is dense in \(\R\).
+\end{lemma}
+
+\begin{proof}
+Let \(t \in \R\) and \(\varepsilon > 0\), and choose \(N\) with \(\pi/(N+1) < \varepsilon\). Dirichlet's approximation theorem gives integers \(1 \le k \le N\) and \(j\) with \(|k \alpha/\pi - j| \le 1/(N+1)\), so \(h = k\alpha - j\pi\) satisfies \(|h| < \varepsilon\), and \(h \ne 0\) because \(\sin(k\alpha) \ne 0\). Put \(s = M\alpha + \varphi\) and choose \(K \in \Z\) such that \(u = t - s - K\pi\) has the sign of \(h\) (or vanishes): take \(K = \lfloor (t-s)/\pi \rfloor\) if \(h > 0\) and \(K = \lceil (t-s)/\pi \rceil\) if \(h < 0\). With \(L = \lfloor u/h \rfloor \ge 0\) we have \(|u - Lh| < |h| < \varepsilon\), and
+\[
+s + Lh + K\pi = (M + Lk)\alpha + \varphi + (K - Lj)\pi
+\]
+lies within \(\varepsilon\) of \(t\).
+\end{proof}
+
+\begin{lemma}[No relation]\label{lem:kink}
+Assume \(\sin(n\alpha) \ne 0\) for all \(n \ge 1\). Let \(S\) be a finite set, \(w : S \to \R\), \(\ell : S \to \N\), and \(s_0 \in S\) with \(w(s_0) \ne 0\) and \(\ell(s) < \ell(s_0)\) for \(s \ne s_0\). Then there is no \(M\) such that
+\[
+\sum_{s \in S} w(s)\, x(m + \ell(s)) = 0 \qquad \text{for all } m \ge M.
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose otherwise and put \(F(t) = \sum_{s} w(s) |\sin(t + \ell(s)\alpha)|\). Then \(F\) is continuous, \(\pi\)-periodic, and vanishes at every point \(m\alpha + \varphi\) with \(m \ge M\), so by Lemma~\ref{lem:dense} \(F \equiv 0\). Let \(L = \ell(s_0)\) and \(t_0 = -L\alpha\). For \(s \ne s_0\) we have \(\sin(t_0 + \ell(s)\alpha) = -\sin((L - \ell(s))\alpha) \ne 0\), so each term with \(s \ne s_0\) is differentiable at \(t_0\). Hence \(t \mapsto |\sin(t + L\alpha)| = -w(s_0)^{-1} \sum_{s \ne s_0} w(s)|\sin(t + \ell(s)\alpha)|\) is differentiable at \(t_0\), and so \(u \mapsto |\sin u|\) is differentiable at \(0\). Composing with \(\arcsin\), which is differentiable at \(0\), the function \(u \mapsto |\sin(\arcsin u)|\) is differentiable at \(0\); it agrees with \(|u|\) on \((-1,1)\), a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:criterion}
+Let \(a, u : \N \to \C\). Suppose \(\sum_{j=0}^{D} \beta_j u(m+j) = 0\) for all \(m\), with \(\beta_D = 1\), and that for some \(c \in \C^*\), \(K, \lambda > 0\), \(\alpha\) with \(\sin(n\alpha) \ne 0\) for \(n \ge 1\), and all large \(m\),
+\[
+a(m) = u(m) + c K \lambda^m |\sin(m\alpha + \varphi)|.
+\]
+Then \(a\) is not eventually linearly recurrent.
+\end{proposition}
+
+\begin{proof}
+Suppose \(\sum_{i=0}^{d} \gamma_i a(m+i) = 0\) for \(m \ge k_0\), with \(\gamma_d = 1\). For large \(m\),
+\[
+\sum_{i=0}^d \sum_{j=0}^D \gamma_i \beta_j \bigl(a - u\bigr)(m+i+j)
+= \sum_j \beta_j \sum_i \gamma_i a(m+j+i) - \sum_i \gamma_i \sum_j \beta_j u(m+i+j) = 0.
+\]
+Substituting \(a - u\) and dividing by \(cK\lambda^m\) gives \(\sum_{i,j} \gamma_i\beta_j \lambda^{i+j} x(m+i+j) = 0\). Taking real parts yields a real relation with weights \(w(i,j) = \mathrm{Re}(\gamma_i\beta_j)\lambda^{i+j}\) and shifts \(\ell(i,j) = i+j\). The shift \(d + D\) is attained only at \((d, D)\), where the weight is \(\lambda^{d+D} > 0\). This contradicts Lemma~\ref{lem:kink}.
+\end{proof}
+
+Taking \(u = 0\) and \(D = 0\) recovers the statement that \(R\rho^{qm+r_0}|\sin((qm+r_0)\theta + \psi)|\) is not eventually linearly recurrent when \(\theta/\pi \notin \Q\), \(R, \rho > 0\) and \(q \ge 1\).
+
+\section{Proofs of the theorems}
+
+\subsection{Order bookkeeping}
+
+For a polynomial \(P\) with nonnegative integer coefficients write \(\ord(P)\) for the least degree of a monomial of \(P\). With nonnegative coefficients there is no cancellation, so
+\[
+\ord(P + Q) = \min(\ord P, \ord Q), \qquad \ord(PQ) = \ord P + \ord Q.
+\]
+The analogous identities hold for the largest degree. Since the casting \(\Z_{\ge 0} \to \C\) is injective, the supports of \(f_0^k\), \(f^k\), \(g^k\) over \(\C\) coincide with those over \(\Z_{\ge 0}\).
+
+\begin{lemma}\label{lem:orders}
+For every \(k \ge 0\): \(\ord(f_{0,i}^k) = \ord(f_i^k) = r_i(k)\) for \(i \le 3\) and \(= 4^k\) for \(i \ge 4\); the largest degree of \(g_i^k\) is \(s_i(k)\) for \(i \le 3\) and \(1\) for \(i \ge 4\). Consequently
+\[
+c(f_0^k) = c(f^k) = \min(r_1(k), r_2(k)), \qquad \deg(g^k) = \max(s_1(k), s_2(k)).
+\]
+\end{lemma}
+
+\begin{proof}
+Induction on \(k\), writing \(f^{k+1} = f \circ f^k\). For \(f_0\) the recursion of \(r\) is exactly the order of \(f_{0,i}(f_0^k)\). For \(f\) the first component gives \(\ord(f_1^{k+1}) = \min(r_2(k) + r_3(k),\, 6 r_1(k)) = r_1(k+1)\) by \(r_2 + r_3 \le 6 r_1\); the other two use \(2 r_1 \le 5 r_2\) and \(4 r_2 \le 5 r_3\) (Lemma~\ref{lem:cone}). The minimum over all components is \(\min(r_1, r_2)\) because \(r_1 \le r_3\) and \(\min(r_1,r_2) \le 4^k\). For \(g\), \(s_3 \le s_1\) and \(1 \le s_1\) give the maximum.
+\end{proof}
+
+\subsection{Proof of Theorems~\ref{thm:mono} and~\ref{thm:finite}}
+
+By Lemma~\ref{lem:orders}, \(c(f_0) = \min(2,3) = 2\) and \(c(f_0^k) \ge 2\) for \(k \ge 1\). Evaluating the Jacobian matrix at \((1, \dots, 1)\) gives a block-diagonal matrix with blocks \(A\) and \(4 I_{n-3}\) for \(f_0\), and
+\[
+\begin{pmatrix} 6 & 1 & 1 \\ 2 & 7 & 0 \\ 0 & 4 & 7 \end{pmatrix} \oplus 4 I_{n-3}
+\]
+for \(f\), with determinants \(6 \cdot 4^{n-3}\) and \(288 \cdot 4^{n-3}\); hence both maps are dominant.
+
+\emph{Finiteness.} Let \(f(z) = 0\) with \(\max_i |z_i| < 1\). Then \(z_j = 0\) for \(j \ge 4\). If \(z_2 = 0\), the first and third equations give \(z_1 = z_3 = 0\). If \(z_2 \ne 0\), the second equation gives \(z_1^2 = -z_2^5\), the first then gives \(z_3 = z_2^{14}\), and the third becomes \(z_2^{18}(1 + z_2^{66}) = 0\), so \(|z_2| = 1\), a contradiction.
+
+\emph{Non-recurrence.} Fix \(q \ge 1\) and \(r_0 \ge 0\), and put \(k = qm + r_0\). By Cayley--Hamilton applied to \(A^q\), the vectors \(A^{q(m+j) + r_0}\one\) satisfy \(\sum_{j=0}^3 \beta_j A^{q(m+j)+r_0}\one = 0\), where \(\beta_j\) are the coefficients of the monic polynomial \(\chi_{A^q}\). Hence \(u(m) = (r_1(k) + r_2(k))/2\) satisfies a monic recurrence of order \(3\). For \(m \ge 1\),
+\[
+c(f_0^k) = \tfrac12\bigl(r_1(k) + r_2(k)\bigr) - \tfrac12 |d_A(k)|
+= u(m) - \tfrac12 K(\sqrt2)^{r_0} \bigl((\sqrt2)^q\bigr)^m |\sin(m q\theta_A + r_0\theta_A)|
+\]
+by Lemma~\ref{lem:closed}, with \(\theta_A = \arccos(-\sqrt2/4)\). Since \(\sin(nq\theta_A) \ne 0\) for \(n \ge 1\), Proposition~\ref{prop:criterion} applies with \(c = -1/2\). Theorem~\ref{thm:finite} follows because \(c(f^k) = c(f_0^k)\).
+
+\subsection{Proof of Theorem~\ref{thm:deg}}
+
+The Jacobian of \(g\) at \((1,\dots,1)\) is \(B \oplus I_{n-3}\), of determinant \(6\). Expanding \(\det(tI - B)\) gives \(\chi_B\). A root \(z = x + iy\) of \(t^2 - t + 2\) satisfies \(y(2x - 1) = 0\) and \(x^2 - y^2 - x + 2 = 0\); \(y = 0\) is impossible, so \(x = 1/2\), \(y^2 = 7/4\) and \(|z| = \sqrt2\). By Lemma~\ref{lem:orders}, \(\deg(g^k) = \tfrac12(s_1 + s_2) + \tfrac12|d_B(k)|\), and the argument of the previous subsection, with \(B\), \(\theta_B = \arccos(\sqrt2/4)\) and \(c = 1/2\), completes the proof.
+
+\begin{remark}
+For any integer sequence the minimal recurrence over \(\C\) can be taken over \(\Q\), so (OP6) as stated (integer coefficients) is covered. The sequences above are also not of the form \(\ell(\Phi^m v)\) for a linear operator \(\Phi\) on a finite-dimensional space, since such sequences satisfy the recurrence given by \(\chi_\Phi\). For the map \(g\) this rules out any compact K\"ahler model dominating \(\mathbb P^n\) on which an iterate of \(g\) is \(1\)-stable, by the standard pull-back argument.
+\end{remark}
+
+\section{Formalization}
+
+The file
+\begin{center}\texttt{lean/Conjectures/AbateNonRecurrentAttractionRate.lean}\end{center}
+formalizes the statements and proofs above in Lean~4 with Mathlib. Polynomial maps are functions \(\mathrm{Fin}\ n \to \C[z_1, \dots, z_n]\); the order and projective degree are the infimum and supremum of the total degrees of the monomials in the supports of the components; dominance is \(\det(\partial f_i/\partial z_j) \ne 0\) as a polynomial; finiteness is the statement about the unit polydisc. The main declarations are:
+\begin{itemize}
+\item \texttt{abate\_OP6\_monomial} (Theorem~\ref{thm:mono});
+\item \texttt{abate\_OP6\_disproved} (Theorem~\ref{thm:finite});
+\item \texttt{favre\_wulcan\_refuted} (Theorem~\ref{thm:deg});
+\item \texttt{no\_abs\_sin\_relation} (Lemma~\ref{lem:kink}).
+\end{itemize}
+The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{abate}
+M.~Abate, Open problems in local discrete holomorphic dynamics, \emph{Anal. Math. Phys.} \textbf{1} (2011), 261--287; arXiv:1107.4876.
+\bibitem{bk}
+E.~Bedford and K.~Kim, Linear recurrences in the degree sequences of monomial mappings, \emph{Ergodic Theory Dynam. Systems} \textbf{28} (2008), 1369--1375.
+\bibitem{fw}
+C.~Favre and E.~Wulcan, Degree growth of monomial maps and McMullen's polytope algebra, \emph{Indiana Univ. Math. J.} \textbf{61} (2012), 493--524.
+\bibitem{gr}
+W.~Gignac and M.~Ruggiero, Growth of attraction rates for iterates of a superattracting germ in dimension two, \emph{Indiana Univ. Math. J.} \textbf{63} (2014), 1195--1234.
+\bibitem{hp}
+B.~Hasselblatt and J.~Propp, Degree-growth of monomial maps, \emph{Ergodic Theory Dynam. Systems} \textbf{27} (2007), 1375--1397.
+\end{thebibliography}
+
+\end{document}
