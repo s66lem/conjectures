@@ -214,6 +214,9 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **202.** [Swisher's supercongruence conjecture (C.3) and Guo–Wang companion (CC) modulo $p^{4r}$ (`FORM-22044`)](results/swisher-van-hamme-c3/) | Proved unconditionally modulo $p^{4r}$ for all primes $p \ge 5$ and all $r \ge 1$ via an $x$-shifted $q$-WZ pair, Jackson ${}_6\phi_5$ derivative bridge, telescoping block $q$-congruences mod $\Phi_m(q)^4$, and monic cyclotomic peeling (plus sharp $3^{4r-1}$ resolution at $p = 3$) | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **203.** [Quadratic Poisson brackets without polynomial integrable systems (Bolsinov–Matveev–Miranda–Tabachnikov Question 5.9 / `ARXM-30141`)](results/bolsinov-matveev-miranda-tabachnikov-poisson/) | Disproved in every dimension $n \ge 3$ via generic log-canonical brackets (monomial-order ray-counting obstruction), algebraic-function obstruction in $n = 3$, and explicit integer-coefficient counterexamples on $\mathbb{R}^3$ (rank $2$) and $\mathbb{R}^4$ (generically symplectic, $\det A = N^2$) | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **204.** [Almost conjugate finite subgroups of $\mathrm{Sp}(3)$, $G_2$, and $\mathrm{SU}(3)$ (Lauret–Linowitz Question 7.5 & Theorem 1.16 / `FORM-20609`)](results/lauret-linowitz-isospectral/) | Resolved three of four groups: affirmative for $\mathrm{Sp}(3)$ ($C_4^2$ vs $Q_8 \times C_2$) and $G_2$ (orders $32, 96, 192$ in $2^3 \cdot \mathrm{GL}_3(\mathbb{F}_2)$, eliminating $G_2$ from Thm. 1.16); negative for $\mathrm{SU}(3)$ across all five Blichfeldt classes ($\mathrm{Sp}(2)$ remains open) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **205.** [Bombieri–Weyl Euclidean distance degree of secant varieties of rational normal curves (AGATES Part 2, Problem 14 / `ARXP-30028`)](results/agates-bombieri-weyl-ed-degree/) | Proved exact closed form $\mathrm{EDdeg}_{\mathrm{BW}}(\sigma_2(v_d(\mathbb{P}^1))) = (3d^2 - 9d + 2)/2$ for all $d \ge 4$ via Porteous degeneracy, Hilbert–Burch flat degeneration, Schur elimination, and isotropic base-locus colengths | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **206.** [Decreasing $T$-sets and comb-domain obstruction (Alpan–Goncharov Problem 9 / `FORM-21137`)](results/alpan-goncharov-comb-domain/) | Resolved negatively via component-accumulation obstruction (forcing $\deg P = 2$ and reflection symmetry) and explicit asymmetric Parreau–Widom comb domains with arbitrarily slow slit decay | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **207.** [Hausdorff dimensions of computable closed subgroups of profinite groups (Nies Problem 16 / `ARXM-30160`)](results/nies-profinite-hausdorff-dimension/) | Complete characterization: the attainable Hausdorff dimensions in topologically finitely generated computable profinite groups are precisely the left-$\Sigma_2^0$ reals in $[0, 1]$, realized inside both $C_p \wr \mathbb{Z}_p$ and $\prod_{k \ge 1} \mathrm{Alt}(2k+3)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -424,6 +427,9 @@ python3 results/pellicer-chiral-petrie/verify.py
 python3 results/swisher-van-hamme-c3/verify.py
 python3 results/bolsinov-matveev-miranda-tabachnikov-poisson/verify.py
 python3 results/lauret-linowitz-isospectral/verify.py
+python3 results/agates-bombieri-weyl-ed-degree/verify.py
+python3 results/alpan-goncharov-comb-domain/verify.py
+python3 results/nies-profinite-hausdorff-dimension/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

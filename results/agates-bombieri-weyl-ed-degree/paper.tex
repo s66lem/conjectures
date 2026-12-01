@@ -1,0 +1,450 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\EDdeg}{EDdeg}
+\DeclareMathOperator{\gEDdeg}{gEDdeg}
+\DeclareMathOperator{\Cat}{Cat}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\htt}{ht}
+
+\title{The Bombieri--Weyl Euclidean distance degree of the secant variety\\
+of a rational normal curve}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $X_d=\sigma_2(v_d(\PP^1))\subset\PP^d$ be the variety of binary forms of degree $d$ of
+border rank at most $2$. We prove that for every $d\ge4$ the Euclidean distance degree of $X_d$
+with respect to the Bombieri--Weyl (Frobenius) inner product equals $(3d^2-9d+2)/2$. This answers
+Problem~14 of the AGATES list of open problems on the geometry of tensors. The critical points
+are counted as a determinantal locus on the plane $\PP(S^2\C^2)$ of binary quadrics. Its degree
+is the generic ED degree $(9d^2-39d+38)/2$, and the Bombieri--Weyl defect $3(d-2)(d-3)$ is
+concentrated at the two isotropic quadrics, each of local length $3\binom{d-2}{2}$. The local
+length is computed through a weighted-homogeneous degeneration and the graded Hilbert--Burch
+resolution.
+\end{abstract}
+
+\section{Statement}
+
+Let $V=\C^2$ with the bilinear extension of the standard inner product on $\R^2$, and identify
+$S^dV$ with binary forms of degree $d$ in $x,y$. The Bombieri--Weyl form on $S^dV$ is
+\[
+\langle x^{d-k}y^k,x^{d-j}y^j\rangle_{d}=\binom{d}{k}^{-1}\delta_{kj},\qquad
+\langle (sx+ty)^d,(s'x+t'y)^d\rangle_{d}=(ss'+tt')^d .
+\]
+Let $C_d=v_d(\PP^1)\subset\PP^d$ be the rational normal curve, $X_d=\sigma_2(C_d)$ its secant
+variety, and $\widehat X_d\subset S^dV$ the affine cone. For a nondegenerate symmetric bilinear
+form $W$ on $S^dV$, the ED degree $\EDdeg_W(X_d)$ is the number of points
+$g\in\widehat X_d^{\mathrm{sm}}$ with $f-g\perp_W T_g\widehat X_d$ for general $f\in S^dV$
+\cite{DHOST}. We write $\EDdeg_{\mathrm{BW}}$ for the Bombieri--Weyl form and $\gEDdeg$ for a
+general form. Problem~14 of \cite{AGATES} asks for $\EDdeg_{\mathrm{BW}}(X_d)$.
+
+\begin{theorem}\label{thm:main}
+For every $d\ge4$,
+\[
+\EDdeg_{\mathrm{BW}}(X_d)=\frac{3d^2-9d+2}{2},\qquad
+\gEDdeg(X_d)=\frac{9d^2-39d+38}{2},
+\]
+and the difference $3(d-2)(d-3)$ is the sum of two equal local contributions
+$\mu_d=3\binom{d-2}{2}$ at the isotropic quadrics $(x\pm iy)^2$.
+For $d=3$, $X_3=\PP^3$ and both formulas give $1$.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{c|cccccccccc}
+$d$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\\hline
+$\gEDdeg(X_d)$ & 1 & 13 & 34 & 64 & 103 & 151 & 208 & 274 & 349 & 433\\
+$\mu_d$ & 0 & 3 & 9 & 18 & 30 & 45 & 63 & 84 & 108 & 135\\
+$\EDdeg_{\mathrm{BW}}(X_d)$ & 1 & 7 & 16 & 28 & 43 & 61 & 82 & 106 & 133 & 163
+\end{tabular}
+\end{center}
+
+\paragraph{Prior results.}
+The generic value is due to Ottaviani, Spaenlehauer and Sturmfels \cite[Theorem~3.7 and
+Corollary~3.9]{OSS}; Section~\ref{sec:polar} recomputes it for completeness. The same paper
+computes the Bombieri--Weyl values $7,16,28,43,61$ for $4\le d\le8$ by Gr\"obner bases
+(\cite[Table~4.1]{OSS}, weights $\Theta_n$ with $n=d+1$, which is the Bombieri--Weyl metric in
+Hankel coordinates); the value $7$ for $d=4$ also appears in \cite{Panah}. These agree with
+Theorem~\ref{thm:main}. We are not aware of a closed formula for all $d$ in the literature.
+
+\section{Apolarity and isotropic coordinates}
+
+For $P=\sum_j c_jx^{m-j}y^j\in S^mV$ put $P(\partial)=\sum_jc_j\partial_x^{m-j}\partial_y^j$.
+
+\begin{lemma}\label{lem:apolar}
+For $P\in S^mV$, $R\in S^{d-m}V$, $f\in S^dV$,
+$\langle PR,f\rangle_d=\frac{(d-m)!}{d!}\langle R,P(\partial)f\rangle_{d-m}$. In particular
+$f\perp PS^{d-m}V$ if and only if $P(\partial)f=0$.
+\end{lemma}
+
+\begin{proof}
+Take $P=x^{m-j}y^j$, $R=x^{d-m-r}y^r$, $f=x^{d-k}y^k$. Both sides vanish unless $k=j+r$. In that
+case $P(\partial)f=\frac{(d-k)!\,k!}{(d-m-r)!\,r!}x^{d-m-r}y^r$, and the right side is
+$\frac{(d-m)!}{d!}\cdot\frac{(d-k)!\,k!}{(d-m-r)!\,r!}\cdot\binom{d-m}{r}^{-1}
+=\frac{(d-k)!\,k!}{d!}=\binom dk^{-1}$, which is the left side. The second claim follows from
+nondegeneracy of $\langle\cdot,\cdot\rangle_{d-m}$.
+\end{proof}
+
+Let $u=x+iy$, $v=x-iy$. Then $\langle u,u\rangle=\langle v,v\rangle=0$, $\langle u,v\rangle=2$, so
+\[
+\langle u^{d-k}v^k,u^{d-j}v^j\rangle_d=2^d\binom dk^{-1}\delta_{k+j,d}.
+\]
+Since $\partial_x+i\partial_y=2\partial_v$ and $\partial_x-i\partial_y=2\partial_u$, a quadric
+$Q=\alpha u^2+\beta uv+\gamma v^2$ satisfies $Q(\partial_x,\partial_y)=4Q^*$ with
+$Q^*=\alpha\partial_v^2+\beta\partial_u\partial_v+\gamma\partial_u^2$.
+Let $M_Q\colon S^{d-2}V\to S^dV$ and $M_{Q^2}\colon S^{d-4}V\to S^dV$ be multiplication in the bases
+$(u^{m-j}v^j)_j$, and let $J$ be the anti-diagonal matrix $J_{k,d-k}=\binom dk^{-1}$. By
+Lemma~\ref{lem:apolar}, entry $i$ of $M_Q^{T}JF$ is a nonzero multiple of the coefficient of
+$u^iv^{d-2-i}$ in $Q^*F$.
+
+\section{The tangent spaces of the secant variety}
+
+Let $\Cat_2(g)\colon S^2V\to S^{d-2}V$, $Q\mapsto Q(\partial)g$.
+
+\begin{proposition}\label{prop:tangent}
+Let $d\ge4$.
+\begin{enumerate}
+\item $\widehat X_d=\{\rank\Cat_2(g)\le2\}$ and $\widehat C_d=\{\rank\Cat_2(g)\le1\}$.
+\item $\Sing\widehat X_d=\widehat C_d$.
+\item For $g\in\widehat X_d\setminus\widehat C_d$ the kernel of $\Cat_2(g)$ is a line $\C Q$ and
+$T_g\widehat X_d=\ker Q^2(\partial)=(Q^2S^{d-4}V)^{\perp}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $g=\alpha\ell_1^d+\beta\ell_2^d$ and $m_j(\partial)\ell_j=0$, then $m_1m_2\in\ker\Cat_2(g)$;
+taking closures gives $\subseteq$. Conversely, if $0\ne Q\in\ker\Cat_2(g)$, then
+$g\in\ker Q(\partial)$, which is $\Span\{\ell_1^d,\ell_2^d\}$ if $Q=m_1m_2$ has distinct factors and
+$\Span\{\ell^d,\ell^{d-1}\ell'\}$ if $Q=m^2$; both lie in $\widehat X_d$. If
+$\dim\ker\Cat_2(g)=3$, then $g=0\in\widehat C_d$. If $\dim\ker\Cat_2(g)=2$ (so $g\ne0$), then any
+two independent $Q_1,Q_2\in\ker\Cat_2(g)$ cannot be coprime (otherwise $(Q_1,Q_2)_d=S^dV$ for
+$d\ge3$, forcing $g=0$), so they share a linear factor $m$ and $\ker\Cat_2(g)=m\cdot V$; hence
+$\partial_x(m(\partial)g)=\partial_y(m(\partial)g)=0$, which forces $m(\partial)g=0$ (as $d-1>0$)
+and $g$ is a $d$-th power of a linear form.
+
+(2), (3) The set $\widehat X_d\setminus\widehat C_d$ consists of the $GL(V)$-orbits of $x^d+y^d$
+and $x^{d-1}y$. For $g=x^d+y^d$ the matrix $\Cat_2(g)$ has nonzero entries only in positions
+$(0,0)$ and $(2,d-2)$, so its kernel is $\C xy$. For $1\le j\le d-3$, the first-order term of the
+$3\times3$ minor on columns $\{0,j,d-2\}$ of $\Cat_2(g+\varepsilon h)$ is $(d(d-1))^2$ times
+the $j$-th entry of $\partial_x\partial_y h$. These $d-3$ independent linear forms cut out
+$\Span\{x^d,x^{d-1}y,xy^{d-1},y^d\}=\ker(\partial_x\partial_y)^2$. For $g=x^{d-1}y$ the nonzero
+entries are at $(0,1)$ and $(1,0)$, the kernel is $\C y^2$, and for $2\le j\le d-2$ the minor on
+columns $\{0,1,j\}$ has first-order term $-(d-1)^2(d-2)$ times the $j$-th entry of
+$\partial_y^2h$; these cut out $\ker\partial_y^4$. So the scheme defined by the $3\times3$ minors
+has a $4$-dimensional Zariski tangent space at every point of $\widehat X_d\setminus\widehat C_d$;
+since $\dim\widehat X_d=4$, these points are smooth and the tangent space is $\ker Q^2(\partial)$,
+equal to $(Q^2S^{d-4}V)^\perp$ by Lemma~\ref{lem:apolar}. At $x^d$ the tangent cone contains the
+lines $\Span\{x^d,\ell^d\}$ for all $\ell$, which span $S^dV$, so $\widehat C_d$ is singular in
+$\widehat X_d$.
+\end{proof}
+
+\section{Reduction to a degeneracy locus on the plane of quadrics}
+
+By Proposition~\ref{prop:tangent}, $g\in\widehat X_d^{\mathrm{sm}}$ with kernel line $\C Q$ is a
+Bombieri--Weyl critical point for $f$ if and only if $g\in\ker Q(\partial)=(QS^{d-2}V)^\perp$ and
+$f-g=Q^2R$ for some $R\in S^{d-4}V$. In the isotropic bases this is the linear system
+\[
+L(Q)R=\rho_f(Q),\qquad L(Q)=M_Q^{T}JM_{Q^2}\in\C^{(d-1)\times(d-3)},\qquad
+\rho_f(Q)=M_Q^{T}Jf .
+\]
+The entries of $L$ are cubic and those of $\rho_f$ linear in $Q$, so
+$\Phi_f=[L\mid\rho_f]$ is a bundle map
+$\cO_{\PP^2}(-3)^{d-3}\oplus\cO_{\PP^2}(-1)\to\cO_{\PP^2}^{d-1}$ on $\PP^2=\PP(S^2V)$. Let
+$D(\Phi_f)\subset\PP^2$ be the subscheme defined by the maximal minors of $\Phi_f$, and let
+$Z_d=\{[Q]:\rank L(Q)<d-3\}$.
+
+\begin{theorem}\label{thm:base}
+For $d\ge4$, $Z_d=\{P_+,P_-\}$ with $P_+=[u^2]$, $P_-=[v^2]$.
+\end{theorem}
+
+\begin{proof}
+$R\in\ker L(Q)$ if and only if $Q^*(Q^2R)=0$. At $Q=u^2$, $Q^*=\partial_v^2$ kills
+$Q^2u^{d-4}=u^d$, so $P_+\in Z_d$, and symmetrically $P_-\in Z_d$. Let
+$Q=\alpha u^2+\beta uv+\gamma v^2\notin\{P_\pm\}$. The substitution $u\mapsto\lambda u$,
+$v\mapsto\lambda^{-1}v$ lies in $SO(2,\C)$ and preserves $J$, so we may normalize.
+If $Q=uv$, $\ker Q^*=\Span\{u^d,v^d\}$ and no nonzero element is divisible by $u^2v^2$.
+If $\gamma=0\ne\alpha\beta$, normalize to $Q=u(u+v)$; then $\ker Q^*=\Span\{u^d,(u-v)^d\}$, and
+$u^2\mid c_1u^d+c_2(u-v)^d$ forces $c_2=0$, after which $(u+v)^2\mid c_1u^d$ forces $c_1=0$.
+The case $\alpha=0\ne\beta\gamma$ is symmetric. If $\alpha\gamma\ne0$, normalize to
+$Q=(u-r_1v)(u-r_2v)$ with $r_1r_2=1$. For $r_1=r_2=\pm1$, every element of
+$\ker Q^*=\Span\{(u\pm v)^d,v(u\pm v)^{d-1}\}$ equals $(u\pm v)^{d-1}$ times a linear form, which
+is not divisible by $(u\mp v)^4$ unless it is zero. For $r_1\ne r_2$,
+$\ker Q^*=\Span\{(u+r_1v)^d,(u+r_2v)^d\}$, and $F=c_1(u+r_1v)^d+c_2(u+r_2v)^d$ divisible by
+$Q^2$ satisfies $F(r_1,1)=\partial_uF(r_1,1)=0$:
+\[
+c_1(2r_1)^d+c_2(r_1+r_2)^d=0,\qquad c_1(2r_1)^{d-1}+c_2(r_1+r_2)^{d-1}=0 .
+\]
+If $r_1+r_2=0$ these give $c_1=0$, and $F(r_2,1)=c_2(2r_2)^d=0$ gives $c_2=0$. Otherwise the
+determinant is $(2r_1)^{d-1}(r_1+r_2)^{d-1}(r_1-r_2)\ne0$.
+\end{proof}
+
+\begin{proposition}\label{prop:count}
+For general $f$:
+\begin{enumerate}
+\item the smooth critical points correspond bijectively to $D(\Phi_f)\setminus\{P_+,P_-\}$, and
+these points are reduced;
+\item $D(\Phi_f)$ is finite, of the expected codimension $2$, and has degree $(9d^2-39d+38)/2$;
+\item the local lengths of $D(\Phi_f)$ at $P_+$ and $P_-$ are equal; call them $\mu_d$. Thus
+$\EDdeg_{\mathrm{BW}}(X_d)=\frac{9d^2-39d+38}{2}-2\mu_d$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At $Q=u^2$, $\ker Q(\partial)=\Span\{u^d,u^{d-1}v\}$ and $u^4S^{d-4}V$ has dimension $d-3$. For
+$d=4$ their sum has dimension $2<5$; for $d\ge5$ the first space lies in the second. So for
+general $f$ no critical point has $[Q]=P_\pm$.
+
+Let $E$ be the total space of the vector bundle $\mathcal O_{\PP^2}(-2)\otimes S^{d-4}V$ over
+$\PP^2\setminus\{P_\pm\}$ (smooth of dimension $2+(d-3)=d-1$), so that for $([Q],R)\in E$ the
+product $Q^2R\in S^dV$ is canonically well-defined via
+$\mathcal O_{\PP^2}(2)\otimes\mathcal O_{\PP^2}(-2)\cong\mathcal O_{\PP^2}$. Let
+$\mathcal I\subset E\times S^dV$ be the locus of $(([Q],R),f)$ with $M_Q^{T}J(f-Q^2R)=0$. Since
+$M_Q^{T}J\colon S^dV\to\C^{d-1}$ is surjective, $\mathcal I$ is an affine bundle of rank $2$ over
+$E$, smooth of dimension $d+1$. By generic smoothness in characteristic $0$, the fibre of
+$\mathcal I\to S^dV$ over a general $f$ is finite and reduced. The triples with
+$g=f-Q^2R\in\widehat C_d$ form a set of dimension at most $2+1+(d-3)=d$, because
+$\widehat C_d\cap\ker Q(\partial)$ is a union of at most two lines; so for general $f$ every point
+of the fibre gives a smooth critical point. Conversely every smooth critical point has
+$[Q]\notin\{P_\pm\}$ and a unique $R$ in the fibre of $\mathcal O_{\PP^2}(-2)\otimes S^{d-4}V$
+over $[Q]$ (equivalently a unique $Q^2R\in Q^2S^{d-4}V$), since $L(Q)$ has full rank there by
+Theorem~\ref{thm:base}.
+
+Near $[Q_0]\notin\{P_\pm\}$, $L$ has an invertible $(d-3)\times(d-3)$ submatrix $L_1$, and
+eliminating $R=L_1^{-1}\rho_1$ identifies the fibre with $D(\Phi_f)$ scheme-theoretically. Hence
+$D(\Phi_f)$ is finite and reduced away from $P_\pm$. By the Thom--Porteous formula
+\cite[Theorem~14.4]{Fulton} its degree is
+\begin{align*}
+\int_{\PP^2}c_2\bigl(\cO^{d-1}-\cO(-3)^{d-3}-\cO(-1)\bigr)
+&=[h^2]\,\frac{1}{(1-3h)^{d-3}(1-h)}\\
+&=1+3(d-3)+9\binom{d-2}{2}=\frac{9d^2-39d+38}{2}.
+\end{align*}
+The reflection $u\leftrightarrow v$ preserves $J$ and swaps $P_+$ and $P_-$; for $f$ general the
+two local lengths are equal.
+\end{proof}
+
+\section{The local length at an isotropic point}
+
+In the chart $Q=u^2+buv+cv^2$ around $P_+$ give $b$ weight $1$ and $c$ weight $2$; this is the
+torus $SO(2,\C)$ acting by $(b,c)\mapsto(\lambda^{-2}b,\lambda^{-4}c)$. Write $q_0=1$, $q_1=b$,
+$q_2=c$ and $(Q^2)_n=\sum_{a+e=n}q_aq_e$. Then
+\[
+L_{ij}=\sum_{k}q_{k-i}\binom dk^{-1}(Q^2)_{d-k-j},\qquad 0\le i\le d-2,\ 0\le j\le d-4 .
+\]
+
+\begin{lemma}\label{lem:weights}
+\begin{enumerate}
+\item $L_{ij}$ is weighted homogeneous of weight $d-i-j$; it vanishes if $i+j>d$ and equals
+$\binom di^{-1}$ if $i+j=d$.
+\item For $d\ge5$, split rows as $\{0,\dots,3\}\sqcup\{4,\dots,d-2\}$ and columns as
+$\{0,1\}\sqcup\{2,\dots,d-4\}$, $L=\left(\begin{smallmatrix}A&B\\C&D\end{smallmatrix}\right)$.
+Then $D$ is anti-triangular with nonzero constant anti-diagonal, so $D$ is invertible over
+$\C[b,c]$.
+\item The Schur complement $M_0=A-BD^{-1}C\in\C[b,c]^{4\times2}$ has entries of weight $d-i-j$.
+\item $B(0,0)=0$, so $v=\rho_{<4}-BD^{-1}\rho_{\ge4}$ satisfies
+$v_i(0,0)=\rho_i(0,0)=\binom di^{-1}f_{d-i}$, nonzero for general $f$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each summand of $L_{ij}$ has weight $(k-i)+(d-k-j)$. If $i+j>d$ the range $i\le k\le d-j$ is
+empty; if $i+j=d$ only $k=i$ remains, with $q_0=(Q^2)_0=1$. In $D$ the anti-diagonal $i+j=d$ is
+constant and everything below it vanishes, so $\det D\in\C^\times$ and $(D^{-1})_{ji'}$ has weight
+$i'+j-d$. The weights in (3) follow. In $B$, $i\le3$ and $j\le d-4$ give weight $\ge1$.
+\end{proof}
+
+Over $\cO=\C[[b,c]]$, block elimination of $D$ preserves the ideal of maximal minors, so the
+ideal of $D(\Phi_f)$ at $P_+$ is $I_3(S)$ with $S=[M_0\mid v]\in\cO^{4\times3}$ (for $d=5$ there is
+no $D$ block; for $d=4$, $S=[L\mid\rho]\in\cO^{3\times2}$ and the ideal is $I_2(S)$).
+
+\begin{lemma}\label{lem:degeneration}
+Let $d\ge5$ and $v_0,\dots,v_3\in\cO^\times$. Then $I_3(S)=I_2(\widetilde T)$, where
+$\widetilde T\in\cO^{3\times2}$ has rows $\widetilde T_r=M_0[r]-\frac{v_r}{v_{r+1}}M_0[r+1]$,
+$r=0,1,2$. Put
+$\widetilde T^{(t)}_{rj}=t\,M_0[r,j](b,c)-\frac{v_r}{v_{r+1}}(tb,t^2c)\,M_0[r+1,j](b,c)$.
+Then $\widetilde T^{(t)}_{rj}(b,c)=t^{-(d-1-r)+j}\,\widetilde T_{rj}(tb,t^2c)$ for $t\ne0$,
+$\widetilde T^{(1)}=\widetilde T$, and
+$\widetilde T^{(0)}=\mathrm{diag}(-\alpha_0,-\alpha_1,-\alpha_2)\,M_{\mathrm{bot}}$ with
+$\alpha_r=v_r(0)/v_{r+1}(0)$ and $M_{\mathrm{bot}}=M_0[\{1,2,3\},\{0,1\}]$. For $d=4$ the same holds
+with $\widetilde T\in\cO^{2\times1}$ and $M_{\mathrm{bot}}=L[\{1,2\},\{0\}]$.
+\end{lemma}
+
+\begin{proof}
+Subtracting $v_i/v_3$ times row $3$ from rows $0,1,2$ clears the last column, so
+$I_3(S)=I_2(T)$ with $T_i=M_0[i]-\frac{v_i}{v_3}M_0[3]$. The row operations
+$T_1\mapsto T_1-\frac{v_1}{v_2}T_2$, $T_0\mapsto T_0-\frac{v_0}{v_2}T_2$, then
+$T_0\mapsto T_0-\frac{v_0}{v_1}T_1$ are invertible and give $\widetilde T$. The scaling identity
+follows from $M_0[i,j](tb,t^2c)=t^{d-i-j}M_0[i,j](b,c)$.
+\end{proof}
+
+\begin{theorem}\label{thm:isolated}
+For $d\ge5$, $M_{\mathrm{bot}}(b,c)$ has rank $2$ for all $(b,c)\ne(0,0)$. For $d=4$,
+$L_{10}=\frac16b(b^2+8c)$ and $L_{20}=\frac23(b^2+2c)$ vanish simultaneously only at $(0,0)$.
+\end{theorem}
+
+\begin{proof}
+For $d=4$: $b^2=-2c$ gives $b(b^2+8c)=-3b^3$. Let $d\ge5$ and $0\ne(r_0,r_1)\in\ker
+M_{\mathrm{bot}}(b,c)$. Extending by $r_{\ge2}=-D^{-1}C(r_0,r_1)^T$ gives $0\ne R\in S^{d-4}V$
+with rows $1,\dots,d-2$ of $L R$ equal to zero. So $F=Q^2R\ne0$ satisfies
+$Q^*F=\lambda v^{d-2}$ for some $\lambda$, with $Q^*=\partial_v^2+b\partial_u\partial_v+c\partial_u^2$.
+Note $Q^*v^d=d(d-1)v^{d-2}$.
+
+\emph{Case $c=0$, $b\ne0$.} Here $F=c_0v^d+c_1u^d+c_2(u-bv)^d$. From $u^2\mid F$:
+$c_0+c_2(-b)^d=0$ and $dc_2(-b)^{d-1}=0$, so $c_2=c_0=0$; then $(u+bv)^2\mid c_1u^d$ gives $c_1=0$.
+
+\emph{Case $Q=(u-rv)^2$, $r\ne0$.} Here $F=c_0v^d+c_1(u+rv)^d+c_2v(u+rv)^{d-1}$, and
+$g(t)=F(r(1+t),1)=c_0+c_1r^d(2+t)^d+c_2r^{d-1}(2+t)^{d-1}$ vanishes to order $4$ at $0$. With
+$A=c_1r^d$, $B=c_2r^{d-1}$, $g'(0)=g''(0)=0$ read
+$d2^{d-1}A+(d-1)2^{d-2}B=0$, $d(d-1)2^{d-2}A+(d-1)(d-2)2^{d-3}B=0$, a system of determinant
+$-d(d-1)2^{2d-4}\ne0$. So $A=B=0$ and $c_0=g(0)=0$.
+
+\emph{Case $Q=(u-r_1v)(u-r_2v)$, $r_1\ne r_2$, $r_1r_2=c\ne0$.} Here
+$F=c_0v^d+c_1(u+r_1v)^d+c_2(u+r_2v)^d$, and $F,\partial_uF$ vanish at $(r_1,1)$ and $(r_2,1)$.
+With $A=2r_1$, $B=2r_2$, $S=r_1+r_2$, $n=d-1$:
+\[
+c_1A^n+c_2S^n=0,\quad c_1S^n+c_2B^n=0,\quad
+c_1(A^{n+1}-S^{n+1})+c_2(S^{n+1}-B^{n+1})=0 .
+\]
+If $c_2=0$ then $c_1=0$. If $S=0$ the first two equations give $c_1=c_2=0$. Otherwise assume
+$c_2\ne0$. Eliminating $c_1$ from the first two equations gives $A^nB^n=S^{2n}$. Multiplying the
+third by $A^n$, eliminating $c_1$ and using $A^nB^n=S^{2n}$ and $2S=A+B$ gives
+\[
+c_2A^n\tfrac{B-A}{2}\,(S^n-B^n)=0,
+\]
+so $S^n=B^n$ and then $A^n=S^n$. Hence $|A|=|B|=|S|$ while $2S=A+B$; the parallelogram law
+$|A+B|^2+|A-B|^2=2|A|^2+2|B|^2$ gives $|A-B|=0$, contradicting $r_1\ne r_2$. In all cases
+$c_0=c_1=c_2=0$, so $F=0$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:mu}
+For $d\ge4$ and general $f$, $\mu_d=3\binom{d-2}{2}$.
+\end{theorem}
+
+\begin{proof}
+Let $R=\C[b,c]$ with $\wt b=1$, $\wt c=2$.
+
+\emph{Step 1: the special fibre.} The entries of $M_{\mathrm{bot}}$ in row $r\in\{0,1,2\}$ and
+column $j$ have weight $d-1-r-j$, so its $2\times2$ minors have weights $2d-6,2d-5,2d-4$. By
+Theorem~\ref{thm:isolated}, $I_2(M_{\mathrm{bot}})$ has height $2$, and the graded Hilbert--Burch
+theorem \cite[Theorem~20.15]{Eisenbud} gives the resolution
+\begin{multline*}
+0\to R(-(3d-8))\oplus R(-(3d-7))\to R(-(2d-6))\oplus R(-(2d-5))\oplus R(-(2d-4))\\
+\to R\to R/I_2(M_{\mathrm{bot}})\to0 .
+\end{multline*}
+So the Hilbert series of $R/I_2(M_{\mathrm{bot}})$ is $N_d(t)/((1-t)(1-t^2))$ with
+$N_d=1-t^{2d-6}-t^{2d-5}-t^{2d-4}+t^{3d-8}+t^{3d-7}$. With $a=d-3$ one checks
+\[
+N_d(t)=(1-t)(1-t^2)H_d(t),\qquad H_d(t)=\sum_{i=0}^{a-1}\sum_{j=0}^{2a-i}t^{2i+j},
+\]
+and $H_d(1)=\sum_{i<a}(2a+1-i)=\frac{3a(a+1)}{2}=3\binom{d-2}{2}$. For $d=4$ the two generators
+$b(b^2+8c)$, $b^2+2c$ of weights $3,2$ form a regular sequence and the Hilbert series is
+$1+t+t^2=H_4(t)$. Thus $\mu_d^{(0)}:=\dim_\C\cO/J_0=3\binom{d-2}{2}$, where
+$J_0=I_2(\widetilde T^{(0)})=I_2(M_{\mathrm{bot}})\cO$ (resp.\ $I_1$ for $d=4$).
+
+\emph{Step 2: flatness.} Let $R_3=\C[[t,b,c]]$, $J=I_2(\widetilde T^{(t)})$ (resp.\ $I_1$), and
+$\mathcal A=R_3/J$. Since $\mathcal A/t\mathcal A=\cO/J_0$ is finite-dimensional,
+$\dim\mathcal A\le1$ and $\htt J\ge2$. The ideal of $2\times2$ minors of a $3\times2$ matrix (or of
+two elements) has height at most $2$, so $\htt J=2$, and $\mathcal A$ is Cohen--Macaulay of
+dimension $1$ (Eagon--Northcott, Hilbert--Burch; complete intersection for $d=4$). As
+$\mathcal A/t\mathcal A$ has dimension $0$, $t$ is a parameter and hence a non-zerodivisor on
+$\mathcal A$. By completeness, $\mathcal A$ is a finite $\C[[t]]$-module
+\cite[Theorem~8.4]{Matsumura}, torsion-free, hence free of rank $\mu_d^{(0)}$.
+
+By Proposition~\ref{prop:count}, $J_1=I_2(\widetilde T)$ is $(b,c)$-primary: $(b,c)^M\subset J_1$.
+Each minor of $\widetilde T^{(t)}$ equals $t^{-e}$ times the corresponding minor of $\widetilde T$
+evaluated at $(tb,t^2c)$, with $e\ge0$; hence the image of $J_1$ under $(b,c)\mapsto(tb,t^2c)$
+lies in $J$, and $t^{2M}(b,c)^M\subset J$. After inverting $t$, $(b,c)^M=0$ in
+$\mathcal A\otimes\C((t))$, so this algebra is
+$\C((t))[b,c]/((b,c)^M+J)$, and the substitution $(b,c)\mapsto(t^{-1}b,t^{-2}c)$ carries $J$ to
+$J_1\otimes\C((t))$ because the minors differ by powers of $t$. Comparing dimensions over
+$\C((t))$ gives $\mu_d=\dim_\C\cO/J_1=\mu_d^{(0)}$. For $d=5$ the same argument applies with
+$M_0=L$, and for $d=4$ with $\widetilde T\in\cO^{2\times1}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:count} and Theorem~\ref{thm:mu},
+$\EDdeg_{\mathrm{BW}}(X_d)=\frac{9d^2-39d+38}{2}-3(d-2)(d-3)=\frac{3d^2-9d+2}{2}$.
+The generic value is \cite{OSS} and is recomputed in Section~\ref{sec:polar}.
+\end{proof}
+
+\section{Polar degrees}\label{sec:polar}
+
+On $\PP^2=\PP(S^2V^*)$ the sequence
+$0\to\cO(-1)\otimes S^{d-2}V^*\xrightarrow{\cdot Q}\cO\otimes S^dV^*\to\mathcal E_d^\vee\to0$
+defines a rank-$2$ bundle with Segre class $s(\mathcal E_d)=(1+h)^{d-1}$. By
+Proposition~\ref{prop:tangent}, the conormal variety of $X_d$ is birational to
+$\PP(\mathcal E_d)\times_{\PP^2}\PP(\cO(-2)\otimes S^{d-4}V^*)$, with hyperplane classes
+$H_1=c_1(\cO_{\PP(\mathcal E_d)}(1))$ and $H_2=2h+\zeta$. Integrating over the fibres,
+\[
+\delta_k(X_d)=\int H_1^kH_2^{d-1-k}=\int_{\PP^2}s_{k-1}(\mathcal E_d)\binom{d-1-k}{d-4}(2h)^{3-k},
+\]
+so $\delta_0=0$, $\delta_1=2(d-2)(d-3)$, $\delta_2=2(d-1)(d-3)$, $\delta_3=\binom{d-1}{2}=\deg X_d$.
+Since the conormal variety meets the diagonal of the isotropic quadric only for special inner
+products, \cite[Theorem~5.4]{DHOST} gives
+$\gEDdeg(X_d)=\sum_k\delta_k=\frac{9d^2-39d+38}{2}$, in agreement with
+$[h^2](1-3h)^{-(d-3)}(1-h)^{-1}$ from Proposition~\ref{prop:count}.
+
+\section{Verification}
+
+The accompanying script checks with exact arithmetic: Lemma~\ref{lem:apolar} and the isotropic
+pairing; the tangent spaces of Proposition~\ref{prop:tangent} on both orbits for $4\le d\le9$; the
+rank pattern of $L$, the weights of Lemma~\ref{lem:weights}, and $\mu_d=3\binom{d-2}{2}$ as the
+colength of both $I_3(S)$ and $I_2(M_{\mathrm{bot}})$ over two primes for $4\le d\le12$; the total
+degree $13$ and the two triple points for $d=4$ via resultants; and, independently, all
+$7,16,28$ critical points for $d=4,5,6$ by direct Newton solves in the parametrization
+$g=\alpha(x+sy)^d+\beta(x+ty)^d$. A Lean~4 formalization covers the closed forms, the Hilbert
+series identity, the weight properties of $L$, the $d=4$ entries, and the linear-algebra cores of
+Theorems~\ref{thm:base} and~\ref{thm:isolated}.
+
+\begin{thebibliography}{9}
+\bibitem{AGATES}
+\emph{Geometry of tensors: open problems and research directions}, AGATES kickoff workshop,
+Warsaw 2022, arXiv:2304.10570.
+
+\bibitem{Panah}
+B.~Sefat Panah,
+The computation of the Euclidean distance degree for the middle catalecticant for binary forms,
+Comm.\ Algebra 54 (2026), no.~2, 610--618; arXiv:2306.13464.
+
+\bibitem{DHOST}
+J.~Draisma, E.~Horobe\c{t}, G.~Ottaviani, B.~Sturmfels, R.~R.~Thomas,
+The Euclidean distance degree of an algebraic variety,
+Found.\ Comput.\ Math.\ 16 (2016), 99--149.
+
+\bibitem{Eisenbud}
+D.~Eisenbud, \emph{Commutative Algebra with a View Toward Algebraic Geometry}, Springer, 1995.
+
+\bibitem{Fulton}
+W.~Fulton, \emph{Intersection Theory}, 2nd ed., Springer, 1998.
+
+\bibitem{Matsumura}
+H.~Matsumura, \emph{Commutative Ring Theory}, Cambridge University Press, 1986.
+
+\bibitem{OSS}
+G.~Ottaviani, P.-J.~Spaenlehauer, B.~Sturmfels, Exact solutions in structured low-rank
+approximation, SIAM J.\ Matrix Anal.\ Appl.\ 35 (2014), 1521--1542.
+\end{thebibliography}
+
+\end{document}

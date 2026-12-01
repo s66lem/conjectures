@@ -1,0 +1,366 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Acc}{\mathrm{Acc}}
+\newcommand{\Real}{\mathrm{Re}\,}
+\newcommand{\Imag}{\mathrm{Im}\,}
+\newcommand{\cpct}{\mathrm{cap}}
+
+\title{Regular compact sets with rational gap masses\\ that are not polynomial generalized Julia sets}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Alpan and Goncharov asked whether a regular non-polar compact set $K\subset\R$ whose equilibrium
+measure gives rational mass $\mu_K([\alpha,c])$ to every $[\alpha,c]$ with $c\notin K$ ($\alpha=\min K$)
+must be a polynomial generalized Julia set, and whether it must be the decreasing intersection of
+the sets $F_n^{-1}([-1,1])$ for a sequence of admissible polynomials $f_n$ with
+$F_n=f_n\circ\dots\circ f_1$. We answer both questions negatively. Let $\Acc(K)$ be the set of
+points of $K$ every neighbourhood of which meets infinitely many components of $K$. We show that
+$\Acc(K)$ is empty or infinite for every compact real generalized Julia set of polynomials of
+degree at least two, and for every such decreasing intersection; under a purely real reading of
+the preimages, $|\Acc(K)|=1$ forces $K$ to be symmetric about its accumulation point. A comb
+domain with slits at abscissae $\pi(2^k-1)/2^{k+1}$ produces a continuum of regular non-polar sets
+$K=[x_*,\beta]\cup\bigcup_k[a_k,b_k]$ with rational gap masses, $\Acc(K)=\{x_*\}$, and no
+symmetry about $x_*$. The counting, angle-separation and real-fibre steps are formalised in
+Lean~4 with Mathlib.
+\end{abstract}
+
+\section{The problem}
+
+For a sequence $(f_n)$ of rational functions of degree at least two put $F_n=f_n\circ\dots\circ f_1$.
+The Fatou set of $(f_n)$ is the set of points of $\overline{\C}$ near which $(F_n)$ is normal, and its
+complement $J_{(f_n)}$ is the generalized Julia set of Forn\ae ss and Sibony~\cite{FS}. A real
+polynomial $T$ of degree $N\ge2$ is \emph{admissible} if it has $N$ simple real zeros and $N-1$ real
+critical points $y_1<\dots<y_{N-1}$ with $|T(y_i)|\ge1$; the sets $T^{-1}([-1,1])$ are the $T$-sets,
+characterised among finite unions of intervals by rationality of all gap masses of the equilibrium
+measure~\cite{Totik}. Problem~9 of~\cite{AG} reads:
+
+\begin{quote}
+Let $K$ be a regular non-polar compact subset of $\R$ and $\alpha$ the leftmost end point of $K$.
+Let $\mu_K([\alpha,c])\in\Q$ for all $c\in\R\setminus K$. What can we say about $K$? Is it
+necessarily a polynomial generalized Julia set? Does this imply that there is a sequence of
+admissible polynomials $(f_n)$ such that $(F_n^{-1}[-1,1])$ is a decreasing sequence of sets such
+that $K=\bigcap_n F_n^{-1}[-1,1]$?
+\end{quote}
+
+Here $F_n=f_n\circ\dots\circ f_1$ as in~\cite[Section~1.2]{AG}. We read $F_n^{-1}[-1,1]$ as the
+complex preimage, as is usual for $T$-sets, and also treat the real preimage. For a compact
+$X\subset\C$ let
+\[
+\Acc(X)=\{x\in X:\ \text{every neighbourhood of $x$ meets infinitely many components of $X$}\}.
+\]
+
+\begin{theorem}\label{thm:main}
+There is a continuum of pairwise affinely inequivalent regular non-polar compact sets $K\subset\R$
+with $\mu_K([\alpha,c])\in\Q$ for every $c\in\R\setminus K$ such that $K$ is not a generalized
+Julia set of any sequence of complex polynomials of degree at least two, and $K$ is not
+$\bigcap_nF_n^{-1}([-1,1])$ for any sequence of admissible polynomials with decreasing
+$F_n^{-1}([-1,1])$, with either complex or real preimages.
+\end{theorem}
+
+The sets constructed contain intervals. For totally disconnected $K$, where $\Acc(K)=K$, the two
+questions remain open, as does the variant in which the decreasing $T$-sets are not required to
+come from compositions.
+
+\section{Polynomial preimages and component accumulation}
+
+For a polynomial $P$ and $z\in\C$ let $e_P(z)$ be the multiplicity of $z$ as a root of $P-P(z)$.
+
+\begin{lemma}\label{lem:components}
+Let $P\in\C[z]$ have degree $D\ge1$ and let $C\subset\C$ be compact and connected. Then
+$P^{-1}(C)$ has at most $D$ components.
+\end{lemma}
+
+\begin{proof}
+Suppose $Z=P^{-1}(C)$ has at least $D+1$ components. In a compact Hausdorff space components and
+quasi-components coincide, so $Z=A_1\sqcup\dots\sqcup A_{D+1}$ with nonempty disjoint compact
+$A_j$. Take disjoint open $U_j\supset A_j$ and $U=\bigcup U_j$. Since $P$ is proper,
+$P(\C\setminus U)$ is closed and disjoint from $C$, so some connected open $\varepsilon$-neighbourhood
+$V$ of $C$ satisfies $P^{-1}(V)\subset U$. Each $W_j=P^{-1}(V)\cap U_j$ is nonempty, open and closed
+in $P^{-1}(V)$, so $P|_{W_j}\colon W_j\to V$ is proper and open, hence onto the connected set $V$.
+A point of $V$ that is not a critical value then has at least $D+1$ preimages, which is impossible.
+\end{proof}
+
+\begin{lemma}\label{lem:acc}
+Let $P\in\C[z]$ have degree $D\ge1$, let $Y\subset\C$ be compact and $X=P^{-1}(Y)$. Then
+$\Acc(X)=P^{-1}(\Acc(Y))$.
+\end{lemma}
+
+\begin{proof}
+Every component $C'$ of $X$ lies in a unique component $\pi(C')$ of $Y$ and is a component of
+$P^{-1}(\pi(C'))$, so $\pi$ is at most $D$-to-one by Lemma~\ref{lem:components}. If $x\in\Acc(X)$
+and $V\ni P(x)$ is open, then $P^{-1}(V)$ meets infinitely many components of $X$, whose images under
+$\pi$ are infinitely many components of $Y$ meeting $V$; so $P(x)\in\Acc(Y)$. Conversely, let
+$P(x)\in\Acc(Y)$ and $U\ni x$ open. Then $P(U)$ is open and meets infinitely many components $C_r$
+of $Y$; points $z_r\in U$ with $P(z_r)\in C_r$ lie in $X$, and in distinct components of $X$, since
+the image of a component of $X$ is connected. So $x\in\Acc(X)$.
+\end{proof}
+
+\begin{lemma}[{\cite{FS}}]\label{lem:invariance}
+Let $f_n\in\C[z]$, $\deg f_n\ge2$, and $K_n=J_{(f_{n+1},f_{n+2},\dots)}$. Then
+$J_{(f_n)}=F_n^{-1}(K_n)$. If $J_{(f_n)}\subset\C$ is compact, so is $K_n$.
+\end{lemma}
+
+\begin{proof}
+Normality is unaffected by finitely many members, so $J_{(f_n)}$ is the Julia set of
+$\{F_m\}_{m>n}=\{G_{m}\circ F_n\}_{m>n}$ with $G_m=f_m\circ\dots\circ f_{n+1}$. If $\{G_m\}$ is normal
+near $F_n(z_0)$, then $\{G_m\circ F_n\}$ is normal near $z_0$. Conversely, if $\{F_m\}_{m>n}$ is
+normal on an open $U\ni z_0$, then $V=F_n(U)$ is open, every compact $L\subset V$ is $F_n(L')$ for a
+compact $L'\subset U$ (cover $L$ by finitely many open sets $F_n(\mathrm{int}\,B)$ with compact
+$B\subset U$), and uniform spherical convergence of $F_{m_j}$ on $L'$ gives uniform convergence of
+$G_{m_j}$ on $L$. Since $F_n^{-1}(\infty)=\{\infty\}$, $\infty\notin J_{(f_n)}$ implies
+$\infty\notin K_n$.
+\end{proof}
+
+\begin{lemma}[Riemann--Hurwitz count]\label{lem:rh}
+Let $P\in\C[z]$ have degree $D\ge1$ and let $S\subset\C$ be finite. Then
+$\sum_{z\in P^{-1}(S)}e_P(z)=D|S|$ and $\sum_{z\in P^{-1}(S)}(e_P(z)-1)\le D-1$, so
+$D|S|\le|P^{-1}(S)|+D-1$. If $S\ne\emptyset$ and $2|P^{-1}(S)|<D$, then $|S|=1$ and
+$e_P(z)\ge3$ for some $z\in P^{-1}(S)$.
+\end{lemma}
+
+\begin{proof}
+For $w\in S$ the multiplicities of the roots of $P-w$ add up to $D$. For $z\in P^{-1}(S)$,
+$e_P(z)-1$ is the multiplicity of $z$ as a root of $P'$, and $\deg P'=D-1$. If $|S|\ge2$ then
+$2D\le|P^{-1}(S)|+D-1$, contradicting $2|P^{-1}(S)|<D$. If $|S|=1$ and all $e_P(z)\le2$, then
+$D\le2|P^{-1}(S)|$.
+\end{proof}
+
+\begin{lemma}[Angle separation]\label{lem:angle}
+For real $\theta,\varphi$, $\sin\varphi\le|\sin\theta|+|\sin(\theta+\varphi)|$. Hence for every
+integer $e\ge3$ and every $\theta$ there is $l\in\{0,1\}$ with
+$|\sin(\theta+2\pi l/e)|\ge\frac12\sin(2\pi/e)>0$.
+\end{lemma}
+
+\begin{proof}
+$\sin\varphi=\sin(\theta+\varphi)\cos\theta-\cos(\theta+\varphi)\sin\theta$, and $0<2\pi/e<\pi$.
+\end{proof}
+
+\section{Real generalized Julia sets}
+
+\begin{theorem}\label{thm:julia}
+Let $f_n\in\C[z]$ with $\deg f_n\ge2$, and suppose $K=J_{(f_n)}$ is a compact subset of $\R$. Then
+$\Acc(K)$ is empty or infinite.
+\end{theorem}
+
+\begin{proof}
+Suppose $1\le m=|\Acc(K)|<\infty$ and choose $n$ with $D=\deg F_n\ge2^n>2m$. By
+Lemmas~\ref{lem:invariance} and~\ref{lem:acc}, $K=F_n^{-1}(K_n)$ with $K_n$ compact and
+$\Acc(K)=F_n^{-1}(S)$ with $S=\Acc(K_n)$, a nonempty finite set. By Lemma~\ref{lem:rh},
+$S=\{y\}$ and some $x_0\in\Acc(K)\subset\R$ has $e=e_{F_n}(x_0)\ge3$.
+
+Near $x_0$ write $F_n(z)-y=\phi(z)^e$ with $\phi$ conformal, $\phi(x_0)=0$, and let
+$\psi=\phi^{-1}$, so $\psi(\zeta)=x_0+c\zeta+R(\zeta)$ with $c\ne0$ and $|R(\zeta)|\le M|\zeta|^2$
+for $|\zeta|\le\delta$. Since $y\in\Acc(K_n)$ there are $w_j\in K_n\setminus\{y\}$ with $w_j\to y$;
+write $w_j-y=r_j^e e^{ie\theta_j}$ with $r_j\to0^+$. The points
+$z_{j,l}=\psi(r_je^{i(\theta_j+2\pi l/e)})$, $0\le l<e$, satisfy $F_n(z_{j,l})=w_j$, so
+$z_{j,l}\in K\subset\R$. By Lemma~\ref{lem:angle} applied to $\theta=\arg c+\theta_j$ there is $l$ with
+\[
+|\Imag z_{j,l}|\ \ge\ |c|\,r_j\,\tfrac12\sin(2\pi/e)-Mr_j^2\ >\ 0
+\]
+for large $j$, a contradiction.
+\end{proof}
+
+\section{Decreasing intersections of composed admissible preimages}
+
+\begin{lemma}\label{lem:star}
+Let $T\in\R[x]$ have degree $d\ge1$ and let $s_0<s_1<\dots<s_d$ be real with $|T(s_i)|\ge1$ and
+$T(s_i)T(s_{i+1})<0$. Then every $z\in\C$ with $T(z)\in[-1,1]$ is real. In particular
+\begin{equation}\label{eq:star}
+\{z\in\C:T(z)\in[-1,1]\}=\{x\in\R:T(x)\in[-1,1]\}
+\end{equation}
+for every admissible $T$.
+\end{lemma}
+
+\begin{proof}
+For $|t|<1$ the intermediate value theorem gives a root of $T-t$ in each $(s_i,s_{i+1})$; these $d$
+distinct real roots are all the roots. For $|t|=1$ and $T(z)=t$, the open mapping theorem gives, in
+every neighbourhood of $z$, a point $z'$ with $T(z')=(1-\eta)t$ for small $\eta>0$, and $z'$ is real;
+hence $z$ is real. For an admissible $T$ with zeros $x_1<\dots<x_d$, Rolle's theorem places one
+critical point $y_i$ in each $(x_i,x_{i+1})$, so the values $T(y_i)$ alternate in sign; choosing
+$s_0<x_1$ and $s_d>x_d$ with $|T(s_0)|,|T(s_d)|\ge1$ and $s_i=y_i$ otherwise gives the hypotheses.
+\end{proof}
+
+\begin{lemma}\label{lem:quadratic}
+Let $P\in\C[z]$ have degree $d\ge2$, let $P^{-1}(y)=\{x\}$, and suppose $P'$ has at least $d-1$
+distinct roots. Then $d=2$ and $P(2x-z)=P(z)$.
+\end{lemma}
+
+\begin{proof}
+$P-y=a(z-x)^d$ with $a\ne0$, so $P'=ad(z-x)^{d-1}$ has the single root $x$; thus $d-1\le1$.
+\end{proof}
+
+\begin{theorem}\label{thm:admissible}
+Let $f_n$ be admissible polynomials of degrees $d_n\ge2$, $F_n=f_n\circ\dots\circ f_1$, and let
+$E_1\supset E_2\supset\cdots$ with intersection $K$.
+\begin{enumerate}
+\item If $E_n=\{z\in\C:F_n(z)\in[-1,1]\}$, then $\Acc(K)$ is empty or infinite.
+\item If $E_n=\{x\in\R:F_n(x)\in[-1,1]\}$ and $\Acc(K)=\{x_*\}$, then $d_1=2$ and $2x_*-K=K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $K\subset E_1\subset\R$ by~\eqref{eq:star}. Put
+$L_n=[-1,1]\cap\bigcap_{m>n}\{w\in\C:(f_m\circ\dots\circ f_{n+1})(w)\in[-1,1]\}$, a compact set.
+Since the $E_m$ decrease, $K=\bigcap_{m\ge n}E_m=F_n^{-1}(L_n)$ for every $n$, and the proof of
+Theorem~\ref{thm:julia} applies with $K_n$ replaced by $L_n$.
+
+(2) Put $L=[-1,1]\cap\bigcap_{m\ge2}\{w\in\R:(f_m\circ\dots\circ f_2)(w)\in[-1,1]\}$, a compact
+subset of $[-1,1]$. For real $x$, $x\in K$ if and only if $f_1(x)\in L$; by~\eqref{eq:star} for
+$f_1$ this gives $K=f_1^{-1}(L)$ in $\C$. Lemma~\ref{lem:acc} gives $\{x_*\}=f_1^{-1}(\Acc(L))$, so
+$\Acc(L)=\{y_*\}$ and $f_1^{-1}(y_*)=\{x_*\}$. An admissible $f_1$ has $d_1-1$ distinct critical
+points, so Lemma~\ref{lem:quadratic} gives $d_1=2$ and $f_1(2x_*-z)=f_1(z)$, whence $2x_*-K=K$.
+\end{proof}
+
+\section{Comb domains with rational slits}
+
+Let $q_k=(2^k-1)/2^{k+1}=\frac12-2^{-k-1}$ for $k\ge1$, so $q_k\in\Q$ increases to $\frac12$, and
+let $h_k>0$ with $h_k\to0$. Put
+\[
+\Omega=\{u+iv:0<u<\pi,\ v>0\}\setminus\bigcup_{k\ge1}S_k,\qquad S_k=\{\pi q_k+it:0<t\le h_k\}.
+\]
+
+\begin{theorem}\label{thm:comb}
+There is a conformal map $\Theta\colon\C_+\to\Omega$, unique up to $z\mapsto az+b$ with $a>0$,
+extending continuously to $\overline{\C_+}$ with $\Theta(z)\to\infty$ as $z\to\infty$. The set
+$K=\{x\in\R:\Imag\Theta(x)=0\}$ satisfies:
+\begin{enumerate}
+\item $K=[x_*,\beta]\cup\bigcup_{k\ge1}[a_k,b_k]$ with $\alpha=a_1<b_1<a_2<b_2<\dots\to x_*<\beta$;
+hence $\Acc(K)=\{x_*\}$ and $2x_*-K\ne K$;
+\item $g_{\C\setminus K}=\Imag\Theta$ on $\C_+$; $K$ is regular and non-polar, and $K$ is a
+Parreau--Widom set if and only if $\sum h_k<\infty$;
+\item $\mu_K([\alpha,c])=0$ for $c<\alpha$, $=q_k$ for $c\in(b_k,a_{k+1})$, and $=1$ for $c>\beta$;
+\item distinct sequences $(h_k)$ give affinely inequivalent sets.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Boundary correspondence.} Since $h_k\to0$, $\Omega$ is a simply connected domain whose boundary
+is locally connected; at $\pi/2$ this holds because the slits near $\pi/2$ are short. By the
+Carath\'eodory--Torhorst theorem~\cite[Theorem~2.1]{Pom} a conformal map $\Theta\colon\C_+\to\Omega$
+extends continuously to $\overline{\C_+}$, and we normalise $\Theta$ so that $\infty$ corresponds to
+the prime end of $\Omega$ at $i\infty$. By the prime end theorem~\cite[Chapter~2]{Pom}, $\Theta$
+induces an order-preserving bijection from $\R$ onto the prime ends of $\Omega$ other than the one
+at $i\infty$. Traversed with $\Omega$ on the left, these are: the left ray, the segment
+$[0,\pi q_1]$, the two sides of $S_1$, the segment $[\pi q_1,\pi q_2]$, \dots, the point $\pi/2$, the
+segment $[\pi/2,\pi]$, and the right ray; the point $\pi/2$ carries a single prime end, because for
+every $\varepsilon>0$ choosing $\delta>0$ (with $\pi/2-\delta\neq\pi q_k$) so small that every slit
+$S_k$ meeting $(\pi/2-\delta,\pi/2)$ satisfies $h_k<\varepsilon$ yields a connected neighbourhood
+$((\pi/2-\delta,\pi/2+\delta)\times(0,\varepsilon))\cap\Omega$ bounded in $\Omega$ by a single
+crosscut of diameter at most $2\delta+\varepsilon\to0$ (every point joins vertically to the
+unobstructed top strip). Hence $\R$ splits into
+$(-\infty,\alpha)$ mapped to the left ray, intervals $[a_k,b_k]$ mapped onto
+$[\pi q_{k-1},\pi q_k]$ ($q_0=0$), gaps $(b_k,a_{k+1})$ mapped onto the two sides of $S_k$ (with
+$\Real\Theta=\pi q_k$, $\Imag\Theta>0$, maximum $h_k$ at a point $c_k$), a single point $x_*$ mapped
+to $\pi/2$, an interval $[x_*,\beta]$ mapped onto $[\pi/2,\pi]$, and $(\beta,\infty)$ mapped to the
+right ray. Since $x_*$ is the only preimage of $\pi/2$, $a_k,b_k\to x_*$. This proves (1): the
+components of $K$ are the intervals $[a_k,b_k]$ and $[x_*,\beta]$, and the gap points
+$c\in(b_k,a_{k+1})$ with $x_*-c<\beta-x_*$ satisfy $c\notin K$, $2x_*-c\in K$.
+
+\emph{Green's function.} The map $w\mapsto-\cos w$ sends the full half-strip $\{0<u<\pi,\ v>0\}$
+conformally onto $\C_+$, so with $M:=\max_kh_k>0$ it sends the slit-free region
+$\{0<u<\pi,\ v>M\}\subset\Omega$ conformally onto the exterior of a closed half-ellipse in $\C_+$
+(a punctured neighbourhood of $\infty$ in $\C_+$), and $\Phi=-\cos\Theta$ is real on large real
+$z$. By reflection $\Phi$ is
+conformal in a punctured neighbourhood of $\infty$ with a simple pole: $\Phi(z)=Az+B+O(1/z)$ with
+$A>0$. Since $|\cos w|=\frac12e^{\Imag w}(1+O(e^{-2\Imag w}))$,
+\begin{equation}\label{eq:asym}
+\Imag\Theta(z)=\log|z|+\gamma+o(1)\qquad(z\to\infty,\ \gamma=\log(2A)).
+\end{equation}
+On each gap and on the outer rays $\Real\Theta$ is constant, so $\Theta$ extends across them by
+reflection, and $G(z)=\Imag\Theta(z)$, $G(\bar z)=G(z)$, defines a positive harmonic function on
+$\C\setminus K$, continuous on $\C$ with $G=0$ on $K$, satisfying~\eqref{eq:asym}. Every point of $K$
+lies in a non-degenerate interval component, so it is a regular boundary point~\cite[Section~4.2]{Ran}.
+Hence $g_{\C\setminus K}-G$ is harmonic on $\overline{\C}\setminus K$ with boundary values $0$, and
+vanishes by the maximum principle. So $g_{\C\setminus K}=G$, $\cpct(K)=e^{-\gamma}>0$, and $K$ is
+regular and non-polar. The critical points of $g_{\C\setminus K}$ are the zeros of $\Theta'$ after
+reflection, i.e.\ the points $c_k$ where $\Theta$ meets the slit tips, with $g(c_k)=h_k$; this gives
+the Parreau--Widom criterion.
+
+\emph{Gap masses.} By Frostman's theorem~\cite[Section~4.4]{Ran},
+$g_{\C\setminus K}(z)=\int\log|z-t|\,d\mu_K(t)+\gamma$. Let $H(z)=\int\log(z-t)\,d\mu_K(t)+\gamma$ with
+the principal branch on $\C_+$. Then $\Imag(\Theta-iH)=g-\Real H=0$ on $\C_+$, so $\Theta=iH+\kappa$ for
+a real constant $\kappa$, and $\Real\Theta=\kappa-\int\arg(z-t)\,d\mu_K(t)$. Letting $z\to c\in\R\setminus K$
+gives $\Real\Theta(c)=\kappa-\pi\mu_K((c,\infty))$. For $c<\alpha$, $\Real\Theta(c)=0$, so $\kappa=\pi$ and
+\[
+\Real\Theta(c)=\pi\mu_K([\alpha,c])\qquad(c\in\R\setminus K).
+\]
+Since $\Real\Theta=\pi q_k$ on $(b_k,a_{k+1})$ and $\Real\Theta=\pi$ on $(\beta,\infty)$, (3) follows.
+
+\emph{Affine invariance.} If $T(z)=az+b$ maps $K$ onto $K'$, then
+$g_{\C\setminus K'}\circ T=g_{\C\setminus K}$. The gaps of both sets accumulate at their
+accumulation point from the left only, so $a>0$; then $T$ maps the $k$-th gap of $K$ onto the
+$k$-th gap of $K'$ and preserves the gap maxima $h_k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Each set of Theorem~\ref{thm:comb} satisfies the hypotheses of Problem~9 and has
+$|\Acc(K)|=1$, so Theorem~\ref{thm:julia} excludes a generalized Julia set and
+Theorem~\ref{thm:admissible}(1) excludes complex preimages. With real preimages,
+Theorem~\ref{thm:admissible}(2) would force $2x_*-K=K$, contrary to Theorem~\ref{thm:comb}(1).
+\end{proof}
+
+\begin{remark}
+For every regular non-polar compact $K\subset\R$ the map $\Theta=iH+\pi$ above is a conformal map of
+$\C_+$ onto a comb domain whose slits sit over the gaps of $K$ at abscissae
+$\pi\mu_K([\alpha,c])$~\cite{MO,EY}. The hypothesis of Problem~9 says exactly that all slit abscissae
+lie in $\pi\Q$. Theorem~\ref{thm:main} shows that this does not force the dynamical structures in
+the two yes/no questions once the slit abscissae accumulate.
+\end{remark}
+
+\begin{remark}
+Finite truncations of the comb are $T$-sets: with $D=2^{N+1}$ and $j=2^{N-k}(2^k-1)$,
+$j/D=q_k$, so the gap after the $j$-th critical point of a degree-$D$ admissible polynomial carries
+mass $q_k$. The accompanying script computes these polynomials for $N\le3$ and confirms the gap
+masses by a contour integral of $P'(z)/(D\sqrt{P(z)^2-1})$.
+\end{remark}
+
+\section{Formalisation}
+
+The Lean~4 file \texttt{AlpanGoncharovCombDomain.lean} (Mathlib) proves, with only the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}: the identities and inequality of
+Lemma~\ref{lem:rh} for $P\in\C[z]$, with $e_P$ and $P^{-1}(S)$ defined through root multiplicities;
+Lemma~\ref{lem:angle}, together with its complex form for the points $c\,r\,e^{i(\theta+2\pi l/e)}$;
+Lemma~\ref{lem:star} under the stated alternation hypotheses; Lemma~\ref{lem:quadratic}; the
+properties of $q_k$ including $j/D=q_k$; and the asymmetry of sets of the form
+$[x_*,\beta]\cup\bigcup_k[a_k,b_k]$, including that such a set is not the preimage of any set under a
+map symmetric about $x_*$. Lemmas~\ref{lem:components}--\ref{lem:invariance}, the local normal form
+in Theorem~\ref{thm:julia}, the Rolle step in Lemma~\ref{lem:star}, the decreasing-intersection
+reductions of Theorem~\ref{thm:admissible}, Theorem~\ref{thm:comb}, and their combination in
+Theorem~\ref{thm:main} are proved here only.
+
+\begin{thebibliography}{9}
+\bibitem{AG} G.~Alpan and A.~Goncharov, Some open problems concerning orthogonal polynomials on
+fractals and related questions, Dolomites Res.\ Notes Approx.\ 10 (2017); arXiv:1612.00862.
+\bibitem{EY} A.~Eremenko and P.~Yuditskii, Comb functions, in: Recent Advances in Orthogonal
+Polynomials, Special Functions, and Their Applications, Contemp.\ Math.\ 578, Amer.\ Math.\ Soc.,
+2012, 99--118.
+\bibitem{FS} J.~E.~Forn\ae ss and N.~Sibony, Random iterations of rational functions, Ergodic Theory
+Dynam.\ Systems 11 (1991), 687--708.
+\bibitem{MO} V.~A.~Marchenko and I.~V.~Ostrovskii, A characterization of the spectrum of Hill's
+operator, Math.\ USSR Sb.\ 26 (1975), 493--554.
+\bibitem{Pom} Ch.~Pommerenke, Boundary Behaviour of Conformal Maps, Springer, 1992.
+\bibitem{Ran} T.~Ransford, Potential Theory in the Complex Plane, Cambridge University Press, 1995.
+\bibitem{Totik} V.~Totik, Polynomial inverse images and polynomial inequalities, Acta Math.\ 187
+(2001), 139--160.
+\end{thebibliography}
+
+\end{document}
