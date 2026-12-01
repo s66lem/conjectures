@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\inw}{\mathrm{in}_\omega}
+\newcommand{\Mreg}{M_{\mathrm{reg}}}
+\DeclareMathOperator{\Hilb}{Hilb}
+
+\title{A projective toric ideal without the smallest Betti numbers\\
+in its multigraded Hilbert scheme}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Peeva and Stillman asked whether, for a projective toric ideal $P$, the quotient $S/P$ has the
+smallest Betti numbers among all ideals with the same multigraded Hilbert function as $P$. We
+answer this negatively over every field. For an explicit $4\times8$ configuration $A_8$ (the
+vertices and triangle barycenters of a triangular prism) the square-free monomial ideal $M$ of a Sch\"onhardt-twisted non-regular
+unimodular triangulation has the same $\Z^4$-graded Hilbert function as the toric ideal
+$P=I_{A_8}$, while $b(S/M)=(1,8,16,13,4)$ and $b(S/P)=(1,10,20,15,4)$. The generator deficit
+$8<10$ has a short computer-free proof. Joins of the example give deficits $2r$ and total Betti
+ratio $(25/21)^r$, and a family of non-normal prisms in fixed dimension gives
+$8+\binom h2<10+\binom h2$.
+\end{abstract}
+
+\section{The question}
+
+Let $A\in\Z^{d\times n}$ have columns $a_1,\dots,a_n$ spanning a pointed cone, let
+$S=k[z_1,\dots,z_n]$ be $\Z^d$-graded by $\deg z_j=a_j$, and let $I_A=\ker(S\to k[\N A])$ be the
+toric ideal. An ideal $J\subset S$ is \emph{$A$-graded} if $\dim_k(S/J)_b=\dim_k(S/I_A)_b$ for all
+$b\in\Z^d$; since $S/I_A\cong k[\N A]$, this common value is $1$ for $b\in\N A$ and $0$ otherwise.
+The ideal $I_A$ is \emph{projective} if it is homogeneous in the standard grading.
+
+\medskip\noindent\textbf{Problem} (Peeva--Stillman \cite[Problem~6.4]{PS09}, from \cite{PS02}).
+\emph{Let $P$ be a projective toric ideal. Is it true that $S/P$ has the smallest Betti numbers
+among all ideals with the same multigraded Hilbert function as $P$?}
+
+\medskip
+Every ideal on the coherent component of the toric Hilbert scheme is a flat degeneration of
+$I_A$ (or of a point in its torus orbit), so upper semicontinuity gives the inequality there
+\cite{PS02}. We show that it fails on a non-coherent component.
+
+\section{The example}
+
+Order the variables of $S=k[x_1,x_2,x_3,y_1,y_2,y_3,q,r]$ in this way and let
+\[
+A_8=\begin{pmatrix}3&0&0&3&0&0&1&1\\0&3&0&0&3&0&1&1\\0&0&3&0&0&3&1&1\\0&0&0&1&1&1&0&1\end{pmatrix}.
+\]
+Thus $P=I_{A_8}$ is the kernel of $\varphi\colon S\to k[t_1,t_2,t_3,s]$,
+$x_i\mapsto t_i^3$, $y_i\mapsto t_i^3s$, $q\mapsto t_1t_2t_3$, $r\mapsto t_1t_2t_3s$. Every column
+satisfies $b_1+b_2+b_3=3$, so $P$ is projective; $V(P)\subset\Pp^7$ is the Segre product of the
+cubic surface $x_1x_2x_3=q^3$ with $\Pp^1$. Let
+\[
+M=(x_1y_2,\ x_2y_3,\ x_3y_1,\ y_1q,\ y_2q,\ y_3q,\ x_1x_2x_3,\ y_1y_2y_3).
+\]
+Write a monomial as $m=x^ay^dq^ur^v$ with $a,d\in\N^3$, and put $c_i(m)=a_i+d_i$.
+
+\begin{theorem}\label{thm:main}
+Over every field $k$:
+\begin{enumerate}
+\item $\dim_k(S/M)_b=\dim_k(S/P)_b\in\{0,1\}$ for every $b\in\Z^4$;
+\item $M$ is not $\inw(P)$ for any $\omega\in\R^8$;
+\item $b_1(S/M)=8<10=b_1(S/P)$;
+\item $b(S/M)=(1,8,16,13,4)$ and $b(S/P)=(1,10,20,15,4)$, with $b_{i,b}(S/M)\le b_{i,b}(S/P)$ for
+all $(i,b)\in\N\times\Z^4$.
+\end{enumerate}
+\end{theorem}
+
+Parts (1)--(3) are proved by hand below; part (4) uses an exact computation described in
+Section~\ref{sec:tables}. Part (3) already answers the problem negatively.
+
+\subsection{Lattice and triangulation}
+
+The columns $B=(A_8(q),A_8(x_1),A_8(x_2),A_8(r))$ have $\det B=9$, and in this basis
+\[
+x_3=(3,-1,-1,0),\quad y_1=(-1,1,0,1),\quad y_2=(-1,0,1,1),\quad y_3=(2,-1,-1,1),
+\]
+while $q,x_1,x_2,r$ are the unit vectors. Hence $B$ is a $\Z$-basis of $\Z A_8$, and
+\begin{equation}\label{eq:lattice}
+\Z A_8=\{b\in\Z^4:\ b_1\equiv b_2\equiv b_3 \pmod 3\}:
+\end{equation}
+``$\subseteq$'' holds column by column, and conversely
+$b=b_4\,r+(b_3-b_4)\,q+\tfrac{b_1-b_3}3\,x_1+\tfrac{b_2-b_3}3\,x_2$. The Stanley--Reisner complex
+$\Delta$ of $M$ has the nine facets (indices mod $3$)
+\[
+\{x_i,x_{i+1},q,r\},\qquad\{y_i,x_i,x_{i+1},r\},\qquad\{y_i,y_{i+1},x_{i+1},r\},
+\]
+and each facet has determinant $\pm1$ in the basis $B$, so $\Delta$ is a unimodular triangulation
+(whose Stanley--Reisner ideal is $A_8$-graded by \cite[Ch.~10]{St}; we prove this directly below). It is the cone from $r$ over the boundary
+of the prism $(3\Delta_2)\times[0,1]$ with the bottom triangle starred at $q$ and the three
+rectangles cut by the cyclic diagonals $\{y_1,x_2\},\{y_2,x_3\},\{y_3,x_1\}$. Its $f$-vector is
+$(1,8,22,24,9)$ and its $h$-vector is $(1,4,4,0,0)$.
+
+\subsection{Non-coherence}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+The binomials $x_1y_2-x_2y_1$, $x_2y_3-x_3y_2$, $x_3y_1-x_1y_3$ lie in $P$. Their first terms lie
+in $M$ and their second terms do not. If $M=\inw(P)$, then $\inw$ of each binomial lies in $M$, so
+it is the first term, and
+$\omega(x_1y_2)>\omega(x_2y_1)$, $\omega(x_2y_3)>\omega(x_3y_2)$, $\omega(x_3y_1)>\omega(x_1y_3)$.
+Adding the three inequalities gives $0>0$.
+\end{proof}
+
+\subsection{The semigroup and the standard monomials}
+
+Let
+\[
+\cS=\{b\in\Z^4_{\ge0}:\ b_1\equiv b_2\equiv b_3\ (\mathrm{mod}\ 3),\ 3b_4\le b_1+b_2+b_3\}.
+\]
+
+\begin{proposition}\label{prop:bij}
+$\N A_8=\cS$, and $\N A_8$ is saturated in $\Z A_8$. For every $b\in\cS$ there is exactly one
+monomial of $A_8$-degree $b$ outside $M$, and for $b\notin\cS$ there is none.
+\end{proposition}
+
+\begin{proof}
+A monomial $m=x^ay^dq^ur^v$ has degree
+$b=(3c_1+u+v,\,3c_2+u+v,\,3c_3+u+v,\,d_1+d_2+d_3+v)$, so $b\in\cS$; thus $\N A_8\subseteq\cS$.
+Saturation follows from $\N A_8=\cS$ and \eqref{eq:lattice}: if $b\in\Z A_8$ and $nb\in\cS$ with
+$n\ge1$, then $b\in\cS$.
+
+\emph{Existence.} Let $b\in\cS$, $w=\min(b_1,b_2,b_3)$, $c_i=(b_i-w)/3\in\N$, $v=\min(w,b_4)$,
+$u=w-v$ and $s=b_4-v$. Then $s=0$ or $u=0$, and $3b_4\le b_1+b_2+b_3$ gives
+$s\le c_1+c_2+c_3$. Some $c_j$ vanishes; choose the cyclic index $k$ with $c_{k+2}=0$. Put
+$d_k=\min(c_k,s)$, $d_{k+1}=s-d_k\le c_{k+1}$, $a_k=c_k-d_k$, $a_{k+1}=c_{k+1}-d_{k+1}$,
+$a_{k+2}=d_{k+2}=0$. The monomial $x^ay^dq^ur^v$ has degree $b$. It avoids $x_ky_{k+1}$ because
+$a_k=0$ or $d_{k+1}=0$; it avoids the other two cyclic quadrics and both cubics because
+$a_{k+2}=d_{k+2}=0$; and it avoids $y_iq$ because $s=0$ or $u=0$. In particular $b\in\N A_8$.
+
+\emph{Uniqueness.} Let $m\notin M$ have degree $b$. If $c_1,c_2,c_3>0$, pick $z_i\in\{x_i,y_i\}$
+dividing $m$. The cyclic word $z_1z_2z_3$ is $xxx$, $yyy$, or contains a cyclic factor $x_iy_{i+1}$;
+each case puts a generator of $M$ in $m$. So some $c_j=0$, and then $u+v=w$ and $c_i=(b_i-w)/3$
+are determined by $b$. Because $y_iq\in M$, either $u=0$ or $d_1+d_2+d_3=0$; together with
+$d_1+d_2+d_3+v=b_4$ this forces $v=\min(w,b_4)$ and $s:=d_1+d_2+d_3=b_4-v$. If $c_{k+2}=0$ then
+$a_{k+2}=d_{k+2}=0$, $d_{k+1}=s-d_k$, and $x_ky_{k+1}\notin m$ gives
+$(c_k-d_k)(s-d_k)=0$ with $0\le d_k\le\min(c_k,s)$, so $d_k=\min(c_k,s)$. If two of the $c_j$
+vanish, both choices of $k$ give the same monomial. Hence $m$ is the monomial constructed above.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+The monomials outside a monomial ideal form a $k$-basis of the quotient, so
+$\dim_k(S/M)_b$ is the number of standard monomials of degree $b$, which is $[b\in\cS]$ by
+Proposition~\ref{prop:bij}. Also $S/P\cong k[\N A_8]$ has $\dim_k(S/P)_b=[b\in\N A_8]$.
+\end{proof}
+
+Summing over the degrees with $b_1+b_2+b_3=3d$ gives the common Hilbert series
+$(1+4t+4t^2)/(1-t)^4$, consistent with the $h$-vector of $\Delta$.
+
+\subsection{A Gr\"obner basis of $P$}
+
+Let $\omega=(14,13,12,5,6,7,11,1)$ and consider the binomials $g_j=\mathrm{lt}_j-\mathrm{tt}_j$:
+\[
+\begin{array}{llll}
+g_1=x_1y_2-x_2y_1, & g_2=x_1y_3-x_3y_1, & g_3=x_2y_3-x_3y_2, & g_4=y_1q-x_1r,\\
+g_5=y_2q-x_2r, & g_6=y_3q-x_3r, & g_7=x_1x_2x_3-q^3, & g_8=y_1y_2y_3-r^3,\\
+g_9=x_2x_3y_1-q^2r, & g_{10}=x_3y_1y_2-qr^2. & &
+\end{array}
+\]
+Each $g_j$ is $A_8$-homogeneous, so $g_j\in P$, and $\omega(\mathrm{lt}_j)>\omega(\mathrm{tt}_j)$
+(the weights are $20>18$, $21>17$, $20>18$, $16>15$, $17>14$, $18>13$, $39>33$, $18>3$, $30>23$,
+$23>13$). Let $\Mreg=(\mathrm{lt}_1,\dots,\mathrm{lt}_{10})$.
+
+\begin{proposition}\label{prop:gb}
+Over every field, $\Mreg=\inw(P)$ and $g_1,\dots,g_{10}$ is a reduced Gr\"obner basis of $P$.
+\end{proposition}
+
+\begin{proof}
+Since $\inw(g_j)=\mathrm{lt}_j$, $\Mreg\subseteq\inw(P)$. Both $S/\Mreg$ and $S/\inw(P)$ are
+spanned by standard monomials, and $\dim_k(S/\inw(P))_b=\dim_k(S/P)_b=[b\in\cS]$. It suffices to
+show that $\Mreg$ has at most one standard monomial in each degree. Let $m\notin\Mreg$. All eight
+cyclic words in $\{x,y\}^3$ are excluded ($xxx$, $yyy$; $x\,y\,*$ by $x_1y_2$; $x*y$ by $x_1y_3$;
+$*\,x\,y$ by $x_2y_3$; $y\,x\,x$ by $x_2x_3y_1$; $y\,y\,x$ by $x_3y_1y_2$), so some $c_j=0$, and as
+before $u,v,s$ and the $c_i$ are determined. Since $x_iy_j\in\Mreg$ for $i<j$, $a_i>0$ forces
+$d_j=0$ for $j>i$; hence $d_1=\min(c_1,s)$, $d_2=\min(c_2,s-d_1)$, $d_3=s-d_1-d_2$. Therefore
+$\Mreg=\inw(P)$, the $g_j$ form a Gr\"obner basis, and it is reduced because no trailing term is
+divisible by a leading term.
+\end{proof}
+
+By upper semicontinuity of graded Betti numbers along the Gr\"obner degeneration,
+\begin{equation}\label{eq:usc}
+b_{i,b}(S/P)\le b_{i,b}(S/\Mreg)\qquad\text{for all }(i,b).
+\end{equation}
+
+\subsection{The generator deficit}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(3)]
+No generator of $M$ divides another, so $b_1(S/M)=8$.
+
+For $P$, recall $b_1(S/P)=\dim_k P/\m P$ with $\m=(x,y,q,r)$. By Proposition~\ref{prop:gb} the
+$g_j$ generate $P$, so $b_1(S/P)\le10$. The six quadrics have distinct degrees, and
+$\dim_k P_2=\dim_k S_2-\#\{b\in\cS:\ b_1+b_2+b_3=6\}=36-30=6$, so $P_2=\langle g_1,\dots,g_6\rangle_k$
+and these are independent in $(P/\m P)_2=P_2$.
+
+Let $\varepsilon\colon S\to k$ be the substitution $x_i,y_i\mapsto0$, $q,r\mapsto1$. Every term
+of $g_1,\dots,g_6$ contains an $x_i$ or $y_i$, so $\varepsilon$ vanishes on the ideal
+$(P_2)=(g_1,\dots,g_6)$. For $b_c=(3,3,3,c)$, $c=0,1,2,3$, the cubic of degree $b_c$
+($g_7,g_9,g_{10},g_8$ respectively) has the term $-q^{3-c}r^c$ and one term in $x,y$, so
+$\varepsilon$ takes the value $-1\ne0$ on it. Hence none of $g_7,\dots,g_{10}$ lies in $(P_2)$.
+In degree $b_c$, $(\m P)_{b_c}=(S_1P_2)_{b_c}\subseteq(P_2)$, so the image of the cubic in
+$(P/\m P)_{b_c}$ is nonzero. The four degrees $b_c$ are distinct and differ from the quadric
+degrees, so $b_1(S/P)=10$.
+
+For contrast, the monomials of degree $(3,3,3,1)$ are $x_2x_3y_1$, $x_1x_3y_2$, $x_1x_2y_3$,
+$q^2r$, and those of degree $(3,3,3,2)$ are $x_3y_1y_2$, $x_2y_1y_3$, $x_1y_2y_3$, $qr^2$. Every
+monomial in these lists involving $x$ or $y$ is divisible by a cyclic quadric
+$x_1y_2,x_2y_3,x_3y_1$ of $M$, so $M$ needs no generator there, while in $\Mreg$ the monomials
+$x_2x_3y_1$ and $x_3y_1y_2$ are divisible by no quadric generator.
+\end{proof}
+
+\section{The Betti tables}\label{sec:tables}
+
+\subsection{Method}
+
+\emph{Monomial ideals.} By Gasharov--Peeva--Welker \cite{GPW}, $b_{i,\alpha}(S/I)$ for a monomial
+ideal $I$ is nonzero only for $\alpha$ in the lcm lattice $L_I$, and equals
+$\dim_k H_i((S/I\otimes_S K_\bullet(x))_\alpha; k) = \dim_k \widetilde H_{i-2}(K^\alpha(I); k)$
+for $i\ge 1$ and $\alpha\in L_I\setminus\{0\}$, where $K^\alpha(I)$ is the upper Koszul simplicial
+complex of squarefree $\beta\le\alpha$ with $x^{\alpha-\beta}\in I$ \cite[Thm.~1.34]{MS}. For $M$
+and $\Mreg$, \texttt{verify.py} constructs the Koszul chain complex $(S/I\otimes_S K_\bullet(x))_\alpha$
+over $\Z$ and computes its homology $H_i((S/I\otimes_S K_\bullet(x))_\alpha;\Z)$ for all
+$\alpha\in L_I\setminus\{0\}$ by integer Smith normal forms of the boundary matrices.
+
+\emph{Toric ideal.} By Hochster's formula for affine semigroup rings \cite[Thm.~9.2]{MS},
+$b_{i,b}(S/P)=\dim_k\widetilde H_{i-1}(\Delta_b;k)$ with
+$\Delta_b=\{F\subseteq\{1,\dots,8\}:\ b-\sum_{j\in F}a_j\in\N A_8\}$; membership is decided by
+Proposition~\ref{prop:bij}. By \eqref{eq:usc}, $b_{i,b}(S/P)=0$ whenever $b_{i,b}(S/\Mreg)=0$,
+which holds for all $b$ of total degree $d>6$ and all $i\ge5$. Hence computing
+$\widetilde H(\Delta_b;\Z)$ for all $b\in\N A_8$ with $1\le d\le6$ covers every possibly nonzero
+Betti number.
+
+Every Smith normal form has all invariant factors equal to $1$, so the integral homology is free
+and, by the universal coefficient theorem, the Betti numbers are the same over every field. The
+computation is in \texttt{verify.py}, which also cross-checks ranks modulo $2$ and modulo
+$1000003$.
+
+\subsection{Results}
+
+Graded Betti numbers $b_{i,i+j}$ (rows $j$):
+\[
+S/M:\ \begin{array}{c|ccccc}
+ & 0&1&2&3&4\\\hline
+0&1&\cdot&\cdot&\cdot&\cdot\\
+1&\cdot&6&6&1&\cdot\\
+2&\cdot&2&10&12&4
+\end{array}
+\qquad
+S/P=S/\Mreg:\ \begin{array}{c|ccccc}
+ & 0&1&2&3&4\\\hline
+0&1&\cdot&\cdot&\cdot&\cdot\\
+1&\cdot&6&8&3&\cdot\\
+2&\cdot&4&12&12&4
+\end{array}
+\]
+Both give the $K$-polynomial
+$1-6t^2+4t^3+9t^4-12t^5+4t^6=(1-t)^4(1+4t+4t^2)$. Since $\dim S/M=\dim S/P=4$ and both projective
+dimensions are $4$, both rings are Cohen--Macaulay. The fine Betti numbers satisfy
+$b_{i,b}(S/M)\le b_{i,b}(S/P)$, with strict inequality ($0<1$) exactly at
+$(i,b)\in\{1,2\}\times\{(3,3,3,1),(3,3,3,2)\}$ and $\{2,3\}\times\{(4,4,4,1),(4,4,4,2)\}$.
+
+At $b=(3,3,3,1)$ the complex $\Delta_b$ has facets $\{q,r\}$, $\{x_2,x_3,y_1\}$,
+$\{x_1,x_3,y_2\}$, $\{x_1,x_2,y_3\}$. The three triangles meet pairwise in the single vertices
+$x_3,x_2,x_1$ and have no common point, so by the nerve lemma their union is homotopy equivalent to
+a circle; the edge $\{q,r\}$ is a separate contractible component. Thus
+$\widetilde H_0=\widetilde H_1=k$ and $b_{1,b}(S/P)=b_{2,b}(S/P)=1$. The case $(3,3,3,2)$ is the
+same with facets $\{q,r\}$, $\{x_3,y_1,y_2\}$, $\{x_2,y_1,y_3\}$, $\{x_1,y_2,y_3\}$.
+
+\begin{corollary}
+The toric Hilbert scheme $\mathcal H_{A_8}$ is reducible: $M\in\mathcal H_{A_8}$ does not lie on
+the coherent component, since every ideal there has $b_1\ge b_1(S/P)=10$.
+\end{corollary}
+
+\section{Infinite families}
+
+\begin{theorem}[Joins]\label{thm:joins}
+For $r\ge1$ let $S^{(r)}=S^{\otimes r}$, $A^{(r)}=\mathrm{diag}(A_8,\dots,A_8)$,
+$P^{(r)}=I_{A^{(r)}}$ and $M^{(r)}=\sum_cM^{[c]}$ (copies of $M$ in disjoint variables). Then
+$P^{(r)}$ is a projective normal toric ideal, $M^{(r)}$ has the same $\Z^{4r}$-graded Hilbert
+function, and over every field $b_{i,b}(S^{(r)}/M^{(r)})\le b_{i,b}(S^{(r)}/P^{(r)})$ for all
+$(i,b)$, $b_i(S^{(r)}/M^{(r)})<b_i(S^{(r)}/P^{(r)})$ for $1\le i\le4r-1$,
+$b_1(S^{(r)}/P^{(r)})-b_1(S^{(r)}/M^{(r)})=2r$, and
+$\sum_ib_i(S^{(r)}/P^{(r)})\big/\sum_ib_i(S^{(r)}/M^{(r)})=(25/21)^r$.
+\end{theorem}
+
+\begin{proof}
+The functional $\sum_c(b_{4c-3}+b_{4c-2}+b_{4c-1})$ is $3$ on every column. The quotients are
+tensor products over $k$ of copies of $S/P$ and $S/M$, which gives the Hilbert functions,
+$\N A^{(r)}=(\N A_8)^r$ (normal), and, since the tensor product of minimal free resolutions over
+$k$ is a minimal free resolution, $b_{i,(b^1,\dots,b^r)}=\sum_{i_1+\dots+i_r=i}\prod_cb_{i_c,b^c}$
+for both. Fine domination follows term by term from Theorem~\ref{thm:main}(4). The total Betti
+numbers are the coefficients of $p_M^r$ and $p_P^r$, where $p_M=1+8z+16z^2+13z^3+4z^4$ and
+$p_P=p_M+zE$ with $E=2+4z+2z^2$. By induction,
+$p_P^{r}=p_M^{r}+zE\,p_M^{r-1}+R_r$ with $R_r\in\N[z]$ (take $R_1=0$ and
+$R_{r+1}=(zEp_M^{r-1}+R_r)p_P$). All coefficients of $p_M^{r-1}$ in degrees $0,\dots,4r-4$ and of
+$E$ in degrees $0,1,2$ are positive, so $Ep_M^{r-1}$ is positive in degrees $0,\dots,4r-2$; hence
+$[z^i]p_P^r>[z^i]p_M^r$ for $1\le i\le4r-1$. The coefficient of $z$ in $p^r$ is $r\,[z]p$ when
+$p(0)=1$, giving $10r-8r=2r$, and $p_P(1)^r/p_M(1)^r=(50/42)^r$.
+\end{proof}
+
+\begin{theorem}[Prisms]\label{thm:prisms}
+For $h\ge1$ let $S^{(h)}=k[x_1,x_2,x_3,y_1,y_2,y_3,u_0,\dots,u_h]$ and $A^{(h)}$ send
+$x_i\mapsto(3e_i,0)$, $y_i\mapsto(3e_i,h)$, $u_j\mapsto(1,1,1,j)$. Let $P^{(h)}=I_{A^{(h)}}$ and
+\[
+M^{(h)}=M(x,y,u_0,u_h)+(u_1,\dots,u_{h-1})^2,\qquad
+\Mreg^{(h)}=\Mreg(x,y,u_0,u_h)+(u_1,\dots,u_{h-1})^2,
+\]
+with $q\mapsto u_0$, $r\mapsto u_h$. Then over every field $S^{(h)}/M^{(h)}$, $S^{(h)}/\Mreg^{(h)}$
+and $S^{(h)}/P^{(h)}$ have the same $\Z^4$-graded Hilbert function, $\Mreg^{(h)}=\inw(P^{(h)})$ for
+a positive weight $\omega^{(h)}$, and
+$b_1(S^{(h)}/M^{(h)})=8+\binom h2<10+\binom h2=b_1(S^{(h)}/P^{(h)})$. For $h\ge2$, $\N A^{(h)}$ is
+not normal.
+\end{theorem}
+
+\begin{proof}
+\emph{Hilbert functions.} A monomial outside $(u_1,\dots,u_{h-1})^2$ is $m'$ or $m'u_\rho$ with
+$1\le\rho\le h-1$, where $m'$ is a monomial in $x,y,u_0,u_h$; its degree is
+$(\beta_1+e,\beta_2+e,\beta_3+e,h\beta_4+\rho)$ where $\beta=\deg_{A_8}m'$, $e=[\rho\ne0]$ and
+$\rho=0$ for $m'$. Since $0\le\rho<h$, the degree determines $\rho$, $e$ and $\beta$, so by
+Propositions~\ref{prop:bij} and \ref{prop:gb} each degree has at most one standard monomial for
+$M^{(h)}$ and for $\Mreg^{(h)}$. Conversely let $b$ be the degree of an arbitrary monomial, with
+base part $m'$ of degree $\beta'$, $N$ middle variables and middle index sum $J\le(h-1)N$. Write
+$J=h\alpha+\rho$, $0\le\rho<h$, $e=[\rho\ne0]$. Then $\alpha+e\le N$: if $\rho=0$ and
+$\alpha\ge N+1$ then $J\ge h(N+1)>(h-1)N$; if $\rho\ge1$ and $\alpha\ge N$ then $J\ge hN+1>(h-1)N$.
+Hence $\beta=(\beta'_1+N-e,\beta'_2+N-e,\beta'_3+N-e,\beta'_4+\alpha)\in\cS$, its standard monomial
+times $u_\rho$ (or $1$ if $\rho=0$) is standard of degree $b$. So every degree of $\N A^{(h)}$ has
+exactly one standard monomial, which is $\dim_k(S^{(h)}/P^{(h)})_b$.
+
+\emph{Gr\"obner basis.} Put $\omega^{(h)}(x,y)=h^2(14,13,12,5,6,7)$ and
+$\omega^{(h)}(u_j)=11h^2-10hj+j(h-j)\ge h^2>0$. On $x,y,u_0,u_h$ this is $h^2\omega$, so the ten
+lifted $g_j$ keep their leading terms. For $1\le a\le b\le h-1$ the binomials
+$u_au_b-u_0u_{a+b}$ ($a+b\le h$) and $u_au_b-u_{a+b-h}u_h$ ($a+b>h$) lie in $P^{(h)}$ with weight
+gaps $2ab>0$ and $2(h-a)(h-b)>0$. Their leading terms generate $\Mreg^{(h)}\subseteq\inw(P^{(h)})$,
+and equal Hilbert functions give equality.
+
+\emph{Generators.} $M^{(h)}$ has $8+\binom h2$ minimal generators, $\binom h2$ being the number
+of products $u_au_b$, $1\le a\le b\le h-1$. For $P^{(h)}$, the Gr\"obner basis gives at most
+$10+\binom h2$ generators. Since $\inw(P^{(h)})=\Mreg^{(h)}$ is generated in degrees $2$ and $3$,
+$\dim_kP^{(h)}_2=\dim_k(\Mreg^{(h)})_2=6+\binom h2$, and the $6+\binom h2$ quadrics of the
+Gr\"obner basis have distinct leading terms, so they form a basis of $P^{(h)}_2$. Let
+$\varepsilon$ be the substitution $x_i,y_i\mapsto0$, $u_j\mapsto1$. Each of these quadrics
+vanishes under $\varepsilon$ ($0-0$ or $1-1$), so $\varepsilon$ vanishes on $(P^{(h)}_2)$, while
+the four cubics of degrees $(3,3,3,ch)$, $c=0,1,2,3$, take the value $-1$. As in
+Theorem~\ref{thm:main}(3) they are minimal generators, and $b_1(S^{(h)}/P^{(h)})=10+\binom h2$.
+
+\emph{Non-normality.} $(3,0,0,1)=A(x_1)+A(u_1)-A(u_0)\in\Z A^{(h)}$ and
+$h(3,0,0,1)=A(y_1)+(h-1)A(x_1)\in\N A^{(h)}$, but $(3,0,0,1)\notin\N A^{(h)}$: a monomial of this
+degree has no $x_2,y_2,u_j$, so its last coordinate is a multiple of $h\ge2$.
+\end{proof}
+
+For $h=2$ the exact computation gives $b(S/M^{(2)})=(1,9,24,29,17,4)$ and
+$b(S/P^{(2)})=(1,11,30,35,19,4)$.
+
+\section{Verification}
+
+The supplementary file \texttt{verify.py} (Python standard library, exact integer arithmetic)
+checks the lattice data and unimodularity, Propositions~\ref{prop:bij} and~\ref{prop:gb} in all
+$2655$ degrees with $b_1+b_2+b_3\le24$, Buchberger's criterion on the $45$ S-pairs, the Betti
+tables of Section~\ref{sec:tables} by integer Smith normal forms, and both families
+($r\le6$, $h\le4$, with the full table for $h=2$). A Lean~4 formalization checks the lattice and
+unimodularity data, non-coherence, the bijections of Propositions~\ref{prop:bij} and~\ref{prop:gb}
+for all $b\in\Z^4$, membership of the $g_j$ in $P$ and $g_7,\dots,g_{10}\notin(g_1,\dots,g_6)$ over
+every nontrivial coefficient ring, the facets of $\Delta_b$ above, the polynomial inequalities of
+Theorem~\ref{thm:joins}, and the Hilbert-function bijection and weight gaps of
+Theorem~\ref{thm:prisms} for all $h$.
+
+\begin{thebibliography}{9}
+\bibitem{GPW} V.~Gasharov, I.~Peeva, V.~Welker, \emph{The lcm-lattice in monomial resolutions},
+Math.\ Res.\ Lett.\ 6 (1999), 521--532.
+\bibitem{MS} E.~Miller, B.~Sturmfels, \emph{Combinatorial Commutative Algebra}, Springer, 2005.
+\bibitem{PS02} I.~Peeva, M.~Stillman, \emph{Toric Hilbert schemes}, Duke Math.\ J.\ 111 (2002),
+419--449.
+\bibitem{PS09} I.~Peeva, M.~Stillman, \emph{Open problems on syzygies and Hilbert functions},
+J.\ Commut.\ Algebra 1 (2009), 159--195.
+\bibitem{St} B.~Sturmfels, \emph{Gr\"obner Bases and Convex Polytopes}, Amer.\ Math.\ Soc., 1996.
+\end{thebibliography}
+
+\end{document}

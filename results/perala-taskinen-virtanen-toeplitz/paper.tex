@@ -1,0 +1,621 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\D}{\mathbb D}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\W}[1]{W^{#1,1}_\nu}
+\newcommand{\Wd}[1]{W^{-#1,\infty}_\nu}
+\newcommand{\esssup}{\mathop{\mathrm{ess\,sup}}}
+\newcommand{\supp}{\mathrm{supp}}
+\title{Order Shift in Distributional Bergman Toeplitz Symbols}
+\author{Salem Levinstein}
+\hypersetup{pdftitle={Order Shift in Distributional Bergman Toeplitz Symbols},
+  pdfauthor={Salem Levinstein}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Problem 8 of Per\"al\"a, Taskinen and Virtanen asks whether every
+distribution \(a\in\Wd m(\D)\) whose Berezin transform vanishes at the
+boundary has a representation
+\(a=\sum_{|\alpha|\le m}(-1)^{|\alpha|}D^\alpha b_\alpha\) with
+\(\nu^{-|\alpha|}b_\alpha\) essentially vanishing at the boundary. We show
+that the answer is negative for every \(m\ge0\): a smooth integrable symbol
+supported on shrinking disks has vanishing Berezin transform and no such
+representation of order \(m\). At order \(m+1\) the answer is positive for
+every such distribution, so the loss of one derivative is exact. Together
+with the compactness theorem of the same authors this gives a direct proof
+that \(T_a\) is compact on \(A^p(\D)\), \(1<p<\infty\), if and only if
+\(\tilde a(z)\to0\) as \(|z|\to1\).
+\end{abstract}
+
+\section{Setting and results}
+
+Let \(\D\) be the unit disc, \(dA=\pi^{-1}dx\,dy\) normalized area measure,
+and \(\nu(z)=1-|z|^2\). Identify \(z=x+iy\) and write
+\(D^\alpha=\partial_x^{\alpha_1}\partial_y^{\alpha_2}\). For \(m\in\N_0\),
+\(\W m(\D)\) is the space of \(f\in L^1_{\mathrm{loc}}(\D)\) with weak
+derivatives satisfying
+\[
+\|f;\W m\|=\sum_{|\alpha|\le m}\int_\D|D^\alpha f|\,\nu^{|\alpha|}\,dA<\infty .
+\]
+Following \cite{PTV-PEMS,PTV}, a distribution \(a\) belongs to \(\Wd m(\D)\)
+if \(a=\sum_{|\alpha|\le m}(-1)^{|\alpha|}D^\alpha b_\alpha\) with
+\(\nu^{-|\alpha|}b_\alpha\in L^\infty(\D)\), normed by the infimum of
+\(\max_\alpha\|\nu^{-|\alpha|}b_\alpha\|_\infty\). The pairing
+\[
+\langle f,a\rangle=\sum_{|\alpha|\le m}\int_\D D^\alpha f\,b_\alpha\,dA,
+\qquad f\in\W m(\D),
+\]
+does not depend on the representation (Lemma~\ref{lem:dual}). With
+\(\varphi_z(w)=(z-w)/(1-\bar zw)\) and \(k_z(w)=(1-|z|^2)/(1-\bar zw)^2\), the
+Berezin transform is \(\tilde a(z)=\langle|k_z|^2,a\rangle\). Problem~8 of
+\cite{PTV} reads as follows.
+
+\medskip\noindent\textbf{Problem 8.} Assume that \(a\in\Wd m\) with
+\(\tilde a(z)\to0\) as \(|z|\to1\). Can \(a\) be written as
+\(a=\sum_{|\alpha|\le m}(-1)^{|\alpha|}D^\alpha b_\alpha\) with
+\[
+\lim_{r\to1}\esssup_{r<|z|<1}\nu(z)^{-|\alpha|}|b_\alpha(z)|=0 ?
+\tag{1.1}
+\]
+
+\begin{theorem}\label{thm:main}
+Let \(m\in\N_0\).
+\begin{enumerate}
+\item[(I)] There is \(a\in C^\infty(\D)\cap L^1(\D)\cap\Wd m(\D)\) with
+\(\tilde a(z)\to0\) as \(|z|\to1\) that has no representation of order \(m\)
+satisfying \textup{(1.1)}.
+\item[(II)] Every \(a\in\Wd m(\D)\) with \(\tilde a(z)\to0\) as \(|z|\to1\)
+has a representation
+\[a=\sum_{|\alpha|\le m+1}(-1)^{|\alpha|}D^\alpha b_\alpha\]
+satisfying \textup{(1.1)} for all \(|\alpha|\le m+1\).
+\item[(III)] For every \(a\in\Wd m(\D)\) and \(1<p<\infty\), the Toeplitz
+operator \(T_a\) is compact on \(A^p(\D)\) if and only if
+\(\tilde a(z)\to0\) as \(|z|\to1\).
+\end{enumerate}
+\end{theorem}
+
+By (I), the shift from order \(m\) to \(m+1\) in (II) cannot be removed.
+
+\begin{remark}
+Looi \cite{Looi} proves the \(A^2\) criterion of (III) for symbols in
+\(L^1(\D)\cap\Wd m(\D)\) and notes that this does not produce the
+representation asked for in Problem~8. The criterion (III) can also be
+obtained from weak localization: since
+\(\nu(u)^{|\alpha|}|D^\alpha(k_z\overline{k_w})(u)|\le C_\alpha|k_z(u)k_w(u)|\),
+the matrix entries \(\langle T_ak_z,k_w\rangle\) obey the same integral
+majorant as for bounded symbols, and Theorem~1.5 and Proposition~2.2 of
+Isralowitz, Mitkovski and Wick \cite{IMW} apply; Theorem~B of Lou, Rasila
+and Zhu \cite{LRZ} gives another route through the conjugates
+\(T_{a\circ\varphi_z}\). The new content here is the representation
+statement (I)--(II); (III) is then a consequence inside the framework of
+\cite{PTV-PEMS}.
+\end{remark}
+
+\paragraph{Formal verification.} The pointwise and finite-dimensional
+ingredients marked \emph{(Lean)} below are proved in the accompanying Lean~4
+file \texttt{PeralaTaskinenVirtanenToeplitz.lean}. The measure-theoretic and
+functional-analytic steps are proved here.
+
+\section{M\"obius geometry}
+
+For \(z,w\in\D\) we have \(\varphi_z\circ\varphi_z=\mathrm{id}_\D\),
+\(\varphi_z'(w)=(|z|^2-1)/(1-\bar zw)^2\), and
+\begin{gather}
+|1-\bar zw|^2=|z-w|^2+\nu(z)\nu(w),\qquad
+\nu(\varphi_z(w))=\frac{\nu(z)\nu(w)}{|1-\bar zw|^2}=\nu(w)|\varphi_z'(w)|,
+\label{eq:nu}\\
+|k_w(\varphi_z(\zeta))|^2|\varphi_z'(\zeta)|^2=|k_{\varphi_z(w)}(\zeta)|^2 .
+\label{eq:kernel}
+\end{gather}
+For \eqref{eq:kernel}, put \(N=1-\bar z\zeta-\bar wz+\bar w\zeta\). Then
+\((1-\bar w\varphi_z(\zeta))(1-\bar z\zeta)=N\) and
+\((1-\overline{\varphi_z(w)}\zeta)(1-z\bar w)=N\), so both sides of
+\eqref{eq:kernel} equal \(\nu(z)^2\nu(w)^2/|N|^4\) by \eqref{eq:nu}
+(Lean). Since \(|1-\bar zw|\ge1-|w|\ge\nu(w)/2\) and symmetrically
+\(|1-\bar zw|\ge\nu(z)/2\),
+\begin{equation}\label{eq:denom}
+\nu(w)\le2|1-\bar zw|,\qquad\nu(z)\le2|1-\bar zw|\qquad(z,w\in\D).
+\end{equation}
+
+\begin{lemma}\label{lem:higher}
+For \(r\ge1\) and \(z,w\in\D\),
+\[
+\varphi_z^{(r)}(w)=r!\Big(\frac{\bar z}{1-\bar zw}\Big)^{r-1}\varphi_z'(w),\qquad
+|\varphi_z^{(r)}(w)|\le r!\,2^{r-1}\nu(w)^{-(r-1)}|\varphi_z'(w)| .
+\]
+\end{lemma}
+
+\begin{proof}
+The function \(w\mapsto r!\,\bar z^{r-1}(|z|^2-1)(1-\bar zw)^{-r-1}\) has
+derivative \((r+1)!\,\bar z^{r}(|z|^2-1)(1-\bar zw)^{-r-2}\), and
+\(\varphi_z'\) is the case \(r=1\); induction gives the formula (Lean, as an
+identity for the iterated complex derivative). The bound follows from
+\(|z|\nu(w)\le2|1-\bar zw|\), which is \eqref{eq:denom} (Lean).
+\end{proof}
+
+Consequently \(\partial_w^p\partial_{\bar w}^q|\varphi_z'|^2
+=\varphi_z^{(p+1)}\overline{\varphi_z^{(q+1)}}\) satisfies
+\begin{equation}\label{eq:phiprime}
+|\partial_w^p\partial_{\bar w}^q|\varphi_z'(w)|^2|
+\le(p+1)!\,(q+1)!\,2^{p+q}\nu(w)^{-(p+q)}|\varphi_z'(w)|^2 .
+\end{equation}
+
+\begin{lemma}[Berezin derivatives]\label{lem:berezin}
+For \(m\in\N_0\), \(\sum_{j=0}^m\binom mj(j+1)!\,(m-j+1)!=(m+3)!/6\), and for
+\(z,w\in\D\)
+\[
+\big|\partial_x^m\big(|k_z(w)|^2\big)\big|
+\le\frac{(m+3)!}{6}\,|1-\bar zw|^{-m}|k_z(w)|^2
+\le2^m\frac{(m+3)!}{6}\,\nu(w)^{-m}|k_z(w)|^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Each summand equals \(m!\,(j+1)(m-j+1)\), and
+\(\sum_{j=0}^m(j+1)(m-j+1)=\binom{m+3}3\) (Lean). Write
+\(|k_z(w)|^2=\nu(z)^2A(w)B(w)\) with \(A=(1-\bar zw)^{-2}\) holomorphic and
+\(B=(1-z\bar w)^{-2}\) antiholomorphic. Since
+\(\partial_x=\partial_w+\partial_{\bar w}\) and the two operators commute,
+\(\partial_x^m(AB)=\sum_j\binom mj\partial_w^jA\,\partial_{\bar w}^{m-j}B\) with
+\(\partial_w^jA=(j+1)!\,\bar z^j(1-\bar zw)^{-2-j}\) and
+\(\partial_{\bar w}^{m-j}B=(m-j+1)!\,z^{m-j}(1-z\bar w)^{-2-m+j}\). Using
+\(|z|\le1\), \(|1-z\bar w|=|1-\bar zw|\) and the identity above gives the
+first bound, and \eqref{eq:denom} gives the second. The bound on the
+explicit Leibniz sum is proved in Lean.
+\end{proof}
+
+\section{Weighted Sobolev spaces}
+
+\begin{lemma}\label{lem:dual}
+\(C_c^\infty(\D)\) is dense in \(\W m(\D)\), \(\W m(\D)\) is separable, and
+\(\Wd m(\D)\) is isometrically the dual of \(\W m(\D)\) under the pairing
+above. In particular the pairing is independent of the representation.
+\end{lemma}
+
+\begin{proof}
+Fix \(\zeta\in C^\infty(\R)\), \(0\le\zeta\le1\), \(\zeta=0\) on
+\((-\infty,1]\), \(\zeta=1\) on \([2,\infty)\), and put
+\(\chi_\delta(z)=\zeta((1-|z|)/\delta)\) for \(0<\delta<1/4\). On
+\(A_\delta=\{\delta\le1-|z|\le2\delta\}\) we have \(\nu\le4\delta\) and
+\(|D^\gamma\chi_\delta|\le C_\gamma\delta^{-|\gamma|}\le4^{|\gamma|}C_\gamma
+\nu^{-|\gamma|}\). By Leibniz,
+\[
+\int\nu^{|\alpha|}|D^\alpha(f-\chi_\delta f)|\,dA
+\le\int_{1-|z|\le2\delta}\nu^{|\alpha|}|D^\alpha f|\,dA
++\sum_{0<\gamma\le\alpha}\binom\alpha\gamma4^{|\gamma|}C_\gamma
+\int_{A_\delta}\nu^{|\alpha|-|\gamma|}|D^{\alpha-\gamma}f|\,dA\to0
+\]
+by dominated convergence. Mollifying the compactly supported
+\(\chi_\delta f\) gives approximants in \(C_c^\infty(\D)\), since \(\nu\) is
+bounded above and below on a neighbourhood of the support.
+
+The map \(J f=(D^\alpha f)_{|\alpha|\le m}\) is an isometry of \(\W m\) onto a
+subspace of
+\[X=\Big(\bigoplus_{|\alpha|\le m}L^1(\nu^{|\alpha|}dA)\Big)_{\ell^1}.\]
+Convergence in \(X\) implies \(L^1_{\mathrm{loc}}\) convergence of every
+component because \(\nu\) is bounded below on compact sets, and weak
+derivatives pass to \(L^1_{\mathrm{loc}}\) limits; hence \(J\W m\) is closed
+and \(\W m\) is separable. The dual of \(X\) is
+\(\big(\bigoplus L^\infty\big)_{\ell^\infty}\) under
+\(((g_\alpha),(h_\alpha))\mapsto\sum\int g_\alpha h_\alpha\nu^{|\alpha|}dA\).
+A functional \(\Lambda\) on \(\W m\) extends by Hahn--Banach to some
+\((h_\alpha)\) with \(\max\|h_\alpha\|_\infty=\|\Lambda\|\), and
+\(b_\alpha=\nu^{|\alpha|}h_\alpha\) represents \(\Lambda\). Conversely each
+representation defines a functional of norm at most
+\(\max\|\nu^{-|\alpha|}b_\alpha\|_\infty\). Two representations of the same
+distribution agree on \(C_c^\infty(\D)\), hence on \(\W m\) by density.
+\end{proof}
+
+\begin{lemma}[M\"obius covariance]\label{lem:cov}
+For \(z\in\D\) let \(U_zf=(f\circ\varphi_z)|\varphi_z'|^2\). Then
+\(U_z^2=\mathrm{id}\), \(\sup_z\|U_z\|_{\W m\to\W m}\le C_m\), and \(a\circ\varphi_z\), defined by
+\(\langle f,a\circ\varphi_z\rangle=\langle U_zf,a\rangle\), satisfies
+\(\|a\circ\varphi_z;\Wd m\|\le C_m\|a;\Wd m\|\). Moreover
+\(U_z(|k_w|^2)=|k_{\varphi_z(w)}|^2\) and \(U_z1=|k_z|^2\).
+\end{lemma}
+
+\begin{proof}
+Let \(f\in C_c^\infty(\D)\). Writing real derivatives through
+\(\partial_w,\partial_{\bar w}\) and applying the Leibniz and chain rules to the
+holomorphic map \(\varphi_z\),
+\[
+D^\alpha(U_zf)(w)=\sum_{|\beta|\le|\alpha|}(D^\beta f)(\varphi_z(w))\,P_{z,\alpha,\beta}(w),
+\]
+where \(P_{z,\alpha,\beta}\) is a finite sum, with coefficients depending
+only on \(\alpha,\beta\), of products of \(|\beta|\) factors
+\(\varphi_z^{(r_i)}\) or \(\overline{\varphi_z^{(r_i)}}\) with \(r_i\ge1\) and
+one factor \(\partial_w^p\partial_{\bar w}^q|\varphi_z'|^2\) with
+\(\sum_ir_i+p+q=|\alpha|\). By Lemma~\ref{lem:higher} and
+\eqref{eq:phiprime} and since \(\sum_i(r_i-1)+p+q=|\alpha|-|\beta|\),
+\[
+\nu(w)^{|\alpha|}|P_{z,\alpha,\beta}(w)|
+\le C_{\alpha,\beta}\nu(w)^{|\beta|}|\varphi_z'(w)|^{|\beta|+2}
+=C_{\alpha,\beta}\nu(\varphi_z(w))^{|\beta|}|\varphi_z'(w)|^2
+\]
+by \eqref{eq:nu}. Integrating and substituting \(u=\varphi_z(w)\),
+\(dA(u)=|\varphi_z'(w)|^2dA(w)\), gives
+\(\|U_zf;\W m\|\le C_m\|f;\W m\|\). Since \(U_z\) is an isometry of
+\(L^1(\D)\), it extends by density to \(\W m\) with the same bound and the
+same formula. The chain rule \(\varphi_z'(\varphi_z(u))\varphi_z'(u)=1\) gives
+\(U_z^2=\mathrm{id}\). The kernel identity is \eqref{eq:kernel}, and
+\(U_z1=|\varphi_z'|^2=|k_z|^2\).
+\end{proof}
+
+In particular \(\tilde a(z)=\langle1,a\circ\varphi_z\rangle\) and
+\(\langle|k_w|^2,a\circ\varphi_z\rangle=\tilde a(\varphi_z(w))\).
+
+\begin{lemma}\label{lem:inj}
+If \(a\in\Wd m(\D)\) and \(\tilde a\equiv0\) on \(\D\), then \(a=0\).
+\end{lemma}
+
+\begin{proof}
+Since \(|D^\alpha(\zeta^j\bar\zeta^k)|\le2^{|\alpha|}(j+k)^{|\alpha|}\) on \(\D\),
+\(\|\zeta^j\bar\zeta^k;\W m\|\le C(j+k+1)^m\). For \(u,v\in\D\) the series
+\(\sum_{j,k\ge0}(j+1)(k+1)u^jv^k\zeta^j\bar\zeta^k\) therefore converges in \(\W m\)
+to \((1-u\zeta)^{-2}(1-v\bar\zeta)^{-2}\), and
+\[
+G(u,v)=\big\langle(1-u\zeta)^{-2}(1-v\bar\zeta)^{-2},a\big\rangle
+=\sum_{j,k}(j+1)(k+1)c_{jk}u^jv^k,\qquad c_{jk}=\langle\zeta^j\bar\zeta^k,a\rangle,
+\]
+converges absolutely. By hypothesis
+\(G(\bar w,w)=\nu(w)^{-2}\tilde a(w)=0\). For \(w=re^{i\theta}\),
+\(G(\bar w,w)=\sum_{n\in\mathbb Z}e^{in\theta}\sum_{k-j=n}(j+1)(k+1)c_{jk}r^{j+k}\).
+Uniqueness of Fourier coefficients in \(\theta\) and of power series
+coefficients in \(r\) (for fixed \(n\) the exponents \(j+k=2j+n\) are
+distinct) gives \(c_{jk}=0\), so \(a\) annihilates all polynomials in \(x,y\).
+For \(\phi\in C_c^\infty(\D)\), extended by zero to \([-1,1]^2\), there are
+polynomials \(P_n\) with \(\|P_n-\phi\|_{C^m([-1,1]^2)}\to0\) (Weierstrass
+approximation in \(C^m\)); then \(\|P_n-\phi;\W m\|\to0\) and
+\(\langle\phi,a\rangle=0\). Lemma~\ref{lem:dual} gives \(a=0\).
+\end{proof}
+
+\begin{lemma}\label{lem:weakstar}
+If \(a\in\Wd m(\D)\) and \(\tilde a(z)\to0\) as \(|z|\to1\), then
+\(a\circ\varphi_z\to0\) weak-\(*\) in \(\Wd m=(\W m)^*\) as \(|z|\to1\).
+\end{lemma}
+
+\begin{proof}
+Let \(|z_n|\to1\). By Lemma~\ref{lem:cov} the sequence \(a\circ\varphi_{z_n}\) is
+bounded, and \(\W m\) is separable, so every subsequence has a further
+subsequence converging weak-\(*\) to some \(a_\infty\). For fixed \(w\),
+\(|k_w|^2\) is smooth on \(\overline\D\), so
+\(\tilde a_\infty(w)=\lim\langle|k_w|^2,a\circ\varphi_{z_n}\rangle
+=\lim\tilde a(\varphi_{z_n}(w))=0\), because
+\(1-|\varphi_{z_n}(w)|^2\le\nu(z_n)\nu(w)/(1-|w|)^2\to0\) by \eqref{eq:nu}.
+Lemma~\ref{lem:inj} gives \(a_\infty=0\).
+\end{proof}
+
+\begin{lemma}\label{lem:compact}
+Let \(B=B(0,3/4)\) and let \(W^{m+1,1}_0(B)\) be the closure of
+\(C_c^\infty(B)\) in the unweighted norm
+\(\|f\|_{m+1}=\sum_{|\alpha|\le m+1}\int_B|D^\alpha f|\,dA\). Extension by zero
+\(W^{m+1,1}_0(B)\to\W m(\D)\) is compact, and if \(\tilde a(z)\to0\) then
+\begin{gather*}
+\varepsilon(z)=\sup\{|\langle f,a\circ\varphi_z\rangle|:f\in C_c^\infty(B),\
+\|f\|_{m+1}\le1\}\to0\quad(|z|\to1),\\
+\sup_z\varepsilon(z)\le M:=\sup_z\|a\circ\varphi_z;\Wd m\|<\infty .
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+Let \(E_0\) be extension by zero from \(W^{1,1}_0(B)\) to \(L^1(\R^2)\).
+For \(f\in C_c^\infty(B)\) and \(h\in\R^2\),
+\(\|E_0f(\cdot+h)-E_0f\|_{L^1}\le|h|\,\|\nabla f\|_{L^1}\). With a mollifier
+\(\rho_\delta\) supported in \(B(0,\delta)\), \(\delta<1/8\), the operators
+\(S_\delta f=E_0f*\rho_\delta\) satisfy \(\|S_\delta-E_0\|\le\delta\). Each
+\(S_\delta\) maps the unit ball to functions supported in
+\(\overline{B(0,7/8)}\) with \(\|S_\delta f\|_\infty+\|\nabla S_\delta f\|_\infty
+\le C_\delta\), a precompact set in \(C(\overline{B(0,7/8)})\subset L^1\) by
+Arzel\`a--Ascoli. Hence \(E_0\) is a norm limit of compact operators and is
+compact. If \((f_n)\) is bounded in \(W^{m+1,1}_0(B)\), then each
+\(D^\alpha f_n\), \(|\alpha|\le m\), is bounded in \(W^{1,1}_0(B)\), so a
+subsequence has all \(D^\alpha f_n\) convergent in \(L^1(B)\). Since
+\(7/16\le\nu\le1\) on \(B\), this is convergence in \(\W m\).
+
+The set \(\mathcal K=\{f\in C_c^\infty(B):\|f\|_{m+1}\le1\}\) is therefore
+totally bounded in \(\W m\), and \(\|f;\W m\|\le1\) on \(\mathcal K\), so
+\(\varepsilon\le M\), with \(M<\infty\) by Lemma~\ref{lem:cov}. Given
+\(\eta>0\), cover \(\mathcal K\) by finitely many \(\W m\)-balls of radius
+\(\eta/(2M+1)\) with centres \(g_1,\dots,g_N\). By Lemma~\ref{lem:weakstar}
+there is \(r_0\) with \(|\langle g_i,a\circ\varphi_z\rangle|<\eta/2\) for all
+\(i\) and \(|z|>r_0\); then \(|\langle f,a\circ\varphi_z\rangle|<\eta\) for all
+\(f\in\mathcal K\).
+\end{proof}
+
+\section{Part I: failure at order \(m\)}
+
+Fix a nonzero real \(\theta\in C_c^\infty(B(0,1/2))\) and put
+\(\eta=\partial_x\theta\), \(\psi=\partial_x^m\eta=\partial_x^{m+1}\theta\). If
+\(\psi\equiv0\), then for each \(y\) the function \(\theta(\cdot,y)\) would be a
+compactly supported polynomial of degree at most \(m\), so \(\theta\equiv0\);
+hence \(I_0=\int\psi^2\,dA>0\). For \(k\ge3\) let
+\[
+z_k=1-2^{-k},\quad\nu_k=\nu(z_k),\quad\epsilon_k=\frac1{16k},\quad
+r_k=\epsilon_k\nu_k,\quad\tilde r_k=\tfrac142^{-k},
+\]
+\(B_k=B(z_k,r_k)\) and \(\tilde B_k=B(z_k,\tilde r_k)\). The following hold
+for \(k\ge3\) (all Lean): \(\frac{15}8 2^{-k}\le\nu_k<2\cdot2^{-k}\);
+\(\epsilon_k\le1/48\); \(r_k<\frac1{24}2^{-k}<\tilde r_k\), so
+\(B_k\subset\tilde B_k\); \(r_k/\tilde r_k<8\epsilon_k\);
+\(z_k+\tilde r_k=1-\frac342^{-k}\), so \(\tilde B_k\subset\D\); the disks
+\(\tilde B_k\) are pairwise disjoint, since for \(k<l\) the distance of the
+centres is at least \(\frac122^{-k}\ge\tilde r_k+\tilde r_l\); and
+\begin{equation}\label{eq:comp}
+\tfrac45\nu_k\le\nu(z)\le\tfrac65\nu_k\qquad(z\in B_k).
+\end{equation}
+For \eqref{eq:comp}, \(t=2^{-k}\le1/8\) and \(||z|-(1-t)|<t/24\) give
+\(\nu(z)\in[1-(1-\frac{23}{24}t)^2,\,1-(1-\frac{25}{24}t)^2]\), and both
+endpoints lie between \(\frac45t(2-t)\) and \(\frac65t(2-t)\) for
+\(0<t\le1/8\).
+
+\paragraph{The symbol.} Put
+\[
+b(z)=\sum_{k\ge3}\nu_k^m\,\psi\Big(\frac{z-z_k}{r_k}\Big),\qquad
+a=(-1)^m\partial_x^mb=\sum_{k\ge3}(-1)^m\epsilon_k^{-m}(\partial_x^m\psi)\Big(\frac{z-z_k}{r_k}\Big).
+\]
+The supports \(B_k\) are disjoint and accumulate only at \(1\), so
+\(a,b\in C^\infty(\D)\). By \eqref{eq:comp},
+\(\nu^{-m}|b|\le(5/4)^m\|\psi\|_\infty\) (Lean), so \(a\in\Wd m\). Moreover
+\[
+\int|a|\,dA=\|\partial_x^m\psi\|_{L^1}\sum_k\epsilon_k^{2-m}\nu_k^2
+\le4\|\partial_x^m\psi\|_{L^1}\sum_k(16k)^m4^{-k}<\infty
+\]
+(summability in Lean), so \(a\in L^1(\D)\). The function
+\[
+b_{m+1}=-\sum_k\nu_k^mr_k(\partial_x^m\theta)((z-z_k)/r_k)
+\]
+satisfies
+\(\partial_xb_{m+1}=-b\), hence \(a=(-1)^{m+1}\partial_x^{m+1}b_{m+1}\), and
+\(\nu^{-(m+1)}|b_{m+1}|\le(5/4)^{m+1}\epsilon_k\|\partial_x^m\theta\|_\infty\) on
+\(B_k\), which tends to \(0\) (Lean). This is the order \(m+1\)
+representation of (II) for this symbol.
+
+\paragraph{Vanishing Berezin transform.} By definition of the pairing and
+Lemma~\ref{lem:berezin},
+\[
+|\tilde a(z)|=\Big|\int\partial_x^m(|k_z|^2)\,b\,dA\Big|
+\le C_m\sum_{k\ge3}\int_{B_k}|k_z|^2dA,\qquad
+C_m=\Big(\frac52\Big)^m\frac{(m+3)!}6\|\psi\|_\infty .
+\]
+For \(w_1,w_2\in\tilde B_k\) and \(z\in\D\), \(|w_1-w_2|<\frac122^{-k}\) and
+\(|1-\bar zw_1|\ge1-|w_1|\ge\frac342^{-k}\), so
+\(|1-\bar zw_2|\le\frac53|1-\bar zw_1|\) and
+\(|k_z(w_1)|^2\le(5/3)^4|k_z(w_2)|^2\) (Lean). Averaging over
+\(w_2\in\tilde B_k\) and integrating over \(w_1\in B_k\),
+\[
+\int_{B_k}|k_z|^2dA\le\Big(\frac53\Big)^4\frac{r_k^2}{\tilde r_k^2}
+\int_{\tilde B_k}|k_z|^2dA\le\Big(\frac53\Big)^464\,\epsilon_k^2
+\int_{\tilde B_k}|k_z|^2dA .
+\]
+Given \(\delta>0\), choose \(N\) with \(C_m(5/3)^464\epsilon_N^2<\delta/2\). As
+the \(\tilde B_k\) are disjoint and \(\int_\D|k_z|^2dA=1\), the sum over
+\(k>N\) is below \(\delta/2\) for every \(z\). On the compact set
+\(K_N=\bigcup_{k\le N}\overline{B_k}\), at distance \(d_N>0\) from
+\(\partial\D\), \(|k_z|^2\le\nu(z)^2d_N^{-4}\), so the sum over \(k\le N\) is
+below \(\delta/2\) for \(|z|\) close to \(1\). Hence \(\tilde a(z)\to0\).
+
+\paragraph{No vanishing representation of order \(m\).} Suppose
+\(a=\sum_{|\alpha|\le m}(-1)^{|\alpha|}D^\alpha\tilde b_\alpha\) with
+\(\omega(r)=\max_\alpha\esssup_{|z|>r}\nu^{-|\alpha|}|\tilde b_\alpha|\to0\).
+Let \(\Phi_k(z)=\nu_k^{-m}r_k^{m-2}\eta((z-z_k)/r_k)\in C_c^\infty(B_k)\). Then
+\(\partial_x^m\Phi_k=\nu_k^{-m}r_k^{-2}\psi((z-z_k)/r_k)\) and
+\[
+\langle\Phi_k,a\rangle=\int\partial_x^m\Phi_k\,b\,dA
+=r_k^{-2}\int_{B_k}\psi\Big(\frac{z-z_k}{r_k}\Big)^2dA(z)=I_0 .
+\]
+For \(|\alpha|\le m\), by \eqref{eq:comp} and
+\(\nu_k^{|\alpha|-m}r_k^{m-|\alpha|}=\epsilon_k^{m-|\alpha|}\le1\) (Lean),
+\[
+\int|D^\alpha\Phi_k|\,\nu^{|\alpha|}dA\le\Big(\frac65\Big)^{|\alpha|}
+\epsilon_k^{m-|\alpha|}\|D^\alpha\eta\|_{L^1}\le\Big(\frac65\Big)^m\|D^\alpha\eta\|_{L^1},
+\]
+so \(\|\Phi_k;\W m\|\le M_\eta=(6/5)^m\sum_{|\alpha|\le m}\|D^\alpha\eta\|_{L^1}\)
+for all \(k\). Since \(\Phi_k\in C_c^\infty\)
+and \(B_k\subset\{|z|>\rho_k\}\) with \(\rho_k=z_k-r_k\to1\),
+\[
+I_0=|\langle\Phi_k,a\rangle|
+=\Big|\sum_{|\alpha|\le m}\int D^\alpha\Phi_k\,\tilde b_\alpha\,dA\Big|
+\le\omega(\rho_k)\|\Phi_k;\W m\|\le M_\eta\,\omega(\rho_k)\to0,
+\]
+a contradiction (the abstract form of this step is in Lean). This proves (I).
+
+\section{Part II: representation at order \(m+1\)}
+
+Write \(\rho(u,z)=|\varphi_z(u)|\), \(D_z=\varphi_z(B)=\{u:\rho(u,z)<3/4\}\) and
+\(d\lambda=\nu^{-2}dA\). By \eqref{eq:nu}, \(\lambda\) is M\"obius invariant, and
+\(\lambda(B_\rho(z,R))=\lambda(B(0,R))=\int_0^R2r(1-r^2)^{-2}dr=R^2/(1-R^2)\).
+
+\begin{lemma}\label{lem:pou}
+There are points \(z_j\in\D\) and \(\chi_j\in C_c^\infty(D_{z_j})\) such that
+\textup{(i)} the \(D_{z_j}\) are locally finite, every \(u\) lies in at most
+\(112\) of them, and \(\sum_j\chi_j=1\); \textup{(ii)}
+\(\frac7{64}\nu(u)<\nu(z_j)<\frac{64}7\nu(u)\) for \(u\in D_{z_j}\);
+\textup{(iii)} \(|D^\gamma\chi_j(u)|\le K_\gamma\nu(u)^{-|\gamma|}\) for
+\(|\gamma|\le m+1\).
+\end{lemma}
+
+\begin{proof}
+Let \(\{z_j\}\) be a maximal \(\frac14\)-separated set for \(\rho\). The balls
+\(B_\rho(z_j,1/8)\) are disjoint and the balls \(B_\rho(z_j,1/2)\) cover \(\D\).
+For (ii), \(u\in D_{z_j}\) means \(1-|\varphi_{z_j}(u)|^2>7/16\), i.e.
+\(\nu(z_j)\nu(u)>\frac7{16}|1-\bar z_ju|^2\), and \eqref{eq:denom} bounds
+\(|1-\bar z_ju|^2\) below by \(\nu(z_j)^2/4\) and by \(\nu(u)^2/4\) (Lean). For
+(i), if \(u\in D_{z_j}\) and \(w\in B_\rho(z_j,1/8)\), the strong triangle
+inequality \(\rho(u,w)\le\frac{\rho(u,z_j)+\rho(z_j,w)}{1+\rho(u,z_j)\rho(z_j,w)}\)
+and monotonicity give \(\rho(u,w)<\frac{3/4+1/8}{1+3/32}=\frac45\) (Lean), so
+the disjoint balls \(B_\rho(z_j,1/8)\) with \(u\in D_{z_j}\) lie in
+\(B_\rho(u,4/5)\), and their number is at most
+\(\lambda(B(0,4/5))/\lambda(B(0,1/8))=(16/9)/(1/63)=112\) (Lean). By (ii), the
+\(z_j\) with \(D_{z_j}\) meeting a compact \(K\subset\D\) lie in a compact set,
+which has finite \(\lambda\)-measure, so there are finitely many of them.
+For (iii), fix \(\eta_0\in C_c^\infty(B)\) with \(0\le\eta_0\le1\) and
+\(\eta_0=1\) on \(B(0,1/2)\), and put \(\tilde\chi_j=\eta_0\circ\varphi_{z_j}\).
+By Lemma~\ref{lem:higher} and \(|\varphi_{z_j}'(u)|=\nu(\varphi_{z_j}(u))/\nu(u)\le\nu(u)^{-1}\),
+\(|\varphi_{z_j}^{(r)}(u)|\le r!\,2^{r-1}\nu(u)^{-r}\), and the chain rule gives
+\(|D^\gamma\tilde\chi_j|\le C_\gamma\nu^{-|\gamma|}\). The sum
+\(S=\sum_k\tilde\chi_k\) is locally finite with \(1\le S\le112\) and
+\(|D^\gamma S|\le112C_\gamma\nu^{-|\gamma|}\); \(\chi_j=\tilde\chi_j/S\) satisfies
+(iii) by the quotient rule.
+\end{proof}
+
+\begin{proof}[Proof of (II)]
+Let \(a\in\Wd m\) with \(\tilde a(z)\to0\), and let \(\varepsilon\), \(M\) be as
+in Lemma~\ref{lem:compact}.
+
+\emph{Local representation.} The map \(f\mapsto(D^\alpha f)_{|\alpha|\le m+1}\)
+embeds \(W^{m+1,1}_0(B)\) isometrically into
+\(\big(\bigoplus_{|\alpha|\le m+1}L^1(B)\big)_{\ell^1}\). By
+Lemma~\ref{lem:compact} the functional \(f\mapsto\langle f,a\circ\varphi_{z_j}\rangle\)
+has norm \(\varepsilon(z_j)\) on \(C_c^\infty(B)\) in this norm. Hahn--Banach
+gives \(h_{j,\alpha}\in L^\infty(B)\) with
+\(\max_\alpha\|h_{j,\alpha}\|_\infty=\varepsilon(z_j)\) and
+\(\langle f,a\circ\varphi_{z_j}\rangle=\sum_{|\alpha|\le m+1}\int_BD^\alpha f\,h_{j,\alpha}\,dA\)
+for \(f\in C_c^\infty(B)\).
+
+\emph{Transport.} For \(\psi\in C_c^\infty(D_{z_j})\) put \(f=U_{z_j}\psi\in
+C_c^\infty(B)\), so \(U_{z_j}f=\psi\). With the expansion of
+Lemma~\ref{lem:cov} and the substitution \(u=\varphi_{z_j}(w)\),
+\[
+\langle\psi,a\rangle=\langle f,a\circ\varphi_{z_j}\rangle
+=\sum_{|\beta|\le m+1}\int_{D_{z_j}}D^\beta\psi\,g_{j,\beta}\,dA,\qquad
+g_{j,\beta}(u)=\sum_{|\beta|\le|\alpha|\le m+1}h_{j,\alpha}(w)\frac{P_{z_j,\alpha,\beta}(w)}{|\varphi_{z_j}'(w)|^2},
+\]
+with \(w=\varphi_{z_j}(u)\in B\). The estimate in the proof of
+Lemma~\ref{lem:cov}, \(\nu(w)\ge7/16\) and \(\nu(\varphi_{z_j}(w))=\nu(u)\) give
+\(\nu(u)^{-|\beta|}|g_{j,\beta}(u)|\le C'_m\varepsilon(z_j)\) almost everywhere on
+\(D_{z_j}\). Extend \(g_{j,\beta}\) by zero.
+
+\emph{Gluing.} For \(\psi\in C_c^\infty(\D)\), \(\psi=\sum_j\chi_j\psi\) is a
+finite sum with \(\chi_j\psi\in C_c^\infty(D_{z_j})\). Expanding
+\(D^\beta(\chi_j\psi)\) by Leibniz,
+\[
+\langle\psi,a\rangle=\sum_{|\gamma|\le m+1}\int D^\gamma\psi\,b_\gamma\,dA,\qquad
+b_\gamma=\sum_j\sum_{\gamma\le\beta,\,|\beta|\le m+1}\binom\beta\gamma
+D^{\beta-\gamma}\chi_j\,g_{j,\beta}.
+\]
+At each \(u\) at most \(112\) indices \(j\) contribute, so \(b_\gamma\) is
+measurable, and by Lemma~\ref{lem:pou}(iii)
+\[
+\nu(u)^{-|\gamma|}|b_\gamma(u)|\le\sum_{j:\,u\in D_{z_j}}\sum_\beta\binom\beta\gamma
+K\nu(u)^{-|\gamma|-(|\beta|-|\gamma|)+|\beta|}C'_m\varepsilon(z_j)
+\le C''_m\max_{j:\,u\in D_{z_j}}\varepsilon(z_j),
+\]
+since the exponent of \(\nu(u)\) is \(0\) (Lean). Thus
+\(\|\nu^{-|\gamma|}b_\gamma\|_\infty\le C''_mM\). If \(|u|>r\) and
+\(u\in D_{z_j}\), then \(\nu(z_j)<\frac{64}7(1-r^2)\) by Lemma~\ref{lem:pou}(ii),
+and \(\varepsilon(z)\to0\) as \(\nu(z)\to0\), so
+\(\lim_{r\to1}\esssup_{|u|>r}\nu^{-|\gamma|}|b_\gamma|=0\) (the abstract form of
+this step is in Lean). The identity holds for all \(\psi\in C_c^\infty(\D)\),
+so \(a=\sum_{|\gamma|\le m+1}(-1)^{|\gamma|}D^\gamma b_\gamma\) in
+\(\mathcal D'(\D)\), and by Lemma~\ref{lem:dual} also as functionals on
+\(\W{m+1}\).
+\end{proof}
+
+\section{Part III: compactness on \(A^p\)}
+
+Fix \(1<p<\infty\), \(p'=p/(p-1)\), and \(a\in\Wd m\). The operator \(T_a\) is
+defined by \cite[(2.11)]{PTV}, \((T_af)(z)=\langle f\,\overline{K_z},a\rangle\)
+with \(K_z(\zeta)=(1-\bar z\zeta)^{-2}\), first for \(f\in H^\infty\) and then by
+continuity; it is bounded on \(A^p\) with
+\(\|T_a\|\le C_{m,p}\|a;\Wd m\|\) \cite[Theorem~3.1]{PTV-PEMS}. Since
+\(\W{m+1}\subset\W m\) contractively, the same holds with \(m+1\) in place
+of \(m\), and the two definitions of \(T_a\) agree.
+
+\emph{Sufficiency.} By (II), \(a=\sum_{|\alpha|\le m+1}(-1)^{|\alpha|}D^\alpha b_\alpha\)
+with \(\delta(r)=\max_\alpha\esssup_{|z|>r}\nu^{-|\alpha|}|b_\alpha|\to0\), and
+\cite[Theorem~4.2]{PTV-PEMS} at order \(m+1\) gives compactness. Directly:
+split \(a=a_r^{\mathrm{in}}+a_r^{\mathrm{out}}\) by restricting the \(b_\alpha\)
+to \(|z|\le r\) and \(|z|>r\). Then
+\(\|T_{a_r^{\mathrm{out}}}\|\le C_{m+1,p}\delta(r)\to0\). For
+\(a_r^{\mathrm{in}}\), the formula
+\((T_{a_r^{\mathrm{in}}}f)(z)=\sum_\alpha\int_{|\zeta|\le r}D^\alpha_\zeta(f(\zeta)\overline{K_z(\zeta)})b_\alpha(\zeta)\,dA\)
+is continuous in \(f\in A^p\). If \(f_n\to0\) weakly in \(A^p\), the
+\(f_n\) are bounded, so by Montel's theorem and the Cauchy estimates all
+derivatives of \(f_n\) tend to \(0\) uniformly on \(|\zeta|\le r\); since the
+derivatives of \(\overline{K_z(\zeta)}\) of order at most \(m+1\) are bounded for
+\(|\zeta|\le r\), \(z\in\D\), we get \(\sup_z|T_{a_r^{\mathrm{in}}}f_n(z)|\to0\)
+and \(\|T_{a_r^{\mathrm{in}}}f_n\|_{A^p}\to0\). As \(A^p\) is reflexive,
+\(T_{a_r^{\mathrm{in}}}\) is compact, and \(T_a\) is a norm limit of compact
+operators.
+
+\emph{Necessity.} Let \(k_{z,p}=\nu(z)^{2/p'}K_z\) and
+\(k_{z,p'}=\nu(z)^{2/p}K_z\). Substituting \(w=\varphi_z(\zeta)\), with
+\(1-\bar z\varphi_z(\zeta)=\nu(z)/(1-\bar z\zeta)\) and
+\(dA(w)=|\varphi_z'(\zeta)|^2dA(\zeta)\),
+\[
+\|k_{z,p}\|_{A^p}^p=\int_\D|1-\bar z\zeta|^{2p-4}dA(\zeta),
+\]
+because the power of \(\nu(z)\) is \(2p/p'-2p+2=0\). This is bounded
+uniformly in \(z\): if \(p\ge2\), the integrand is at most \(2^{2p-4}\); if
+\(p<2\) and \(|z|<1/2\), then \(|1-\bar z\zeta|\ge1/2\) and the integrand is at
+most \(2^{4-2p}\); if \(p<2\) and \(|z|\ge1/2\), the substitution
+\(\xi=1-\bar z\zeta\), \(dA(\zeta)=|z|^{-2}dA(\xi)\le4\,dA(\xi)\), \(|\xi|<2\), gives
+the bound \(4\int_{|\xi|<2}|\xi|^{2p-4}dA=4\int_0^22r^{2p-3}dr=4\cdot2^{2p-2}/(p-1)\)
+(the pointwise bounds and the radial integral are in Lean). The same holds
+for \(k_{z,p'}\) in \(A^{p'}\). Since
+\(\langle k_{z,p},\zeta^n\rangle_{A^2}=\nu(z)^{2/p'}\bar z^n\to0\), polynomials are
+dense in \(A^{p'}\), and \(A^{p'}\) is the dual of \(A^p\) under the \(A^2\)
+pairing, \(k_{z,p}\to0\) weakly in \(A^p\) as \(|z|\to1\). If \(T_a\) is compact,
+\(\|T_ak_{z,p}\|_{A^p}\to0\). By the reproducing property and
+\(\nu(z)^{2/p}\nu(z)^{2/p'}=\nu(z)^2\) (Lean),
+\[
+\langle T_ak_{z,p},k_{z,p'}\rangle_{A^2}=\nu(z)^{2/p}(T_ak_{z,p})(z)
+=\big\langle\nu(z)^2|K_z|^2,a\big\rangle=\tilde a(z),
+\]
+and H\"older's inequality gives
+\(|\tilde a(z)|\le\|T_ak_{z,p}\|_{A^p}\|k_{z,p'}\|_{A^{p'}}\to0\). This proves
+(III) and Theorem~\ref{thm:main}.
+
+\section*{Verification}
+
+The Lean file proves, without additional axioms, the M\"obius identities
+\eqref{eq:nu}, \eqref{eq:kernel}, the involution property, the closed form of
+every iterated derivative of \(\varphi_z\) and Lemma~\ref{lem:higher}; the
+combinatorial identity and the bound on the explicit Leibniz sum in
+Lemma~\ref{lem:berezin}; the geometric facts of Part~I, the Harnack constant,
+the scaling identity, coefficient bounds, the decay of the order \(m+1\)
+coefficients, the summability of the \(L^1\) majorant and the abstract duality
+contradiction; the constants \(4/5\), \(1/63\), \(112\), \(7/64\), the exponent
+cancellation and the boundary-vanishing step of Part~II; and the exponent
+identities, pointwise kernel bounds, radial integral and H\"older step of
+Part~III. A standard-library Python script checks the same identities
+numerically and in exact rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{IMW}
+J. Isralowitz, M. Mitkovski, and B. D. Wick,
+\textit{Localization and compactness in Bergman and Fock spaces},
+Indiana Univ. Math. J. \textbf{64} (2015), 1553--1573,
+\href{https://arxiv.org/abs/1306.0316v4}{arXiv:1306.0316v4}.
+\bibitem{Looi}
+S. Looi,
+\textit{When the Berezin transform fails to detect compactness: Toeplitz
+operators with \(L^1\) symbols on weighted Bergman spaces},
+\href{https://arxiv.org/abs/2608.09131v1}{arXiv:2608.09131v1}, 2026.
+\bibitem{LRZ}
+Z. Lou, A. Rasila, and S. Zhu,
+\textit{A class of linear operators on Bergman spaces},
+Complex Anal. Oper. Theory \textbf{20} (2026), no.~4,
+\href{https://doi.org/10.1007/s11785-026-01947-z}{doi:10.1007/s11785-026-01947-z}.
+\bibitem{PTV-PEMS}
+A. Per\"al\"a, J. Taskinen, and J. A. Virtanen,
+\textit{Toeplitz operators with distributional symbols on Bergman spaces},
+Proc. Edinb. Math. Soc. \textbf{54} (2011), 505--514.
+\bibitem{PTV}
+A. Per\"al\"a, J. Taskinen, and J. A. Virtanen,
+\textit{New results and open problems on Toeplitz operators in Bergman
+spaces}, New York J. Math. \textbf{17a} (2011), 147--164.
+\end{thebibliography}
+\end{document}
