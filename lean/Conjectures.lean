@@ -186,3 +186,7 @@ import Conjectures.NeherSavageEquivariantMapUCE
 import Conjectures.CiracNormalPEPSRigidity
 import Conjectures.JablonowskiJonesSpanSkeinDepth
 import Conjectures.RuzhanskyComplexAffineFibrations
+import Conjectures.MacdonaldSuperpolynomialSecondDuality
+import Conjectures.JelisiejewSmoothabilityDefect
+import Conjectures.IsaevAssociatedForms
+import Conjectures.BarySorokerFehmWeaklyAmple
