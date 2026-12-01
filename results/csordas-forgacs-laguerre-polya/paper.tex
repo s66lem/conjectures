@@ -1,0 +1,537 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\LPp}{\mathcal{L}\text{-}\mathcal{P}^{+}}
+\newcommand{\tmu}{\tilde\mu}
+\newcommand{\tB}{\widetilde{B}_m}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+
+\title{The functions $\sum k^s z^k/(k!)^m$ lie in the Laguerre--P\'olya class for $m\ge 30$}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Csordas and Forg\'acs asked whether for every $s>0$ there is an $m\in\N$ such that
+$f_{s,m}(z)=\sum_{k\ge0}k^s z^k/(k!)^m$ belongs to the Laguerre--P\'olya class $\LPp$. We prove
+that $f_{s,m}\in\LPp$ for every real $s>0$ and every integer $m\ge 30$; all zeros of $f_{s,m}$ are
+real, simple and nonpositive. Equivalently, $\{k^s/(k!)^{m-1}\}_{k\ge0}$ is a multiplier sequence
+for all $s>0$ and $m\ge30$. The proof counts zeros in the discs $|z|<(N+\tfrac12)^m$ for
+$N\le m/3$ by a dominant-term argument, and in discs $|z|<K_N^m$ for larger $N$ by an Abel--Plana
+representation of $f_{s,m}$ followed by steepest-descent estimates with explicit constants.
+\end{abstract}
+
+\section{Statement}
+
+A real entire function $\varphi(x)=\sum_{k\ge0}\gamma_kx^k/k!$ belongs to $\LPp$ if
+\[
+\varphi(x)=c\,x^p e^{\sigma x}\prod_{k=1}^{\omega}\Bigl(1+\frac{x}{x_k}\Bigr),\qquad
+c\in\R,\ p\in\N_0,\ \sigma\ge0,\ x_k>0,\ \sum_k\frac1{x_k}<\infty,
+\]
+and $\gamma_k\ge0$ for all $k$ \cite{CF}. Csordas and Forg\'acs \cite[Problem~40]{CF} asked:
+
+\medskip\noindent\emph{Is it true that for every $s\in\R^+$ there exists an $m\in\N$ such that
+$\sum_{k\ge0}\frac{k^s}{(k!)^m}x^k\in\LPp$?}
+
+\medskip
+With $0^s=0$ the series is
+\[
+f_{s,m}(z)=\sum_{k\ge1}a_k z^k,\qquad a_k=a_k(s,m)=\frac{k^s}{(k!)^m}.
+\]
+
+\begin{theorem}\label{thm:main}
+Let $s>0$ and let $m\ge30$ be an integer. Then $f_{s,m}$ is an entire function of order $1/m$,
+it has a simple zero at $0$ and infinitely many negative zeros, all simple, and no other zeros.
+In particular $f_{s,m}\in\LPp$, and the answer to Problem~40 is yes with $m=30$ for every $s$.
+\end{theorem}
+
+\begin{corollary}
+For $s>0$ and $m\ge30$ the sequence $\{k^s/(k!)^{m-1}\}_{k\ge0}$ is a multiplier sequence.
+\end{corollary}
+
+\begin{proof}
+$f_{s,m}(x)=\sum_k\gamma_kx^k/k!$ with $\gamma_k=k^s/(k!)^{m-1}\ge0$, and by the P\'olya--Schur
+theorem a sequence of nonnegative reals is a multiplier sequence if and only if its
+exponential generating function lies in $\LPp$.
+\end{proof}
+
+Section~\ref{sec:reduction} reduces Theorem~\ref{thm:main} to exponents $\alpha\in[0,1]$.
+Sections~\ref{sec:regime1}--\ref{sec:conclusion} prove that all zeros of $f_{\alpha,m}$ are real,
+simple and nonpositive. Throughout, $\log$ and powers $w^c$ use the principal branch on
+$\C\setminus(-\infty,0]$.
+
+\section{Reduction to $\alpha\in[0,1]$}\label{sec:reduction}
+
+\begin{lemma}\label{lem:order}
+For $s\ge0$ and $m\ge2$, $f_{s,m}$ is entire of order $1/m$, and
+$|f_{\alpha,m}(z)|\le\exp(m(2|z|)^{1/m})$ for $\alpha\in[0,1]$.
+\end{lemma}
+
+\begin{proof}
+The multinomial coefficient satisfies $(mk)!/(k!)^m\le m^{mk}$, so $(k!)^{-m}\le m^{mk}/(mk)!$.
+With $k^\alpha\le k\le 2^k$,
+\[
+|f_{\alpha,m}(z)|\le\sum_{k\ge1}\frac{(2|z|)^k}{(k!)^m}
+\le\sum_{k\ge1}\frac{\bigl(m(2|z|)^{1/m}\bigr)^{mk}}{(mk)!}\le\exp\bigl(m(2|z|)^{1/m}\bigr).
+\]
+For general $s$ the order is
+$\limsup_k k\log k/\log(1/|a_k|)=\limsup_k k\log k/(m\log k!-s\log k)=1/m$.
+\end{proof}
+
+Write $s=n+\alpha$ with $n\in\N_0$ and $\alpha\in(0,1]$. Since $k\,a_k(s,m)=a_k(s+1,m)$,
+\[
+f_{s,m}=\Bigl(z\frac{d}{dz}\Bigr)^n f_{\alpha,m}.
+\]
+
+\begin{lemma}\label{lem:laguerre}
+Let $g$ be a nonconstant entire function of order $<1$ with nonnegative Taylor coefficients,
+$g(0)=0\ne g'(0)$, whose zeros are all real, nonpositive and simple. Then $h(z)=zg'(z)$ has the
+same properties.
+\end{lemma}
+
+\begin{proof}
+By Hadamard's theorem, $g(z)=cz\prod_j(1+z/x_j)$ with $c=g'(0)>0$, $x_j>0$ and
+$\sum_j1/x_j<\infty$ (the zeros have convergence exponent at most the order, which is $<1$). Away
+from the zeros, $g'/g=1/z+\sum_j1/(z+x_j)$ with locally uniform convergence. For $z\notin\R$,
+\[
+\im\frac{g'(z)}{g(z)}=-\im z\Bigl(\frac1{|z|^2}+\sum_j\frac1{|z+x_j|^2}\Bigr)\ne0,
+\]
+so $g'(z)\ne0$. For $x>0$, $g'(x)>0$ since the coefficients are nonnegative and not all zero. On
+the real line, away from the zeros of $g$,
+\[
+\Bigl(\frac{g'}{g}\Bigr)'(x)=-\frac1{x^2}-\sum_j\frac1{(x+x_j)^2}<0 .
+\]
+At a zero $\xi<0$ of $g'$ (which is not a zero of $g$, the zeros of $g$ being simple),
+$(g'/g)'(\xi)=g''(\xi)/g(\xi)\ne0$, so $\xi$ is a simple zero of $g'$. Hence the zeros of
+$h=zg'$ are $0$ (simple, since $h'(0)=g'(0)\ne0$) and simple negative zeros. The coefficients of
+$h$ are $ka_k\ge0$, $h(0)=0\ne h'(0)=g'(0)$, and the order of $h$ equals the order of $g$
+(the coefficient formula in Lemma~\ref{lem:order} is unchanged by the factor $k$).
+\end{proof}
+
+Given the Core Proposition below, Lemma~\ref{lem:laguerre} and induction on $n$ show that all
+zeros of $f_{s,m}$ are real, simple and nonpositive. Hadamard's theorem then gives
+$f_{s,m}(z)=z\prod_j(1+z/x_j)$ with $x_j>0$, $\sum1/x_j<\infty$, so $f_{s,m}\in\LPp$; the zeros
+are infinitely many by Section~\ref{sec:conclusion}. This proves Theorem~\ref{thm:main}.
+
+\begin{proposition}[Core Proposition]\label{prop:core}
+For every integer $m\ge30$ and every $\alpha\in[0,1]$, all zeros of $f_{\alpha,m}$ are real,
+simple and nonpositive.
+\end{proposition}
+
+Fix $m\ge30$ and $\alpha\in[0,1]$ from now on, write $f=f_{\alpha,m}$, $a_k=k^\alpha/(k!)^m$,
+and $N_1=\lfloor m/3\rfloor\ge10$.
+
+\section{Small radii: a dominant term}\label{sec:regime1}
+
+\begin{lemma}\label{lem:regime1}
+Let $1\le N\le N_1$ and $R_N=(N+\frac12)^m$. Then
+$\sum_{k\ne N}a_kR_N^k<0.77\,a_NR_N^N$. Consequently $f$ has exactly $N$ zeros in $|z|<R_N$,
+and $(-1)^Nf(-R_N)>0$.
+\end{lemma}
+
+\begin{proof}
+Let $T_k=a_kR_N^k=k^\alpha\bigl((N+\tfrac12)^k/k!\bigr)^m$. For $k\ge N$,
+\[
+\frac{T_{k+1}}{T_k}=\Bigl(\frac{k+1}{k}\Bigr)^{\alpha}\Bigl(\frac{N+\frac12}{k+1}\Bigr)^m
+\le\Bigl(1+\frac1N\Bigr)\Bigl(1-\frac1{2N+2}\Bigr)^m=:\rho_+ .
+\]
+For $N\le4$, $\rho_+\le\max_{N\le4}(1+\frac1N)(1-\frac1{2N+2})^{30}<0.053$. For $N\ge5$, using
+$1+x\le e^x$, $1/N\le1/5$ and $m/(2N+2)\ge 3m/(2m+6)\ge 15/11$ (from $3N\le m$ and $m\ge30$),
+$\rho_+\le e^{1/5-15/11}=e^{-64/55}<0.3124$. For $1\le k<N$,
+\[
+\frac{T_k}{T_{k+1}}=\Bigl(\frac{k}{k+1}\Bigr)^{\alpha}\Bigl(\frac{k+1}{N+\frac12}\Bigr)^m
+\le\Bigl(1-\frac1{2N+1}\Bigr)^m\le e^{-m/(2N+1)}\le e^{-10/7}<0.2397,
+\]
+since $7m\ge20N+10$ follows from $3N\le m$ and $m\ge30$. Summing two geometric series,
+\[
+\sum_{k\ne N}\frac{T_k}{T_N}<\frac{0.3124}{1-0.3124}+\frac{0.2397}{1-0.2397}<0.4544+0.3153<0.77.
+\]
+On $|z|=R_N$, $|f(z)-a_Nz^N|\le\sum_{k\ne N}T_k<|a_Nz^N|$, and Rouch\'e's theorem gives $N$ zeros in
+$|z|<R_N$. Finally $(-1)^Nf(-R_N)=\sum_k(-1)^{k+N}T_k\ge T_N-\sum_{k\ne N}T_k>0$.
+\end{proof}
+
+\section{The symmetric Stirling remainder}\label{sec:binet}
+
+For $\re v>0$ define
+\[
+\tmu(v)=\log\Gamma\bigl(v+\tfrac12\bigr)-\bigl(v\log v-v+\tfrac12\log(2\pi)\bigr),\qquad
+\tB(v)=e^{-m\tmu(v)}.
+\]
+
+\begin{lemma}\label{lem:binet}
+For $\re v>0$,
+\[
+\tmu(v)=\int_0^\infty\Bigl(\frac1{2\sinh(u/2)}-\frac1u\Bigr)\frac{e^{-uv}}{u}\,du,\qquad
+|\tmu(v)|\le\frac1{24\re v},\qquad|\tmu'(v)|\le\frac1{24(\re v)^2}.
+\]
+Hence $e^{-m/(24\re v)}\le|\tB(v)|\le e^{m/(24\re v)}$.
+\end{lemma}
+
+\begin{proof}
+Binet's first formula gives, for $\re z>0$,
+$\mu(z):=\log\Gamma(z)-(z-\tfrac12)\log z+z-\tfrac12\log(2\pi)
+=\int_0^\infty(\tfrac12-\tfrac1t+\tfrac1{e^t-1})\tfrac{e^{-tz}}t\,dt$. Legendre's duplication
+formula $\Gamma(v+\tfrac12)=\pi^{1/2}2^{1-2v}\Gamma(2v)/\Gamma(v)$ gives $\tmu(v)=\mu(2v)-\mu(v)$.
+Substituting $t=u/2$ in the integral for $\mu(2v)$ and $t=u$ in that for $\mu(v)$ yields the
+kernel $\frac1{e^{u/2}-1}-\frac1{e^u-1}-\frac1u=\frac1{2\sinh(u/2)}-\frac1u$.
+
+For $x>0$, the Taylor coefficients of $6x-(6-x^2)\sinh x$ are $0$ at $x^3$ and
+$\frac1{(2n-1)!}-\frac6{(2n+1)!}\ge0$ at $x^{2n+1}$, $n\ge2$; hence $(6-x^2)\sinh x\le6x$, which
+for $x=u/2$ is equivalent to $\frac1u-\frac1{2\sinh(u/2)}\le\frac u{24}$. Also
+$\sinh(u/2)>u/2$, so the kernel lies in $[-u/24,0)$. Integrating
+$|e^{-uv}|=e^{-u\re v}$ against $u/24\cdot u^{-1}$ and against $u/24$ gives the two bounds.
+\end{proof}
+
+\section{An Abel--Plana representation}\label{sec:abelplana}
+
+Fix $K>0$ and $\phi\in[0,\pi]$ and put $z=K^me^{i\phi}$. On $\re v>\frac12$ let
+\[
+G(v)=\frac{(v-\frac12)^\alpha}{\Gamma(v+\frac12)^m}K^{m(v-\frac12)}e^{i\phi(v-\frac12)},
+\]
+so that $G(k+\frac12)=a_kz^k$ for $k\ge1$. Set
+\[
+\theta_1=\frac\phi m,\quad\theta_2=\frac{\phi-2\pi}m,\quad\theta_+=\frac{\phi+2\pi}m\in
+\Bigl[\frac{2\pi}m,\frac{3\pi}m\Bigr],\quad\theta_-=\frac{4\pi-\phi}m\in
+\Bigl[\frac{3\pi}m,\frac{4\pi}m\Bigr].
+\]
+Since $\theta_\pm\le4\pi/m\le2\pi/15$, $x_\pm:=\frac12\cot\theta_\pm\ge x_->1.12$. Let $\gamma_+$
+consist of the segments $[1,1+\frac i2]$, $[1+\frac i2,x_++\frac i2]$ and the ray
+$\{te^{i\theta_+}:t\ge t_+\}$, $t_+=1/(2\sin\theta_+)$ (which starts at $x_++\frac i2$); define
+$\gamma_-$ symmetrically with $-\frac i2$, $x_-$ and $\theta_-$. Both lie in $\re v\ge1$, and
+$|\im v|\ge\frac12$ on their horizontal segments and rays.
+
+\begin{proposition}\label{prop:ap}
+$f(K^me^{i\phi})=J_1+J_2+R_++R_-$, where
+\[
+J_1=\int_1^\infty G,\quad J_2=\int_1^\infty\bigl(-e^{-2\pi iv}\bigr)G,\quad
+R_+=\int_{\gamma_+}\frac{-e^{2\pi iv}}{1+e^{2\pi iv}}G,\quad
+R_-=\int_{\gamma_-}\frac{e^{-4\pi iv}}{1+e^{-2\pi iv}}G .
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:binet}, $\Gamma(v+\frac12)^{-m}=(2\pi)^{-m/2}e^{-m(v\log v-v)}\tB(v)$, so for
+$|\arg v|\le4\pi/m$ and $|v|=M$,
+\[
+|G(v)|\le C\,|v|\,e^{m/24}\exp\bigl(-mM(\cos(\tfrac{4\pi}m)\log M-\tfrac{4\pi}m-1-\log K)+\pi M\bigr),
+\]
+which tends to $0$ faster than any exponential. Let $D_M$ be the region bounded by $\gamma_-$ and
+$\gamma_+$ truncated at $|v|=M$ ($M$ an integer) and the arc $C_M=\{Me^{i\psi}:-\theta_-\le\psi
+\le\theta_+\}$. The function $F(v)=\frac i2\tan(\pi v)G(v)$ has simple poles at $k+\frac12$,
+$1\le k\le M-1$, inside $D_M$, with residues $-\frac i{2\pi}G(k+\frac12)$, and no other
+singularities in $\overline{D_M}$. On $C_M$, $\tan(\pi v)$ is bounded uniformly in $M$: where
+$|\re v-(k+\frac12)|\le\frac14$ for some $k<M$ we have $|\im v|\ge(M/2-1/16)^{1/2}$, and elsewhere
+$\re v$ stays $\frac14$ away from the poles. Hence $\int_{C_M}F\to0$ and the residue theorem gives
+$\sum_{k\ge1}G(k+\frac12)=\lim_M\oint_{\partial D_M}F$. Using
+\[
+\tfrac i2\tan(\pi v)=-\tfrac12+\frac{e^{2\pi iv}}{1+e^{2\pi iv}}
+=\tfrac12-\frac{e^{-2\pi iv}}{1+e^{-2\pi iv}}
+\]
+on $\gamma_+$ (traversed towards $1$) and $\gamma_-$ (traversed away from $1$) respectively,
+\[
+f=\tfrac12\int_{\gamma_+}G+\tfrac12\int_{\gamma_-}G-\int_{\gamma_+}\frac{e^{2\pi iv}G}{1+e^{2\pi iv}}
+-\int_{\gamma_-}\frac{e^{-2\pi iv}G}{1+e^{-2\pi iv}} .
+\]
+Write $-\frac{w}{1+w}=-w+\frac{w^2}{1+w}$ with $w=e^{-2\pi iv}$ in the last integral. The functions
+$G$ and $e^{-2\pi iv}G$ are holomorphic between $\gamma_\pm$ and $[1,\infty)$ and decay
+super-exponentially on arcs there ($|e^{-2\pi iv}|\le1$ for $\im v\le0$), so $\int_{\gamma_\pm}G=
+\int_1^\infty G$ and $\int_{\gamma_-}(-e^{-2\pi iv})G=J_2$.
+\end{proof}
+
+\section{Steepest descent for $J_1$ and $J_2$}\label{sec:sd}
+
+Define, for $\re v>\frac12$,
+\[
+S(v)=(2\pi)^{-\frac{m-1}2}m^{-\frac12}v^{-\frac{m-1}2}\bigl(v-\tfrac12\bigr)^\alpha e^{mv}\tB(v).
+\]
+Since $-e^{-2\pi iv}=e^{-2\pi i(v-1/2)}$, both $J_1$ and $J_2$ equal
+\[
+J(\theta)=\int_1^\infty\frac{(v-\frac12)^\alpha}{\Gamma(v+\frac12)^m}K^{m(v-\frac12)}
+e^{im\theta(v-\frac12)}\,dv
+\]
+with $\theta=\theta_1$ and $\theta=\theta_2$, respectively; in both cases $|\theta|\le2\pi/m$.
+
+\begin{lemma}\label{lem:sd}
+If $K\ge m/3$ and $|\theta|\le2\pi/m$ then $|J(\theta)-S(Ke^{i\theta})|\le0.1981\,|S(Ke^{i\theta})|$.
+\end{lemma}
+
+\begin{proof}
+Write $v_*=Ke^{i\theta}$, $P=mK\ge m^2/3\ge300$, $c_0=\cos(2\pi/30)>0.978$, and
+$\Lambda=P\cos\theta\ge Pc_0$. Note $m\le\sqrt{3P}$ and $m/K\le3$. The integrand is
+\[
+(2\pi)^{-m/2}v_*^{-m/2}\bigl(v-\tfrac12\bigr)^\alpha\tB(v)\exp\bigl(m\,v(1+\log v_*-\log v)\bigr),
+\]
+holomorphic and super-exponentially small on arcs $|v|=M$, $|\arg v|\le|\theta|$. Deform
+$[1,\infty)$ into the arc $\sigma=\{e^{is\theta}:0\le s\le1\}$ followed by the ray $te^{i\theta}$,
+$t\ge1$.
+
+\emph{The arc.} On $v=e^{is\theta}$, $\re v\ge c_0$, $|\tB(v)|\le e^{m/(24c_0)}$,
+$|v-\frac12|^\alpha\le\frac32$, and $\re[v(1+\log K+i(1-s)\theta)]=\cos(s\theta)(1+\log K)
+-(1-s)\theta\sin(s\theta)\le1+\log K$. Since $|S(v_*)|=(2\pi K)^{-m/2}(2\pi K/m)^{1/2}
+|v_*-\frac12|^\alpha|\tB(v_*)|e^{mK\cos\theta}$ with $|v_*-\frac12|\ge K-\frac12>1$ and
+$|\tB(v_*)|\ge e^{-m/(24Kc_0)}$,
+\[
+\frac{|J_\sigma|}{|S(v_*)|}\le\frac{3\pi}{m}\sqrt{\frac m{2\pi K}}
+\exp\Bigl(-m\Bigl[Kc_0-\log K-1-\frac1{24c_0}-\frac1{24Kc_0}\Bigr]\Bigr).
+\]
+The bracket increases in $K\ge10$ and is $>6.38$ at $K=10$, so the ratio is $<10^{-80}$.
+
+\emph{The ray.} With $v=te^{i\theta}$ the exponent is $m\,te^{i\theta}(1+\log(K/t))$, the
+imaginary parts $\pm im\theta v$ cancelling. Put $t=K(1+u)$ and $\psi(x)=x\log x-x+1$, so
+$t(1+\log(K/t))=K(1-\psi(1+u))$. Then
+\[
+\frac{I_{\rm ray}}{S(v_*)}=\sqrt{\frac{Pe^{i\theta}}{2\pi}}\int_{-1+1/K}^\infty
+e^{-Pe^{i\theta}\psi(1+u)}\mathcal A(u)\,du,\qquad
+\mathcal A(u)=\Bigl(\frac{v-\frac12}{v_*-\frac12}\Bigr)^\alpha\frac{\tB(v)}{\tB(v_*)},
+\]
+and $\sqrt{Pe^{i\theta}/(2\pi)}\int_\R e^{-Pe^{i\theta}u^2/2}du=1$. The difference
+$I_{\rm ray}/S(v_*)-1$ is bounded by the sum of five pieces.
+
+(A) Gaussian tails $|u|\ge\frac14$:
+$2\sqrt{P/(2\pi)}\int_{1/4}^\infty e^{-\Lambda u^2/2}du\le2\sqrt{P/(2\pi)}\,\frac4\Lambda
+e^{-\Lambda/32}<3\cdot10^{-5}$.
+
+(B1) $u\in[-1+\frac1K,-\frac14]$, i.e.\ $t\in[1,\frac34K]$: $|te^{i\theta}-\frac12|^2$ increases in
+$t\ge1$, so the first factor of $\mathcal A$ has modulus $\le1$; $|\tB(v)/\tB(v_*)|\le
+\exp(\frac m{24c_0}+\frac m{24Kc_0})$; $\psi$ decreases on $(0,1)$ and $\psi(\frac34)>0.03423$.
+The piece is at most
+$\sqrt{P/(2\pi)}\,\frac34\exp(-0.03423Pc_0+\frac{\sqrt{3P}}{24c_0}+\frac1{8c_0})$, which decreases
+in $P\ge300$ and is $<9.2\cdot10^{-4}$ at $P=300$.
+
+(B2) $u\ge\frac14$: by convexity $\psi(1+u)\ge\psi(\frac54)+\log(\frac54)(u-\frac14)$ with
+$\psi(\frac54)>0.02892$, $\log\frac54>0.2231$. Here $|v-\frac12|\le t$ and $|v_*-\frac12|\ge K-\frac12$,
+so $|\mathcal A(u)|\le\frac{K(1+u)}{K-1/2}\exp(\frac m{24Kc_0}(1+\frac45))\le1.33(1+u)$. The piece is
+at most $\sqrt{P/(2\pi)}\,1.33\,e^{-0.02892\Lambda}\bigl(\frac{5/4}{0.2231\Lambda}
++\frac1{(0.2231\Lambda)^2}\bigr)<4\cdot10^{-5}$.
+
+(C1) $|u|\le\frac14$, phase error: $\psi''(1+u)=1/(1+u)\ge\frac45$ gives $\psi(1+u)\ge\frac25u^2$,
+and $|\psi'''|\le\frac{16}9$ gives $|\psi(1+u)-\frac{u^2}2|\le\frac8{27}|u|^3$. With
+$|e^a-e^b|\le|a-b|\max(e^{\re a},e^{\re b})$, the piece is at most
+$\sqrt{P/(2\pi)}\,\frac8{27}P\int_\R|u|^3e^{-\frac25\Lambda u^2}du
+=\frac{50}{27\sqrt{2\pi}\cos^2\theta\sqrt P}<0.0446$.
+
+(C2) $|u|\le\frac14$, amplitude: write $\mathcal A=e^L$, $L(0)=0$. Since $\re v\ge\frac34Kc_0$,
+\[
+|L'(u)|\le\frac{\alpha K}{\frac34Kc_0-\frac12}+\frac{mK}{24(\frac34Kc_0)^2}
+\le\frac1{\frac34c_0-\frac1{20}}+\frac1{4.5c_0^2}<1.6951,
+\]
+so $|\mathcal A(u)-1|\le|L|e^{|L|}\le1.6951e^{1.6951/4}|u|<2.59|u|$, and the piece is at most
+\[
+\sqrt{\frac P{2\pi}}\,2.59\int_\R|u|e^{-\frac25\Lambda u^2}du
+=\frac{6.475}{\sqrt{2\pi}\cos\theta\sqrt P}<0.1525 .
+\]
+
+Pieces (A), (B2), (C1), (C2) are decreasing functions of $P$ and of $\cos\theta$, so their values
+at $P=300$, $\cos\theta=c_0$ bound them. The total is $<10^{-80}+3\cdot10^{-5}+9.2\cdot10^{-4}
++4\cdot10^{-5}+0.0446+0.1525<0.1981$.
+\end{proof}
+
+\section{The remainders $R_\pm$}\label{sec:remainders}
+
+\begin{lemma}\label{lem:rem}
+If $K\ge m/3$ and $\phi\in[0,\pi]$, then with $v_1=Ke^{i\phi/m}$,
+$|R_+|<0.012\,|S(v_1)|$ and $|R_-|<3\cdot10^{-5}|S(v_1)|$.
+\end{lemma}
+
+\begin{proof}
+As in Section~\ref{sec:sd},
+$|G(v)|=(2\pi K)^{-m/2}|v-\frac12|^\alpha|\tB(v)|\exp(m\re[v(1+\log K-\log v)])e^{-\phi\im v}$ and
+$|S(v_1)|\ge(2\pi K)^{-m/2}\sqrt{2\pi K/m}\,e^{-m/(24K\cos(\pi/m))}e^{mK\cos(\phi/m)}$, using
+$|v_1-\frac12|^\alpha\ge1$. We bound the three pieces of $\gamma_+$.
+
+\emph{Vertical segment} $v=1+iy$, $0\le y\le\frac12$: the factor $e^{2\pi iv}/(1+e^{2\pi iv})$
+equals $e^{-2\pi y}/(1+e^{-2\pi y})\le1$, $e^{-\phi y}\le1$, $|v-\frac12|^\alpha\le1$,
+$|\tB(v)|\le e^{m/24}$, and $\re[v(1+\log K-\log v)]=1+\log K-\frac12\log(1+y^2)+y\arctan y<1.4+\log K$.
+The ratio to $|S(v_1)|$ is at most
+$\frac12\sqrt{\frac m{2\pi K}}\exp(-m[K\cos\frac\pi m-\log K-1.4-\frac1{24}-\frac1{24K\cos(\pi/m)}])$;
+the bracket increases in $K\ge10$ and $m$ times it exceeds $180$ at $(m,K)=(30,10)$.
+
+\emph{Horizontal segment} $v=x+\frac i2$, $1\le x\le x_+$: $|e^{2\pi iv}e^{i\phi(v-1/2)}|/
+|1+e^{2\pi iv}|\le e^{-\pi}/(1-e^{-\pi})<0.0453$; $x_+\le\frac12\cot\frac{2\pi}m<\frac m{4\pi}
+\le0.24K$; $|v-\frac12|^\alpha\le x_+$; and since $x\mapsto x(1+\log(K/x))$ increases on $(0,K)$,
+$\re[v(1+\log K-\log v)]\le x(1+\log\frac Kx)+\frac12\arctan\frac1{2x}\le0.583K+\frac14$. The ratio is
+at most $(0.24K)^2\,0.0453\sqrt{\frac m{2\pi K}}\exp(m[\frac1{24}+\frac1{24K\cos(\pi/m)}+0.583K
++\frac14-K\cos\frac\pi m])<10^{-45}$, the bound being decreasing in $K$ and $m$.
+
+\emph{Ray} $v=te^{i\theta_+}$, $t\ge t_+$: here $\im v\ge\frac12$, so
+$|1+e^{2\pi iv}|^{-1}<1.046$; $\re v\ge x_+\ge\frac{m\cos(3\pi/m)}{6\pi}$, so
+$|\tB(v)|\le\exp(\frac\pi{4\cos(\pi/10)})<2.284$. The factor $e^{2\pi iv}e^{i\phi v}$ has modulus
+$e^{-m\theta_+t\sin\theta_+}$, which cancels the term $mt\theta_+\sin\theta_+$ of
+$m\re[v(1+\log K-\log v)]$, leaving
+\[
+|e^{2\pi iv}G(v)|=(2\pi K)^{-m/2}|v-\tfrac12|^\alpha|\tB(v)|\,e^{mK\cos\theta_+(1-\psi(t/K))}.
+\]
+With $x=t/K$, $|v-\frac12|^\alpha\le K^\alpha(1+x)$. On $[0,2]$, $\psi(x)\ge\frac14(x-1)^2$ and
+$\int_0^2(1+x)e^{-\Lambda_+(x-1)^2/4}dx\le2\sqrt{4\pi/\Lambda_+}$ with
+$\Lambda_+=mK\cos\theta_+$; on $[2,\infty)$, $\psi(x)\ge0.386+0.693(x-2)$ and the contribution is
+$<10^{-6}\sqrt{2\pi/(mK)}$. Since $K\sqrt{2\pi/(mK)}=\sqrt{2\pi K/m}$ and
+$(K/|v_1-\frac12|)^\alpha\le K/(K-\frac12)\le\frac{20}{19}$,
+\[
+\frac{|R_+^{\rm ray}|}{|S(v_1)|}\le1.046\cdot2.284\Bigl(2\sqrt{\frac2{\cos(\pi/10)}}+10^{-6}\Bigr)
+\frac{20}{19}e^{\frac1{8\cos(\pi/30)}}e^{-mK(\cos\frac\phi m-\cos\frac{\phi+2\pi}m)}.
+\]
+The prefactor is $<8.30$. Further $\cos\frac\phi m-\cos\frac{\phi+2\pi}m
+=2\sin\frac{\phi+\pi}m\sin\frac\pi m\ge2\sin^2\frac\pi m$, and $mK\cdot2\sin^2\frac\pi m\ge\frac23
+(m\sin\frac\pi m)^2\ge\frac23(30\sin\frac\pi{30})^2>6.555$. Hence
+$|R_+|/|S(v_1)|<8.30e^{-6.555}+2\cdot10^{-45}<0.012$.
+
+For $R_-$ the same three pieces are bounded identically: on the vertical segment the factor is
+$e^{-(4\pi-\phi)y}/(1+e^{-2\pi y})\le1$, on the horizontal segment it is at most
+$e^{-3\pi/2}/(1-e^{-\pi})<0.0453$, and on the ray $|\tB(v)|\le\exp(\frac\pi{3\cos(2\pi/15)})<3.147$
+and $\cos\theta_-\ge\cos\frac{2\pi}{15}$. The exponential gap is
+$mK(\cos\frac\phi m-\cos\frac{4\pi-\phi}m)=2mK\sin\frac{2\pi}m\sin\frac{2\pi-\phi}m
+\ge mK(\cos\frac\pi m-\cos\frac{3\pi}m)>13.039$, and the prefactor is $<11.66$, so
+$|R_-|/|S(v_1)|<11.66e^{-13.039}+2\cdot10^{-45}<3\cdot10^{-5}$.
+\end{proof}
+
+\section{Phases and the radii $K_N$}\label{sec:phase}
+
+For $K\ge m/3$ let
+\[
+\Phi(K)=mK\sin\frac\pi m-\frac{m-1}{2}\cdot\frac\pi m+\alpha\arg\bigl(Ke^{i\pi/m}-\tfrac12\bigr)
+-m\im\tmu\bigl(Ke^{i\pi/m}\bigr)=\im\log S(Ke^{i\pi/m}),
+\]
+where $\log S$ is the sum of the principal logarithms of the factors of $S$. For fixed $K$ the
+function $\theta\mapsto\im\log S(Ke^{i\theta})$ is continuous on $[0,\pi/m]$ and vanishes at
+$\theta=0$, so $\Phi(K)$ is the continuous argument of $S(Ke^{i\phi/m})$ at $\phi=\pi$ starting
+from $0$ at $\phi=0$.
+
+\begin{lemma}\label{lem:KN}
+$\Phi'(K)>3.12$ on $[m/3,\infty)$, and with $K_*=\max(N_1+\frac12,\frac m3)$,
+$\Phi(K_*)<N_1\pi+1.40$. Hence for each integer $N\ge N_1+1$ there is a unique $K_N>K_*$ with
+$\Phi(K_N)=N\pi$, and $N_1+\frac12<K_{N_1+1}<K_{N_1+2}<\dots\to\infty$.
+\end{lemma}
+
+\begin{proof}
+$\frac d{dK}\arg(Ke^{i\pi/m}-\frac12)=-\frac{\sin(\pi/m)}{2|Ke^{i\pi/m}-1/2|^2}$ and
+$|\frac d{dK}\tmu(Ke^{i\pi/m})|\le\frac1{24K^2\cos^2(\pi/m)}$, so
+$\Phi'(K)\ge m\sin\frac\pi m-\frac{\sin(\pi/m)}{2(K-1/2)^2}-\frac m{24K^2\cos^2(\pi/m)}>3.12$, using
+that $m\sin\frac\pi m$ increases with $m$ and $K\ge10$, $m/K\le3$. Since $N_1\ge(m-2)/3$,
+$K_*\le N_1+\frac56$. With $m\sin\frac\pi m<\pi$, $\arg(v-\frac12)\le\frac\pi m+\arcsin\frac1{2K_*}$
+for $v=K_*e^{i\pi/m}$, and $|m\tmu(v)|\le\frac m{24K_*\cos(\pi/m)}\le\frac1{8\cos(\pi/30)}$,
+\[
+\Phi(K_*)<\pi\bigl(N_1+\tfrac56\bigr)-\tfrac\pi2+\tfrac\pi{2m}+\tfrac\pi m+\arcsin\tfrac1{20}
++\tfrac1{8\cos(\pi/30)}<N_1\pi+1.40.
+\]
+The rest follows from the intermediate value theorem.
+\end{proof}
+
+Fix $N\ge N_1+1$, $K=K_N$, and for $\phi\in[0,\pi]$ put $v_1=Ke^{i\phi/m}$,
+$v_2=Ke^{i(\phi-2\pi)/m}$ and $h(\phi)=S(v_1)+S(v_2)$.
+
+\begin{lemma}\label{lem:coh}
+For $\phi\in[0,\pi]$:
+(i) $|S(v_2)|\le|S(v_1)|$, with $S(v_2)=S(v_1)=(-1)^N|S(v_1)|$ at $\phi=\pi$;
+(ii) $\re(S(v_1)\overline{S(v_2)})\ge0$ or $|S(v_2)|\le0.027|S(v_1)|$, hence
+$|h(\phi)|\ge0.97|S(v_1)|$;
+(iii) $|f(K^me^{i\phi})-h(\phi)|<0.43|h(\phi)|$.
+\end{lemma}
+
+\begin{proof}
+Write $\phi=\pi-\delta$, $\delta\in[0,\pi]$; then $v_1=Ke^{i(\pi-\delta)/m}$ and
+$v_2=Ke^{-i(\pi+\delta)/m}$. At $\delta=0$, $v_2=\bar v_1$, so $S(v_2)=\overline{S(v_1)}$, and
+$\arg S(v_1)=\Phi(K_N)=N\pi$ gives (i) at $\phi=\pi$.
+
+(i) We have $\log|S(v_2)/S(v_1)|=mK(\cos\frac{\pi+\delta}m-\cos\frac{\pi-\delta}m)
++\alpha\log\frac{|v_2-1/2|}{|v_1-1/2|}-m\re(\tmu(v_2)-\tmu(v_1))$, which vanishes at $\delta=0$. Its
+derivative in $\delta$ is at most
+$-2K\sin\frac\pi m\cos\frac\delta m+\frac2m\cdot\frac1{2K-1}+\frac1{12Kc_0^2}$, using
+$|\frac d{d\theta}\log|Ke^{i\theta}-\frac12||\le\frac1{2K-1}$ and $|\tmu'|\le1/(24K^2c_0^2)$.
+Since $2K\sin\frac\pi m\cos\frac\pi m\ge\frac m3\sin\frac{2\pi}m$ increases in $m$, the
+derivative is $<-1.98$, so $|S(v_2)|<|S(v_1)|$ for $\delta>0$.
+
+(ii) Let $A(\delta)=2mK\sin\frac\pi m\sin\frac\delta m$, so that
+$mK(\cos\frac{\pi+\delta}m-\cos\frac{\pi-\delta}m)=-A(\delta)$. If $A(\delta)>4$, then
+$|S(v_2)|/|S(v_1)|\le e^{-4}\frac{K+1/2}{K-1/2}\exp(\frac m{24Kc_0}+\frac m{24K\cos(\pi/m)})<0.027$.
+If $A(\delta)\le4$, then $\sin\frac\delta m\le\frac6{m\cdot m\sin(\pi/m)}<0.064$, so
+$\frac\delta m<0.065$. Let $\Delta\Psi(\delta)=\im\log S(v_1)-\im\log S(v_2)$, an argument of
+$S(v_1)\overline{S(v_2)}$, with $\Delta\Psi(0)=2N\pi$. In $\Delta\Psi(\delta)-\Delta\Psi(0)$ the
+terms $-\frac{m-1}2\arg v$ and the angular part of $\alpha\arg(v-\frac12)$ cancel because
+$\arg v_1-\arg v_2=2\pi/m$ is constant. What remains is
+$2mK\sin\frac\pi m(\cos\frac\delta m-1)=-A(\delta)\tan\frac\delta{2m}$, the change of
+$\alpha(e(v_1)-e(v_2))$ with $e(v)=\arg(v-\frac12)-\arg v\in[-\arcsin\frac1{2K},\arcsin\frac1{2K}]$,
+of sign $\operatorname{sgn}\im v$, and the change of $m\im(\tmu(v_1)-\tmu(v_2))$, bounded by
+$2m\cdot\frac{K\delta}m\cdot\frac1{24K^2c_0^2}$. Hence
+\[
+|\Delta\Psi(\delta)-2N\pi|\le4\tan\frac{0.065}2+2\arcsin\frac1{20}+\frac{2\pi}{240c_0^2}<0.27,
+\]
+so $\re(S(v_1)\overline{S(v_2)})>0$ and $|h|^2=|S(v_1)|^2+|S(v_2)|^2+2\re(S(v_1)\overline{S(v_2)})
+\ge|S(v_1)|^2$.
+
+(iii) By Proposition~\ref{prop:ap}, Lemma~\ref{lem:sd} (for $\theta_1$ and $\theta_2$, with
+$|S(v_2)|\le|S(v_1)|$) and Lemma~\ref{lem:rem},
+$|f-h|\le(0.1981+0.1981+0.012+0.00003)|S(v_1)|<0.43\cdot0.97|S(v_1)|\le0.43|h|$.
+\end{proof}
+
+\section{Counting the zeros}\label{sec:conclusion}
+
+Let $N\ge N_1+1$, $K=K_N$, $\tilde R_N=K_N^m$, and $g(\phi)=f(\tilde R_Ne^{i\phi})$ for
+$\phi\in[0,\pi]$. By Lemma~\ref{lem:coh}(iii), $g\ne0$ and $\re(g/h)>0$ on $[0,\pi]$, so
+$\arg g=\arg h+\eta$ with $\eta$ continuous and $|\eta|<\frac\pi2$. By Lemma~\ref{lem:coh}(i),
+$\re(h/S(v_1))=\re(1+S(v_2)/S(v_1))>0$, so $\arg h=\arg S(v_1)+\xi$ with $\xi$ continuous,
+$|\xi|<\frac\pi2$ and $\xi(\pi)=0$ (where $h/S(v_1)=2$). Take the continuous branches with
+$\arg S(v_1(0))=0$ and $\arg g(0)=0$ (both $S(K)$ and $f(\tilde R_N)$ are positive); then
+$\arg S(v_1(\pi))=\Phi(K_N)=N\pi$, and $\xi(0)+\eta(0)\in2\pi\Z\cap(-\pi,\pi)=\{0\}$. At
+$\phi=\pi$, $g(\pi)=f(-\tilde R_N)$ is real and nonzero, so $\arg g(\pi)\in\pi\Z$ while
+$|\arg g(\pi)-N\pi|=|\eta(\pi)|<\frac\pi2$; hence $\arg g(\pi)=N\pi$ and
+$(-1)^Nf(-\tilde R_N)>0$. Since $f(\bar z)=\overline{f(z)}$, the argument of $f$ increases by
+$2N\pi$ around $|z|=\tilde R_N$, and $f$ has exactly $N$ zeros in $|z|<\tilde R_N$.
+
+With $\tilde R_N=(N+\frac12)^m$ for $N\le N_1$ (Lemma~\ref{lem:regime1}) we obtain
+$0<\tilde R_1<\tilde R_2<\cdots\to\infty$ such that for every $N\ge1$, $f$ has exactly $N$ zeros
+in $|z|<\tilde R_N$ and $(-1)^jf(-\tilde R_j)>0$ for $j\le N$. By the intermediate value theorem
+$f$ vanishes in each interval $(-\tilde R_{j+1},-\tilde R_j)$, $1\le j\le N-1$, and $f(0)=0$. These
+are $N$ distinct real zeros in $|z|<\tilde R_N$, so they are all the zeros there and all are
+simple. Letting $N\to\infty$ proves Proposition~\ref{prop:core}, and Theorem~\ref{thm:main}
+follows by Section~\ref{sec:reduction}.
+
+\section{Verification}
+
+The supplementary file \texttt{verify.py} (Python standard library) checks every numerical
+constant above by interval arithmetic with rational endpoints, including the grid of $(m,K)$
+values behind the monotonicity statements of Lemma~\ref{lem:sd}; checks
+Lemma~\ref{lem:regime1} exactly for $30\le m\le40$ and all $N\le m/3$; checks by exact Sturm
+sequences that the Jensen polynomials of degree $\le12$ of $f_{s,30}(x)/x$, $s=1,2,3$, are
+real-rooted; and compares, in floating point, $f$ with $J_1+J_2+R_++R_-$ and with $h$ on the circles
+$|z|=K_N^m$ (largest observed $|f-h|/|h|$: $0.002$). A Lean~4 formalization proves the entireness of
+$f_{s,m}$, Lemma~\ref{lem:regime1} together with the resulting real zeros in
+$(-\tilde R_{N_1},0]$, the kernel inequality of Lemma~\ref{lem:binet}, the complex-number steps of
+Lemma~\ref{lem:coh}, the polynomial case of Lemma~\ref{lem:laguerre}, and the Tur\'an
+inequalities $\gamma_k^2\ge\gamma_{k-1}\gamma_{k+1}$; the contour estimates of
+Sections~\ref{sec:abelplana}--\ref{sec:phase} are not formalized.
+
+\begin{thebibliography}{9}
+\bibitem{CF} G.~Csordas, T.~Forg\'acs, \emph{Multiplier sequences, classes of generalized Bessel
+functions and open problems}, J.\ Math.\ Anal.\ Appl.\ 433 (2016), 1369--1389;
+arXiv:1505.00355.
+\bibitem{Lev} B.~Ja.~Levin, \emph{Distribution of Zeros of Entire Functions}, Amer.\ Math.\ Soc.,
+1980.
+\bibitem{PS} G.~P\'olya, J.~Schur, \emph{\"Uber zwei Arten von Faktorenfolgen in der Theorie der
+algebraischen Gleichungen}, J.\ Reine Angew.\ Math.\ 144 (1914), 89--113.
+\bibitem{WW} E.~T.~Whittaker, G.~N.~Watson, \emph{A Course of Modern Analysis}, 4th ed.,
+Cambridge Univ.\ Press, 1927.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,18 @@
+# Independent audit of `ARXC-30042` (`Conjectures.ChenKauersCreativeTelescoping`)
+
+Independent 5-gate audit (including final Gate-1 & Gate-5 re-check) of the positive resolution of Problem 12 of S. Chen and M. Kauers, *Some open problems related to creative telescoping*, J. Syst. Sci. Complex. 30 (2017) 154–172 (`arXiv:1609.03768`, Section 6), performed on 2026-12-01.
+
+**Overall verdict:** **PASS** (all 5 gates passed).
+
+| Gate | Verdict | Evidence |
+|---|---|---|
+| 1. Mathematical faithfulness | **PASS** | Faithfully resolves Chen–Kauers Problem 12 (`ARXC-30042`) for every $s \ge 1$ over an arbitrary field without roots of unity or characteristic assumptions. Scope is honestly disclosed in `README.md`: `lean/Conjectures/ChenKauersCreativeTelescoping.lean` formalizes rational power series closure properties, renaming/killing variables, the merge step, the general splitting lemma (`isRat_pull`, `rational_variable_splitting`), monomial shifts (`isRat_shift`), block exponents (`blockExp`, `IsBlockDiagonal`), and the passage from linear exponent forms to block diagonals (`isBlockDiagonal_of_labels`, `isBlockDiagonal_of_linear_exponents`); the definition of binomial sums, constant-term representation, Hahn series / monomial-order lemma, and converse are proved in `paper.tex` and checked in `verify.py`. All 27 declarations listed in `README.md`'s scope table (including the corrected `isRat_add`, `isRat_mul`, `isRat_smul` on line 34) match exact declarations in `ChenKauersCreativeTelescoping.lean`. |
+| 2. Lean 4 compile, axioms, hygiene | **PASS** | `autoImplicit = false` and `relaxedAutoImplicit = false` enforced in `lakefile`. Tincan job `ee6450fe79acf79052e8684b` on `mickeyd` ran `lake build Conjectures.ChenKauersCreativeTelescoping` (`rc=0`, 0 diagnostics). Tincan job `73a1553bee342923e7baea51` on `mickeyd` verified axioms (`rc=0`): all 52/52 public theorems depend only on `[propext, Classical.choice, Quot.sound]`. Forbidden-token scan: 0 hits in `ChenKauersCreativeTelescoping.lean`. `.lean` source is untouched since Gate-2 jobs (`31,178` bytes, `LastWriteTime` `2026-12-01 05:46:49`, SHA-256 `A1613DBBAF32890CBDC43A97C82EEF0B0537D9E238CE24CDFE0FF9CDA80473B5`). |
+| 3. Verification scripts | **PASS** | `verify.py:605` comment accurately states 7 diverse multivariate binomial sums (Tests B1–B7). `python tools/verify_result.py --lean Conjectures.ChenKauersCreativeTelescoping --dir results/chen-kauers-creative-telescoping --skip-lean` exited `0` with `ALL GOLD-STANDARD LOCAL GATES PASSED`: 0 forbidden tokens, clean Markdown/LaTeX style lint, `verify.py (-O -W error): ALL CHECKS PASSED`, and `paper.pdf` (`110,714` bytes) compiled with 0 TeX warnings. |
+| 4. Preprint & README quality | **PASS** | `paper.tex` (365 lines, untouched since prior audit, SHA-256 `907C57B104B17369A719EDB6A9770153B9601A5FD384A9C7810E368AA4E1F67F`) was verified line-by-line with 0 gaps and compiles cleanly to `paper.pdf` with 0 TeX warnings. `README.md` passes Markdown/LaTeX style lint cleanly and accurately reflects the formalized scope and declaration names. |
+| 5. Overall verdict | **PASS** | All 5 gates passed with zero remaining blocking issues. |
+
+## Verified Gate-1 & Gate-5 fixes
+
+- **`results/chen-kauers-creative-telescoping/README.md:34`:** Updated `IsRat.add`, `IsRat.mul`, `IsRat.smul` to the exact Lean theorem names `isRat_add` (line 113), `isRat_mul` (line 122), and `isRat_smul` (line 130). All 27 declarations in the scope table (`README.md:34-41`) were verified against `lean/Conjectures/ChenKauersCreativeTelescoping.lean`.
+- **`results/chen-kauers-creative-telescoping/verify.py:605`:** Updated Test B header comment from `5` to `7` diverse multivariate binomial sums, matching Tests B1–B7 (`verify.py:607-758`).

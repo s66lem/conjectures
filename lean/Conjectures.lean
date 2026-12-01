@@ -194,3 +194,7 @@ import Conjectures.PeevaStillmanToricBetti
 import Conjectures.PeralaTaskinenVirtanenToeplitz
 import Conjectures.HofmannProblemHausdorffMoment
 import Conjectures.ZaidenbergContractibleFiber
+import Conjectures.ZhaoHessianNilpotentConjecture
+import Conjectures.YasudaWildMcKayWFunction
+import Conjectures.CsordasForgacsLaguerrePolya
+import Conjectures.ChenKauersCreativeTelescoping
