@@ -1,0 +1,424 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\M}{\mathfrak{M}}
+\newcommand{\s}{\mathfrak{s}}
+\newcommand{\uce}{\mathfrak{uce}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Om}{\Omega^1_A/dA}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\Cyc}{Cyc}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Universal central extensions of equivariant map algebras:\\
+three obstructions to $\uce((\g\otimes A)^\Gamma)\cong(\uce(\g\otimes A))^\Gamma$}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Neher and Savage asked whether the universal central extension of a perfect equivariant map
+algebra $\M=(\g\otimes A)^\Gamma$ is the fixed-point algebra $(\uce(\g\otimes A))^\Gamma$. We show
+that the canonical comparison map $\Phi$ can fail to be injective and can fail to be surjective,
+with infinite-dimensional kernel or cokernel, already for faithful actions on simple Lie
+algebras and on affine spaces. Three mechanisms occur: a splitting of the fixed-point algebra
+$\g^\Gamma$ along the fixed locus ($\mathfrak{sp}_4$, $\Z/2$, $A=k[x,y,z]$), an exterior-square
+term that appears even when $\g^\Gamma$ is simple ($\mathfrak{so}_8$ with triality, $\g^\Gamma=G_2$),
+and missing isotypic components of $\g$ ($\mathfrak{sp}_8$, $(\Z/2)^3$). We compute $H_2(\M)$ for every
+perfect $\Z/2$-equivariant map algebra and for every $\mathfrak{so}_8$-triality map algebra, and
+give a sufficient criterion for $\Phi$ to be an isomorphism for every $A$. The three
+counterexamples are formalized in Lean~4 with Mathlib in their cohomological form.
+\end{abstract}
+
+\section{The question}
+
+Let $k$ be an algebraically closed field of characteristic $0$, $\g$ a finite-dimensional simple Lie algebra over $k$
+with normalized invariant form $\kappa$, $A$ a commutative associative unital $k$-algebra, and
+$\Gamma$ a finite group acting on $\g$ by Lie algebra automorphisms and on $A$ by algebra
+automorphisms. The \emph{equivariant map algebra} is $\M=(\g\otimes A)^\Gamma$. In
+Section~7.2.4 of their survey \cite{NS}, Neher and Savage note that the $\Gamma$-action on
+$\g\otimes A$ lifts uniquely to $\uce(\g\otimes A)$ and write: ``The formula one is aiming for is
+then very natural: $\uce((\g\otimes A)^\Gamma)\cong(\uce(\g\otimes A))^\Gamma$. It is known that this is
+indeed true for certain multiloop algebras, the so-called Lie tori.''
+
+By Kassel \cite{Kassel}, $\uce(\g\otimes A)=(\g\otimes A)\oplus\Om$ with bracket
+$[x\otimes a,y\otimes b]=[x,y]\otimes ab+\kappa(x,y)\,\overline{a\,db}$. Since $\kappa$ is
+$\Aut(\g)$-invariant, $\gamma\in\Gamma$ acts on $\Om$ by $\overline{a\,db}\mapsto\overline{\gamma a\,d(\gamma b)}$,
+and taking invariants (exact, as $\operatorname{char}k=0$) gives a central extension
+$0\to(\Om)^\Gamma\to(\uce(\g\otimes A))^\Gamma\to\M\to0$. If $\M$ is perfect, universality gives a
+unique morphism of central extensions
+\[
+\Phi\colon \uce(\M)\to(\uce(\g\otimes A))^\Gamma
+\]
+over $\mathrm{id}_\M$. Its restriction to centres is $\phi\colon H_2(\M)\to(\Om)^\Gamma$, and
+$\ker\Phi=\ker\phi$, $\coker\Phi\cong\coker\phi$. Since $H^2(\M)=H_2(\M)^*$, the dual map
+$\phi^*\colon((\Om)^\Gamma)^*\to H^2(\M)$ sends $\lambda$ to the class of the Kassel cocycle
+$K_\lambda(x\otimes a,y\otimes b)=\kappa(x,y)\lambda(a\,db)$ restricted to $\M$, and
+\[
+(\ker\Phi)^*\cong\coker\phi^*,\qquad(\coker\Phi)^*\cong\ker\phi^*.
+\]
+Prior positive results are for twisted forms with Galois (free) actions, including multiloop
+Lie tori \cite{Sun,Neher}, and for gauge algebras with free actions \cite{JW}.
+
+\paragraph{Results.}
+\begin{itemize}
+\item Theorem~\ref{thm:general} computes $\im\phi$ for general finite $\Gamma$, constructs the
+fixed-locus restriction $\M\to(\g^H\otimes A/I_H)^{\Gamma/H}$, and gives Obstruction~III
+($\coker\Phi$ infinite-dimensional for $\mathfrak{sp}_8$, $(\Z/2)^3$, $A=k[x_1,x_2,u,v,z]$).
+\item Theorem~\ref{thm:z2} computes $H_2(\M)$ for every perfect $\Z/2$-equivariant map algebra;
+$\Phi$ is an isomorphism iff $r=1$ or $\Omega^1_{A_0/A_1^2}=d(A_0/A_1^2)$, where $r$ is the
+number of simple ideals of $[\g_0,\g_0]$. For $\mathfrak{sp}_4$ with $\g_0=\mathfrak{sl}_2\oplus\mathfrak{sl}_2$ and
+$A=k[x,y,z]$, $x\mapsto-x$, $\ker\Phi\cong k[y,z]\,dy\wedge dz$ (Obstruction~I).
+\item Theorem~\ref{thm:triality} computes $H_2(\M)$ for $\mathfrak{so}_8$ with triality and every $A$:
+an extra term $\Lambda^2_{A_0}(A_1/A_2^2)\oplus\Lambda^2_{A_0}(A_2/A_1^2)$ appears, so
+$\ker\Phi\cong k[z]\,(x\wedge y)$ for $A=k[x,y,z]$, $\sigma(x,y,z)=(\omega x,\omega y,z)$, although
+$\g^\Gamma=G_2$ is simple (Obstruction~II).
+\item Theorem~\ref{thm:suff} gives conditions on $(\g,\Gamma)$, $\Gamma$ abelian, under which $\Phi$ is
+an isomorphism for every $A$.
+\end{itemize}
+
+\section{Preliminaries}
+
+\begin{lemma}[Kassel]\label{lem:cyc}
+Let $\Cyc^1(A)$ be the space of skew-symmetric bilinear forms $B$ on $A$ with
+$B(ab,c)+B(bc,a)+B(ca,b)=0$. Then $\lambda\mapsto B_\lambda$, $B_\lambda(a,b)=\lambda(a\,db)$, is an
+isomorphism $(\Om)^*\to\Cyc^1(A)$, and $((\Om)^\Gamma)^*\cong\Cyc^1(A)^\Gamma$.
+\end{lemma}
+
+\begin{proof}
+If $\lambda(dA)=0$ then $B_\lambda(a,b)+B_\lambda(b,a)=\lambda(d(ab))=0$ and the cyclic sum is
+$\lambda(d(abc))=0$. Conversely, for $B\in\Cyc^1(A)$, putting $a=b=1$ gives $B(c,1)=0$, and
+skew-symmetry turns the cyclic identity into $B(a,bc)=B(ab,c)+B(ac,b)$, which is the Leibniz
+relation; so $a\,db\mapsto B(a,b)$ is well defined on $\Omega^1_A$ and kills $dA$. The invariant
+statement follows by averaging over $\Gamma$.
+\end{proof}
+
+\begin{lemma}\label{lem:inv}
+Let $L$ be perfect, $X\in L$ and $f\in L^*$. If $\delta f(u,v)=-f([u,v])$ is $\mathrm{ad}X$-invariant,
+then $f\circ\mathrm{ad}X=0$.
+\end{lemma}
+
+\begin{proof}
+$f([X,[u,v]])=f([[X,u],v])+f([u,[X,v]])=0$, and the brackets $[u,v]$ span $L$.
+\end{proof}
+
+\begin{lemma}\label{lem:red}
+Let $\M$ be perfect and $\g_0=\g^\Gamma\otimes1\subseteq\M$. Every class in $H^2(\M)$ has a
+$\g_0$-invariant representative, and $H^2(\M)\cong Z^2(\M)^{\g_0}/\delta((\M^*)^{\g_0})$. If
+$\M^{\g_0}=0$ then $H^2(\M)\cong Z^2(\M)^{\g_0}$.
+\end{lemma}
+
+\begin{proof}
+$\kappa|_{\g^\Gamma}$ is nondegenerate, so $\g^\Gamma=\s\oplus\mathfrak z$ is reductive and $\mathfrak z$
+acts semisimply on $\g$. As a $\g_0$-module, $\Lambda^2\M\subseteq\Lambda^2(\g\otimes A)$ is a direct
+sum of finite-dimensional simple modules of finitely many isomorphism types (those of
+$\g\otimes\g$). For a cocycle $\psi$ and $X\in\g_0$, Cartan's formula gives
+$L_X\psi=\delta(i_X\psi)$. If $\Omega_\s$ is the Casimir of $\s$ and $c_1,\dots,c_m$ are its nonzero
+eigenvalues on $\Lambda^2\M$, then $P(T)=1-\prod_j(1-T/c_j)=T\,Q(T)$ and
+$\psi-(1-P(\Omega_\s))\psi=Q(\Omega_\s)\Omega_\s\psi$ is a coboundary, while $(1-P(\Omega_\s))\psi$ is
+$\s$-invariant. The same argument with each element of a basis of $\mathfrak z$ gives a
+$\g_0$-invariant representative. If $\delta f$ is $\g_0$-invariant then $f$ is $\g_0$-invariant by
+Lemma~\ref{lem:inv}, and such $f$ vanish when $\M^{\g_0}=0$.
+\end{proof}
+
+\section{General finite groups}
+
+Write $\g=\bigoplus_\xi\g_\xi$ and $A=\bigoplus_\xi A_\xi$ for the isotypic decompositions over
+the irreducible representations $\xi$ of $\Gamma$, let $\Xi_\g=\{\xi:\g_\xi\ne0\}$, and for
+$H\trianglelefteq\Gamma$ let $I_H=A\cdot\{h(a)-a\}$ be the ideal of the fixed locus $X^H$ of
+$X=\Spec A$. Consider the condition
+\[
+\text{(H)}\qquad [\g^\Gamma,\g^\Gamma]=\g^\Gamma\ \text{ and }\ [\g^\Gamma,\g_\xi]=\g_\xi\ \text{ for all }\xi\in\Xi_\g.
+\]
+Under (H), $\M=[\g^\Gamma\otimes1,\M]$, so $\M$ is perfect.
+
+\begin{theorem}\label{thm:general}
+Let $\M$ be perfect.
+\begin{enumerate}
+\item In general $\im\phi=K(Z_2(\M))$, where $K$ is the Kassel cocycle and $Z_2(\M)$ is the
+space of $2$-cycles. Under (H),
+\[
+\im\phi=\Big(\sum_{\xi\in\Xi_\g}(A_{\xi^*}\,dA_\xi)^\Gamma+d(A^\Gamma)\Big)\Big/d(A^\Gamma)\subseteq(\Om)^\Gamma .
+\]
+In particular $\Phi$ is surjective if (H) holds and $\Xi_\g$ contains every irreducible
+representation of $\Gamma$.
+\item For $H\trianglelefteq\Gamma$, reduction modulo $I_H$ is a surjective Lie algebra map
+$\M\to(\g^H\otimes A/I_H)^{\Gamma/H}$. If $I_\Gamma\ne A$ then $\g^\Gamma$ is semisimple.
+\item Suppose $I_\Gamma\ne A$ and $\g^\Gamma=\s_1\oplus\dots\oplus\s_r$ with $r\ge 1$ and $\s_i$ simple. Then
+$\ker\Phi$ surjects onto $(\Omega^1_{A/I_\Gamma}/d(A/I_\Gamma))^{\oplus(r-1)}$.
+\item (Obstruction III) Let $\g=\mathfrak{sp}_8$ act through $k^8=V_0\oplus V_1\oplus V_2\oplus V_3$
+(orthogonal symplectic planes), where $\Gamma=(\Z/2)^3$ acts on $V_m$ by characters
+$0,\chi_1,\chi_2,\chi_3$, and let $A=k[x_1,x_2,u,v,z]$ with weights
+$(\chi_1,\chi_2,\chi_*,\chi_*,0)$, $\chi_*=\chi_1+\chi_2+\chi_3$. Then $\Gamma$ acts faithfully on $\g$
+and on $A$, $\M$ is perfect, and $\coker\Phi$ is infinite-dimensional.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $E=(\uce(\g\otimes A))^\Gamma=\M\oplus(\Om)^\Gamma$ with cocycle $K$. As $\uce(\M)$ is
+perfect, $\im\Phi=[E,E]$, which is spanned by $([u,v],K(u,v))$, so
+$\im\phi=[E,E]\cap(\Om)^\Gamma=K(\ker(\Lambda^2\M\to\M))=K(Z_2(\M))$. Under (H), every
+bracket $[u,v]$ equals $\sum_j[c_j\otimes1,w_j]$ with $c_j\in\g^\Gamma$, and
+$K(c\otimes1,y\otimes b)=\kappa(c,y)\overline{1\,db}=0$; so $K(u\wedge v)=K(u\wedge v-\sum_j c_j\otimes1\wedge w_j)\in K(Z_2(\M))$,
+and $\im\phi$ is the span of all $K(u,v)$. Since $\kappa$ pairs $\g_\xi$ nondegenerately with
+$\g_{\xi^*}$ and kills the other components, this span is
+$\sum_\xi\{\sum\kappa(x_p,y_q)\overline{a_p\,db_q}\}$ over pairs in $(\g_\xi\otimes A_{\xi^*})^\Gamma$ and
+$(\g_{\xi^*}\otimes A_\xi)^\Gamma$. Choosing $\Gamma$-embeddings $\iota\colon V\to\g_\xi$ and
+$\iota^*\colon V^*\to\g_{\xi^*}$ of a model $V$ of $\xi$ with $\kappa(\iota e_i,\iota^*e^j)=\delta_{ij}$,
+the elements $\sum_i\iota(e_i)\otimes f(e^i)$ and $\sum_j\iota^*(e^j)\otimes g(e_j)$
+($f\in\Hom_\Gamma(V^*,A_{\xi^*})$, $g\in\Hom_\Gamma(V,A_\xi)$) contribute
+$\overline{\sum_if(e^i)\,dg(e_i)}$, and these span $(A_{\xi^*}dA_\xi)^\Gamma$ modulo $d(A^\Gamma)$.
+If every $\xi$ occurs, $(\Omega^1_A)^\Gamma=\sum_\xi(A_{\xi^*}dA_\xi)^\Gamma$.
+
+(2) $I_H$ is $\Gamma$-stable, $\g\otimes A\to\g\otimes A/I_H$ is $\Gamma$-equivariant and onto, and
+$(-)^\Gamma$ is exact; $H$ acts trivially on $A/I_H$, so
+$(\g\otimes A/I_H)^\Gamma=(\g^H\otimes A/I_H)^{\Gamma/H}$. For $H=\Gamma$ and $A/I_\Gamma\ne0$, perfection
+of the quotient $\g^\Gamma\otimes A/I_\Gamma$ forces $[\g^\Gamma,\g^\Gamma]=\g^\Gamma$.
+
+(3) Dually it suffices to embed $((\Omega^1_{A/I_\Gamma}/d)^*)^{r-1}$ into $\coker\phi^*$. For
+$\eta_2,\dots,\eta_r$ let $\bar\psi$ be the cocycle on $\g^\Gamma\otimes A/I_\Gamma$ equal to
+$\kappa(X,Y)\eta_i(\bar a\,d\bar b)$ on $\s_i\otimes A/I_\Gamma$ ($i\ge2$) and zero elsewhere, and let
+$\psi$ be its pull-back to $\M$. If $\psi=K_\lambda+\delta f$, evaluate on $X\otimes a,Y\otimes b$ with
+$X,Y\in\s_i$, $a,b\in A_0=A^\Gamma$. By Lemma~\ref{lem:inv}, $f$ is $\g^\Gamma$-invariant, hence
+vanishes on $[\g^\Gamma,\M]\supseteq\g^\Gamma\otimes A_0$, so $\delta f$ vanishes on these pairs. For
+$i=1$ this gives $\lambda(a\,db)=0$ for $a,b\in A_0$, and then for $i\ge2$,
+$\eta_i(\bar a\,d\bar b)=0$. Since $A_0\to A/I_\Gamma$ is onto (Reynolds operator), $\eta_i=0$.
+
+(4) In $\mathfrak{sp}_8\cong\mathrm{Sym}^2(k^8)$, $\g_0=\bigoplus_m\mathrm{Sym}^2V_m\cong\mathfrak{sl}_2^4$ and
+$\g_{\chi_a+\chi_b}=V_a\otimes V_b$ ($a<b$) are nontrivial irreducible $\g_0$-modules; the weight
+$\chi_*$ does not occur. So (H) holds and $\M$ is perfect. Let
+$B_n(p,q)=[z^n](\partial_up\,\partial_vq-\partial_vp\,\partial_uq)|_{x_1=x_2=u=v=0}$. This is a
+$\Gamma$-invariant cyclic $1$-cocycle (a linear functional of a Poisson bracket), so
+$B_n=B_{\lambda_n}$ for $\lambda_n(\omega)=[z^n](\partial_u\omega_v-\partial_v\omega_u)|_{x_1=x_2=u=v=0}$.
+Only coefficients of monomials of weight $\chi_*$ enter $B_n$, and every entry of
+$X\in\M$ has a weight different from $\chi_*$, so $K_{\lambda_n}|_\M=0$, i.e.\
+$\phi^*(\lambda_n)=0$. As $B_n(u,z^mv)=\delta_{nm}$, the $\lambda_n$ are linearly independent in
+$\ker\phi^*\cong(\coker\Phi)^*$.
+\end{proof}
+
+\section{Involutions}
+
+Let $\Gamma=\Z/2=\{1,\sigma\}$ with $\sigma\ne\mathrm{id}_\g$, $\g=\g_0\oplus\g_1$, $A=A_0\oplus A_1$, so
+$\M=(\g_0\otimes A_0)\oplus(\g_1\otimes A_1)$ and $A/I_\Gamma\cong A_0/A_1^2$. By Cartan's
+classification either $\g_0=\s_1\oplus\dots\oplus\s_r$ is semisimple and $\g_1$ is irreducible
+(Type I), or $\g_0=\s\oplus kz$ and $\g_1=\g_1^+\oplus\g_1^-$ with $\mathrm{ad}\,z=\pm1$ on $\g_1^\pm$
+(Type II, Hermitian).
+
+\begin{theorem}\label{thm:z2}
+\begin{enumerate}
+\item In Type I, $\M$ is perfect for every $A$; in Type II, $\M$ is perfect iff $A_1^2=A_0$.
+\item If $\M$ is perfect, $\Phi$ is surjective and there is a split exact sequence
+\[
+0\to\big(\Omega^1_{A_0/A_1^2}/d(A_0/A_1^2)\big)^{\oplus(r-1)}\to H_2(\M)\xrightarrow{\ \phi\ }(\Om)^{\Z/2}\to0,
+\]
+where $r$ is the number of simple ideals of $[\g_0,\g_0]$ (in Type II the left term is $0$).
+\item Hence $\Phi$ is an isomorphism iff $r=1$ or $\Omega^1_{A_0/A_1^2}=d(A_0/A_1^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $[\M,\M]=([\g_0,\g_0]\otimes A_0+[\g_1,\g_1]\otimes A_1^2)\oplus(\g_1\otimes A_1)$, using
+$[\g_0,\g_1]=\g_1$ and $1\in A_0$. In Type I, $[\g_0,\g_0]=\g_0$; in Type II, $[\g_0,\g_0]=\s$ and
+$[\g_1,\g_1]=\g_0$.
+
+(2), Type I. Here (H) holds, so $\Phi$ is onto by Theorem~\ref{thm:general}(1), and
+$\M^{\g_0}=0$, so $H^2(\M)=Z^2(\M)^{\g_0}$ by Lemma~\ref{lem:red}. The modules $\s_1,\dots,\s_r,\g_1$
+are pairwise non-isomorphic (if $\g_1\cong\s_i$, the other ideals would act trivially on $\g_1$
+and $r=1$; then $[\g_1,\g_1]\subseteq\g_0$ is a multiple of the bracket and $\g$ would have
+proper ideals). By Schur's lemma an invariant $\psi$ is given by skew forms
+$B_1,\dots,B_r$ on $A_0$ and $C$ on $A_1$:
+$\psi(X\otimes a,Y\otimes b)=\kappa(X,Y)B_i(a,b)$ on $\s_i\otimes A_0$,
+$\psi(U\otimes f,W\otimes g)=\kappa(U,W)C(f,g)$ on $\g_1\otimes A_1$, and $0$ on mixed pairs. The
+cocycle condition on triples of type $(\s_i,\s_i,\s_i)$ says $B_i\in\Cyc^1(A_0)$; on
+$(\s_i,\g_1,\g_1)$ it says
+\[
+B_i(a,fg)=C(af,g)-C(f,ag)\qquad(a\in A_0,\ f,g\in A_1);\tag{$\star$}
+\]
+the other types give nothing. Then $\widetilde B=B_1\oplus C$ is a $\Z/2$-invariant cyclic
+$1$-cocycle on $A$ (the parity types $(0,0,0)$ and $(0,1,1)$ are exactly the conditions above),
+and $\Delta_i=B_i-B_1$ ($i\ge2$) is a cyclic $1$-cocycle on $A_0$ vanishing on $A_1^2$, i.e.\ an
+element of $(\Omega^1_{A_0/A_1^2}/d)^*$; conversely any such data give a cocycle. With
+Lemma~\ref{lem:cyc} this is
+$H^2(\M)\cong((\Om)^{\Z/2})^*\oplus((\Omega^1_{A_0/A_1^2}/d)^*)^{r-1}$, the first summand being
+$\im\phi^*$. The extension
+$\widehat\M=\M\oplus(\Om)^{\Z/2}\oplus(\Omega^1_{A_0/A_1^2}/d)^{r-1}$ with the corresponding
+cocycle is perfect, so it is $\uce(\M)$ by Garland's criterion \cite{Garland}.
+
+(2), Type II. Choose $u_t,v_t\in A_1$ with $\sum_tu_tv_t=1$. Now $\M^{\g_0}=kz\otimes A_0$ and
+invariant $\psi$ are given by skew $B_1,\dots,B_r,B_z$ on $A_0$ and an arbitrary bilinear $C$ on
+$A_1$ (pairing $\g_1^+\otimes A_1$ with $\g_1^-\otimes A_1$). The coboundary of $\mu\in A_0^*$ (on
+$z\otimes A_0$) changes $C(f,g)$ by a multiple of $\mu(fg)$. The triple $(z,\g_1^+,\g_1^-)$ gives
+$B_z(a,fg)=C(af,g)-C(f,ag)$; antisymmetrizing in $f,g$ shows that the symmetric part $C_s$ satisfies
+$C_s(af,g)=C_s(f,ag)$, whence $C_s(f,g)=\nu(fg)$ with $\nu(a)=\sum_tC_s(au_t,v_t)$, and a
+unique coboundary removes $C_s$. With $C$ skew, $B_z$ is cyclic, the triples $(\s_i,\g_1^+,\g_1^-)$
+give $B_i=B_z$ on $A_0=A_1^2$, and $B_z\oplus C\in\Cyc^1(A)^{\Z/2}$. So $\phi^*$ is an isomorphism.
+
+(3) follows from (2).
+\end{proof}
+
+\begin{corollary}[Obstruction I]\label{cor:sp4}
+Let $\g=\mathfrak{sp}_4=\mathfrak{sp}(V_1\oplus V_2)$ with $\sigma=\mathrm{Ad}(\mathrm{diag}(1,-1,1,-1))$, so
+$\g_0=\mathfrak{sp}(V_1)\oplus\mathfrak{sp}(V_2)\cong\mathfrak{sl}_2\oplus\mathfrak{sl}_2$ and $r=2$, and let
+$A=k[x,y,z]$ with $\sigma(x,y,z)=(-x,y,z)$. Then $X=\mathbb A^3$ and $X/\Gamma\cong\mathbb A^3$ are
+smooth, $\M$ is perfect, $\Phi$ is surjective, and
+$\ker\Phi\cong\Omega^1_{k[y,z]}/d(k[y,z])\cong k[y,z]\,dy\wedge dz$ is infinite-dimensional,
+with $\dim(\ker\Phi)_d=d-1$ in total degree $d\ge2$. For $\sigma(x,y)=(-x,-y)$ on $k[x,y]$ one has
+$A_0/A_1^2=k$ and $\Phi$ is an isomorphism.
+\end{corollary}
+
+\begin{remark}
+Theorem~\ref{thm:z2} shows that $\Phi$ is an isomorphism for every $A$ when $r=1$, for example
+$(\mathfrak{sl}_n,\mathfrak{so}_n)$ with $n=3$ or $n\ge5$, $(\mathfrak{sl}_{2m},\mathfrak{sp}_{2m})$ with $m\ge2$,
+$(\mathfrak{so}_{2n+1},\mathfrak{so}_{2n})$ with $n\ge3$, $(\mathfrak{so}_{2n},\mathfrak{so}_{2n-1})$ with $n\ge3$, and that it fails for
+suitable $A$ when $r\ge2$, for example $(\mathfrak{sp}_{2p+2q},\mathfrak{sp}_{2p}\oplus\mathfrak{sp}_{2q})$,
+$(G_2,\mathfrak{sl}_2\oplus\mathfrak{sl}_2)$, $(E_8,E_7\oplus\mathfrak{sl}_2)$.
+\end{remark}
+
+\section{Triality}
+
+Let $\g=\mathfrak{so}_8$ and let $\sigma$ be an outer automorphism of order $3$ with $\g^\sigma=G_2$, so
+$\g=G_2\oplus\g_1\oplus\g_2$ with $\g_1\cong\g_2\cong V_7$ as $G_2$-modules, $V_7$ the imaginary
+octonions with invariant form $\langle\,,\rangle$ and cross product $\times$. Let $k$ contain a
+primitive cube root of unity $\omega$ and $A=A_0\oplus A_1\oplus A_2$ the corresponding grading.
+Then $\M=(G_2\otimes A_0)\oplus(\g_1\otimes A_2)\oplus(\g_2\otimes A_1)$.
+
+\begin{theorem}\label{thm:triality}
+For every $A$, $\M$ is perfect, $\Phi$ is surjective, and
+\[
+H_2(\M)\cong(\Om)^{\Z/3}\oplus\Lambda^2_{A_0}(A_1/A_2^2)\oplus\Lambda^2_{A_0}(A_2/A_1^2).
+\]
+The extra summands are realized by the cocycles $\langle u,v\rangle\,\bar f\wedge\bar g$ on
+$(\g_2\otimes A_1)^{\wedge2}$ and on $(\g_1\otimes A_2)^{\wedge2}$. Hence $\Phi$ is an isomorphism iff
+both exterior squares vanish.
+\end{theorem}
+
+\begin{proof}
+(H) holds, so $\M$ is perfect and $\Phi$ surjective, and $H^2(\M)=Z^2(\M)^{G_2}$. An invariant
+$\psi$ is given by a skew $B_0$ on $A_0$, a bilinear $B_{12}$ on $A_2\times A_1$, and skew $B_{11}$
+on $A_2$ and $B_{22}$ on $A_1$ (via $\langle\,,\rangle$, the unique invariant form on $V_7$). The
+cocycle conditions on the eight nontrivial types of triples decouple: $(G_2,G_2,G_2)$,
+$(G_2,\g_1,\g_2)$, $(\g_1,\g_1,\g_1)$, $(\g_2,\g_2,\g_2)$ say that $B_0\oplus B_{12}$ is a
+$\Z/3$-invariant cyclic $1$-cocycle on $A$; $(G_2,\g_2,\g_2)$ says $B_{22}(af,g)=B_{22}(f,ag)$; and
+$(\g_1,\g_1,\g_2)$ says $B_{22}(A_2^2,A_1)=0$, because $[\g_1\otimes A_2,\g_1\otimes A_2]\subseteq\g_2\otimes A_2^2$
+pairs with $\g_2\otimes A_1$ through $\langle u\times v,w\rangle$ while the other two terms pair
+$G_2$ with $\g_1$. So $B_{22}$ is an arbitrary element of $(\Lambda^2_{A_0}(A_1/A_2^2))^*$, and
+symmetrically for $B_{11}$. The resulting extension is perfect: for a unit vector $u$,
+$u\times u=0$ and $[(u,2)\otimes f,(u,2)\otimes g]=\bar f\wedge\bar g$.
+\end{proof}
+
+\begin{corollary}[Obstruction II]\label{cor:triality}
+For $A=k[x,y]$ with $\sigma(x,y)=(\omega x,\omega y)$, $X^\Gamma$ is one reduced point and
+$\dim\ker\Phi=1$. For $A=k[x,y,z]$ with $\sigma(x,y,z)=(\omega x,\omega y,z)$,
+$A/I_\Gamma=k[z]$ has $\Omega^1/d=0$, yet $A_1/A_2^2=k[z]x\oplus k[z]y$ and
+$\ker\Phi\cong k[z]\,(x\wedge y)$ is infinite-dimensional. For $A=k[x]$, $\Phi$ is an isomorphism.
+\end{corollary}
+
+\paragraph{Local triality model.} For the formalization we use
+$t(x,y,z)=\RePart((xy)z)$ on the octonions, which is cyclic, and
+$\g_t=\{(A,B,C)\in\mathfrak{so}_8^3: t(A\cdot,\cdot,\cdot)+t(\cdot,B\cdot,\cdot)+t(\cdot,\cdot,C\cdot)=0\}$.
+Each projection $\g_t\to\mathfrak{so}_8$ is a bijective Lie algebra map (principle of local triality;
+checked in exact arithmetic in \texttt{verify.py}), and $\sigma(A,B,C)=(B,C,A)$ is triality, with
+fixed algebra of dimension $14$. A cocycle representing $x\wedge y$ is
+$\psi_n(X,Y)=[z^n]\sum_r(\partial_xX_r\,\partial_yY_r-\partial_yX_r\,\partial_xY_r)|_{x=y=0}$, where $X_r$
+is the entry $(r,0)$ of the first block: $X\mapsto X e_0$ is $G_2$-equivariant onto $V_7$ because
+$G_2$ fixes $e_0=1$.
+
+\section{A sufficient condition}
+
+\begin{theorem}\label{thm:suff}
+Let $\Gamma$ be abelian and assume: $\g_0=\g^\Gamma$ is simple; $\g_\chi\ne0$ for every character
+$\chi$; each $\g_\chi$ ($\chi\ne0$) is irreducible and $\g_\chi\not\cong\g_\tau^*$ whenever
+$\chi+\tau\ne0$; and $\kappa([\g_\chi,\g_\tau],\g_\eta)\ne0$ whenever $\chi+\tau+\eta=0$. Then for every
+$A$, $\M$ is perfect and $\Phi$ is an isomorphism.
+\end{theorem}
+
+\begin{proof}
+The last condition with $(0,\chi,-\chi)$ shows that each $\g_\chi$ is a nontrivial
+$\g_0$-module, so (H) holds and $\M^{\g_0}=0$. By Schur's lemma an invariant $\psi$ is given by
+bilinear maps $B_\chi\colon A_{-\chi}\times A_\chi\to k$ via $\kappa$, which assemble into a
+$\Gamma$-invariant skew form $\widetilde B$ on $A$. For a triple of types $(\chi,\tau,\eta)$ with
+$\chi+\tau+\eta=0$ the cocycle condition is
+$\kappa([X,Y],Z)(\widetilde B(ab,c)+\widetilde B(bc,a)+\widetilde B(ca,b))=0$, and the other triples
+give nothing. Since every character occurs, $\widetilde B\in\Cyc^1(A)^\Gamma$, so $\phi^*$ is an
+isomorphism.
+\end{proof}
+
+This applies to $(G_2,\Z/3)$ with $\g_0=\mathfrak{sl}_3$, $\g_1=k^3$, $\g_2=(k^3)^*$, and to
+$(E_8,\Z/3)$ with $\g_0=\mathfrak{sl}_9$, $\g_1=\Lambda^3k^9$, $\g_2=\Lambda^6k^9$, in contrast with
+$(\mathfrak{so}_8,\Z/3)$ above, where $\g_1\cong\g_2$ is self-dual.
+
+\section{Formal verification and computations}
+
+The Lean~4 file \texttt{lean/Conjectures/NeherSavageEquivariantMapUCE.lean} (Lean v4.33.1,
+Mathlib) proves the following without additional axioms. Equivariant map algebras are modelled
+inside matrix Lie algebras over polynomial rings, which identifies $\g\otimes A$ with
+$\g(A)$ for a matrix Lie algebra $\g$ cut out by linear equations.
+\begin{itemize}
+\item Chevalley--Eilenberg $2$-cocycles and coboundaries, central and universal central
+extensions, perfection; Lemma~\ref{lem:inv}; Lemma~\ref{lem:cyc} in the direction
+$\lambda\mapsto B_\lambda$ for $\lambda$ on Mathlib's K\"ahler differentials; Kassel's cocycle
+$\sum_{ij}B(X_{ij},Y_{ji})$ on $\mathfrak{gl}_n(A)$ for cyclic $B$; perfection of every
+$(\mathfrak{sp}_{2n}\otimes A)^\Gamma$ with $\Gamma$ acting by diagonal inner involutions and sign changes.
+\item Obstruction I (Corollary~\ref{cor:sp4}): $\M$ perfect; cocycles $\psi_n$, $n\in\mathbb N$,
+pulled back from the second $\mathfrak{sl}_2$ along the fixed-locus restriction, linearly independent
+modulo coboundaries and modulo all cocycles $\sum_{ij}B(X_{ij},Y_{ji})$, $B$ arbitrary bilinear;
+the restriction $\M\to\g^\Gamma\otimes A/I_\Gamma$ is onto.
+\item Obstruction II (Corollary~\ref{cor:triality}, $A=k[x,y,z]$): $\M$ is a Lie algebra in the
+local triality model; the cocycles $\psi_n$ above are $2$-cocycles, linearly independent modulo
+coboundaries and all cocycles $\sum B(X_{PQ},Y_{QP})$ (trace form of the $24$-dimensional
+representation).
+\item Obstruction III (Theorem~\ref{thm:general}(4)): $\M$ perfect; $\lambda_n$ vanish on $dA$, are
+$\Gamma$-invariant and linearly independent, and $K_{\lambda_n}$ vanishes identically on $\M$.
+\end{itemize}
+Proved here and not in Lean: Lemma~\ref{lem:red}; the identification $H^2=H_2^*$ and the
+passage from $\coker\phi^*$, $\ker\phi^*$ to $\ker\Phi$, $\coker\Phi$; Theorems~\ref{thm:general}(1)--(3),
+\ref{thm:z2}, \ref{thm:triality} and \ref{thm:suff}; the isomorphism $\g_t\cong\mathfrak{so}_8$ and
+perfection of the triality algebra in Corollary~\ref{cor:triality}.
+
+The script \texttt{verify.py} checks, in exact arithmetic, the Jacobi identity for the
+structure constants used, Chevalley--Eilenberg $H^2$ of truncated equivariant map algebras
+against Theorems~\ref{thm:z2}, \ref{thm:triality} and \ref{thm:suff}, the graded dimensions
+$d-1$ in Corollary~\ref{cor:sp4} for $d=2,3,4$, the $\mathfrak{sp}_8$ example, and the local triality
+model.
+
+\begin{thebibliography}{9}
+\bibitem{NS} E.~Neher and A.~Savage, \emph{A survey of equivariant map algebras with open
+problems}, in: Recent developments in algebraic and combinatorial aspects of representation
+theory, Contemp.\ Math.\ 602, Amer.\ Math.\ Soc., 2013, 165--182; arXiv:1211.1024v2.
+\bibitem{Kassel} C.~Kassel, \emph{K\"ahler differentials and coverings of complex simple Lie
+algebras extended over a commutative algebra}, J.\ Pure Appl.\ Algebra 34 (1984), 265--275.
+\bibitem{Garland} H.~Garland, \emph{The arithmetic theory of loop groups}, Publ.\ Math.\ IH\'ES
+52 (1980), 5--136.
+\bibitem{Sun} J.~Sun, \emph{Universal central extensions of twisted forms of split simple Lie
+algebras over rings}, arXiv:1011.4086.
+\bibitem{Neher} E.~Neher, \emph{Extended affine Lie algebras}, C.\ R.\ Math.\ Acad.\ Sci.\ Soc.\
+R.\ Can.\ 26 (2004), 90--96.
+\bibitem{JW} B.~Janssens and C.~Wockel, \emph{Universal central extensions of gauge algebras and
+groups}, arXiv:1010.3569.
+\end{thebibliography}
+
+\end{document}

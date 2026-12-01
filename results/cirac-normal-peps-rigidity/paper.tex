@@ -1,0 +1,496 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\hPsi}{\widehat{\Psi}}
+\newcommand{\dist}[1]{\lVert #1\rVert_{\R/\Z}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title{Approximately equal normal PEPS are locally gauge equivalent:\\
+volume-law orthogonality and the $2\sin(\pi/5)$ phase threshold}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cirac, Garre-Rubio and P\'erez-Garc\'ia asked whether two PEPS tensors whose states on
+$L\times L$ tori stay within $\ell_2$-distance $\epsilon$ for all large $L$ must be locally related,
+and suggested normal PEPS as a first case. We show that two normal translation-invariant PEPS
+in any dimension $n\ge 1$ are either locally gauge equivalent up to a scalar or have normalized
+states with overlap at most $(1-c_0)^{\lfloor L/(3k)\rfloor^n/2}$, with an explicit constant
+$c_0\in(0,1]$ built from the boundary-to-bulk map of a $k$-cube. Consequently a normalized
+bound $\epsilon<\sqrt2$ forces gauge equivalence, and $\sqrt2$ is sharp. In two dimensions the
+residual phase $e^{i\theta}$ must be $1$ when $\epsilon<2\sin(\pi/5)=\sqrt{(5-\sqrt5)/2}$ and
+lies in $\{1,e^{2\pi i/5},e^{8\pi i/5}\}$ when $\epsilon<\sqrt2$; the value $2\sin(\pi/5)$ is
+attained. For general PEPS the answer is negative: $\cB\oplus c\,\cC$ with arbitrary $\cC$ is
+within $2^{-L^n}$ of $\cB$, and the approximation condition is undecidable in 2D. The
+linear-algebra core of the orthogonality bound, the thresholds, the phase rigidity and the
+counterexamples are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{The question}
+
+Question 12 of \cite{CGP} (Section 3.1) reads:
+
+\begin{question}
+Given $\cA$ and $\cB$ such that there exists an $\epsilon>0$ and a system size $L_0$ such that
+for all $L\ge L_0$
+\[
+\norm{\ket{\Psi_\cA}-\ket{\Psi_\cB}}_2\le\epsilon,
+\]
+is there a local relation between both tensors?
+\end{question}
+
+The authors add that no results were known and that one first step would be the normal case.
+Section~\ref{sec:setup} fixes notation, Section~\ref{sec:results} states the results,
+Sections~\ref{sec:thm1}--\ref{sec:thm3} give the proofs, and Section~\ref{sec:lean} lists what
+is checked in Lean.
+
+\section{Setup}\label{sec:setup}
+
+Fix $n\ge1$ and the torus $T_L^n=(\Z/L\Z)^n$. A site tensor is a linear map
+$\cA:(\C^D)^{\otimes 2n}\to\C^d$, written $\cA_{s}(o,\iota)$ with physical index $s$, outgoing
+legs $o=(o_1,\dots,o_n)$ along $+e_a$ and incoming legs $\iota=(\iota_1,\dots,\iota_n)$ from $-e_a$.
+Each edge $\{x,x+e_a\}$ carries the Bell pair $\ket{\Phi_D}=\sum_{b=1}^D\ket{b}\ket{b}$, so
+\begin{equation}\label{eq:state}
+\Psi_\cA(L)(\sigma)=\sum_{\kappa}\ \prod_{x\in T_L^n}
+\cA_{\sigma(x)}\bigl(\kappa(x,\cdot),\,\kappa(x-e_\cdot,\cdot)\bigr),
+\end{equation}
+where $\kappa$ runs over labelings of the edges $(x,a)$ by $\{1,\dots,D\}$. For a region $R$,
+$\Gamma_R(\cA):\cV_{\partial R}\to\cH_R$ contracts the internal Bell pairs and leaves the
+boundary legs open; $\cG_R(\cA)$ is its image. If $R=R_1\sqcup R_2$ with seam edges
+$E(R_1,R_2)$, associativity of contraction gives
+\begin{equation}\label{eq:assoc}
+\Gamma_{R}(\cA)(X)=\bigl(\Gamma_{R_1}(\cA)\otimes\Gamma_{R_2}(\cA)\bigr)
+\Bigl(X\otimes\bigotimes_{e\in E(R_1,R_2)}\ket{\Phi_D}_e\Bigr).
+\end{equation}
+In particular $\Psi_\cA(L)\in\cG_R(\cA)\otimes\cH_{R^c}$ for every $R$.
+
+\begin{definition}
+$\cA$ is \emph{normal} if $\Gamma_{[1,m]^n}(\cA)$ is injective for some $m$; the least such
+$m$ is $i(\cA)$. Tensors $\cA,\cB$ with the same bond dimension are \emph{locally gauge
+equivalent up to $\lambda\in\C^\times$} if there are $X_1,\dots,X_n\in GL_D(\C)$ with
+$\cA_s=\lambda\,(X_1\otimes\dots\otimes X_n)\,\cB_s\,(X_1^{-1}\otimes\dots\otimes X_n^{-1})$
+for all $s$. Then $\Psi_\cA(L)=\lambda^{L^n}\Psi_\cB(L)$ for every $L$.
+\end{definition}
+
+We write $\hPsi=\Psi/\norm{\Psi}$, $\sigma_{\min}$ and $\sigma_{\max}$ for the extreme singular
+values, and $\dist{t}$ for the distance from $t\in\R$ to $\Z$.
+
+\section{Results}\label{sec:results}
+
+Let $\cA,\cB$ be normal, $m_0=\max(i(\cA),i(\cB))$, $k=3m_0$, and
+$M=\Gamma_{[1,k]^n}(\cB)$, with $D=D_\cB$.
+
+\begin{theorem}\label{thm:1}
+Exactly one of the following holds.
+\begin{enumerate}
+\item[(i)] $\cA$ and $\cB$ are locally gauge equivalent up to some $\lambda\in\C^\times$.
+\item[(ii)] $\cG_k(\cB)\not\subseteq\cG_k(\cA)$. For every unit vector
+$v\in\cG_k(\cA)^\perp$ with $M^\dagger v\ne0$ the number
+\[
+c_0=\frac{\sigma_{\min}(M)^{4n}\,\norm{M^\dagger v}^2}
+{D^{2nk^{n-1}}\,\sigma_{\max}(M)^{4n+2}}
+\]
+lies in $(0,1]$, and for every $L\ge3k$
+\[
+\bigl\lvert\langle\hPsi_\cA(L),\hPsi_\cB(L)\rangle\bigr\rvert
+\le(1-c_0)^{\frac12\lfloor L/(3k)\rfloor^n}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:2}
+\begin{enumerate}
+\item[(a)] If $\norm{\hPsi_\cA(L_j)-\hPsi_\cB(L_j)}\le\epsilon<\sqrt2$ along a sequence
+$L_j\to\infty$, then (i) holds. The threshold is sharp: for $s_0\ne s_1$ the product tensors
+$\ket{s_0}$, $\ket{s_1}$ ($D=1$) give $\norm{\hPsi_\cA(L)-\hPsi_\cB(L)}=\sqrt2$ for every $L$.
+\item[(b)] Let $n=2$, assume the bound of (a) for all $L\ge L_0$, and write
+$\lambda/\lvert\lambda\rvert=e^{i\theta}$ with $\theta\in[0,2\pi)$. If $\epsilon<2\sin(\pi/5)$
+then $\theta=0$, so $\hPsi_\cA(L)=\hPsi_\cB(L)$ for all $L\ge 2m_0$. If $\epsilon<\sqrt2$ then
+$\theta\in\{0,2\pi/5,8\pi/5\}$. For $\theta\in\{2\pi/5,8\pi/5\}$ and every $L_0$,
+\[
+\sup_{L\ge L_0}\lvert e^{i\theta L^2}-1\rvert=2\sin(\pi/5)=\sqrt{(5-\sqrt5)/2}.
+\]
+\item[(c)] If $\norm{\Psi_\cA(L)-\Psi_\cB(L)}\le\epsilon$ for $L\ge L_0$ and
+$\max(\norm{\Psi_\cA(L)},\norm{\Psi_\cB(L)})\ge\epsilon+\delta$ for infinitely many $L$ (some
+$\delta>0$), then (i) holds with $\lvert\lambda\rvert=1$. If moreover $n=2$ and
+$\norm{\Psi_\cB(L)}>\epsilon/(2\sin(\pi/5))$ for every $L\ge L_0$, then $\lambda=1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+In (c) the hypothesis $\norm{\Psi_\cB(L)}>\epsilon/(2\sin(\pi/5))$ is needed on the whole
+tail. The argument uses it at the sizes $L$ where $\lvert e^{i\theta L^2}-1\rvert$ is large,
+and a bound along some subsequence does not reach those sizes. Without any lower bound the
+conclusion fails: rescaling two unrelated normal tensors so that both states tend to $0$ makes
+$\norm{\Psi_\cA(L)-\Psi_\cB(L)}\to0$.
+\end{remark}
+
+\begin{theorem}\label{thm:3}
+\begin{enumerate}
+\item[(a)] For any site tensors $\cB$, $\cC$ with arbitrary bond dimensions there is an
+explicit $c>0$ such that $\cA=\cB\oplus c\,\cC$ satisfies
+$\norm{\Psi_\cA(L)-\Psi_\cB(L)}\le2^{-L^n}$ for all $L\ge1$. If $\cB=\ket{s_0}$ ($D=1$) and
+$\cC_{s_0}=0$, also $\norm{\hPsi_\cA(L)-\hPsi_\cB(L)}\le2^{-L^n}$ for all $L\ge1$. Since $\cC$
+is arbitrary, the approximation condition imposes no local relation between $\cA$ and $\cB$.
+\item[(b)] For $n=2$ and every fixed $\epsilon>0$ (or $\epsilon\in(0,\sqrt2)$ for normalized
+states), it is undecidable whether rational tensors $\cA,\cB$ satisfy
+$\exists L_0\,\forall L\ge L_0:\norm{\Psi_\cA(L)-\Psi_\cB(L)}\le\epsilon$.
+\end{enumerate}
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:1}}\label{sec:thm1}
+
+\begin{lemma}\label{lem:1}
+Let $\cA$ be normal with $i(\cA)\le m_0$.
+\begin{enumerate}
+\item If $R=[1,a_1]\times\dots\times[1,a_n]$ with all $a_j\ge m_0$, then $\Gamma_R(\cA)$ is
+injective.
+\item If $R=R_1\sqcup\dots\sqcup R_r$ with every $\Gamma_{R_j}(\cA)$ injective, then
+$\Gamma_R(\cA)$ is injective.
+\item $\Psi_\cA(L)\ne0$ for $L\ge2m_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) is the standard growth property of injective regions \cite{PVCW}: injectivity of
+$\Gamma_R$ is surjectivity of its dual, and extending a box by one slice is handled as in the
+one-dimensional case, where the products of length $m$ spanning $M_D$ implies the same for
+length $m+1$. (2) By
+\eqref{eq:assoc}, $\Gamma_R(X)=(\bigotimes_j\Gamma_{R_j})(X\otimes\Phi_{\mathrm{seam}})$. A
+tensor product of injective maps is injective, and $X\mapsto X\otimes\Phi_{\mathrm{seam}}$ is
+injective since $\norm{\Phi_D}^2=D$. Quantitatively,
+$\norm{\Gamma_R(X)}^2\ge\prod_j\sigma_{\min}(\Gamma_{R_j})^2\,D^{\lvert E_{\mathrm{seam}}\rvert}
+\norm{X}^2$. (3) Split each cyclic axis into two arcs of length at least $m_0$; the $2^n$
+resulting boxes are injective by (1), so $\Gamma_{T_L^n}$ is injective by (2), and
+$\Psi_\cA(L)=\Gamma_{T_L^n}(1)\ne0$.
+\end{proof}
+
+\begin{lemma}[intersection property]\label{lem:2}
+Let $A,B,C$ be disjoint regions with $\Gamma_A,\Gamma_B,\Gamma_C$ injective and no edge between
+$A$ and $C$. Then
+$(\cG_{A\sqcup B}\otimes\cH_C)\cap(\cH_A\otimes\cG_{B\sqcup C})=\cG_{A\sqcup B\sqcup C}$.
+\end{lemma}
+
+\begin{proof}
+The inclusion $\supseteq$ follows from \eqref{eq:assoc}. Conversely, a vector $\psi$ in the
+left side lies in $\cG_A\otimes\cG_B\otimes\cG_C$, so $\psi=(\Gamma_A\otimes\Gamma_B\otimes
+\Gamma_C)W$ for a unique $W$. Membership in $\cG_{A\sqcup B}\otimes\cH_C$ forces
+$W\in\C\Phi_{E(A,B)}\otimes(\text{rest})$ and membership in $\cH_A\otimes\cG_{B\sqcup C}$
+forces $W\in\C\Phi_{E(B,C)}\otimes(\text{rest})$. Since $E(A,C)=\emptyset$ the two seams are
+disjoint tensor factors, so $W=\Phi_{E(A,B)}\otimes\Phi_{E(B,C)}\otimes X$ and
+$\psi=\Gamma_{A\sqcup B\sqcup C}(X)$.
+\end{proof}
+
+\begin{lemma}\label{lem:3}
+If $\cG_k(\cB)\subseteq\cG_k(\cA)$, then for every $L\ge5m_0$ there is $c_L\ne0$ with
+$\Psi_\cB(L)=c_L\Psi_\cA(L)$.
+\end{lemma}
+
+\begin{proof}
+Cover $\Z/L\Z$ by windows of length $k=3m_0$: starting from $[0,k-1]$, advance the right end
+by steps $s\in[m_0,2m_0]$ until it reaches $L-m_0$ (a step $m_0$ when the remainder lies in
+$(2m_0,3m_0)$), and close the ring with $B_1=[0,m_0-1]$, $A=[m_0,L-2m_0-1]$,
+$B_2=[L-2m_0,L-m_0-1]$, $C=[L-m_0,L-1]$. Each step splits the covered interval into
+$A,B,C$ of lengths at least $m_0$ with no edge between $A$ and $C$. By induction on the number
+$\ell$ of closed axes, $\Psi_\cB(L)\in\cG_{R_\ell}(\cA)\otimes\cH_{R_\ell^c}$ for every region
+$R_\ell=T_L^\ell\times(x+[0,k-1]^{n-\ell})$: the base case is the hypothesis together with
+\eqref{eq:assoc}, and each growth step and the ring closure along axis $\ell+1$ is an instance
+of Lemma~\ref{lem:2} with the injectivity supplied by Lemma~\ref{lem:1}. At $\ell=n$ the space
+$\cG_{T_L^n}(\cA)$ is $\C\Psi_\cA(L)$, and $c_L\ne0$ by Lemma~\ref{lem:1}(3).
+\end{proof}
+
+The next lemma is the core of the orthogonality bound. Let $C$ be a $k$-cube and
+$N_1,\dots,N_{2n}$ its face-adjacent $k$-cubes; $S=C\sqcup N_1\sqcup\dots\sqcup N_{2n}$ is a
+\emph{star}. Its inner bonds (between $C$ and the $N_r$) form a set of size
+$2nk^{n-1}$; write $\iota$ for their configurations ($\lvert\iota\rvert=D^{2nk^{n-1}}$) and
+$O$ for configurations of the outer bonds of the $N_r$. Let $M_N=M^{\otimes 2n}$ be the joint
+map of the neighbours, from $\C^{\iota\times O}$ to the neighbours' physical space.
+
+\begin{lemma}[star conditioning]\label{lem:4}
+Let $P$ be an orthogonal projection on $(\C^d)^{\otimes k^n}$ and $v$ a unit vector with
+$Pv=0$. Suppose $\norm{My}\le S_c\norm{y}$, $s\norm{x}\le\norm{M_Nx}\le S\norm{x}$ for all
+$y,x$, and put
+\[
+c_0=\frac{s^2\,\norm{M^\dagger v}^2}{S_c^2\,S^2\,\lvert\iota\rvert}.
+\]
+Then for every exterior tensor $\phi$, the vector
+$\Psi(e,c,m)=\sum_{(a,o)}\phi(e,o)\,M(c,a)\,M_N(m,(a,o))$ satisfies
+$\norm{(P_C\otimes I)\Psi}^2\le(1-c_0)\norm{\Psi}^2$.
+\end{lemma}
+
+\begin{proof}
+Fix an exterior configuration $e$ and write $\Phi_e=\sum_o\lvert\phi(e,o)\rvert^2$ and
+$w=M^\dagger v$. For each neighbour configuration $m$, Cauchy--Schwarz with $Pv=0$ gives
+$\norm{((I-P)\Psi)(e,\cdot,m)}^2\ge\lvert\langle v,\Psi(e,\cdot,m)\rangle\rvert^2$, and
+$\langle v,\Psi(e,\cdot,m)\rangle=(M_Nx_e)(m)$ with $x_e(a,o)=\phi(e,o)\overline{w(a)}$. Hence
+\[
+\sum_m\norm{((I-P)\Psi)(e,\cdot,m)}^2\ge\norm{M_Nx_e}^2\ge s^2\norm{x_e}^2
+=s^2\norm{w}^2\Phi_e.
+\]
+On the other side $\Psi(e,\cdot,m)=My_{e,m}$ with $y_{e,m}(a)=\sum_o\phi(e,o)M_N(m,(a,o))$,
+and $\sum_m\norm{y_{e,m}}^2=\sum_a\norm{M_NX_{e,a}}^2\le S^2\lvert\iota\rvert\Phi_e$, where
+$X_{e,a}(a',o)=\delta_{aa'}\phi(e,o)$. So
+$\sum_{c,m}\lvert\Psi(e,c,m)\rvert^2\le S_c^2S^2\lvert\iota\rvert\Phi_e$. Combining,
+$\norm{((I-P)\Psi)(e)}^2\ge c_0\norm{\Psi(e)}^2$ for every $e$; summing over $e$ and using
+$\norm{P\Psi}^2=\norm{\Psi}^2-\norm{(I-P)\Psi}^2$ proves the claim.
+\end{proof}
+
+With $S_c=\sigma_{\max}(M)$, $s=\sigma_{\min}(M)^{2n}$ and $S=\sigma_{\max}(M)^{2n}$ (singular
+value bounds multiply under Kronecker products) this is the constant of Theorem~\ref{thm:1}.
+Moreover $c_0\in(0,1]$: positivity needs $\sigma_{\min}(M)>0$ (Lemma~\ref{lem:1}(1)) and
+$M^\dagger v\ne0$, while $s\le S$, $\norm{M^\dagger v}\le S_c$ and $\lvert\iota\rvert\ge1$
+give $c_0\le1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}]
+By Lemma~\ref{lem:1}(3) both states are nonzero for $L\ge2m_0$. If
+$\cG_k(\cB)\subseteq\cG_k(\cA)$, Lemma~\ref{lem:3} gives $\Psi_\cB(L)=c_L\Psi_\cA(L)$ for all
+$L\ge5m_0$, and the fundamental theorem of normal PEPS \cite[Theorem~1]{MGPSC} turns this into
+local gauge equivalence up to a scalar: case (i). Gauge equivalence implies
+$\cG_k(\cA)=\cG_k(\cB)$, so (i) and (ii) exclude each other.
+
+Otherwise let $P$ be the orthogonal projection onto $\cG_k(\cA)$. Some column $Me_a$ is not
+fixed by $P$; $u=(I-P)Me_a$ is nonzero, $v=u/\norm{u}$ satisfies $Pv=0$, and
+$(M^\dagger v)_a=\langle Me_a,u\rangle/\norm{u}=\norm{u}\ne0$. Pack
+$r=\lfloor L/(3k)\rfloor^n$ disjoint cubes of side $3k$ in $T_L^n$ and let $S_j$ be the star
+centred at the middle $k$-cube $C_j$ of the $j$-th cube. By \eqref{eq:assoc},
+$\Psi_\cB(L)$ restricted to $S_1,\dots,S_r$ has the form of Lemma~\ref{lem:4} at every star,
+with an exterior tensor that absorbs the rest of the lattice. Projections $P_{C_i}$ with
+$i\ne j$ act outside $S_j$ and preserve this form, so $r$ applications of Lemma~\ref{lem:4}
+give $\norm{P_{C_1}\cdots P_{C_r}\Psi_\cB}^2\le(1-c_0)^r\norm{\Psi_\cB}^2$. Each $P_{C_j}$ fixes
+$\Psi_\cA$ (since $\Psi_\cA\in\cG_{C_j}(\cA)\otimes\cH_{C_j^c}$) and the product of the
+commuting projections is self-adjoint, so
+\[
+\lvert\langle\Psi_\cA,\Psi_\cB\rangle\rvert
+=\lvert\langle\Psi_\cA,P_{C_1}\cdots P_{C_r}\Psi_\cB\rangle\rvert
+\le(1-c_0)^{r/2}\norm{\Psi_\cA}\norm{\Psi_\cB}.\qedhere
+\]
+\end{proof}
+
+\section{Phase rigidity}\label{sec:phase}
+
+\begin{theorem}\label{thm:phase}
+Let $\theta\in[0,2\pi)$ and $L_0\in\mathbb N$.
+\begin{enumerate}
+\item If $\lvert e^{i\theta L^2}-1\rvert<\sqrt2$ for all $L\ge L_0$, then
+$\theta\in\{0,2\pi/5,8\pi/5\}$.
+\item If $\lvert e^{i\theta L^2}-1\rvert<2\sin(\pi/5)$ for all $L\ge L_0$, then $\theta=0$.
+\item If $\theta\in\{2\pi/5,8\pi/5\}$, then $\lvert e^{i\theta L^2}-1\rvert\in\{0,2\sin(\pi/5)\}$
+for every $L$, with the value $2\sin(\pi/5)$ at every $L\equiv1\pmod5$. Moreover
+$2\sin(\pi/5)=\sqrt{(5-\sqrt5)/2}<\sqrt2$.
+\end{enumerate}
+\end{theorem}
+
+Since $\lvert e^{ix}-1\rvert^2=2-2\cos x$, the hypothesis of (1) is $\cos(\theta L^2)>0$, that
+is $\dist{\alpha L^2}<1/4$ with $\alpha=\theta/(2\pi)\in[0,1)$.
+
+\begin{lemma}[rational case]\label{lem:rational}
+Let $q\ge1$ and $\gcd(p,q)=1$. If for every $x\in\Z$ some $m$ satisfies
+$\lvert4(px^2-mq)\rvert<q$, then $q=1$, or $q=5$ and $p\equiv\pm1\pmod5$.
+\end{lemma}
+
+\begin{proof}
+For each $x$ choose $y(x)\in\Z$ with $y(x)\equiv px^2\pmod q$ and $4\lvert y(x)\rvert<q$. Then
+$y(x+1)-y(x)\equiv p(2x+1)\pmod q$. Let $up+vq=1$.
+
+\emph{$q=2h$ even.} Then $up$ is odd, so $u$ and $p$ are odd. Let $t=h$ if $h$ is odd and
+$t=h-1$ if $h$ is even; $ut$ is odd, so $ut=2x+1$ for some $x$, and $p(2x+1)\equiv t$. Since
+$4\lvert y\rvert<2h$ we have $2\lvert y\rvert\le h-1$, hence
+$\lvert y(x+1)-y(x)\rvert\le h-1$, and the only value $\equiv t\pmod{2h}$ in that range would
+be $t$ itself. For $t=h$ this is impossible; for $t=h-1$ with $h$ even, $2y\le h-2$ for every
+$y$, so $y(x+1)-y(x)\le h-2<t$. Hence $q$ is odd.
+
+\emph{$q=2h+1$ odd, $h\ge1$.} With $x=-hu(h-p)$ one checks
+$p(2x+1)-h=(2h+1)(h-p)(2hv-1)$, so $y(x+1)-y(x)\equiv h$. Here
+$\lvert y\rvert\le h/2$, so $y(x+1)-y(x)=h$, which forces $h=2g$ even, $y(x+1)=g$,
+$y(x)=-g$, $q=4g+1$, and $\lvert y\rvert\le g$ for all values. Put
+$D_1=y(x+2)-g$ and $D_2=-g-y(x-1)$, both in $[-2g,0]$. From the difference relation,
+$D_1\equiv h+2p$ and $D_2\equiv h-2p$, so $D_1+D_2+1\equiv 4g+1\equiv0$; as
+$\lvert D_1+D_2+1\rvert<q$, $D_1+D_2=-1$ and $D_1\in\{-1,0\}$. Multiplying
+$D_1\equiv 2g+2p$ by $-2$ gives $4p\equiv 2D_1+1=\pm1\pmod q$. If $g=1$ then $q=5$ and $4p\equiv\pm1$ gives
+$p\equiv\pm1\pmod5$. If $g\ge2$, i.e.\ $q\ge9$, choose $t$ minimal with $4t^2>q$; then
+$4(t-1)^2\le q$ and $4t^2<3q$. Since $4p\equiv\pm1$, $y(2t)\equiv p(2t)^2\equiv\pm t^2$, but
+$\pm t^2-y(2t)$ lies strictly between $0$ and $\pm q$, a contradiction.
+\end{proof}
+
+\begin{lemma}[irrational case]\label{lem:irrational}
+If $\alpha$ is irrational, then $\dist{\alpha L^2}\ge1/4$ for some $L\ge L_0$.
+\end{lemma}
+
+\begin{proof}
+Let $\eta_0=\dist{4\alpha}>0$ and $\delta=\eta_0/8$. By Dirichlet's theorem there are $k_0\ge1$
+and $j$ with $0<\lvert2\alpha k_0-j\rvert<\delta$ (nonzero by irrationality). Stepping
+$L\mapsto L+k_0$ moves $\alpha(2L+1)$ by less than $\delta$ modulo $1$ in a fixed direction, so
+some $L\ge L_0+1$ has $\alpha(2L+1)=\tfrac12+k+\tau$ with $k\in\Z$, $\lvert\tau\rvert<\delta$.
+Suppose $\dist{\alpha(L+i)^2}<1/4$ for $i=-1,0,1,2$, with centred representatives $y_i$. Then
+$y_1-y_0\equiv\tfrac12+\tau$ and $\lvert y_1-y_0\rvert<1/2$ force $y_1-y_0=\pm\tfrac12+\tau$,
+so $y_0,y_1$ are within $\delta$ of $\mp\tfrac14,\pm\tfrac14$. Write
+$y_2-y_1=\tfrac12+\tau+2\alpha+j_1$ and $y_0-y_{-1}=\tfrac12+\tau-2\alpha+j_2$ with
+$j_1,j_2\in\Z$. In the case $y_1-y_0=-\tfrac12+\tau$ we have $y_1<-\tfrac14+\delta$ and
+$y_0>\tfrac14-\delta$, so both differences lie in $(-\delta,\tfrac12)$ and
+$2\alpha+j_1,\,-2\alpha+j_2\in(-\tfrac12-2\delta,\delta)$. Then
+$j_1+j_2\in(-1-4\delta,2\delta)$, so $j_1+j_2\in\{-1,0\}$: if $j_1+j_2=0$ then
+$\lvert2\alpha+j_1\rvert<\delta$, and if $j_1+j_2=-1$ then
+$\lvert2\alpha+j_1+\tfrac12\rvert<2\delta$. The case $y_1-y_0=\tfrac12+\tau$ is the same with
+both differences in $(-\tfrac12,\delta)$ and $j_1+j_2\in\{-2,-1\}$. In every case
+$\lvert4\alpha-n\rvert<4\delta=\eta_0/2$ for an integer $n$, contradicting the definition of
+$\eta_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:phase}]
+(1) If $\alpha$ is rational, $\alpha=p/q$ in lowest terms; $L^2\bmod q$ depends only on
+$L\bmod q$, so the hypothesis holds for every $x\in\Z$ and Lemma~\ref{lem:rational} applies.
+With $\alpha\in[0,1)$ this gives $\alpha\in\{0,1/5,4/5\}$. Lemma~\ref{lem:irrational} excludes
+irrational $\alpha$. (3) $\lvert e^{i\theta L^2}-1\rvert=\lvert2\sin(\pi N/5)\rvert$ with
+$N=L^2$ or $4L^2$, and $N\bmod5\in\{0,1,4\}$; the values are $0$, $2\sin(\pi/5)$ and
+$2\sin(4\pi/5)=2\sin(\pi/5)$. From $\cos(\pi/5)=(1+\sqrt5)/4$,
+$4\sin^2(\pi/5)=(5-\sqrt5)/2<2$. (2) follows from (1), (3) and $2\sin(\pi/5)<\sqrt2$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:2}}
+
+(a) For unit vectors $\norm{x-y}^2=2-2\,\mathrm{Re}\langle x,y\rangle\ge2-2\lvert\langle
+x,y\rangle\rvert$. In case (ii) of Theorem~\ref{thm:1} the overlaps along $L_j$ are at most
+$(1-c_0)^{\lfloor L_j/(3k)\rfloor^n/2}\to0$, so the distances are eventually larger than any
+$\epsilon<\sqrt2$. Hence (i) holds. The product states $\ket{s_0}^{\otimes L^n}$ and
+$\ket{s_1}^{\otimes L^n}$ are orthogonal unit vectors.
+
+(b) In case (i), $\hPsi_\cA(L)=e^{i\theta L^2}\hPsi_\cB(L)$, so the distance equals
+$\lvert e^{i\theta L^2}-1\rvert$, and Theorem~\ref{thm:phase} applies.
+
+(c) In case (ii), with $\rho_L=(1-c_0)^{\lfloor L/(3k)\rfloor^n/2}$,
+\[
+\norm{\Psi_\cA-\Psi_\cB}^2\ge(1-\rho_L)\bigl(\norm{\Psi_\cA}^2+\norm{\Psi_\cB}^2\bigr)
+\ge(1-\rho_L)(\epsilon+\delta)^2>\epsilon^2
+\]
+for the large sizes in the hypothesis, using $2ab\le a^2+b^2$. So (i) holds and
+$\Psi_\cA(L)=\lambda^{L^n}\Psi_\cB(L)$. If $\lvert\lambda\rvert>1$, at a size with
+$\lvert\lambda\rvert^{L^n}\norm{\Psi_\cB}\ge\epsilon+\delta$ and
+$\lvert\lambda\rvert^{L^n}>(\epsilon+\delta)/\delta$ we get
+$(\lvert\lambda\rvert^{L^n}-1)\norm{\Psi_\cB}>\epsilon$; if $\lvert\lambda\rvert<1$, at a size
+with $\norm{\Psi_\cB}\ge\epsilon+\delta$ and $\lvert\lambda\rvert^{L^n}(\epsilon+\delta)<\delta$
+we get $(1-\lvert\lambda\rvert^{L^n})\norm{\Psi_\cB}>\epsilon$. Both contradict the hypothesis,
+so $\lvert\lambda\rvert=1$. For $n=2$, $\lvert\lambda^{L^2}-1\rvert\le\epsilon/\norm{\Psi_\cB(L)}
+<2\sin(\pi/5)$ for all $L\ge L_0$, and Theorem~\ref{thm:phase}(2) gives $\lambda=1$.
+
+\section{Proof of Theorem~\ref{thm:3}}\label{sec:thm3}
+
+(a) Let $\cA=\cB\oplus c\,\cC$ act on $\C^{D_\cB}\oplus\C^{D_\cC}$, with entries zero unless
+all $2n$ legs lie in the same summand. In \eqref{eq:state} a labeling with a nonzero product
+has, at each site, all legs in one summand; an outgoing leg of $x-e_a$ is an incoming leg of
+$x$, so the summand is the same at neighbouring sites, and connectivity of the torus makes it
+global. Hence $\Psi_\cA(L)=\Psi_\cB(L)+c^{L^n}\Psi_\cC(L)$. Each amplitude of $\Psi_\cC(L)$ is
+a sum of $D_\cC^{nL^n}$ products of $L^n$ entries, so
+$\lvert\Psi_\cC(L)(\sigma)\rvert\le K^{L^n}$ with $K=D_\cC^n\sum_{s,o,\iota}
+\lvert\cC_s(o,\iota)\rvert$, and $\norm{c^{L^n}\Psi_\cC(L)}^2\le(d\,c^2K^2)^{L^n}$. The choice
+$c=1/(2(dK+1))$ gives $d\,c^2K^2\le1/4$, hence the bound $2^{-L^n}$ for every $L\ge1$. For
+$\cB=\ket{s_0}$ and $\cC_{s_0}=0$, $\Psi_\cB(L)$ is the unit vector supported on the constant
+configuration $s_0$, where $\Psi_\cC(L)$ vanishes, so $R=c^{L^n}\Psi_\cC(L)\perp\Psi_\cB(L)$ and
+$\norm{\hPsi_\cA-\Psi_\cB}^2=2-2/\sqrt{1+\norm{R}^2}\le\norm{R}^2$.
+
+(b) Given a Wang tile set $T$, let $\cB=\ket0$ on $\C^{1+\lvert T\rvert}$ and
+$\cA_T=\cB\oplus2\cW_T$, where $\cW_T$ has bond dimension equal to the number of colours and
+maps each tile to the product of its colour matchings. Then
+$\Psi_{\cA_T}(L)=\ket0^{\otimes L^2}+2^{L^2}\Psi_{\cW_T}(L)$, where $\Psi_{\cW_T}(L)$ is the sum
+of the valid tilings of $T_L^2$, orthogonal to $\ket0^{\otimes L^2}$ and of squared norm
+$N_T(L)$, the number of such tilings. If $T$ has no periodic tiling of $\Z^2$, then $N_T(L)=0$
+for all $L$ and the two states coincide. If $T$ has a periodic tiling, it is invariant under
+$p\Z\times p\Z$ for some $p$, so $N_T(rp)\ge1$ and along $L=rp$ the unnormalized distance is at
+least $2^{L^2}$ and the normalized distance tends to $\sqrt2$. The condition therefore holds
+iff $T$ has no periodic tiling, which is undecidable \cite{GK}.
+
+\section{Formal verification}\label{sec:lean}
+
+The file \lean{lean/Conjectures/CiracNormalPEPSRigidity.lean} (Lean 4 \lean{v4.33.1} with
+Mathlib) depends only on the axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. Vectors are coordinate functions with $\norm{f}^2=$\,\lean{nsq f} and
+$\langle f,g\rangle=$\,\lean{ovl f g}; projections are Hermitian idempotent matrices.
+
+\medskip
+\noindent
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.40\textwidth}
+>{\raggedright\arraybackslash}p{0.54\textwidth}}
+\hline
+Lean declaration & Content \\
+\hline
+\lean{rational\_core}, \lean{irrational\_case} & Lemmas~\ref{lem:rational} and
+\ref{lem:irrational}. \\
+\lean{phase\_rigidity\_sqrt\_two}, \lean{phase\_rigidity\_golden}, \lean{phase\_sup\_golden},
+\lean{two\_sin\_pi\_div\_five} & Theorem~\ref{thm:phase}, including the supremum over every
+tail. \\
+\lean{star\_conditioning}, \lean{starConst\_pos}, \lean{starConst\_le\_one},
+\lean{exists\_witness} & Lemma~\ref{lem:4}, $c_0\in(0,1]$, and the witness $v$. \\
+\lean{volume\_law}, \lean{volume\_law\_overlap}, \lean{volume\_law\_orthogonality} & The
+iteration over $r=\lfloor L/(3k)\rfloor^n$ disjoint stars and the overlap bound, for star
+states with arbitrary exterior tensors. \\
+\lean{kron\_lower}, \lean{kron\_upper}, \lean{seam\_contraction\_lower} & Singular value bounds
+of a Kronecker product of two maps; injectivity of seam contraction (Lemma~\ref{lem:1}(2)). \\
+\lean{sqrt\_two\_threshold}, \lean{sqrt\_two\_rigidity}, \lean{sqrt\_two\_sharp} &
+Theorem~\ref{thm:2}(a) and its sharpness. \\
+\lean{unnormalized\_dist\_ge}, \lean{abs\_scalar\_eq\_one}, \lean{scalar\_eq\_one\_2d},
+\lean{unit\_phase\_golden}, \lean{unit\_phase\_sqrt\_two} & The estimates of
+Theorem~\ref{thm:2}(b),(c). \\
+\lean{pepsState}, \lean{torus\_const}, \lean{pepsState\_dsum}, \lean{direct\_sum\_close},
+\lean{direct\_sum\_close\_normalized} & The state \eqref{eq:state}, torus connectivity, and
+Theorem~\ref{thm:3}(a). \\
+\hline
+\end{tabular}
+
+\medskip
+Not formalized: the identification \eqref{eq:assoc} of a torus state with a star state,
+Lemma~\ref{lem:1}(1),(3), Lemmas~\ref{lem:2} and~\ref{lem:3}, the fundamental theorem of
+\cite{MGPSC}, Theorem~\ref{thm:3}(b), the iteration of the Kronecker bound to $M^{\otimes 2n}$,
+and non-normality of $\cB\oplus c\,\cC$. A standalone script \lean{verify.py} checks the bounds
+numerically on explicit 1D and 2D examples, the classification of Lemma~\ref{lem:rational} for
+$q\le300$, and the direct-sum identity by brute-force contraction.
+
+\begin{thebibliography}{9}
+\bibitem{CGP}
+J.~I. Cirac, J.~Garre-Rubio, D.~P\'erez-Garc\'ia,
+\emph{Mathematical open problems in projected entangled pair states},
+Rev. Mat. Complut. 32 (2019), 579--599; arXiv:1903.09439v2.
+
+\bibitem{MGPSC}
+A.~Moln\'ar, J.~Garre-Rubio, D.~P\'erez-Garc\'ia, N.~Schuch, J.~I. Cirac,
+\emph{Normal projected entangled pair states generating the same state},
+New J. Phys. 20 (2018), 113017; arXiv:1804.04964.
+
+\bibitem{PVCW}
+D.~P\'erez-Garc\'ia, F.~Verstraete, J.~I. Cirac, M.~M. Wolf,
+\emph{PEPS as unique ground states of local Hamiltonians},
+Quantum Inf. Comput. 8 (2008), 650--663; arXiv:0707.2260.
+
+\bibitem{GK}
+Yu.~Sh. Gurevich, I.~O. Koryakov,
+\emph{Remarks on Berger's paper on the domino problem},
+Siberian Math. J. 13 (1972), 319--321.
+\end{thebibliography}
+
+\end{document}

@@ -182,3 +182,7 @@ import Conjectures.HajekRussoValdiviaExtensionOperator
 import Conjectures.CaoBeerWijsmanTopology
 import Conjectures.DimcaFreenessDefect
 import Conjectures.XuZhuangChevalleyInvolution
+import Conjectures.NeherSavageEquivariantMapUCE
+import Conjectures.CiracNormalPEPSRigidity
+import Conjectures.JablonowskiJonesSpanSkeinDepth
+import Conjectures.RuzhanskyComplexAffineFibrations
