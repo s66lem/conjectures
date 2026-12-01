@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\tor}{\mathrm{tor}}
+
+\title{Compactly Generated Abelian Prodiscrete Groups Are Locally Compact}
+\author{Salem Levinstein}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hofmann and Morris asked whether an abelian prodiscrete compactly generated group without nontrivial compact subgroups is discrete (Question~7), and whether it is a finitely generated free abelian group (Question~8). We answer both questions affirmatively. More generally, every compactly generated abelian prodiscrete group $G$ is locally compact: its compact subgroups are contained in a largest compact subgroup $C$, this subgroup is open, and $G \cong C \times \Z^r$ as topological groups for a unique $r \ge 0$. The proof combines Nöbeling's theorem on the freeness of $C(K,\Z)$, an ultrafilter argument that uses completeness to realise every functional on the group of continuous characters $G \to \Z$, and a disjoint-support construction showing that this character group is finitely generated. All results are formalised in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+A topological group is \emph{prodiscrete} if it is a closed subgroup of a product of discrete groups; for abelian groups this is equivalent to being Hausdorff, complete, and having a neighbourhood basis of the identity consisting of open subgroups. A topological group is \emph{compactly generated} if some compact subset generates it algebraically \cite[Definition~5.6]{HM07}. Hofmann and Morris \cite[Questions~7 and~8]{HM15} asked:
+
+\begin{quote}
+\textbf{Question 7.} Is an abelian prodiscrete compactly generated group without nondegenerate compact subgroups a discrete group?
+
+\textbf{Question 8.} Is a compactly generated abelian prodiscrete compact-free group a finitely generated free abelian group?
+\end{quote}
+
+These questions arise from the Compact Generation Theorem for abelian pro-Lie groups \cite[Theorem~5.32]{HM07}, which reduces the structure of compactly generated abelian pro-Lie groups to a compactly generated, compact-free, prodiscrete quotient. We prove the following.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a compactly generated abelian prodiscrete group. Then $G$ is locally compact, $G$ has a largest compact subgroup $C$, the subgroup $C$ is open, and there is an isomorphism of topological groups $G \cong C \times \Z^r$, where $\Z^r$ is discrete. The integer $r$ is unique: if $G \cong D \times \Z^s$ with $D$ compact, then $s = r$.
+\end{theorem}
+
+\begin{corollary}\label{cor:q78}
+Let $G$ be a compactly generated abelian prodiscrete group with no nontrivial compact subgroup. Then $G$ is discrete and $G \cong \Z^r$ for a unique $r \ge 0$. In particular, Questions~7 and~8 have affirmative answers.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:main}, $C$ is a compact subgroup, so $C = \{0\}$. Since $C$ is open, $\{0\}$ is open and $G$ is discrete; then $G \cong \Z^r$. If $\Z^s \cong \Z^r$ as groups, comparing ranks gives $s = r$.
+\end{proof}
+
+\paragraph{Conventions.} Throughout, $G$ is an abelian Hausdorff topological group, complete for its group uniformity, such that the open subgroups form a neighbourhood basis of $0$. We fix a compact set $K$ with $\langle K \rangle = G$. Let
+\[
+L = \{ \varphi \in \Hom(G, \Z) : \varphi \text{ continuous} \},
+\]
+where $\Z$ is discrete. A homomorphism $\varphi \colon G \to \Z$ is continuous if and only if $\ker \varphi$ is open, if and only if $\ker \varphi$ contains an open subgroup.
+
+\section{Finite-level coordinates}
+
+\begin{lemma}\label{lem:fg}
+For every open subgroup $U \le G$, the group $G/U$ is finitely generated.
+\end{lemma}
+
+\begin{proof}
+The cosets $k + U$ for $k \in K$ form an open cover of $K$, so finitely many cover $K$. Hence the image of $K$ in $G/U$ is finite, and it generates $G/U$ because $K$ generates $G$.
+\end{proof}
+
+\begin{lemma}\label{lem:coords}
+Let $U \le G$ be an open subgroup. There are $n \ge 0$ and $\chi_1, \dots, \chi_n \in L$ vanishing on $U$ such that:
+\begin{enumerate}
+\item every homomorphism $\varphi \colon G \to \Z$ vanishing on $U$ is a $\Z$-linear combination of $\chi_1,\dots,\chi_n$;
+\item the map $(\chi_1,\dots,\chi_n) \colon G \to \Z^n$ is surjective;
+\item there is a finite set $S \subseteq G$ such that every $g$ with $\chi_i(g) = 0$ for all $i$ satisfies $g - s \in U$ for some $s \in S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $Q = G/U$ and $T = \tor(Q)$. By Lemma~\ref{lem:fg}, $Q$ is finitely generated, so $T$ is finite and $P = Q/T$ is free with a finite basis $b_1, \dots, b_n$. Let $\pi \colon G \to P$ be the quotient map and let $\chi_i$ be the $i$-th coordinate of $\pi$. Each $\chi_i$ vanishes on the open subgroup $U$, so it is continuous. A homomorphism $\varphi \colon G \to \Z$ vanishing on $U$ factors through $Q$, and then through $P$ because $\Z$ is torsion-free; writing the factored map $\tilde\varphi \colon P \to \Z$ in coordinates gives $\varphi = \sum_i \tilde\varphi(b_i)\chi_i$. Surjectivity of $\pi$ gives (2). If all $\chi_i(g)$ vanish, then $\pi(g) = 0$, so $g + U \in T$; choosing one representative for each element of $T$ gives the finite set $S$.
+\end{proof}
+
+\section{Realising functionals}
+
+\begin{lemma}\label{lem:realise}
+For every homomorphism $\psi \colon L \to \Z$ there is $x \in G$ with $\varphi(x) = \psi(\varphi)$ for all $\varphi \in L$.
+\end{lemma}
+
+\begin{proof}
+For an open subgroup $U$, let
+\[
+S_U = \{ g \in G : \varphi(g) = \psi(\varphi) \text{ for every } \varphi \in L \text{ vanishing on } U \}.
+\]
+\emph{$S_U$ is nonempty.} Take $\chi_1,\dots,\chi_n$ as in Lemma~\ref{lem:coords} and choose $g$ with $\chi_i(g) = \psi(\chi_i)$. If $\varphi \in L$ vanishes on $U$, write $\varphi = \sum_i a_i\chi_i$; then $\varphi(g) = \sum_i a_i\psi(\chi_i) = \psi(\varphi)$.
+
+\emph{The sets $S_U$ form a filter base.} If $U' \subseteq U$, every $\varphi$ vanishing on $U$ vanishes on $U'$, so $S_{U'} \subseteq S_U$; and $S_{U \cap V} \subseteq S_U \cap S_V$. Let $\mathcal F$ be an ultrafilter containing every $S_U$.
+
+\emph{$\mathcal F$ is Cauchy.} Fix an open subgroup $U$, take $\chi_i$ and $S$ from Lemma~\ref{lem:coords}, and fix $g_0 \in S_U$. For $g \in S_U$ we have $\chi_i(g - g_0) = \psi(\chi_i) - \psi(\chi_i) = 0$, so $g \in g_0 + s + U$ for some $s \in S$. Thus $S_U$ lies in the finite union $\bigcup_{s \in S}(g_0 + s + U)$, and the ultrafilter $\mathcal F$ contains one of these cosets. Since $U$ was an arbitrary member of a neighbourhood basis of $0$, $\mathcal F$ is Cauchy.
+
+By completeness $\mathcal F$ converges to some $x \in G$. Given $\varphi \in L$, the set $\{ g : \varphi(g) = \varphi(x) \}$ is a neighbourhood of $x$, hence belongs to $\mathcal F$, as does $S_{\ker\varphi}$. A point $g$ in both satisfies $\varphi(x) = \varphi(g) = \psi(\varphi)$.
+\end{proof}
+
+\section{The character group is finitely generated}
+
+\begin{lemma}\label{lem:fgL}
+The group $L$ is finitely generated.
+\end{lemma}
+
+\begin{proof}
+Since $G$ has a basis of clopen subgroups and is Hausdorff, it is totally disconnected, so $K$ is a profinite space. By Nöbeling's theorem \cite{Nob68, Ber72}, the group $M = C(K, \Z)$ is free; fix a basis $(b_j)_{j \in J}$ and write $f = \sum_j f_j b_j$. Restriction $\rho \colon L \to M$, $\varphi \mapsto \varphi|_K$, is injective because $K$ generates $G$.
+
+Suppose $L$ is not finitely generated. For a finite set $F \subseteq J$ there is a nonzero $\varphi \in L$ with $\rho(\varphi)_j = 0$ for all $j \in F$: otherwise $\varphi \mapsto (\rho(\varphi)_j)_{j \in F}$ embeds $L$ into $\Z^F$, and $L$ would be finitely generated. Inductively choose nonzero $\varphi_1, \varphi_2, \dots \in L$ such that the supports $J_n = \{ j : \rho(\varphi_n)_j \ne 0 \}$ are pairwise disjoint, and pick $j_n \in J_n$. Since $\varphi_n(K)$ is a compact subset of $\Z$, it is finite; let $B_n \ge 0$ bound $|\varphi_n|$ on $K$. Define $c \colon J \to \Z$ by $c(j_n) = nB_n + 1$ and $c(j) = 0$ otherwise, and let $\psi(\varphi) = \sum_j \rho(\varphi)_j\, c(j)$. Disjointness gives
+\[
+|\psi(\varphi_n)| = |\rho(\varphi_n)_{j_n}|\,(nB_n + 1) \ge nB_n + 1.
+\]
+By Lemma~\ref{lem:realise} there is $x$ with $\varphi(x) = \psi(\varphi)$ for all $\varphi \in L$. Since $\langle K \rangle = G$, we can write $x = \pm k_1 \pm \dots \pm k_m$ with $k_t \in K$ ($m \ge 0$). Put $n = \max(1, m) \ge 1$; then $|\varphi_n(x)| \le m B_n \le n B_n$, contradicting $|\psi(\varphi_n)| \ge n B_n + 1$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+The group $L$ is finitely generated and torsion-free, hence free with a basis $\varphi_1,\dots,\varphi_r$. Let $e = (\varphi_1,\dots,\varphi_r) \colon G \to \Z^r$ and $C = \ker e$.
+
+\emph{$e$ is continuous and surjective.} Continuity is clear. Given $w \in \Z^r$, let $\psi \colon L \to \Z$ be the homomorphism with $\psi(\varphi_i) = w_i$; Lemma~\ref{lem:realise} gives $x$ with $e(x) = w$.
+
+\emph{$C$ is open.} It is the preimage of $0$ under a continuous map to a discrete group.
+
+\emph{$C$ is compact.} Every $\varphi \in L$ is a combination of the $\varphi_i$, so $C \subseteq \ker\varphi$. Being an open subgroup, $C$ is closed, hence complete. For an open subgroup $U$, Lemma~\ref{lem:coords} provides $\chi_i \in L$ with $\chi_i(C) = 0$, so $C$ is covered by finitely many cosets of $U$. Thus $C$ is totally bounded and therefore compact. Consequently $G$ is locally compact.
+
+\emph{$C$ is the largest compact subgroup.} If $D \le G$ is compact and $\varphi \in L$, then $\varphi(D)$ is a finite subgroup of $\Z$, hence zero. So $D \subseteq C$.
+
+\emph{Splitting.} Choose $g_i$ with $e(g_i)$ the $i$-th unit vector and set $s(v) = \sum_i v_i g_i$. The map $x \mapsto (x - s(e(x)), e(x))$ is an isomorphism $G \to C \times \Z^r$ with inverse $(c, v) \mapsto c + s(v)$; both are continuous because $e$ is continuous and $\Z^r$ is discrete.
+
+\emph{Uniqueness of $r$.} Let $f \colon C \times \Z^r \to D \times \Z^s$ be an isomorphism of topological groups with $D$ compact. For $c \in C$, the second component of $f(c, 0)$ is the image of the compact group $C$ under a continuous homomorphism to $\Z^s$, hence $0$. Therefore $v \mapsto f(0, v)_2$ is a surjective homomorphism $\Z^r \to \Z^s$, so $s \le r$. Applying the same argument to $f^{-1}$ gives $r \le s$. \qed
+
+\begin{remark}
+Each hypothesis is needed. The $p$-adic integers are compactly generated, prodiscrete, and not discrete, so compact-freeness cannot be dropped in Corollary~\ref{cor:q78}. The subgroup $\Z^{(\N)}$ of finitely supported sequences in $\Z^{\N}$ is generated by the compact set $\{0\} \cup \{e_n\}$, is compact-free, and is not discrete; it is not complete, and Lemma~\ref{lem:realise} fails for it. The real line is complete, compactly generated, and compact-free, but has no open subgroups other than itself.
+\end{remark}
+
+\section{Formalisation}
+
+Theorem~\ref{thm:main}, Corollary~\ref{cor:q78}, Lemmas~\ref{lem:coords}--\ref{lem:fgL}, and the implication that every closed subgroup of a product of discrete abelian groups is prodiscrete (\texttt{isProdiscrete\_of\_isClosed\_pi}) are formalised in Lean~4 (v4.33.1) with Mathlib in the file
+\begin{center}
+\texttt{lean/Conjectures/HofmannMorrisProdiscreteCompactness.lean}.
+\end{center}
+(The converse product-embedding remark and the three sharpness examples in the remark after Theorem~\ref{thm:main} are given in prose only.) Theorem~\ref{thm:main} is the declaration \texttt{structure\_theorem}, and Corollary~\ref{cor:q78} is \texttt{questions\_7\_8}. Nöbeling's theorem is taken from Mathlib, where it is the instance
+\begin{center}
+\texttt{LocallyConstant.freeOfProfinite}.
+\end{center}
+The formal proofs depend only on the axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{Ber72} G.~M. Bergman, Boolean rings of projection maps, \emph{J. London Math. Soc. (2)} \textbf{4} (1972), 593--598.
+\bibitem{HM07} K.~H. Hofmann and S.~A. Morris, \emph{The Lie Theory of Connected Pro-Lie Groups}, EMS Tracts in Mathematics~2, European Mathematical Society, 2007.
+\bibitem{HM15} K.~H. Hofmann and S.~A. Morris, Pro-Lie groups: a survey with open problems, \emph{Axioms} \textbf{4} (2015), 294--312; arXiv:1506.06852.
+\bibitem{Nob68} G.~Nöbeling, Verallgemeinerung eines Satzes von Herrn E.~Specker, \emph{Invent. Math.} \textbf{6} (1968), 41--55.
+\end{thebibliography}
+
+\end{document}

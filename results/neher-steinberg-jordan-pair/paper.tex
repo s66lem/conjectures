@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Her}{\mathbb{H}}
+\newcommand{\Mat}{\mathrm{Mat}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\PSp}{\mathrm{PSp}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\PSU}{\mathrm{PSU}}
+\newcommand{\PE}{\mathrm{PE}}
+\newcommand{\Or}{\mathrm{O}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\her}{\mathrm{her}}
+\newcommand{\qf}{\mathrm{qf}}
+\newcommand{\alt}{\mathrm{alt}}
+\newcommand{\kerop}{\ker}
+\newcommand{\imop}{\mathrm{Im}}
+
+\title[Counterexample to Neher's Conjecture (C)]{A Counterexample to Neher's Conjecture (C) on Central Closedness \\ of Jordan-Pair Steinberg Groups}
+
+\author{Salem Levinstein}
+
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+We unconditionally disprove Conjecture~(C) from Section~3.2(a) of Erhard Neher's 2019 survey (\texttt{arXiv:1901.01313v1}), \emph{Steinberg groups for Jordan pairs---an introduction with open problems}. Conjecture~(C) asserts that if a Jordan pair $V$ over a field $F$ carries a fully idempotent division grading $\mathcal{R}$ of rank $2 \le \rank\, R \le 4$ whose Steinberg group $\St(V, \mathcal{R})$ is not centrally closed, then $\dim_F V_\alpha = 1$ for every root $\alpha \in R_1$.
+
+We show that the rank-$2$ Hermitian matrix Jordan pair $V = \Her_2(\F_4, *)$ over $F = \F_2$, with its standard fully idempotent $C_2^{\her}$-division grading $\mathcal{R}$ having root spaces $V_{2\epsilon_1}$, $V_{\epsilon_1+\epsilon_2}$, and $V_{2\epsilon_2}$, is a counterexample. Its exact centroid is $\Gamma(V) = \F_2$ (ruling out scalar restriction), its short root space has $\dim_{\F_2} V_{\epsilon_1+\epsilon_2} = 2 \neq 1$, and its Steinberg group $\St(V, \mathcal{R})$ is perfect yet not centrally closed. We construct an explicit surjective homomorphism $\pi : \St(V, \mathcal{R}) \twoheadrightarrow \PSp_4(\F_3)$ via $4 \times 4$ symplectic matrices over $\F_3$ and prove that pulling back the central extension $\Sp_4(\F_3) \twoheadrightarrow \PSp_4(\F_3)$ with kernel $\{\pm I_4\}$ along $\pi$ yields a non-splitting central extension. Every main theorem is self-contained and formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+In \cite{Neher2019}, accompanying the monograph \cite{LoosNeher2019} with Ottmar Loos, Erhard Neher studies the Steinberg group $\St(V, \mathcal{R})$ attached to a Jordan pair $V = (V^+, V^-)$ equipped with a fully idempotent $(R, R_1)$-root grading $\mathcal{R} = (V_\alpha)_{\alpha \in R_1}$ of a $3$-graded root system $(R, R_1)$. While $\St(V, \mathcal{R})$ is centrally closed whenever every irreducible component of $R$ has rank $\ge 5$ (Theorem~2.8 of \cite{Neher2019}), low-rank exceptions occur for $2 \le \rank\, R \le 4$.
+
+When $V$ is defined over a field $F$ and every root space satisfies $\dim_F V_\alpha = 1$, a result of Stein implies that $\St(V, \mathcal{R})$ fails to be centrally closed precisely in the finite cases of Table~(3.2.1) of \cite{Neher2019}: $(R, R_1) \in \{A_2^1, A_3^1, A_3^2, C_2^{\her}, B_3^{\qf}, C_3^{\her}, D_4^{\alt}\}$ over specific small fields ($|F| \in \{2, 3, 4\}$). Relaxing the condition $\dim_F V_\alpha = 1$ to the assumption that $\mathcal{R}$ is a \emph{division grading} (every root space $V_\alpha$ is a Jordan division pair), Neher formulated the following conjecture in Section~3.2(a) of \cite{Neher2019}:
+
+\begin{quote}
+\textbf{Conjecture (C).} \emph{If $\St(V, \mathcal{R})$ is not centrally closed then $\dim_F V_\alpha = 1$ for all $\alpha \in R_1$ and $F$ satisfies the restrictions of Table~(3.2.1).}
+\end{quote}
+
+In this note we refute Conjecture~(C) unconditionally by exhibiting an explicit finite rank-$2$ counterexample taken directly from Neher's Example~2.6(iv): the Hermitian matrix Jordan pair $V = \Her_2(\F_4, *)$ over $F = \F_2$.
+
+\begin{theorem}\label{thm:main}
+Let $F = \F_2$, let $\F_4 = \F_2[\omega]/(\omega^2 + \omega + 1)$ carry the Frobenius involution $a^* = a^2$, and let $V = \Her_2(\F_4, *)$ be the $2 \times 2$ Hermitian matrix Jordan pair over $F$ equipped with its standard $C_2^{\her}$-grading $\mathcal{R} = (V_{2\epsilon_1}, V_{\epsilon_1+\epsilon_2}, V_{2\epsilon_2})$. Then:
+\begin{enumerate}
+\item $V$ is a special Jordan pair over $F = \F_2$ with exact centroid $\Gamma(V) \cong \F_2$;
+\item $\mathcal{R}$ is a fully idempotent $C_2^{\her}$-division grading of rank $2 \in [2, 4]$ with $\dim_F V_{\epsilon_1+\epsilon_2} = 2 \neq 1$;
+\item $\St(V, \mathcal{R})$ is perfect: $\St(V, \mathcal{R}) = [\St(V, \mathcal{R}), \St(V, \mathcal{R})]$;
+\item there is an explicit surjective group homomorphism $\pi : \St(V, \mathcal{R}) \twoheadrightarrow \PSp_4(\F_3)$;
+\item the pullback central extension $1 \to \{\pm I_4\} \to E \xrightarrow{p_1} \St(V, \mathcal{R}) \to 1$ of $1 \to \{\pm I_4\} \to \Sp_4(\F_3) \xrightarrow{q} \PSp_4(\F_3) \to 1$ along $\pi$ does not split.
+\end{enumerate}
+In particular, $\St(V, \mathcal{R})$ is not centrally closed, and Conjecture~(C) of \cite[Section~3.2(a)]{Neher2019} is false.
+\end{theorem}
+
+Conceptually, Conjecture~(C) fails because in non-simply-laced type $C_2^{\her}$ the long root spaces carry the fixed subfield $\mathrm{H}(\F_4, *) = \F_2$ of dimension~$1$ whereas the short root space carries the quadratic extension $\F_4$ of dimension~$2$. In characteristic~$2$, the determinant quadratic form $\det(X) = ac + bb^*$ on $V^+ = \Her_2(\F_4, *)$ has a non-degenerate alternating polarization invariant under the Levi factor $\SL_2(\F_4)$, reflecting the exceptional Schur multiplier $\Z/2$ of the projective elementary group $\PE(V) \cong \PSU_4(\F_2) \cong \PSp_4(\F_3)$. Pulling back the universal $2$-fold cover $\Sp_4(\F_3) \twoheadrightarrow \PSp_4(\F_3)$ along $\pi$ produces an unobstructed non-splitting central extension of $\St(V, \mathcal{R})$.
+
+\section{Preliminaries and Definitions}
+
+We follow the exact conventions of \cite{Neher2019}:
+\begin{itemize}
+\item For elements $g, h$ of a group $G$, the commutator is $((g, h)) := g h g^{-1} h^{-1}$.
+\item A surjective group homomorphism $p : E \to G$ is a \emph{central extension} if $\kerop(p) \subseteq Z(E)$. A group $X$ is \emph{centrally closed} if every central extension $p : E \to X$ splits uniquely, i.e., there exists a unique homomorphism $s : X \to E$ with $p \circ s = \Id_X$.
+\item A \emph{Jordan pair} over a field $F$ is a pair $V = (V^+, V^-)$ of $F$-vector spaces equipped with quadratic maps $Q_\sigma : V^\sigma \to \mathrm{Hom}_F(V^{-\sigma}, V^\sigma)$ and trilinearizations $\{x, y, z\}_\sigma := Q_\sigma(x + z) y - Q_\sigma(x) y - Q_\sigma(z) y$ ($\sigma = \pm$) satisfying the identities (JP1)--(JP3) strictly (i.e., over every commutative $F$-algebra scalar extension $R \otimes_F V$):
+\begin{align*}
+\{x, y, Q(x) z\} &= Q(x)\{y, x, z\}, \\
+\{Q(x) y, y, z\} &= \{x, Q(y) x, z\}, \\
+Q(Q(x) y) z &= Q(x) Q(y) Q(x) z.
+\end{align*}
+Its \emph{centroid} $\Gamma(V)$ consists of pairs $T = (T_+, T_-) \in \End_{\Z}(V^+) \times \End_{\Z}(V^-)$ satisfying $T_\sigma(Q(x) y) = Q(x) T_{-\sigma}(y)$ and $T_\sigma(\{x, y, z\}) = \{T_\sigma(x), y, z\} = \{x, T_{-\sigma}(y), z\} = \{x, y, T_\sigma(z)\}$.
+\item The $3$-graded root system $C_2^{\her}$ has rank~$2$ and $1$-part $R_1 = \{2\epsilon_1, \epsilon_1 + \epsilon_2, 2\epsilon_2\}$ with coroots $(2\epsilon_1)^\vee = \epsilon_1$, $(\epsilon_1+\epsilon_2)^\vee = \epsilon_1+\epsilon_2$, and $(2\epsilon_2)^\vee = \epsilon_2$. An $(R, R_1)$-grading $\mathcal{R} = (V_\alpha)_{\alpha \in R_1}$ is a decomposition $V^\sigma = \bigoplus_{\alpha \in R_1} V_\alpha^\sigma$ satisfying
+\begin{align*}
+(\mathrm{RG1}) \quad & Q(V_\alpha^\sigma) V_\beta^{-\sigma} \subseteq V_{2\alpha - \beta}^\sigma, \qquad \{V_\alpha^\sigma, V_\beta^{-\sigma}, V_\gamma^\sigma\} \subseteq V_{\alpha - \beta + \gamma}^\sigma, \\
+(\mathrm{RG2}) \quad & \{V_\alpha^\sigma, V_\beta^{-\sigma}, V^\sigma\} = 0 \quad \text{whenever } \alpha \perp \beta,
+\end{align*}
+where $V_\mu := 0$ for $\mu \notin R_1$. It is \emph{fully idempotent} if there exist nonzero idempotents $e_\alpha = (e_{\alpha,+}, e_{\alpha,-}) \in V_\alpha$ ($Q(e_{\alpha,\sigma}) e_{\alpha,-\sigma} = e_{\alpha,\sigma}$) such that
+\begin{equation}\label{eq:full-idem}
+V_\beta = \bigcap_{\alpha \in R_1} V_{\langle \beta, \alpha^\vee \rangle}(e_\alpha) \qquad (\beta \in R_1),
+\end{equation}
+where the Peirce spaces of an idempotent $e = (e_+, e_-)$ are
+\begin{align*}
+V_2^\sigma(e) &= \{x \in V^\sigma : Q(e_\sigma) Q(e_{-\sigma}) x = x\}, \\
+V_1^\sigma(e) &= \{x \in V^\sigma : \{e_\sigma, e_{-\sigma}, x\} = x\}, \\
+V_0^\sigma(e) &= \{x \in V^\sigma : Q(e_{-\sigma}) x = 0 \text{ and } \{e_\sigma, e_{-\sigma}, x\} = 0\}.
+\end{align*}
+It is a \emph{division grading} if for every $\alpha \in R_1$ and every nonzero $x \in V_\alpha^\sigma$, the map $Q(x)|_{V_\alpha^{-\sigma}} : V_\alpha^{-\sigma} \to V_\alpha^\sigma$ is invertible.
+\item The \emph{Steinberg group} $\St(V, \mathcal{R})$ (Section~2.7 of \cite{Neher2019}) is generated by symbols $x_+(u)$ ($u \in V^+$) and $x_-(v)$ ($v \in V^-$). For $\alpha \neq \beta \in R_1$ and $(u, v) \in V_\alpha^+ \times V_\beta^-$, define the free-group word
+\[
+b(u, v) := x_-(v + Q(v) u)^{-1}\, x_+(u)\, x_-(v)\, x_+(u + Q(u) v)^{-1}.
+\]
+The defining relations of $\St(V, \mathcal{R})$ are:
+\begin{itemize}
+\item[\textup{(St1)}] $x_\sigma(u + u') = x_\sigma(u)\, x_\sigma(u')$ for all $u, u' \in V^\sigma$ and $\sigma \in \{+, -\}$;
+\item[\textup{(St2)}] $((x_+(u), x_-(v))) = 1$ for all $(u, v) \in V_\alpha^+ \times V_\beta^-$ with $\alpha \perp \beta$;
+\item[\textup{(St3)}] for all $\alpha \neq \beta \in R_1$, $(u, v) \in V_\alpha^+ \times V_\beta^-$, and $(z, y) \in V$,
+\begin{align*}
+((b(u, v),\, x_+(z))) &= x_+(-\{u, v, z\} + Q(u) Q(v) z), \\
+((b(u, v)^{-1},\, x_-(y))) &= x_-(-\{v, u, y\} + Q(v) Q(u) y).
+\end{align*}
+\end{itemize}
+\end{itemize}
+
+\section{The Counterexample Jordan Pair and Its Steinberg Group}
+
+Let $F = \F_2 = \{0, 1\}$ and $\F_4 = \F_2[\omega]/(\omega^2 + \omega + 1) = \{0, 1, \omega, \omega^2\}$ with Frobenius involution $a^* := a^2$. The fixed subfield is $\mathrm{H}(\F_4, *) = \F_2$. Define
+\[
+V = \Her_2(\F_4, *) = (V^+, V^-), \qquad
+V^+ = V^- = \left\{ \begin{pmatrix} a & b \\ b^* & c \end{pmatrix} : a, c \in \F_2,\; b \in \F_4 \right\},
+\]
+with $Q(X) Y = X Y X$ and $\{X, Y, Z\} = X Y Z + Z Y X$. Then $\dim_{\F_2}(V^\pm) = 4$ with $\F_2$-basis
+\[
+h_{11}(1) = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \quad
+h_{22}(1) = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}, \quad
+h_{12}(1) = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad
+h_{12}(\omega) = \begin{pmatrix} 0 & \omega \\ \omega^2 & 0 \end{pmatrix},
+\]
+and we write $h_{12}(b) := \begin{pmatrix} 0 & b \\ b^* & 0 \end{pmatrix}$ for $b \in \F_4$. Define the root spaces
+\[
+V_{2\epsilon_1}^\pm = \F_2\, h_{11}(1), \qquad
+V_{\epsilon_1+\epsilon_2}^\pm = \{ h_{12}(b) : b \in \F_4 \}, \qquad
+V_{2\epsilon_2}^\pm = \F_2\, h_{22}(1).
+\]
+
+\begin{lemma}[Jordan pair structure and exact centroid]\label{lem:centroid}
+$V = \Her_2(\F_4, *)$ is a special Jordan pair over $\F_2$ whose centroid is $\Gamma(V) = \{(\lambda \Id_{V^+}, \lambda \Id_{V^-}) : \lambda \in \F_2\} \cong \F_2$.
+\end{lemma}
+
+\begin{proof}
+For Hermitian $X, Y, Z \in V^\pm$ we have $(XYX)^* = X^* Y^* X^* = XYX$ and $(XYZ + ZYX)^* = ZYX + XYZ$, so $V$ is a special Jordan pair inside $\Mat_2(\F_4)$ and satisfies (JP1)--(JP3) by matrix associativity.
+
+Let $T = (T_+, T_-) \in \Gamma(V)$. Since $Q(h_{11}(1)) Y = a\, h_{11}(1)$ for $Y = \begin{pmatrix} a & b \\ b^* & c \end{pmatrix}$, taking $x = y = h_{11}(1)$ yields
+\[
+T_+(h_{11}(1)) = T_+(Q(h_{11}(1)) h_{11}(1)) = Q(h_{11}(1)) T_-(h_{11}(1)) = \lambda\, h_{11}(1)
+\]
+for $\lambda \in \F_2$ equal to the $(1,1)$-entry of $T_-(h_{11}(1))$. Then
+\[
+T_-(h_{11}(1)) = Q(h_{11}(1)) T_+(h_{11}(1)) = Q(h_{11}(1))(\lambda\, h_{11}(1)) = \lambda\, h_{11}(1).
+\]
+For every $b \in \F_4$, $\{h_{11}(1), h_{11}(1), h_{12}(b)\} = h_{12}(b)$, so
+\[
+T_+(h_{12}(b)) = \{T_+(h_{11}(1)), h_{11}(1), h_{12}(b)\} = \lambda\, h_{12}(b).
+\]
+Since $Q(h_{12}(1)) h_{11}(1) = h_{22}(1)$, we also obtain
+\[
+T_+(h_{22}(1)) = Q(h_{12}(1)) T_-(h_{11}(1)) = Q(h_{12}(1))(\lambda\, h_{11}(1)) = \lambda\, h_{22}(1).
+\]
+By additivity, $T_+ = \lambda \Id_{V^+}$, and by $+$/$-$ symmetry, $T_- = \lambda \Id_{V^-}$.
+\end{proof}
+
+\begin{lemma}[Fully idempotent division grading]\label{lem:grading}
+$\mathcal{R} = (V_{2\epsilon_1}, V_{\epsilon_1+\epsilon_2}, V_{2\epsilon_2})$ is a fully idempotent $C_2^{\her}$-division grading of $V$ with $\dim_{\F_2} V_{\epsilon_1+\epsilon_2}^\pm = 2 \neq 1$.
+\end{lemma}
+
+\begin{proof}
+Clearly $V^\pm = V_{2\epsilon_1}^\pm \oplus V_{\epsilon_1+\epsilon_2}^\pm \oplus V_{2\epsilon_2}^\pm$, with $\dim_{\F_2} V_{2\epsilon_1}^\pm = 1$, $\dim_{\F_2} V_{2\epsilon_2}^\pm = 1$, and $\dim_{\F_2} V_{\epsilon_1+\epsilon_2}^\pm = \dim_{\F_2}(\F_4) = 2$. Matrix unit multiplication $E_{ij} E_{kl} E_{mn} = \delta_{jk} \delta_{lm} E_{in}$ implies (RG1). For the unique orthogonal pair $\{2\epsilon_1, 2\epsilon_2\}$, we have $h_{11}(a) h_{22}(c) = 0$ and $h_{22}(c) h_{11}(a) = 0$, which yields (RG2).
+
+Choose the three nonzero idempotents
+\[
+e_{2\epsilon_1} = (h_{11}(1), h_{11}(1)), \qquad
+e_{\epsilon_1+\epsilon_2} = (h_{12}(1), h_{12}(1)), \qquad
+e_{2\epsilon_2} = (h_{22}(1), h_{22}(1)).
+\]
+Direct evaluation gives:
+\begin{align*}
+V_2(e_{2\epsilon_1}) &= V_{2\epsilon_1}, & V_1(e_{2\epsilon_1}) &= V_{\epsilon_1+\epsilon_2}, & V_0(e_{2\epsilon_1}) &= V_{2\epsilon_2}, \\
+V_0(e_{2\epsilon_2}) &= V_{2\epsilon_1}, & V_1(e_{2\epsilon_2}) &= V_{\epsilon_1+\epsilon_2}, & V_2(e_{2\epsilon_2}) &= V_{2\epsilon_2},
+\end{align*}
+and $V_2(e_{\epsilon_1+\epsilon_2}) = V$ because $h_{12}(1)^2 = I_2$. For $\alpha \in (2\epsilon_1, \epsilon_1+\epsilon_2, 2\epsilon_2)$, the Cartan pairings $\langle \beta, \alpha^\vee \rangle$ are $(2, 2, 0)$ for $\beta = 2\epsilon_1$, $(1, 2, 1)$ for $\beta = \epsilon_1+\epsilon_2$, and $(0, 2, 2)$ for $\beta = 2\epsilon_2$. Hence equation~\eqref{eq:full-idem} holds for every $\beta \in R_1$.
+
+Finally, $Q(h_{11}(1))$ and $Q(h_{22}(1))$ act as the identity on $V_{2\epsilon_1}^{-\sigma}$ and $V_{2\epsilon_2}^{-\sigma}$, while for any $b \in \F_4^\times$ and $y \in \F_4$,
+\[
+Q(h_{12}(b))\, h_{12}(y) = h_{12}(b^2 y^2).
+\]
+Since $b^2 (b^2 y^2)^2 = b^6 y^4 = y$ in $\F_4$, $Q(h_{12}(b))|_{V_{\epsilon_1+\epsilon_2}^{-\sigma}}$ is an involution, hence invertible.
+\end{proof}
+
+\begin{lemma}[Perfection of $\St(V, \mathcal{R})$]\label{lem:perfect}
+The Steinberg group $G := \St(V, \mathcal{R})$ is perfect: $G = [G, G]$.
+\end{lemma}
+
+\begin{proof}
+Let $G' = [G, G]$. In characteristic~$2$, (St3) reads $((b(u, v), x_+(z))) = x_+(\{u, v, z\} + Q(u) Q(v) z)$. Taking $u = h_{11}(1)$, $v = h_{12}(b)$ ($b \in \F_4^\times$), and $z = h_{22}(1)$ gives $\{u, v, z\} = h_{12}(b)$ and $Q(u) Q(v) z = h_{11}(b^3) = h_{11}(1)$, so
+\[
+x_+(h_{12}(b) + h_{11}(1)) = ((b(h_{11}(1), h_{12}(b)),\, x_+(h_{22}(1)))) \in G' \qquad (b \in \F_4^\times).
+\]
+By (St1), multiplying the elements for $(b_1, b_2)$ equal to $(1, \omega)$, $(1, \omega^2)$, and $(\omega, \omega^2)$ places $x_+(h_{12}(\omega^2))$, $x_+(h_{12}(\omega))$, and $x_+(h_{12}(1))$ in $G'$. Multiplying $x_+(h_{12}(1) + h_{11}(1))$ by $x_+(h_{12}(1))$ yields $x_+(h_{11}(1)) \in G'$. Swapping indices $1 \leftrightarrow 2$ yields $x_+(h_{12}(1) + h_{22}(1)) \in G'$, hence $x_+(h_{22}(1)) \in G'$. Thus $x_+(V^+) \subseteq G'$. By the second identity of (St3) and $+$/$-$ symmetry, $x_-(V^-) \subseteq G'$ as well. Since $x_+(V^+)$ and $x_-(V^-)$ generate $G$, we conclude $G = G'$.
+\end{proof}
+
+\section{Explicit Surjective Representation into \texorpdfstring{$\PSp_4(\F_3)$}{PSp4(F3)}}
+
+Work over $\F_3 = \{0, 1, -1\}$ and equip $\F_3^4 = \F_3^2 \otimes \F_3^2$ with the non-degenerate alternating form $\omega(x, y) = x^T \Omega y$, where
+\[
+\Omega = I_2 \otimes J_2 = \begin{pmatrix} 0 & 1 & 0 & 0 \\ -1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & -1 & 0 \end{pmatrix}, \qquad
+J_2 = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}.
+\]
+Let $\Sp_4(\F_3) = \{M \in \GL_4(\F_3) : M^T \Omega M = \Omega\}$, with inverse formula $M^{-1} = -\Omega M^T \Omega$, central subgroup $\{\pm I_4\} \subseteq Z(\Sp_4(\F_3))$, and projection $q : \Sp_4(\F_3) \twoheadrightarrow \PSp_4(\F_3) := \Sp_4(\F_3)/\{\pm I_4\}$.
+
+Set
+\[
+R_1 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \quad
+R_2 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \in \Or_2(\F_3), \qquad
+I_q = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \quad
+J_q = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} \in \SL_2(\F_3),
+\]
+which satisfy $R_1^2 = R_2^2 = I_2$, $R_1 R_2 = -R_2 R_1$, $I_q^2 = J_q^2 = -I_2$, and $I_q J_q = -J_q I_q$. Define the four symplectic lifts
+\[
+B_0 := R_1 \otimes I_2, \qquad
+B_1 := R_2 \otimes I_2, \qquad
+B_2 := I_2 \otimes I_q, \qquad
+B_3 := I_2 \otimes J_q.
+\]
+Since $(O \otimes S)^T (I_2 \otimes J_2)(O \otimes S) = (O^T O) \otimes (S^T J_2 S) = I_2 \otimes J_2$ for $O \in \Or_2(\F_3)$ and $S \in \SL_2(\F_3)$, we have $B_0, B_1, B_2, B_3 \in \Sp_4(\F_3)$. For $u = a h_{11}(1) + c h_{22}(1) + b_1 h_{12}(1) + b_2 h_{12}(\omega) \in V^+$ ($a, c, b_1, b_2 \in \{0, 1\}$), define
+\[
+\widehat{E}_+(u) := B_0^a B_1^c B_2^{b_1} B_3^{b_2} \in \Sp_4(\F_3).
+\]
+Next define the unipotent matrix $W := I_4 + N \in \Sp_4(\F_3)$, where
+\[
+N = \begin{pmatrix} 0 & 1 & 0 & -1 \\ 0 & 0 & 0 & 0 \\ 0 & -1 & 0 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}, \qquad
+W = \begin{pmatrix} 1 & 1 & 0 & -1 \\ 0 & 1 & 0 & 0 \\ 0 & -1 & 1 & -1 \\ 0 & 0 & 0 & 1 \end{pmatrix}.
+\]
+Because $N^2 = 0$, $\Omega N$ is symmetric, and $N^T \Omega N = 0$, we have $W \in \Sp_4(\F_3)$ with $W^{-1} = I_4 - N$. For $v \in V^-$, define
+\[
+\widehat{E}_-(v) := W\, \widehat{E}_+(v)\, W^{-1} \in \Sp_4(\F_3).
+\]
+Explicitly, on the basis of $V^-$,
+\begin{align*}
+\widehat{E}_-(h_{11}(1)) &= \begin{pmatrix} 1 & 0 & 0 & -1 \\ 0 & 1 & 0 & 0 \\ 0 & 1 & -1 & 0 \\ 0 & 0 & 0 & -1 \end{pmatrix}, &
+\widehat{E}_-(h_{22}(1)) &= \begin{pmatrix} 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 1 \\ 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & 0 \end{pmatrix}, \\
+\widehat{E}_-(h_{12}(1)) &= \begin{pmatrix} 1 & 0 & -1 & 0 \\ 1 & -1 & 0 & 1 \\ -1 & 0 & -1 & 0 \\ 0 & 1 & 1 & 1 \end{pmatrix}, &
+\widehat{E}_-(h_{12}(\omega)) &= \begin{pmatrix} -1 & 0 & -1 & -1 \\ 1 & 1 & 0 & 1 \\ -1 & -1 & 0 & 1 \\ 0 & 1 & 1 & 0 \end{pmatrix}.
+\end{align*}
+
+\begin{proposition}[Well-defined surjective homomorphism]\label{prop:hom}
+The assignments $x_+(u) \mapsto q(\widehat{E}_+(u))$ and $x_-(v) \mapsto q(\widehat{E}_-(v))$ satisfy all defining relations \textup{(St1)}--\textup{(St3)} of $\St(V, \mathcal{R})$ and induce a surjective group homomorphism
+\[
+\pi : \St(V, \mathcal{R}) \twoheadrightarrow \PSp_4(\F_3).
+\]
+Moreover, $|\pi(x_+(V^+))| = 16$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Relations \textup{(St1)}--\textup{(St3)}.}
+For \textup{(St1)}, the relations $B_0^2 = B_1^2 = I_4$, $B_2^2 = B_3^2 = -I_4$, $B_0 B_1 = -B_1 B_0$, $B_2 B_3 = -B_3 B_2$, and pairwise commutation of all other pairs imply that $q(B_0), q(B_1), q(B_2), q(B_3)$ are four pairwise commuting involutions in $\PSp_4(\F_3)$. Hence $u \mapsto q(\widehat{E}_+(u))$ is a homomorphism $(V^+, +) \to \PSp_4(\F_3)$, and conjugation by $W$ gives the same for $v \mapsto q(\widehat{E}_-(v))$. The $16$ products $B_0^a B_1^c B_2^{b_1} B_3^{b_2}$ are pairwise non-proportional, so $|\pi(x_+(V^+))| = 16$.
+
+For \textup{(St2)}, the only orthogonal pairs in $R_1$ are $(2\epsilon_1, 2\epsilon_2)$ and $(2\epsilon_2, 2\epsilon_1)$. Direct $4 \times 4$ multiplication over $\F_3$ shows
+\begin{align*}
+\widehat{E}_+(h_{11}(1))\, \widehat{E}_-(h_{22}(1)) &= -\widehat{E}_-(h_{22}(1))\, \widehat{E}_+(h_{11}(1)), \\
+\widehat{E}_+(h_{22}(1))\, \widehat{E}_-(h_{11}(1)) &= -\widehat{E}_-(h_{11}(1))\, \widehat{E}_+(h_{22}(1)),
+\end{align*}
+so both commutators vanish in $\PSp_4(\F_3)$.
+
+For \textup{(St3)}, pairs with $u = 0$, $v = 0$, or $\alpha \perp \beta$ give $q(\widehat{b}(u, v)) = 1$ and both sides trivial. There remain $12$ nonzero non-orthogonal pairs $(u, v) \in V_\alpha^+ \times V_\beta^-$. Write $K_q := I_q J_q = \begin{pmatrix} -1 & 1 \\ 1 & 1 \end{pmatrix}$ and
+\[
+\widehat{b}(u, v) := \widehat{E}_-(v + Q(v) u)^{-1}\, \widehat{E}_+(u)\, \widehat{E}_-(v)\, \widehat{E}_+(u + Q(u) v)^{-1}.
+\]
+Direct multiplication yields six projective elements:
+\begin{align*}
+\widehat{b}(h_{11}(1), h_{12}(1)) &= -\widehat{b}(h_{12}(1), h_{22}(1)) = \diag(J_q, K_q), \\
+\widehat{b}(h_{11}(1), h_{12}(\omega)) &= -\widehat{b}(h_{12}(\omega), h_{22}(1)) = \diag(K_q, I_q), \\
+\widehat{b}(h_{11}(1), h_{12}(\omega^2)) &= -\widehat{b}(h_{12}(\omega^2), h_{22}(1)) = \diag(I_q, J_q),
+\end{align*}
+and
+\begin{align*}
+\widehat{b}(h_{22}(1), h_{12}(1)) &= -\widehat{b}(h_{12}(1), h_{11}(1)) =
+\begin{pmatrix} 0 & -1 & 1 & 0 \\ -1 & 0 & 0 & -1 \\ 1 & 0 & 0 & -1 \\ 0 & -1 & -1 & 0 \end{pmatrix}, \\
+\widehat{b}(h_{22}(1), h_{12}(\omega)) &= -\widehat{b}(h_{12}(\omega), h_{11}(1)) =
+\begin{pmatrix} -1 & 0 & 1 & 1 \\ -1 & 1 & 0 & -1 \\ 1 & 1 & -1 & 0 \\ 0 & -1 & -1 & 1 \end{pmatrix}, \\
+\widehat{b}(h_{22}(1), h_{12}(\omega^2)) &= -\widehat{b}(h_{12}(\omega^2), h_{11}(1)) =
+\begin{pmatrix} 1 & 0 & 1 & -1 \\ -1 & -1 & 0 & -1 \\ 1 & -1 & 1 & 0 \\ 0 & -1 & -1 & -1 \end{pmatrix}.
+\end{align*}
+For any additive homomorphism $\varphi : V^\sigma \to \PSp_4(\F_3)$, any $b \in \PSp_4(\F_3)$, and any additive map $L : V^\sigma \to V^\sigma$, the identity $((b, \varphi(z))) = \varphi(L(z))$ is equivalent to $b\, \varphi(z)\, b^{-1} = \varphi(L(z) + z)$; since both sides are additive homomorphisms in $z$, checking this equality on all $z \in V^\sigma$ reduces to the four basis elements of $V^\sigma$. Moreover, the paired roots sharing $q(\widehat{b}(u, v))$ define identical operators $L(z) = \{u, v, z\} + Q(u) Q(v) z$. Verifying conjugation on the four basis elements for each of the six matrices (both for $x_+$ and $x_-$) establishes \textup{(St3)} identically, yielding a well-defined homomorphism $\pi : \St(V, \mathcal{R}) \to \PSp_4(\F_3)$.
+
+\emph{Step 2: Surjectivity via symplectic transvections.}
+Let $H := q^{-1}(\imop(\pi)) \le \Sp_4(\F_3)$. For $v \in \F_3^4$ and $c \in \F_3$, the symplectic transvection $T_{v, c}(x) := x + c\, \omega(x, v)\, v$ lies in $\Sp_4(\F_3)$ and satisfies $T_{v, c_1 + c_2} = T_{v, c_1} T_{v, c_2}$, $T_{-v, c} = T_{v, c}$, and $g T_{v, c} g^{-1} = T_{gv, c}$ for all $g \in \Sp_4(\F_3)$. Direct matrix multiplication shows that for $v_0 = (0, 1, 0, 1)^T$,
+\[
+B_0\, \widehat{E}_-(h_{12}(1))\, B_1\, \widehat{E}_-(h_{12}(\omega))\, B_2\, \widehat{E}_-(h_{12}(\omega)) = -T_{v_0, 1}.
+\]
+Since $\{\pm I_4\} \subseteq H$, we obtain $T_{v_0, 1} \in H$. Under the eight basis generators $\{B_i, \widehat{E}_-(b_i)\}_{i=0}^3 \subset H$, the projective orbit of $[v_0] \in \mathbb{P}(\F_3^4)$ covers all $40$ projective lines of $\F_3^4$ within word length at most~$3$. By conjugation $g T_{v_0, 1} g^{-1} = T_{gv_0, 1}$ and additivity $T_{v, 2} = T_{v, 1}^2$, $H$ contains every symplectic transvection $T_{v, c}$.
+
+Finally, the symplectic transvections generate $\Sp_4(\F_3)$: given $M \in \Sp_4(\F_3)$, a product of at most two transvections maps $M e_0$ to $e_0$; fixing $e_0$, at most two transvections with vectors in $e_0^\perp$ map $M_1 e_1$ to $e_1$ (using $e_1 + e_0$ as an intermediate vector when $\omega(M_1 e_1, e_1) = 0$); fixing $e_0, e_1$, at most two transvections with vectors in $\{e_0, e_1\}^\perp = \mathrm{span}(e_2, e_3)$ map $M_2 e_2$ to $e_2$; and $T_{e_2, a}$ cancels the $e_2$-component of $M_3 e_3 = e_3 + a e_2$, reducing $M$ to $I_4$. Hence $H = \Sp_4(\F_3)$, so $\imop(\pi) = q(H) = \PSp_4(\F_3)$.
+\end{proof}
+
+\section{Non-Splitting Pullback Extension and Disproof of Conjecture (C)}
+
+\begin{lemma}[Pullback central extension]\label{lem:pullback}
+Let $\pi : G \to Q$ be a group homomorphism and let $1 \to C \to \widetilde{Q} \xrightarrow{q} Q \to 1$ be a central extension. Define the fiber product
+\[
+E := \{(g, \tilde{x}) \in G \times \widetilde{Q} : \pi(g) = q(\tilde{x})\}, \qquad p_1(g, \tilde{x}) := g, \qquad p_2(g, \tilde{x}) := \tilde{x}.
+\]
+Then $p_1 : E \to G$ is a central extension with $\kerop(p_1) = \{1\} \times C \cong C$. Moreover, $p_1$ splits if and only if there exists a homomorphism $\tilde{\pi} : G \to \widetilde{Q}$ satisfying $q \circ \tilde{\pi} = \pi$.
+\end{lemma}
+
+\begin{proof}
+Surjectivity of $q$ implies surjectivity of $p_1$, and $\kerop(p_1) = \{1\} \times \kerop(q) = \{1\} \times C \subseteq Z(E)$ because $C \subseteq Z(\widetilde{Q})$. If $s : G \to E$ satisfies $p_1 \circ s = \Id_G$, then $\tilde{\pi} := p_2 \circ s$ satisfies $q \circ \tilde{\pi} = \pi \circ p_1 \circ s = \pi$; conversely, $s(g) := (g, \tilde{\pi}(g))$ splits $p_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Parts~(1)--(4) are Lemmas~\ref{lem:centroid}, \ref{lem:grading}, \ref{lem:perfect}, and Proposition~\ref{prop:hom}. Let $p_1 : E \to \St(V, \mathcal{R})$ be the pullback central extension of $q : \Sp_4(\F_3) \twoheadrightarrow \PSp_4(\F_3)$ along $\pi$. Suppose for contradiction that $p_1$ splits. By Lemma~\ref{lem:pullback}, there exists a homomorphism $\tilde{\pi} : \St(V, \mathcal{R}) \to \Sp_4(\F_3)$ with $q \circ \tilde{\pi} = \pi$. We give two independent contradictions.
+
+\medskip
+\noindent\emph{Proof A (Direct commutator obstruction).}
+By \textup{(St1)} in $\St(V, \mathcal{R})$,
+\[
+x_+(h_{11}(1))\, x_+(h_{22}(1)) = x_+(h_{11}(1) + h_{22}(1)) = x_+(h_{22}(1))\, x_+(h_{11}(1)),
+\]
+so $\tilde{\pi}(x_+(h_{11}(1)))$ and $\tilde{\pi}(x_+(h_{22}(1)))$ commute in $\Sp_4(\F_3)$. On the other hand, $q \circ \tilde{\pi} = \pi$ gives $\tilde{\pi}(x_+(h_{11}(1))) = \varepsilon_1 B_0$ and $\tilde{\pi}(x_+(h_{22}(1))) = \varepsilon_2 B_1$ for signs $\varepsilon_1, \varepsilon_2 \in \{\pm 1\}$. Since $\varepsilon_i I_4 \in Z(\Sp_4(\F_3))$,
+\begin{align*}
+((\tilde{\pi}(x_+(h_{11}(1))),\, \tilde{\pi}(x_+(h_{22}(1)))))
+  &= ((B_0, B_1)) \\
+  &= ((R_1, R_2)) \otimes I_2 = (-I_2) \otimes I_2 = -I_4 \neq I_4,
+\end{align*}
+a contradiction. (Identical obstructions occur inside $V_{\epsilon_1+\epsilon_2}^+$ via $((B_2, B_3)) = -I_4$ and across the orthogonal roots of \textup{(St2)} via $((B_0, \widehat{E}_-(h_{22}(1)))) = -I_4$.)
+
+\medskip
+\noindent\emph{Proof B ($2$-rank obstruction).}
+Since $x_+ : (V^+, +) \to \St(V, \mathcal{R})$ is a homomorphism from $(\F_2)^4$, the image $A := \tilde{\pi}(x_+(V^+)) \le \Sp_4(\F_3)$ is an elementary abelian $2$-subgroup with $q(A) = \pi(x_+(V^+))$ of order~$16$, so $|A| \ge 16$. Because $\mathrm{char}(\F_3) = 3 \neq 2$, $A$ is simultaneously diagonalizable over $\F_3$, decomposing $\F_3^4 = \bigoplus_{\chi \in \widehat{A}} W_\chi$ into joint eigenspaces for characters $\chi : A \to \{\pm 1\}$. For $v \in W_\chi$ and $w \in W_\psi$ with $\chi \neq \psi$, choosing $a \in A$ with $\chi(a)\psi(a) = -1$ gives $\omega(v, w) = \omega(av, aw) = -\omega(v, w)$, hence $\omega(v, w) = 0$. Therefore each nonzero $W_\chi$ is a non-degenerate symplectic subspace of $\F_3^4$ and has even dimension at least~$2$. Since $\dim_{\F_3} \F_3^4 = 4$, at most two characters occur with $W_\chi \neq 0$, whence $A \hookrightarrow \{\pm 1\}^2$ and $|A| \le 4 < 16$, a contradiction.
+
+\medskip
+Thus $p_1 : E \to \St(V, \mathcal{R})$ is a nontrivial non-splitting central extension, so $\St(V, \mathcal{R})$ is not centrally closed. Because $\dim_{\F_2} V_{\epsilon_1+\epsilon_2} = 2 \neq 1$, Conjecture~(C) is unconditionally refuted.
+\end{proof}
+
+\section{Formal Verification}
+
+All main results of this paper---Theorem~\ref{thm:main}, including strict Jordan pair identities \textup{(JP1)}--\textup{(JP3)} over every commutative $\F_2$-algebra scalar extension, Lemma~\ref{lem:centroid}, Lemma~\ref{lem:grading}, Lemma~\ref{lem:perfect}, the existence and surjectivity of $\pi$ in Proposition~\ref{prop:hom}, and the direct commutator non-splitting Proof~A of Theorem~\ref{thm:main}---have been machine-checked in Lean~4 (\texttt{v4.33.1} with Mathlib) inside the file
+\begin{center}
+  \texttt{lean/Conjectures/NeherSteinbergJordanPair.lean},
+\end{center}
+\noindent The formalization uses only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, without \texttt{native\_\allowbreak decide}. The order-$16$ image assertion $|\pi(x_+(V^+))| = 16$ of Proposition~\ref{prop:hom} and Proof~B (the $2$-rank bound) are proved in prose above and checked computationally by \texttt{verify.py}.
+
+The formalization defines $\F_4$, the Hermitian Jordan pair $V = \Her_2(\F_4, *)$ together with all scalar extensions $V_R = \Her_2(\F_4 \otimes_{\F_2} R, *)$, its centroid $\Gamma(V)$, its $C_2^{\her}$-grading $\mathcal{R}$, and the presented Steinberg group $\St(V, \mathcal{R})$ verbatim from \cite{Neher2019}. The master theorem
+\begin{center}
+  \texttt{neher\_conjecture\_C\_false}
+\end{center}
+bundles the full disproof. An independent standard-library Python script (\texttt{verify.py}) additionally checks all $4096$ Jordan pair triples, all $65536$ $\F_2$-linear maps for $\Gamma(V)$, all $1800$ evaluations of \textup{(St1)}--\textup{(St3)}, full breadth-first surjectivity onto all $25920$ elements of $\PSp_4(\F_3) \cong \SU_4(\F_2)$, and the exhaustive $2$-rank bound across all $90$ non-central involutions of $\Sp_4(\F_3)$.
+
+\begin{thebibliography}{9}
+
+\bibitem{LoosNeher2019}
+O.~Loos and E.~Neher,
+\emph{Steinberg Groups for Jordan Pairs},
+Progress in Mathematics, vol.~332, Birkh\"auser, Cham, 2019.
+
+\bibitem{Neher2019}
+E.~Neher,
+\emph{Steinberg groups for Jordan pairs---an introduction with open problems},
+arXiv:\allowbreak 1901.01313v1 (2019).
+
+\end{thebibliography}
+
+\end{document}

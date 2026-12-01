@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\edim}{\mathrm{edim}}
+\newcommand{\mult}{\mathrm{mult}}
+\newcommand{\type}{\mathrm{t}}
+\newcommand{\Ap}{\mathrm{Ap}}
+\newcommand{\PF}{\mathrm{PF}}
+\newcommand{\Max}{\mathrm{Max}}
+
+\title{An Asymptotic Constant-Factor Gap for the Type of Numerical Semigroups}
+\author{Salem Levinstein}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\mathscr{T}(e,m)$ denote the maximum type $\type(\Gamma)$ among all numerical semigroups $\Gamma \subseteq \N$ of embedding dimension $e+1$ and multiplicity $m$, and let $\mathscr{D}(e,m)$ be the Macaulay-type upper bound introduced by Moscariello and Sammartano (\emph{Bull.\ Lond.\ Math.\ Soc.}\ 57, 2025). We unconditionally resolve Conjecture~5.3 of Moscariello and Sammartano (Problem~6 of \texttt{arXiv:2406.00790v3}), proving that for every fixed integer $e \ge 2$,
+\[
+\limsup_{m \to \infty} \frac{\mathscr{T}(e,m)}{\mathscr{D}(e,m)} \le \theta_e < 1,
+\]
+where $\theta_e = (1-\delta_e)^{(e-1)/e} + (1+\delta_e)^{(e-1)/e} - 1$, $\delta_e = (1-c_e)^e$, and $c_e = \bigl(2^e / \binom{2e}{e}\bigr)^{1/e}$. Moreover, we obtain an explicit effective threshold $R_0(e) = \bigl\lfloor 36 e^2 (3e+2)/(1-c_e)^{2e} \bigr\rfloor + 1$ such that $\mathscr{T}(e,m) < \mathscr{D}(e,m)$ for all $m \ge \binom{e + R_0(e)}{e}$. The proof bypasses commutative algebra, Gr\"obner degenerations, and Macaulay's theorem entirely, combining a lexicographically minimal Ap\'ery order ideal, a weighted lower-shadow double count, pigeonhole on a discrete signed difference box, directed-path exclusion in the discrete $e$-simplex, and discrete rearrangement. All results have been formally verified in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\N = \{0,1,2,\dots\}$. A \emph{numerical semigroup} $\Gamma \subseteq \N$ is a cofinite additive submonoid of $\N$. Every numerical semigroup has a unique minimal generating set $g_0 < g_1 < \dots < g_e$, where $m = g_0 = \min(\Gamma \setminus \{0\})$ is the \emph{multiplicity} $\mult(\Gamma)$ and $e+1$ is the \emph{embedding dimension} $\edim(\Gamma)$. An integer $p \in \Z \setminus \Gamma$ is a \emph{pseudo-Frobenius number} of $\Gamma$ if $p + \gamma \in \Gamma$ for every $\gamma \in \Gamma \setminus \{0\}$. The set $\PF(\Gamma)$ of pseudo-Frobenius numbers is finite, and its cardinality $\type(\Gamma) = |\PF(\Gamma)|$ is called the \emph{type} of $\Gamma$.
+
+For each pair of positive integers $n, d \in \N_{>0}$, there exist unique integers $n_d > n_{d-1} > \dots > n_j \ge j \ge 1$ giving the $d$-th Macaulay binomial representation
+\[
+n = \binom{n_d}{d} + \binom{n_{d-1}}{d-1} + \dots + \binom{n_j}{j},
+\]
+and one defines the lower-shadow operator
+\[
+n_{\langle d \rangle} = \binom{n_d - 1}{d} + \binom{n_{d-1} - 1}{d-1} + \dots + \binom{n_j - 1}{j}, \qquad 0_{\langle d \rangle} = 0.
+\]
+For integers $e, m$ with $2 \le e < m$, let $r \ge 2$ be the unique integer satisfying $\binom{e+r-1}{r-1} \le m < \binom{e+r}{r}$, and set $s = m - \binom{e+r-1}{r-1}$. Following Moscariello and Sammartano~\cite{MS25,MS24}, define
+\[
+\mathscr{T}(e,m) = \sup\bigl\{\type(\Gamma) : \edim(\Gamma) = e+1,\; \mult(\Gamma) = m\bigr\}
+\]
+and
+\[
+\mathscr{D}(e,m) = \binom{e+r-2}{r-1} + s_{\langle r \rangle}.
+\]
+In~\cite{MS25}, Moscariello and Sammartano established $\mathscr{T}(e,m) \le \mathscr{D}(e,m)$ via the associated graded ideal of a numerical semigroup ring and Valla's theorem, and formulated the following conjecture (reprinted as Problem~6 in~\cite{MS24}).
+
+\medskip
+\noindent\textbf{Conjecture (Moscariello--Sammartano~\cite[Conjecture~5.3]{MS25}, \cite[Problem~6]{MS24}).}
+\emph{For each fixed value of $e \ge 3$, we have $\mathscr{T}(e,m) < \mathscr{D}(e,m)$ for all $m \gg 0$.}
+\medskip
+
+As remarked in~\cite[Remark~2.11 and Section~5]{MS25}, the standard commutative-algebraic reduction to the associated graded ideal $\overline{I}_\Gamma^*$ encounters an obstruction: forcing a single low-degree relation does not force strict inequality on the last Betti number $\beta_{e-1}^S(\overline{I}_\Gamma^*)$. For instance, the artinian monomial ideal $I = (x_1^2) + \mathfrak{m}^4 \subseteq \Bbbk[x_1,x_2,x_3]$ has colength $16$ and attains $\beta_2^S(I) = \mathscr{D}(3,16) = 7$.
+
+In this note we bypass commutative algebra altogether and prove a quantitative strengthening of the conjecture for all $e \ge 2$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $e \ge 2$ be an integer, and define
+\[
+c_e := \left(\frac{2^e}{\binom{2e}{e}}\right)^{1/e} \in (0,1), \qquad
+\delta_e := (1 - c_e)^e \in (0,1),
+\]
+\[
+\theta_e := (1 - \delta_e)^{(e-1)/e} + (1 + \delta_e)^{(e-1)/e} - 1, \qquad
+R_0(e) := \left\lfloor \frac{36 e^2 (3e+2)}{(1 - c_e)^{2e}} \right\rfloor + 1.
+\]
+\begin{enumerate}
+\item \emph{(Strict asymptotic constant-factor gap.)} We have $\theta_e \le 1 - \frac{e-1}{e^2}\delta_e^2 < 1$ and
+\[
+\limsup_{m \to \infty} \frac{\mathscr{T}(e,m)}{\mathscr{D}(e,m)} \le \theta_e < 1.
+\]
+\item \emph{(Explicit effective threshold.)} For every integer $m \ge \binom{e + R_0(e)}{e}$ and every numerical semigroup $\Gamma$ with $\edim(\Gamma) = e+1$ and $\mult(\Gamma) = m$, we have $\type(\Gamma) < \mathscr{D}(e,m)$. Consequently,
+\[
+\mathscr{T}(e,m) < \mathscr{D}(e,m) \qquad \text{for all } m \ge \binom{e + R_0(e)}{e}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:conj53}
+For every fixed integer $e \ge 3$, we have $\mathscr{T}(e,m) < \mathscr{D}(e,m)$ for all sufficiently large $m$. This unconditionally resolves Conjecture~5.3 of~\cite{MS25} and Problem~6 of~\cite{MS24}.
+\end{corollary}
+
+\begin{remark}[Nonemptiness and $\Z \setminus \Gamma$ vs.\ $\N \setminus \Gamma$]
+For every $1 \le e < m$, the numerical semigroup $\Gamma = \langle m, m+1, \dots, m+e \rangle$ is cofinite (since $\gcd(m, m+1) = 1$) and satisfies $m < m+1 < \dots < m+e < 2m$, so its minimal generating set is $\{m, m+1, \dots, m+e\}$, giving $\edim(\Gamma) = e+1$ and $\mult(\Gamma) = m$. Moreover, when $\edim(\Gamma) \ge 2$, every $p \in \PF(\Gamma)$ satisfies $p > 0$: clearly $p \ne 0 \in \Gamma$, and if $p < 0$, then $p + m \in \Gamma$ with $p + m < m$ forces $p = -m$, whence $p + g_1 = g_1 - m \in \Gamma$ for any minimal generator $g_1 > m$, contradicting the minimality of $g_1$. Thus the $\Z \setminus \Gamma$ definition in~\cite{MS24} and the $\N \setminus \Gamma$ definition in~\cite{MS25} coincide whenever $\edim(\Gamma) \ge 2$. Finally, $p \mapsto p+m$ injects $\PF(\Gamma)$ into $\Ap(\Gamma,m) \setminus \{0\}$, so $\type(\Gamma) \le m-1$, and the supremum defining $\mathscr{T}(e,m)$ is a maximum.
+\end{remark}
+
+\subsection*{Notation}
+Throughout, $\mathbf{e}_1, \dots, \mathbf{e}_e$ denote the standard basis vectors of $\Z^e$. For $\alpha = (\alpha_1, \dots, \alpha_e) \in \N^e$, we write $|\alpha|_1 := \sum_{i=1}^e \alpha_i$. For $z \in \Z^e$, we set $z_i^+ := \max(z_i, 0)$, $z_i^- := \max(-z_i, 0)$, $\|z^+\|_1 := \sum_{i=1}^e z_i^+$, and $\|z^-\|_1 := \sum_{i=1}^e z_i^-$, so that $z = z^+ - z^-$. For $k \in \N$, we denote the discrete $e$-simplex by
+\[
+\Delta_k := \{\alpha \in \N^e : |\alpha|_1 \le k\}, \qquad |\Delta_k| = \binom{e+k}{e},
+\]
+and its $d$-th homogeneous layer by $\Delta_{k,d} := \{\alpha \in \N^e : |\alpha|_1 = d\}$ (for $d \le k$), of cardinality $c_d := \binom{e+d-1}{d}$.
+
+\section{Reduction to a Lattice-Packing Order Ideal}
+
+\begin{lemma}[Lex-minimal Ap\'ery order ideal]\label{lem:lex-ideal}
+Let $e \ge 2$ and $m > e$, and let $\Gamma = \langle m, g_1, \dots, g_e \rangle \subseteq \N$ be a numerical semigroup with $\mult(\Gamma) = m < g_1 < \dots < g_e$ and $\edim(\Gamma) = e+1$. Define the lattice
+\[
+L := \left\{v \in \Z^e : \sum_{i=1}^e v_i g_i \equiv 0 \pmod{m}\right\} \subseteq \Z^e.
+\]
+Then there exists a finite nonempty subset $A \subseteq \N^e$ satisfying:
+\begin{enumerate}
+\item $|A| = m$ and $\mathbf{0} \in A$;
+\item $A$ is an order ideal in $(\N^e, \le_{\mathrm{comp}})$: if $\alpha \in A$ and $\beta \in \N^e$ satisfies $\beta_i \le \alpha_i$ for all $1 \le i \le e$, then $\beta \in A$;
+\item $[\Z^e : L] = m$ and $(A - A) \cap L = \{\mathbf{0}\}$;
+\item $\type(\Gamma) \le |\Max(A)|$, where $\Max(A) := \{\alpha \in A : \alpha + \mathbf{e}_i \notin A \text{ for all } 1 \le i \le e\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Consider the Ap\'ery set $\Ap(\Gamma, m) := \{w \in \Gamma : w - m \notin \Gamma\}$. Because $\Gamma$ is cofinite in $\N$, every residue class modulo $m$ intersects $\Gamma$, and its smallest element in $\Gamma$ is the unique element of $\Ap(\Gamma, m)$ in that class. Thus $|\Ap(\Gamma,m)| = m$, $0 \in \Ap(\Gamma,m)$, and distinct elements of $\Ap(\Gamma,m)$ are incongruent modulo $m$.
+
+Write $\mathbf{g} = (g_1, \dots, g_e)$. For each $w \in \Ap(\Gamma, m)$, set $F(w) := \{\alpha \in \N^e : \alpha \cdot \mathbf{g} = w\}$. Writing $w = a_0 m + \sum_{i=1}^e a_i g_i$ ($a_i \in \N$), we must have $a_0 = 0$ (otherwise $w - m \in \Gamma$), so $F(w) \ne \emptyset$. Since the lexicographic order $<_{\mathrm{lex}}$ well-orders $\N^e$, $F(w)$ has a unique $<_{\mathrm{lex}}$-minimum element $u(w) \in \N^e$. Define $A := \{u(w) : w \in \Ap(\Gamma,m)\}$.
+
+\emph{(1)} Since $u(w)\cdot \mathbf{g} = w$, the map $w \mapsto u(w)$ is injective, giving $|A| = |\Ap(\Gamma,m)| = m$. Clearly $u(0) = \mathbf{0} \in A$.
+
+\emph{(2)} Let $\alpha = u(w) \in A$ with $w \in \Ap(\Gamma, m)$ and let $\beta \in \N^e$ satisfy $\beta_i \le \alpha_i$ for all $i$. Set $\gamma := \alpha - \beta \in \N^e$ and $w' := \beta \cdot \mathbf{g} \in \Gamma$. If $w' - m \in \Gamma$, then $w - m = (w' - m) + \gamma \cdot \mathbf{g} \in \Gamma$, contradicting $w \in \Ap(\Gamma,m)$; hence $w' \in \Ap(\Gamma,m)$. If some $\beta' \in F(w')$ satisfied $\beta' <_{\mathrm{lex}} \beta$, then by translation-invariance of $<_{\mathrm{lex}}$ on $\N^e$, the vector $\alpha' := \beta' + \gamma \in \N^e$ would satisfy $\alpha' \cdot \mathbf{g} = w' + \gamma \cdot \mathbf{g} = w$ and $\alpha' <_{\mathrm{lex}} \beta + \gamma = \alpha$, contradicting $\alpha = u(w)$. Thus $\beta = u(w') \in A$.
+
+\emph{(3)} Because $\Gamma$ is cofinite, there exists $N \in \N$ with $N, N+1 \in \Gamma$. Expressing both $N$ and $N+1$ as $\N$-linear combinations of $m, g_1, \dots, g_e$ and subtracting yields $c \in \Z^e$ with $\sum_{i=1}^e c_i g_i \equiv 1 \pmod m$. Hence the group homomorphism $\phi : \Z^e \to \Z/m\Z$, $\phi(v) := \sum_{i=1}^e v_i g_i \bmod m$, is surjective with kernel $L$, giving $[\Z^e : L] = m$. If $\alpha, \beta \in A$ satisfy $\alpha - \beta \in L$, then $\alpha \cdot \mathbf{g} \equiv \beta \cdot \mathbf{g} \pmod m$. Since both lie in $\Ap(\Gamma,m)$, we obtain $\alpha \cdot \mathbf{g} = \beta \cdot \mathbf{g}$ and hence $\alpha = u(\alpha\cdot\mathbf{g}) = u(\beta\cdot\mathbf{g}) = \beta$.
+
+\emph{(4)} Let $p \in \PF(\Gamma)$. Since $p > 0$, $p \notin \Gamma$, and $m \in \Gamma \setminus \{0\}$, we have $w := p + m \in \Ap(\Gamma,m)$. Put $\alpha := u(w) \in A$. For each $i \in \{1, \dots, e\}$, since $g_i \in \Gamma \setminus \{0\}$, we have $(w + g_i) - m = p + g_i \in \Gamma$, so $w + g_i \notin \Ap(\Gamma,m)$. If $\alpha + \mathbf{e}_i \in A$, then $(\alpha + \mathbf{e}_i)\cdot\mathbf{g} = w + g_i$ would lie in $\Ap(\Gamma,m)$, a contradiction. Hence $\alpha \in \Max(A)$. Since $p = u(p+m)\cdot\mathbf{g} - m$, the map $p \mapsto u(p+m)$ from $\PF(\Gamma)$ to $\Max(A)$ is injective, so $\type(\Gamma) \le |\Max(A)|$.
+\end{proof}
+
+\section{Lower-Shadow Double Counting and Discrete Rearrangement}
+
+\begin{lemma}[Weighted-sum bound on maximal elements]\label{lem:shadow}
+Let $e \ge 2$ and let $A \subseteq \N^e$ be any finite nonempty order ideal. For each $d \in \N$, set $A_d := \{\alpha \in A : |\alpha|_1 = d\}$ and $h_d := |A_d|$. Then $h_0 = 1$, $0 \le h_d \le c_d = \binom{e+d-1}{d}$ for all $d \ge 0$, and
+\[
+|\Max(A)| \le 1 + \sum_{d=1}^{\infty} \frac{e-1}{e+d-1} h_d.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $A$ is nonempty and downward-closed, $\mathbf{0} \in A$, so $h_0 = 1$; clearly $h_d \le c_d$. For $d \ge 1$, define the lower shadow
+\[
+\partial(A_d) := \{\alpha - \mathbf{e}_j : \alpha \in A_d,\; j \in \{1,\dots,e\},\; \alpha_j \ge 1\}.
+\]
+Every $\beta = \alpha - \mathbf{e}_j \in \partial(A_{d+1})$ ($d \ge 0$) belongs to $A_d$ (as $A$ is an order ideal) and satisfies $\beta + \mathbf{e}_j = \alpha \in A$, so $\beta \notin \Max(A)$. Therefore $\partial(A_{d+1}) \subseteq A_d \setminus \Max(A)$, giving
+\[
+|A_d \cap \Max(A)| \le h_d - |\partial(A_{d+1})| \qquad (d \ge 0).
+\]
+For any $d \ge 1$, the map $(\alpha, j) \mapsto (\alpha - \mathbf{e}_j, j)$ is a bijection between $\{(\alpha, j) \in A_d \times \{1,\dots,e\} : \alpha_j \ge 1\}$ and $\{(\beta, j) \in \partial(A_d) \times \{1,\dots,e\} : \beta + \mathbf{e}_j \in A_d\}$, with $\alpha_j = \beta_j + 1$. Since $|\beta|_1 = d-1$ for every $\beta \in \partial(A_d)$, double counting yields
+\[
+d\, h_d
+= \sum_{\alpha \in A_d} \sum_{\substack{j=1 \\ \alpha_j \ge 1}}^{e} \alpha_j
+= \sum_{\beta \in \partial(A_d)} \sum_{\substack{j=1 \\ \beta + \mathbf{e}_j \in A_d}}^{e} (\beta_j + 1)
+\le \sum_{\beta \in \partial(A_d)} \sum_{j=1}^{e} (\beta_j + 1)
+= (e + d - 1) |\partial(A_d)|.
+\]
+Hence $|\partial(A_d)| \ge \frac{d}{e+d-1} h_d$ for all $d \ge 1$. Letting $D := \max\{|\alpha|_1 : \alpha \in A\}$ (so $h_{D+1} = 0$) and summing over $d = 0, \dots, D$ gives
+\[
+|\Max(A)| = \sum_{d=0}^D |A_d \cap \Max(A)|
+\le \sum_{d=0}^D \left(h_d - \frac{d+1}{e+d} h_{d+1}\right)
+= 1 + \sum_{d=1}^D \frac{e-1}{e+d-1} h_d. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Exact discrete rearrangement --- Master Corollary]\label{lem:master}
+Let $e \ge 2$, let $A \subseteq \N^e$ be a finite nonempty order ideal of cardinality $|A| = m$, and let $R \in \N$. Suppose $\Delta' \in \R$ satisfies $|A \cap \Delta_R| \le |\Delta_R| - \Delta'$. Then for any integers $a, b$ satisfying $0 \le a \le R \le b$, $|\Delta_a| \ge |\Delta_R| - \Delta'$, and $|\Delta_b| \ge m + \Delta'$, we have
+\[
+|\Max(A)| \le \binom{e+a-1}{e-1} + \binom{e+b-1}{e-1} - \binom{e+R-1}{e-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $w_d := \frac{e-1}{e+d-1}$ for $d \in \N$ (so $w_0 = 1$ and $w_0 > w_1 > w_2 > \dots > 0$), $h_d := |A_d|$, and $H_R := \sum_{d=0}^R h_d = |A \cap \Delta_R|$. Note that $\sum_{d=0}^k c_d = |\Delta_k| = \binom{e+k}{e}$, and using $\frac{e-1}{e+d-1}\binom{e+d-1}{d} = \binom{e+d-2}{e-2} = \binom{e+d-1}{e-1} - \binom{e+d-2}{e-1}$ for $d \ge 1$, the weighted simplex sum telescopes identically:
+\[
+\sum_{d=0}^k w_d c_d = 1 + \sum_{d=1}^k \left(\binom{e+d-1}{e-1} - \binom{e+d-2}{e-1}\right) = \binom{e+k-1}{e-1} \qquad (k \in \N).
+\]
+
+We split the bound of Lemma~\ref{lem:shadow} at degree $R$.
+\begin{itemize}
+\item For $0 \le d \le R$: if $d \le a$, then $h_d - c_d \le 0$ and $w_d \ge w_a$, so $w_d(h_d - c_d) \le w_a(h_d - c_d)$; if $a < d \le R$, then $h_d \ge 0$ and $w_d \le w_a$, so $w_d h_d \le w_a h_d$. Summing yields
+\[
+\sum_{d=0}^R w_d h_d - \sum_{d=0}^a w_d c_d \le w_a \bigl(H_R - |\Delta_a|\bigr).
+\]
+\item For $d \ge R+1$: if $R+1 \le d \le b$, then $h_d - c_d \le 0$ and $w_d \ge w_b$, so $w_d(h_d - c_d) \le w_b(h_d - c_d)$; if $d > b$, then $h_d \ge 0$ and $w_d \le w_b$, so $w_d h_d \le w_b h_d$. Since $\sum_{d=R+1}^\infty h_d = m - H_R$ and $\sum_{d=R+1}^b c_d = |\Delta_b| - |\Delta_R|$, summing yields
+\[
+\sum_{d=R+1}^\infty w_d h_d - \sum_{d=R+1}^b w_d c_d \le w_b \bigl(m - H_R - |\Delta_b| + |\Delta_R|\bigr).
+\]
+\end{itemize}
+Adding these two inequalities and applying Lemma~\ref{lem:shadow} together with the telescoping identity gives
+\[
+|\Max(A)| \le \binom{e+a-1}{e-1} + \binom{e+b-1}{e-1} - \binom{e+R-1}{e-1} + (w_a - w_b) H_R - w_a |\Delta_a| + w_b\bigl(m + |\Delta_R| - |\Delta_b|\bigr).
+\]
+Because $a \le b$ implies $w_a - w_b \ge 0$, substituting $H_R \le |\Delta_R| - \Delta'$ gives
+\[
+|\Max(A)| \le \binom{e+a-1}{e-1} + \binom{e+b-1}{e-1} - \binom{e+R-1}{e-1} + w_a\bigl(|\Delta_R| - \Delta' - |\Delta_a|\bigr) + w_b\bigl(m + \Delta' - |\Delta_b|\bigr).
+\]
+Since $w_a, w_b > 0$ and the two parenthesized expressions are nonpositive by hypothesis, the last two terms drop out.
+\end{proof}
+
+\section{Signed-Box Lattice Pigeonhole and Injection Exclusion}
+
+\begin{lemma}[Signed-box counting and short lattice vector]\label{lem:short-vec}
+Let $e \ge 2$, $m \ge 1$, and let $L \subseteq \Z^e$ be a subgroup of index $[\Z^e : L] = m$. For each integer $N \ge 1$, define
+\[
+Q_N := \{z \in \Z^e : \|z^+\|_1 \le N \text{ and } \|z^-\|_1 \le N\}.
+\]
+Then:
+\begin{enumerate}
+\item For all $N \ge 1$,
+\[
+|Q_N| = \sum_{k=0}^e \binom{e}{k} \binom{N}{k} \binom{N + e - k}{e - k}.
+\]
+\item For all $N \ge e$,
+\[
+|Q_N| \ge \frac{\binom{2e}{e}}{e!} (N - e + 1)^e.
+\]
+\item With $c_e := \bigl(2^e / \binom{2e}{e}\bigr)^{1/e}$, we have $c_e \le (2/3)^{(e-1)/e} < 1$, and there exists $v \in L \setminus \{\mathbf{0}\}$ whose norm $M := \max(\|v^+\|_1, \|v^-\|_1)$ satisfies
+\[
+1 \le M \le c_e (e!\, m)^{1/e} + 2e.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1)} Partition $Q_N$ according to $S(z) := \{i \in \{1,\dots,e\} : z_i > 0\}$. For a fixed $S$ of size $k$, the tuple $(z_i)_{i \in S}$ consists of $k$ positive integers with sum at most $N$, which via $y_i = z_i - 1$ is in bijection with $\Delta_{N-k}$ in $\N^k$ and has cardinality $\binom{N}{k}$ (valid also for $k > N$ and $k = 0$). Independently, $(-z_i)_{i \notin S}$ ranges over $\Delta_N$ in $\N^{e-k}$ of cardinality $\binom{N+e-k}{e-k}$. Summing over all $\binom{e}{k}$ choices of $S$ gives~(1).
+
+\emph{(2)} Assume $N \ge e$. For each $0 \le k \le e$, every factor in $k!\binom{N}{k} = \prod_{i=0}^{k-1}(N-i)$ and in $(e-k)!\binom{N+e-k}{e-k} = \prod_{j=1}^{e-k}(N+j)$ is at least $N - e + 1$. Multiplying by $\binom{e}{k}$ and using Vandermonde's identity $\sum_{k=0}^e \binom{e}{k}^2 = \binom{2e}{e}$ yields
+\[
+e!\,|Q_N| \ge \sum_{k=0}^e \binom{e}{k}^2 (N - e + 1)^e = \binom{2e}{e} (N - e + 1)^e.
+\]
+
+\emph{(3)} Induction on $e \ge 1$ using $(e+1)\binom{2e+2}{e+1} = 2(2e+1)\binom{2e}{e} \ge 3(e+1)\binom{2e}{e}$ gives $\binom{2e}{e} \ge 2 \cdot 3^{e-1}$, hence $c_e^e = 2^e / \binom{2e}{e} \le (2/3)^{e-1}$ and $c_e \le (2/3)^{(e-1)/e} < 1$ for $e \ge 2$. Now set
+\[
+N := \left\lfloor \left(\frac{e!\,m}{\binom{2e}{e}}\right)^{1/e} \right\rfloor + e.
+\]
+Then $N \ge e$ and $N - e + 1 > \bigl(e!\,m / \binom{2e}{e}\bigr)^{1/e}$, so part~(2) yields $|Q_N| > m = [\Z^e : L]$. By the pigeonhole principle on $Q_N \to \Z^e / L$, there exist distinct $z^{(1)}, z^{(2)} \in Q_N$ with $v := z^{(1)} - z^{(2)} \in L \setminus \{\mathbf{0}\}$. Because $(a - b)^+ \le a^+ + b^-$ and $(a - b)^- \le a^- + b^+$ for all $a, b \in \Z$, summing over coordinates gives $\|v^+\|_1 \le 2N$ and $\|v^-\|_1 \le 2N$. Thus $1 \le M \le 2N \le c_e(e!\,m)^{1/e} + 2e$.
+\end{proof}
+
+\begin{lemma}[Injection exclusion inside $\Delta_R$]\label{lem:exclusion}
+Let $e \ge 2$, let $L \subseteq \Z^e$ be a subgroup, let $A \subseteq \N^e$ satisfy $(A - A) \cap L = \{\mathbf{0}\}$, and let $v \in L \setminus \{\mathbf{0}\}$ have $M := \max(\|v^+\|_1, \|v^-\|_1)$. Then for every integer $R \ge M$,
+\[
+|A \cap \Delta_R| \le |\Delta_R| - |\Delta_{R-M}| = \binom{e+R}{e} - \binom{e+R-M}{e}.
+\]
+\end{lemma}
+
+\begin{proof}
+Define $T := \{\alpha \in \Delta_R : \alpha + v \in \Delta_R\}$ and $U := \Delta_R \setminus T$. For every $u \in \Delta_{R-M}$, set $\alpha := u + v^- \in \N^e$. Then $|\alpha|_1 = |u|_1 + \|v^-\|_1 \le (R-M) + M = R$ and $\alpha + v = u + v^+ \in \N^e$ satisfies $|\alpha + v|_1 = |u|_1 + \|v^+\|_1 \le R$, so $\alpha \in T$. Thus $u \mapsto u + v^-$ injects $\Delta_{R-M}$ into $T$, whence $|T| \ge |\Delta_{R-M}| = \binom{e+R-M}{e}$.
+
+Next, for each $\alpha \in A \cap \Delta_R$, because $v \ne \mathbf{0}$ and $\Delta_R$ is finite, the set $\{k \in \N : \alpha + k v \in \Delta_R\}$ is nonempty and bounded by $R$; let $k(\alpha)$ be its maximum, and set $\psi(\alpha) := \alpha + k(\alpha) v$. By maximality of $k(\alpha)$, we have $\psi(\alpha) \in U$. Moreover, $\psi$ is injective on $A \cap \Delta_R$: if $\psi(\alpha) = \psi(\beta)$, then $\alpha - \beta = (k(\beta) - k(\alpha)) v \in (A - A) \cap L = \{\mathbf{0}\}$, so $\alpha = \beta$. Consequently $|A \cap \Delta_R| \le |U| = |\Delta_R| - |T| \le \binom{e+R}{e} - \binom{e+R-M}{e}$.
+\end{proof}
+
+\section{Concavity Gap and Proof of the Main Theorem}
+
+\begin{lemma}[Elementary concavity gap]\label{lem:concavity}
+For every integer $e \ge 2$ and every real $\delta \in [0,1)$,
+\[
+(1 - \delta)^{(e-1)/e} + (1 + \delta)^{(e-1)/e} \le 2 - \frac{e-1}{e^2} \delta^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $\alpha := \frac{e-1}{e} \in [\frac{1}{2}, 1)$, so $\alpha(1-\alpha) = \frac{e-1}{e^2}$. Consider
+\[
+g(u) := (1 + u)^\alpha + (1 - u)^\alpha + \alpha(1-\alpha) u^2 \qquad \text{for } u \in [0, \delta].
+\]
+Then $g(0) = 2$, $g'(0) = 0$, and for every $u \in [0, \delta]$,
+\[
+g''(u) = -\alpha(1-\alpha)\bigl[(1+u)^{\alpha - 2} + (1-u)^{\alpha - 2} - 2\bigr].
+\]
+By AM--GM, $(1+u)^{\alpha-2} + (1-u)^{\alpha-2} \ge 2 (1 - u^2)^{(\alpha - 2)/2} \ge 2$ since $0 < 1 - u^2 \le 1$ and $(\alpha - 2)/2 < 0$. Hence $g''(u) \le 0$ on $[0,\delta]$, which implies $g'(u) \le g'(0) = 0$ on $[0,\delta]$, and therefore $g(\delta) \le g(0) = 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $e \ge 2$ and let $m > e$. Let $r \ge 2$ be the unique integer with $\binom{e+r-1}{r-1} \le m < \binom{e+r}{r}$ and put $R := r - 1 \ge 1$. Then $|\Delta_R| = \binom{e+R}{e} \le m < \binom{e+R+1}{e} = |\Delta_{R+1}|$, and since $s_{\langle R+1 \rangle} \ge 0$,
+\begin{equation}\label{eq:D-low}
+\mathscr{D}(e,m) = \binom{e+R-1}{e-1} + s_{\langle R+1 \rangle} \ge \binom{e+R-1}{e-1}.
+\end{equation}
+We use the elementary binomial bounds valid for all integers $k \ge 0$ and $d \ge 1$:
+\begin{equation}\label{eq:binom}
+\frac{k^d}{d!} \le \frac{(k+1)^d}{d!} \le \binom{d+k}{d} = \frac{(k+1)\cdots(k+d)}{d!} \le \frac{(k+d)^d}{d!}.
+\end{equation}
+
+Let $\Gamma$ be any numerical semigroup with $\edim(\Gamma) = e+1$ and $\mult(\Gamma) = m$. By Lemmas~\ref{lem:lex-ideal} and~\ref{lem:short-vec}, there exist a subgroup $L \subseteq \Z^e$ of index $m$, a finite nonempty order ideal $A \subseteq \N^e$ of cardinality $m$ with $(A-A)\cap L = \{\mathbf{0}\}$ and $\type(\Gamma) \le |\Max(A)|$, and a nonzero vector $v \in L \setminus \{\mathbf{0}\}$ with $M = \max(\|v^+\|_1, \|v^-\|_1) \le c_e(e!\,m)^{1/e} + 2e$. Since $e!\,m < e!\binom{e+R+1}{e} \le (R+e+1)^e$ by~\eqref{eq:binom} and $c_e < 1$, we obtain
+\begin{equation}\label{eq:M-bound}
+M < c_e(R + e + 1) + 2e < c_e R + 3e + 1.
+\end{equation}
+
+Now let $\delta \in (0, \delta_e)$, so $\delta^{1/e} < 1 - c_e$ and $\delta < 1$. Put $A_0 := (1-\delta)^{1/e} \in (0,1)$, $B_0 := (1+\delta)^{1/e} \in (1,2)$, and define
+\[
+a := \bigl\lceil A_0 (R + e) \bigr\rceil, \qquad b := \bigl\lceil B_0 (R + e + 1) \bigr\rceil.
+\]
+Suppose $R$ satisfies the two linear inequalities
+\begin{align}
+(1 - c_e - \delta^{1/e}) R &\ge 3e + 1 + \delta^{1/e} e, \tag{C1}\label{eq:C1} \\
+(1 - A_0) R &\ge e + 1. \tag{C2}\label{eq:C2}
+\end{align}
+We verify the hypotheses of Lemmas~\ref{lem:exclusion} and~\ref{lem:master} with $\Delta' := \delta |\Delta_R|$:
+\begin{itemize}
+\item By~\eqref{eq:M-bound} and~\eqref{eq:C1}, $R - M > (1-c_e)R - (3e+1) \ge \delta^{1/e}(R+e) > 0$. Thus $R \ge M$, Lemma~\ref{lem:exclusion} applies, and by~\eqref{eq:binom}, $e!\binom{e+R-M}{e} \ge (R-M)^e \ge \delta(R+e)^e \ge \delta\,e!\,|\Delta_R| = e!\,\Delta'$, yielding $|A \cap \Delta_R| \le |\Delta_R| - \Delta'$.
+\item By~\eqref{eq:C2} and $A_0 < 1$, $a < A_0(R+e) + 1 < A_0 R + e + 1 \le R$, so $0 \le a \le R$. By~\eqref{eq:binom}, $e!\,|\Delta_a| \ge a^e \ge (1-\delta)(R+e)^e \ge e!\,(|\Delta_R| - \Delta')$.
+\item Clearly $b \ge R + e + 1 > R$, and by~\eqref{eq:binom}, $e!\,|\Delta_b| \ge b^e \ge (1+\delta)(R+e+1)^e \ge e!\,|\Delta_{R+1}| + \delta\,e!\,|\Delta_R| > e!\,(m + \Delta')$.
+\end{itemize}
+Lemma~\ref{lem:master} therefore gives
+\[
+\type(\Gamma) \le |\Max(A)| \le \binom{e+a-1}{e-1} + \binom{e+b-1}{e-1} - \binom{e+R-1}{e-1}.
+\]
+Using $a + e - 1 < A_0 R + 2e$ and $b + e - 1 < B_0(R+e+1) + e < B_0 R + 3e + 2$ (as $B_0 < 2$), applying~\eqref{eq:binom} with $d = e - 1$, and dividing by $\mathscr{D}(e,m) \ge \binom{e+R-1}{e-1} \ge R^{e-1}/(e-1)!$ from~\eqref{eq:D-low}, we obtain
+\begin{equation}\label{eq:ratio}
+\frac{\type(\Gamma)}{\mathscr{D}(e,m)}
+\le \left(A_0 + \frac{2e}{R}\right)^{e-1} + \left(B_0 + \frac{3e+2}{R}\right)^{e-1} - 1.
+\end{equation}
+Taking the maximum over all $\Gamma$ with $\edim(\Gamma) = e+1$ and $\mult(\Gamma) = m$ gives the identical upper bound for $\mathscr{T}(e,m)/\mathscr{D}(e,m)$.
+
+\medskip
+\noindent\emph{Proof of Part 1.}
+For any fixed $\delta \in (0, \delta_e)$, both $1 - c_e - \delta^{1/e} > 0$ and $1 - A_0 > 0$, so~\eqref{eq:C1} and~\eqref{eq:C2} hold for all sufficiently large $m$ (hence $R \to \infty$). Taking $\limsup_{m \to \infty}$ in~\eqref{eq:ratio} gives
+\[
+\limsup_{m \to \infty} \frac{\mathscr{T}(e,m)}{\mathscr{D}(e,m)} \le A_0^{e-1} + B_0^{e-1} - 1 = (1-\delta)^{(e-1)/e} + (1+\delta)^{(e-1)/e} - 1.
+\]
+Letting $\delta \uparrow \delta_e$ and invoking continuity together with Lemma~\ref{lem:concavity} yields
+\[
+\limsup_{m\to\infty} \frac{\mathscr{T}(e,m)}{\mathscr{D}(e,m)}
+\le \theta_e
+\le 1 - \frac{e-1}{e^2}\delta_e^2 < 1.
+\]
+
+\medskip
+\noindent\emph{Proof of Part 2.}
+Set $\delta := \frac{1}{2}\delta_e = \frac{1}{2}(1-c_e)^e \in (0, \frac{1}{2})$, and suppose $m \ge \binom{e + R_0(e)}{e}$. Then
+\begin{equation}\label{eq:R-low}
+R \ge R_0(e) > \frac{36 e^2(3e+2)}{(1-c_e)^{2e}} = \frac{9 e^2 (3e+2)}{\delta^2}.
+\end{equation}
+We verify~\eqref{eq:C1}, \eqref{eq:C2}, and strict inequality $< 1$ in~\eqref{eq:ratio}:
+\begin{itemize}
+\item By Bernoulli's inequality, $(1 - \frac{1}{2e})^e \ge \frac{1}{2}$, so $2^{-1/e} \le 1 - \frac{1}{2e}$ and hence
+\[
+1 - c_e - \delta^{1/e} = (1 - 2^{-1/e})(1 - c_e) \ge \frac{1-c_e}{2e}.
+\]
+Since $(1-c_e)^{2e} < 1 - c_e$ and $\delta^{1/e} < 1$, inequality~\eqref{eq:R-low} yields
+\[
+(1 - c_e - \delta^{1/e}) R > 18e(3e+2) > 4e + 1 > 3e + 1 + \delta^{1/e} e,
+\]
+proving~\eqref{eq:C1}.
+\item By Bernoulli's inequality, $(1 - \frac{\delta}{e})^e \ge 1 - \delta$, so $1 - A_0 \ge \frac{\delta}{e}$. Since $\delta < \frac{1}{2}$,~\eqref{eq:R-low} gives $(1 - A_0) R > \frac{9e(3e+2)}{\delta} > 18e(3e+2) > e + 1$, proving~\eqref{eq:C2}.
+\item Put $C := \frac{3e+2}{R}$. Since $\delta < \frac{1}{2}$,~\eqref{eq:R-low} implies $R > 36e^2(3e+2) > e(3e+2)$, so $C < \frac{1}{e}$. For any $X \ge 0$,
+\[
+(X + C)^{e-1} - X^{e-1} = C \sum_{j=0}^{e-2} (X+C)^j X^{e-2-j} \le (e-1) C (X + C)^{e-2}.
+\]
+Because $(1 + \frac{1}{e})^{e-2} \le (1 + \frac{1}{e})^e \le \exp(1) < 3$, we obtain
+\[
+(A_0 + C)^{e-2} \le \left(1 + \frac{1}{e}\right)^{e-2} < 3
+\quad \text{and} \quad
+(B_0 + C)^{e-2} \le B_0^{e-2}\left(1 + \frac{1}{e}\right)^{e-2} < (1+\delta)\cdot 3 < 6.
+\]
+Since $\frac{2e}{R} < C$, combining~\eqref{eq:ratio}, Lemma~\ref{lem:concavity}, and~\eqref{eq:R-low} gives
+\[
+\frac{\type(\Gamma)}{\mathscr{D}(e,m)}
+< A_0^{e-1} + B_0^{e-1} - 1 + 9(e-1) C
+\le 1 - \frac{e-1}{e^2}\delta^2 + \frac{9(e-1)(3e+2)}{R}
+< 1.
+\]
+\end{itemize}
+Thus $\type(\Gamma) < \mathscr{D}(e,m)$ for every $\Gamma$ with $\edim(\Gamma) = e+1$ and $\mult(\Gamma) = m$, and taking the maximum over $\Gamma$ gives $\mathscr{T}(e,m) < \mathscr{D}(e,m)$.
+\end{proof}
+
+\section{Explicit Constants and Formal Verification}
+
+Table~\ref{tab:constants} lists the explicit asymptotic constants and the Lean-verified uniform effective threshold $R_0(e)$ of Theorem~\ref{thm:main} for $2 \le e \le 6$.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit asymptotic constants and proven uniform thresholds $R_0(e)$ for Theorem~\ref{thm:main}.}
+\label{tab:constants}
+\begin{tabular}{rrrrrr}
+\toprule
+$e$ & $\edim(\Gamma)$ & $c_e$ & $\delta_e$ & $\theta_e$ & $R_0(e)$ \\
+\midrule
+$2$ & $3$ & $0.81650$ & $0.033674$ & $0.99971642$ & $1{,}015{,}959$ \\
+$3$ & $4$ & $0.73681$ & $0.018232$ & $0.99992613$ & $10{,}722{,}222$ \\
+$4$ & $5$ & $0.69144$ & $0.009065$ & $0.99998459$ & $98{,}141{,}159$ \\
+$5$ & $6$ & $0.66184$ & $0.004422$ & $0.99999687$ & $782{,}362{,}354$ \\
+$6$ & $7$ & $0.64084$ & $0.002146$ & $0.99999936$ & $5{,}626{,}214{,}867$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The entire proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:conj53}, including all definitions from first principles (numerical semigroups, minimal generators, embedding dimension, multiplicity, Ap\'ery sets, pseudo-Frobenius numbers, Macaulay binomial expansions, and Lemmas~\ref{lem:lex-ideal}--\ref{lem:concavity}), has been formally verified in Lean~4 (\texttt{v4.33.1} with Mathlib) in the file
+\begin{center}
+\texttt{lean/Conjectures/MoscarielloSammartanoMinimalPresentation.lean}
+\end{center}
+using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. An accompanying Python~3 script \texttt{verify.py} performs independent exact-arithmetic checks across concrete numerical semigroups and arbitrary-precision evaluations of the Master Corollary at $R_0(e)$.
+
+\begin{thebibliography}{9}
+
+\bibitem{MS25}
+A.~Moscariello and A.~Sammartano,
+\emph{On minimal presentations of numerical monoids},
+Bull.\ Lond.\ Math.\ Soc.\ \textbf{57} (2025), no.~3, 878--894,
+\texttt{arXiv:2405.19810}.
+
+\bibitem{MS24}
+A.~Moscariello and A.~Sammartano,
+\emph{Open problems on relations of numerical semigroups},
+preprint, \texttt{arXiv:2406.00790v3} (updated September 28, 2026).
+
+\end{thebibliography}
+
+\end{document}

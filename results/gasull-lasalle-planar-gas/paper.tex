@@ -1,0 +1,305 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\D}{\mathrm{D}}
+\newcommand{\tr}{\mathrm{tr}}
+
+\title{Disproof of LaSalle's Planar Condition $\mathrm{C}_2$ for\\ Global Asymptotic Stability and Sharpness of Period $3$}
+\author{Salem Levinstein}
+\date{November 30, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We resolve negatively Problem~20 of Gasull (2020/2021), originally proposed by LaSalle in 1976: does every smooth planar map $F \colon \R^2 \to \R^2$ with a fixed point and $\rho(|\D F(x)|) < 1$ for every $x \in \R^2$ (Condition~$\mathrm{C}_2$) necessarily have its fixed point globally asymptotically stable? First, we construct an explicit closed-form $C^\infty$ map $F \colon \R^2 \to \R^2$ fixing the origin with $\sup_{x \in \R^2} \rho(|\D F(x)|) = 2/3 < 1$ and a locally hyperbolically attracting integer $3$-periodic orbit $(0,27) \mapsto \allowbreak (-9,9) \mapsto \allowbreak (15,3) \mapsto \allowbreak (0,27)$. Second, replacing the smooth ramp by a softplus transition yields a single-formula globally real-analytic map $F_\kappa \in C^\omega(\R^2, \R^2)$ fixing the origin with $\rho(|\D F_\kappa(x)|) < 3/4$ everywhere and a locally attracting $3$-periodic orbit certified via Banach's Contraction Mapping Theorem. Third, we prove that every differentiable planar map satisfying $\rho(|\D F(x)|) < 1$ everywhere contracts every pair of distinct points strictly in at least one coordinate; consequently, it has at most one fixed point, no $2$-periodic orbit, and no $90^\circ$-symmetric $4$-periodic orbit. Thus period~$3$ is the exact minimal possible period under LaSalle's condition $\mathrm{C}_2$ in $\R^2$. All theorems are formally verified in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+In 1976, J.~P.~LaSalle~\cite{Las1976} formulated discrete-time analogues of the Markus--Yamabe conjecture for a smooth discrete dynamical system $x_{m+1} = F(x_m)$ on $\R^n$ with a fixed point $p_0$. Two principal sufficient conditions proposed for global asymptotic stability of $p_0$ are:
+\begin{itemize}
+  \item[$(\mathrm{C}_1)$] $\rho(\D F(x)) < 1$ for all $x \in \R^n$;
+  \item[$(\mathrm{C}_2)$] $\rho(|\D F(x)|) < 1$ for all $x \in \R^n$,
+\end{itemize}
+where $\rho(M) := \max \{|\lambda| : \lambda \in \C,\ \det(\lambda I - M) = 0\}$ is the spectral radius and $|A| = (|a_{ij}|)$ denotes the entrywise modulus of a matrix $A = (a_{ij})$. Since $\rho(A) \le \rho(|A|)$ (Gantmacher~\cite{Gan1959}), Condition~$\mathrm{C}_2$ is strictly stronger than~$\mathrm{C}_1$.
+
+Condition~$\mathrm{C}_1$ was disproved for polynomial maps in $\R^n$ ($n \ge 3$) by Cima, van den Essen, Gasull, Hubbers, and Ma\~nosas~\cite{Cim1997}, and in $\R^2$ for rational maps by Szlenk's $4$-cycle counterexample reported by Cima, Gasull, and Ma\~nosas~\cite{CimGasMan1999}. For polynomial maps on $\R^2$, Cima, Gasull, and Ma\~nosas~\cite{CimGasMan2001} proved that Condition~$\mathrm{C}_2$ implies global asymptotic stability. Whether Condition~$\mathrm{C}_2$ suffices for general smooth maps on $\R^2$ remained open and was posed explicitly as Problem~20 in Gasull's survey~\cite{Gas2021}:
+
+\medskip
+\noindent\textbf{Problem 20 (Gasull~\cite{Gas2021}; LaSalle~\cite{Las1976}).}
+\emph{Let $F \colon \R^2 \to \R^2$ be a smooth map having a fixed point and such that $\rho(|\D F(x)|) < 1$ for all $x \in \R^2$. Is it true that the fixed point is globally asymptotically stable?}
+\medskip
+
+We answer this question in the negative for both $C^\infty$ and globally real-analytic ($C^\omega$) maps, and we establish the exact minimal-period threshold under~$\mathrm{C}_2$:
+
+\begin{theorem}[Explicit $C^\infty$ disproof of Condition $\mathrm{C}_2$]\label{thm:smooth}
+There exists an explicit elementary map $F \in C^\infty(\R^2, \R^2)$ such that:
+\begin{enumerate}
+  \item $F(0,0) = (0,0)$;
+  \item $\rho(|\D F(x,y)|) \le 2/3 < 1$ for all $(x,y) \in \R^2$, with equality at $(0,9)$;
+  \item the three integer points $q_1 = (0,27)$, $q_2 = (-9,9)$, and $q_3 = (15,3)$ form an exact $3$-periodic orbit $F(q_1) = q_2$, $F(q_2) = q_3$, $F(q_3) = q_1$, so $(0,0)$ is not globally asymptotically stable;
+  \item the $3$-periodic orbit is locally hyperbolically attracting, with $\rho(\D(F^3)(q_1)) = 1/27 < 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Globally real-analytic $C^\omega$ disproof]\label{thm:analytic}
+There exists a single-formula globally real-analytic map $F_\kappa \in C^\omega(\R^2, \R^2)$ such that $F_\kappa(0,0) = (0,0)$, $\rho(|\D F_\kappa(x,y)|) < 3/4 < 1$ for all $(x,y) \in \R^2$, and $F_\kappa$ has a locally attracting $3$-periodic orbit disjoint from $(0,0)$. Hence $(0,0)$ is not globally asymptotically stable.
+\end{theorem}
+
+\begin{theorem}[Minimal-period sharpness under $\mathrm{C}_2$]\label{thm:sharpness}
+Let $F \colon \R^2 \to \R^2$ be differentiable everywhere and satisfy $\rho(|\D F(x,y)|) < 1$ for all $(x,y) \in \R^2$. Then:
+\begin{enumerate}
+  \item for every pair $p \neq q$ in $\R^2$, there exists $i \in \{1,2\}$ such that $|F_i(p) - F_i(q)| < |p_i - q_i|$;
+  \item $F$ has at most one fixed point;
+  \item $F$ has no $2$-periodic orbit and no $90^\circ$-symmetric $4$-periodic orbit $(r,0) \mapsto (0,s) \mapsto (-r,0) \mapsto (0,-s)$ with $r,s \neq 0$.
+\end{enumerate}
+In particular, period~$3$ is the exact minimal possible period of any non-trivial periodic orbit under Condition~$\mathrm{C}_2$ in $\R^2$.
+\end{theorem}
+
+\begin{remark}
+Theorem~\ref{thm:sharpness}(3) clarifies structurally why Szlenk's $90^\circ$-symmetric $4$-cycle construction for $\mathrm{C}_1$~\cite{CimGasMan1999} cannot be adapted to $\mathrm{C}_2$, whereas an asymmetric $3$-cycle circumvents the coordinatewise contraction obstruction.
+\end{remark}
+
+\section{Spectral Radius Preliminaries}
+
+\begin{lemma}[Nonnegative $2 \times 2$ spectral radius and domination]\label{lem:specrad}
+Let $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ be a real $2 \times 2$ matrix with $a,b,c,d \ge 0$.
+\begin{enumerate}
+  \item $\rho(M) = \frac{1}{2}\bigl(a + d + \sqrt{(a-d)^2 + 4bc}\bigr)$.
+  \item If $b = 0$ or $c = 0$, then $\rho(M) = \max(a, d)$.
+  \item For every $\theta > 0$, $\rho(M) < \theta$ if and only if $a < \theta$, $d < \theta$, and $bc < (\theta - a)(\theta - d)$.
+  \item For any real $2 \times 2$ matrix $A$, every complex eigenvalue $\lambda \in \C$ of $A$ satisfies $|\lambda| \le \rho(|A|)$. Moreover, $\rho(|A|) < 1$ implies the Jury inequalities $|\tr(A)| < 1 + \det(A)$ and $\det(A) < 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The characteristic polynomial of $M$ is $\lambda^2 - (a+d)\lambda + (ad-bc)$, with discriminant $\Delta = (a-d)^2 + 4bc \ge 0$. Its roots $\lambda_{\pm} = \frac{1}{2}(a + d \pm \sqrt{\Delta})$ are real and satisfy $-\lambda_+ \le \lambda_- \le \lambda_+$ since $a+d \ge 0$ and $\sqrt{\Delta} \ge 0$. Hence $\rho(M) = \lambda_+$, proving~(1). If $bc = 0$, then $\sqrt{\Delta} = |a-d|$ and $\rho(M) = \frac{1}{2}(a+d+|a-d|) = \max(a,d)$, proving~(2).
+
+For~(3), note that $\max(a,d) \le \rho(M)$. If $\rho(M) < \theta$, then $a < \theta$, $d < \theta$, $2\theta - a - d > 0$, and $\sqrt{\Delta} < 2\theta - a - d$; squaring both sides gives $(a-d)^2 + 4bc < (2\theta - a - d)^2 = (a-d)^2 + 4(\theta - a)(\theta - d)$, i.e., $bc < (\theta - a)(\theta - d)$. The converse reverses these equivalences directly.
+
+For~(4), let $A = \begin{pmatrix} a' & b' \\ c' & d' \end{pmatrix}$ and let $\lambda \in \C$ satisfy $(\lambda - a')(\lambda - d') = b'c'$. Set $r := |\lambda|$. If $r > \rho(|A|)$, then $r > \max(|a'|, |d'|)$ and by~(3) applied to $|A|$ with $\theta = r$ we have $|b'||c'| < (r - |a'|)(r - |d'|)$. On the other hand, the reverse triangle inequality gives $(r - |a'|)(r - |d'|) \le |\lambda - a'|\,|\lambda - d'| = |b'||c'|$, a contradiction. Hence $|\lambda| \le \rho(|A|)$. Finally, if $\rho(|A|) < 1$, then $|a'| < 1$, $|d'| < 1$, and $|b'||c'| < (1-|a'|)(1-|d'|)$; therefore
+\[
+  1 + \det(A) \pm \tr(A) = (1 \pm a')(1 \pm d') - b'c' \ge (1 - |a'|)(1 - |d'|) - |b'||c'| > 0,
+\]
+giving $|\tr(A)| < 1 + \det(A)$, and
+\[
+  \det(A) \le |a'||d'| + |b'||c'| < |a'||d'| + (1-|a'|)(1-|d'|) = 1 - |a'|(1-|d'|) - |d'|(1-|a'|) \le 1. \qedhere
+\]
+\end{proof}
+
+\section{Explicit $C^\infty$ Counterexample (Proof of Theorem~\ref{thm:smooth})}
+
+\begin{lemma}[Explicit $C^\infty$ symmetric ramp]\label{lem:ramp}
+Define $\varphi \colon \R \to \R$ by $\varphi(t) = e^{-1/t}$ for $t > 0$ and $\varphi(t) = 0$ for $t \le 0$. Set
+\[
+  \eta(t) := \frac{\varphi(t)}{\varphi(t) + \varphi(1-t)}, \qquad \psi(s) := \int_0^s \eta(t)\,dt.
+\]
+Then $\eta, \psi \in C^\infty(\R)$, $\psi'(s) = \eta(s) \in [0,1]$ for all $s \in \R$, $\eta(t) = 0$ for $t \le 0$, $\eta(t) = 1$ for $t \ge 1$, $\psi(s) = 0$ for $s \le 0$, and $\psi(s) = s - \frac{1}{2}$ for $s \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Standard induction shows $\varphi \in C^\infty(\R)$ with $\varphi^{(k)}(0) = 0$ for all $k \ge 0$. For every $t \in \R$, either $t > 0$ or $1 - t \ge 1 > 0$, so $\varphi(t) + \varphi(1-t) > 0$. Thus $\eta \in C^\infty(\R)$ satisfies $0 \le \eta \le 1$, $\eta(t) = 0$ for $t \le 0$, $\eta(t) = 1$ for $t \ge 1$, and $\eta(1-t) = 1 - \eta(t)$. By the Fundamental Theorem of Calculus, $\psi \in C^\infty(\R)$ with $\psi' = \eta$, and $\psi(s) = 0$ for $s \le 0$. Substituting $u = 1 - t$ gives $\int_0^1 \eta(t)\,dt = \int_0^1 (1 - \eta(u))\,du$, so $\int_0^1 \eta(t)\,dt = \frac{1}{2}$. Hence for $s \ge 1$, $\psi(s) = \frac{1}{2} + \int_1^s 1\,dt = s - \frac{1}{2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:smooth}]
+Let $\psi \in C^\infty(\R)$ be the ramp of Lemma~\ref{lem:ramp}, and define $F \colon \R^2 \to \R^2$ by
+\[
+  F(x, y) := \left( \frac{2}{3}\,\psi(14 - x)\,\sin\!\left(\frac{\pi y}{18}\right),\quad \frac{1}{3}\,y + 52\,\psi(x - 14) \right).
+\]
+Clearly $F \in C^\infty(\R^2, \R^2)$. Since $\sin(0) = 0$ and $\psi(-14) = 0$, we have $F(0,0) = (0,0)$.
+
+The Jacobian matrix of $F$ at $(x,y) \in \R^2$ is
+\[
+  \D F(x, y) = \begin{pmatrix}
+    -\dfrac{2}{3}\,\eta(14 - x)\,\sin\!\left(\dfrac{\pi y}{18}\right) & \dfrac{\pi}{27}\,\psi(14 - x)\,\cos\!\left(\dfrac{\pi y}{18}\right) \\[10pt]
+    52\,\eta(x - 14) & \dfrac{1}{3}
+  \end{pmatrix}.
+\]
+Because $\eta \ge 0$ and $\psi \ge 0$, the entrywise modulus $|\D F(x,y)|$ is obtained by replacing $\sin$ and $\cos$ with $|\sin|$ and $|\cos|$ and dropping the minus sign in the $(1,1)$ entry. We split into two cases:
+\begin{itemize}
+  \item If $x \ge 14$, then $14 - x \le 0$, so $\eta(14 - x) = \psi(14 - x) = 0$. The top row of $|\D F(x,y)|$ vanishes identically, so $|\D F(x,y)|$ is lower triangular with diagonal $(0, 1/3)$. By Lemma~\ref{lem:specrad}(2), $\rho(|\D F(x,y)|) = 1/3 < 1$.
+  \item If $x < 14$, then $x - 14 < 0$, so $\eta(x - 14) = 0$. Thus $|\D F(x,y)|$ is upper triangular with diagonal $\bigl(\frac{2}{3}\eta(14-x)|\sin(\pi y/18)|, \frac{1}{3}\bigr)$. Since $0 \le \eta \le 1$ and $|\sin| \le 1$, Lemma~\ref{lem:specrad}(2) yields $\rho(|\D F(x,y)|) \le 2/3 < 1$.
+\end{itemize}
+At $(0,9)$, we have $\eta(14) = 1$, $\eta(-14) = 0$, and $\sin(\pi/2) = 1$, so $\rho(|\D F(0,9)|) = 2/3$.
+
+Next we verify the $3$-periodic orbit $q_1 = (0,27)$, $q_2 = (-9,9)$, $q_3 = (15,3)$ using Lemma~\ref{lem:ramp}:
+\begin{align*}
+  F(0, 27) &= \left(\frac{2}{3}\cdot\frac{27}{2}\cdot\sin\!\left(\frac{3\pi}{2}\right),\ \frac{27}{3} + 52\cdot 0\right) = (-9, 9) = q_2, \\
+  F(-9, 9) &= \left(\frac{2}{3}\cdot\frac{45}{2}\cdot\sin\!\left(\frac{\pi}{2}\right),\ \frac{9}{3} + 52\cdot 0\right) = (15, 3) = q_3, \\
+  F(15, 3) &= \left(\frac{2}{3}\cdot 0\cdot\sin\!\left(\frac{\pi}{6}\right),\ \frac{3}{3} + 52\cdot\frac{1}{2}\right) = (0, 27) = q_1.
+\end{align*}
+Hence $F^{3k}(q_1) = q_1 \neq (0,0)$ for all $k \ge 0$, so $F^m(q_1) \not\to (0,0)$ and $(0,0)$ is not globally asymptotically stable.
+
+Finally, evaluating $\D F$ along the orbit gives
+\[
+  \D F(q_1) = \begin{pmatrix} 2/3 & 0 \\ 0 & 1/3 \end{pmatrix}, \qquad
+  \D F(q_2) = \begin{pmatrix} -2/3 & 0 \\ 0 & 1/3 \end{pmatrix}, \qquad
+  \D F(q_3) = \begin{pmatrix} 0 & 0 \\ 52 & 1/3 \end{pmatrix}.
+\]
+By the chain rule,
+\[
+  \D(F^3)(q_1) = \D F(q_3)\,\D F(q_2)\,\D F(q_1) = \begin{pmatrix} 0 & 0 \\ -208/9 & 1/27 \end{pmatrix},
+\]
+whose eigenvalues are $0$ and $1/27$. Thus $\rho(\D(F^3)(q_1)) = 1/27 < 1$, proving local hyperbolic attractivity of $\{q_1, q_2, q_3\}$.
+\end{proof}
+
+\section{Real-Analytic Counterexample (Proof of Theorem~\ref{thm:analytic})}
+
+Set $\kappa := 100$ and $\psi_\kappa(s) := \frac{1}{\kappa}\ln(1 + e^{\kappa s})$. Define $F_\kappa \colon \R^2 \to \R^2$ by
+\[
+  F_\kappa(x, y) := \left( \frac{2}{3}\,\psi_\kappa(9 - x)\,\sin\!\left(\frac{\pi y}{18}\right),\quad \frac{1}{3}\,y + 26\bigl(\psi_\kappa(x - 9) - \psi_\kappa(-9)\bigr) \right).
+\]
+Since $1 + e^{\kappa s} > 0$ for all $s \in \R$, $F_\kappa$ is globally real-analytic on $\R^2$ and $F_\kappa(0,0) = (0,0)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:analytic}]
+We have $\psi_\kappa'(s) = \frac{e^{\kappa s}}{1 + e^{\kappa s}} = \frac{1}{1 + e^{-\kappa s}} \in (0, 1)$ and
+\[
+  |\D F_\kappa(x, y)| = \begin{pmatrix}
+    a & b \\ c & d
+  \end{pmatrix} = \begin{pmatrix}
+    \dfrac{2}{3}\,\psi_\kappa'(9 - x)\left|\sin\!\left(\dfrac{\pi y}{18}\right)\right| & \dfrac{\pi}{27}\,\psi_\kappa(9 - x)\left|\cos\!\left(\dfrac{\pi y}{18}\right)\right| \\[10pt]
+    26\,\psi_\kappa'(x - 9) & \dfrac{1}{3}
+  \end{pmatrix}.
+\]
+Clearly $a \le 2/3 < 3/4$ and $d = 1/3 < 3/4$. Put $u := x - 9$ and $z := 1 + e^{-\kappa u} > 1$; then $\psi_\kappa(-u) = \frac{1}{\kappa}\ln z$ and $\psi_\kappa'(u) = \frac{1}{z}$. Applying $\ln(z/e) \le z/e - 1$ gives $\frac{\ln z}{z} \le \frac{1}{e}$, so $\psi_\kappa(9 - x)\psi_\kappa'(x - 9) \le \frac{1}{e\kappa}$. Using only $e > 2$ and $\pi < 4$,
+\begin{align*}
+  bc &\le \frac{26\pi}{27}\,\psi_\kappa(9 - x)\psi_\kappa'(x - 9) \le \frac{26\pi}{27 e\kappa}
+      < \frac{26 \cdot 4}{27 \cdot 2 \cdot 100} = \frac{13}{675} \\
+     &< \frac{5}{144} = \left(\frac{3}{4} - \frac{2}{3}\right)\left(\frac{3}{4} - \frac{1}{3}\right)
+      \le \left(\frac{3}{4} - a\right)\left(\frac{3}{4} - d\right).
+\end{align*}
+By Lemma~\ref{lem:specrad}(3) with $\theta = 3/4$, $\rho(|\D F_\kappa(x,y)|) < 3/4 < 1$ everywhere on $\R^2$.
+
+To establish a locally attracting $3$-periodic orbit, note that $0 < \ln(1+t) < t$ for $t > 0$ implies $0 < \psi_\kappa(s) - s < e^{-\kappa s}/\kappa$, $0 < \psi_\kappa(s) < e^{\kappa s}/\kappa$, and $0 < \psi_\kappa'(s) < e^{\kappa s}$. Moreover, $e > 2$ and $2^{50} > 10^{15}$ give $e^{-50} < 10^{-15} =: \varepsilon_0$, and $0 \le 1 - \cos t = 2\sin^2(t/2) \le t^2/2$. Define three closed, pairwise disjoint rectangles avoiding $(0,0)$:
+\begin{align*}
+  B_1 &:= [-10^{-4}, 10^{-4}] \times [27 - 10^{-2}, 27 + 10^{-2}], \\
+  B_2 &:= [-6 - 10^{-4}, -6 + 10^{-4}] \times [9 - 4\cdot 10^{-3}, 9 + 4\cdot 10^{-3}], \\
+  B_3 &:= [10 - 10^{-4}, 10 + 10^{-4}] \times [3 - 2\cdot 10^{-3}, 3 + 2\cdot 10^{-3}].
+\end{align*}
+Set $r := \varepsilon_0/\kappa = 10^{-17}$. Straightforward coordinate estimates using $\pi < 4$ yield:
+\begin{itemize}
+  \item On $B_1$: $9 - x \ge 8$, $x - 9 \le -8$, and $|\sin(\frac{\pi y}{18}) + 1| \le \frac{1}{2}(\frac{4 \cdot 10^{-2}}{18})^2$, giving $|F_{\kappa,1}(x,y) + 6| \le \frac{2}{3}(10^{-4} + r) + \frac{2}{3}(9 + 10^{-4} + r)\frac{1}{2}(\frac{4 \cdot 10^{-2}}{18})^2 < 10^{-4}$ and $|F_{\kappa,2}(x,y) - 9| \le \frac{10^{-2}}{3} + 26 r < 4 \cdot 10^{-3}$, so $F_\kappa(B_1) \subset B_2$.
+  \item On $B_2$: $9 - x \ge 14$, $x - 9 \le -14$, and $|\sin(\frac{\pi y}{18}) - 1| \le \frac{1}{2}(\frac{4 \cdot 4 \cdot 10^{-3}}{18})^2$, giving $|F_{\kappa,1}(x,y) - 10| < 10^{-4}$ and $|F_{\kappa,2}(x,y) - 3| \le \frac{4 \cdot 10^{-3}}{3} + 26 r < 2 \cdot 10^{-3}$, so $F_\kappa(B_2) \subset B_3$.
+  \item On $B_3$: $x - 9 \ge 1 - 10^{-4} > 1/2$, giving $|F_{\kappa,1}(x,y)| \le \frac{2}{3} r < 10^{-4}$ and $|F_{\kappa,2}(x,y) - 27| \le \frac{2 \cdot 10^{-3}}{3} + 26(10^{-4} + 2r) < 10^{-2}$, so $F_\kappa(B_3) \subset B_1$.
+\end{itemize}
+Hence $F_\kappa^3(B_1) \subset B_1$. Bounding $|\D F_\kappa|$ entrywise on $B_1, B_2, B_3$ via $|\cos(\frac{\pi(27+\delta y)}{18})| = |\sin(\frac{\pi\delta y}{18})| \le \frac{4|\delta y|}{18}$ (and similarly on $B_2$) gives
+\begin{align*}
+  |\D F_\kappa|_{B_1} &\le M_1 := \begin{pmatrix} \frac{2}{3} & \frac{320}{972}\cdot 10^{-2} \\ 26\varepsilon_0 & \frac{1}{3} \end{pmatrix}, &
+  |\D F_\kappa|_{B_2} &\le M_2 := \begin{pmatrix} \frac{2}{3} & \frac{2048}{972}\cdot 10^{-3} \\ 26\varepsilon_0 & \frac{1}{3} \end{pmatrix}, \\[6pt]
+  |\D F_\kappa|_{B_3} &\le M_3 := \begin{pmatrix} \frac{2}{3}\varepsilon_0 & \frac{4}{27}\cdot 10^{-17} \\ 26 & \frac{1}{3} \end{pmatrix}. & &
+\end{align*}
+By the chain rule, every $z \in B_1$ satisfies $|\D(F_\kappa^3)(z)| \le M_3 M_2 M_1 =: M$ entrywise, where exact rational arithmetic gives $M_{11} \le 10^{-15}$, $M_{12} \le 10^{-17}$, $M_{21} \le 12$, and $M_{22} \le 1/8$. Equipping $\R^2$ with the weighted $\ell_\infty$ norm $\|(u,v)\|_w := \max(100|u|, |v|)$, the Mean Value Theorem along line segments in the convex set $B_1$ yields, for all $z, z' \in B_1$,
+\[
+  \|F_\kappa^3(z') - F_\kappa^3(z)\|_w \le \max\!\left(10^{-15} + 100 \cdot 10^{-17},\ \frac{12}{100} + \frac{1}{8}\right)\|z' - z\|_w \le \frac{49}{200}\|z' - z\|_w,
+\]
+with Lipschitz constant $\frac{49}{200} < \frac{1}{4}$.
+By Banach's Contraction Mapping Theorem on the complete metric space $(B_1, \|\cdot\|_w)$, $F_\kappa^3$ has a unique fixed point $q_1^{(\kappa)} \in B_1$ to which every orbit starting in $B_1$ converges under $F_\kappa^3$. Because $q_2^{(\kappa)} := F_\kappa(q_1^{(\kappa)}) \in B_2$, $q_3^{(\kappa)} := F_\kappa(q_2^{(\kappa)}) \in B_3$, and $B_1, B_2, B_3$ are pairwise disjoint and exclude $(0,0)$, $\{q_1^{(\kappa)}, q_2^{(\kappa)}, q_3^{(\kappa)}\}$ is a locally attracting $3$-periodic orbit of $F_\kappa$ disjoint from $(0,0)$.
+\end{proof}
+
+\section{Minimal-Period Sharpness (Proof of Theorem~\ref{thm:sharpness})}
+
+Call a real $2 \times 2$ matrix $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ a \emph{P-matrix} if $a > 0$, $d > 0$, and $\det A = ad - bc > 0$.
+
+\begin{lemma}[Planar P-matrix sign preservation]\label{lem:pmatrix}
+Let $G = (g_1, g_2) \colon \R^2 \to \R^2$ be differentiable everywhere such that $\D G(z)$ is a P-matrix for every $z \in \R^2$. Then for every $p \neq q$ in $\R^2$, there exists $i \in \{1, 2\}$ with $(q_i - p_i)(g_i(q) - g_i(p)) > 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $p = (x_1, y_1) \neq q = (x_2, y_2)$ satisfy $(x_2 - x_1)(g_1(q) - g_1(p)) \le 0$ and $(y_2 - y_1)(g_2(q) - g_2(p)) \le 0$. Since $\partial_x g_1 > 0$ and $\partial_y g_2 > 0$ everywhere, $g_1(\cdot, y)$ and $g_2(x, \cdot)$ are strictly increasing; hence $x_1 = x_2$ or $y_1 = y_2$ immediately yields a contradiction. Thus $x_1 \neq x_2$ and $y_1 \neq y_2$. Replacing $G(x,y)$ by $(s_1 g_1(s_1 x, s_2 y), s_2 g_2(s_1 x, s_2 y))$ with $s_1, s_2 \in \{\pm 1\}$ conjugates $\D G$ by $\mathrm{diag}(s_1, s_2)$, preserving all principal minors and hence the P-matrix property. We may therefore assume $x_1 < x_2$, $y_1 < y_2$, $g_1(q) \le g_1(p)$, and $g_2(q) \le g_2(p)$.
+
+Consider the compact set
+\[
+  E := \{(x,y) \in [x_1, x_2] \times [y_1, y_2] : g_1(x,y) \le g_1(p) \text{ and } g_2(x,y) \le g_2(p)\}.
+\]
+We claim $p$ is isolated in $E$. Write $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} := \D G(p)$. For any $(h,k) \in [0,\infty)^2 \setminus \{(0,0)\}$, we cannot have both $ah + bk \le 0$ and $ch + dk \le 0$: since $a,d > 0$, this forces $h, k > 0$ and $b, c < 0$, whence $ah \le (-b)k$ and $dk \le (-c)h$, giving $adhk \le bchk$ and $ad - bc \le 0$, contradicting that $A$ is a P-matrix. By compactness of $S_+ := \{(h,k) \in [0,\infty)^2 : h + k = 1\}$, we have $\delta_0 := \min_{(h,k) \in S_+} \max(ah + bk, ch + dk) > 0$. By Fr\'echet differentiability of $G$ at $p$, there exists $\varepsilon > 0$ such that for all $z = p + (h,k)$ with $\|(h,k)\|_\infty < \varepsilon$,
+\[
+  \|G(z) - G(p) - A(h,k)\|_\infty \le \frac{\delta_0}{4}\|(h,k)\|_\infty.
+\]
+For $z \in E \setminus \{p\}$ with $\|z - p\|_\infty < \varepsilon$, writing $s := h + k > 0$ gives $\|z - p\|_\infty \le s$ and $\max(ah + bk, ch + dk) \ge \delta_0 s$, forcing $\max(g_1(z) - g_1(p), g_2(z) - g_2(p)) \ge \frac{3}{4}\delta_0 s > 0$, contradicting $z \in E$.
+
+Thus $E' := E \setminus \{p\} = E \cap \{z : \|z - p\|_\infty \ge \varepsilon\}$ is compact and nonempty ($q \in E'$). Let $z^* = (x^*, y^*) \in E'$ minimize $x + y$ on $E'$. Strict monotonicity along coordinate axes gives $x^* > x_1$ and $y^* > y_1$. Hence for every direction $(h,k) \in [0,\infty)^2 \setminus \{(0,0)\}$ and all sufficiently small $\tau > 0$, the point $z_\tau := z^* - \tau(h,k)$ lies in $[x_1, x_2] \times [y_1, y_2] \setminus \{p\}$ with strictly smaller coordinate sum, so $z_\tau \notin E'$. We derive a contradiction in all four cases:
+\begin{itemize}
+  \item $g_1(z^*) < g_1(p)$ and $g_2(z^*) < g_2(p)$: continuity gives $z^* - \tau(1,0) \in E'$ for small $\tau > 0$.
+  \item $g_1(z^*) = g_1(p)$ and $g_2(z^*) < g_2(p)$: since $\partial_x g_1(z^*) > 0$, $z^* - \tau(1,0) \in E'$ for small $\tau > 0$.
+  \item $g_1(z^*) < g_1(p)$ and $g_2(z^*) = g_2(p)$: symmetrically $z^* - \tau(0,1) \in E'$ for small $\tau > 0$.
+  \item $g_1(z^*) = g_1(p)$ and $g_2(z^*) = g_2(p)$: write $A^* = \begin{pmatrix} a^* & b^* \\ c^* & d^* \end{pmatrix} := \D G(z^*)$. Since $A^*$ is a P-matrix, there exists $(h,k) \in (0,\infty)^2$ with $a^* h + b^* k > 0$ and $c^* h + d^* k > 0$ (explicitly: $(1,1)$ if $b^*, c^* \ge 0$; $(-b^*/a^* + 1, 1)$ if $b^* < 0 \le c^*$; $(1, -c^*/d^* + 1)$ if $c^* < 0 \le b^*$; and any $(r, 1)$ with $-b^*/a^* < r < d^*/(-c^*)$ when $b^*, c^* < 0$). Along $\tau \mapsto z^* - \tau(h,k)$, both coordinate functions have strictly negative right derivatives at $\tau = 0$, giving $z_\tau \in E'$ for small $\tau > 0$.
+\end{itemize}
+Every case contradicts the minimality of $z^*$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
+Fix $p \neq q$ in $\R^2$. Choose $s_1, s_2 \in \{\pm 1\}$ so that $s_i(q_i - p_i)(F_i(q) - F_i(p)) = |q_i - p_i|\,|F_i(q) - F_i(p)|$ for $i \in \{1,2\}$, and set $G(x,y) := (x - s_1 F_1(x,y),\, y - s_2 F_2(x,y))$. At each $(x,y)$, write $\D F(x,y) = \begin{pmatrix} u_x & u_y \\ v_x & v_y \end{pmatrix}$. By Lemma~\ref{lem:specrad}(3) applied to $|\D F(x,y)|$ with $\theta = 1$, we have $|u_x| < 1$, $|v_y| < 1$, and $|u_y||v_x| < (1 - |u_x|)(1 - |v_y|)$. Hence
+\[
+  1 - s_1 u_x \ge 1 - |u_x| > 0, \qquad 1 - s_2 v_y \ge 1 - |v_y| > 0,
+\]
+\[
+  \det \D G(x,y) = (1 - s_1 u_x)(1 - s_2 v_y) - s_1 s_2 u_y v_x \ge (1 - |u_x|)(1 - |v_y|) - |u_y||v_x| > 0,
+\]
+so $\D G(x,y)$ is a P-matrix everywhere. By Lemma~\ref{lem:pmatrix}, there exists $i \in \{1,2\}$ such that
+\[
+  0 < (q_i - p_i)\bigl((q_i - p_i) - s_i(F_i(q) - F_i(p))\bigr) = |q_i - p_i|\bigl(|q_i - p_i| - |F_i(q) - F_i(p)|\bigr),
+\]
+forcing $|F_i(p) - F_i(q)| < |p_i - q_i|$. This proves~(1).
+
+For~(2), if $F(p) = p$ and $F(q) = q$ with $p \neq q$, then $|F_i(p) - F_i(q)| = |p_i - q_i|$ for both $i \in \{1,2\}$, contradicting~(1). For~(3), if $F(p) = q$ and $F(q) = p$ with $p \neq q$, then $|F_i(p) - F_i(q)| = |q_i - p_i| = |p_i - q_i|$ for both $i \in \{1,2\}$, again contradicting~(1). Finally, if $F(r,0) = (0,s)$ and $F(0,s) = (-r,0)$ with $r,s \neq 0$, taking $p = (r,0)$ and $q = (0,s)$ gives $|F_1(p) - F_1(q)| = |r| = |p_1 - q_1|$ and $|F_2(p) - F_2(q)| = |s| = |p_2 - q_2|$, contradicting~(1).
+\end{proof}
+
+\section{Machine Verification}
+
+The core results of this paper (Lemmas~\ref{lem:specrad}--\ref{lem:pmatrix} and Theorems~\ref{thm:smooth}--\ref{thm:sharpness}) are formally verified in Lean~4 (\texttt{v4.33.1}) with Mathlib in the module
+\begin{center}
+  \texttt{Conjectures.GasullLaSallePlanarGAS},
+\end{center}
+depending only on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Specifically, Lean certifies the smooth return Jacobian and eigenvalue bound $\rho(\D(F^3)(0,27)) = 1/27$, and for $F_\kappa$ the weighted Banach contraction and convergence of every orbit starting in the closed trapping box $B_1$ (from which open-neighborhood attraction follows as a mathematical corollary because $q_1^{(\kappa)}$ lies in the interior of $B_1$). An independent standard-library Python script (\texttt{verify.py}) additionally checks the exact rational arithmetic, high-precision localization of the real-analytic $3$-cycle, and grid/sample spectral-radius bounds.
+
+\begin{thebibliography}{9}
+
+\bibitem{Cim1997}
+A.~Cima, A.~van den Essen, A.~Gasull, E.~Hubbers, and F.~Ma\~nosas,
+A polynomial counterexample to the Markus--Yamabe conjecture,
+\emph{Adv. Math.} \textbf{131} (1997), no.~2, 453--457.
+
+\bibitem{CimGasMan1999}
+A.~Cima, A.~Gasull, and F.~Ma\~nosas,
+The discrete Markus--Yamabe problem,
+\emph{Nonlinear Anal.} \textbf{35} (1999), no.~3, 343--354.
+
+\bibitem{CimGasMan2001}
+A.~Cima, A.~Gasull, and F.~Ma\~nosas,
+On La Salle's problems,
+\emph{Ann. Polon. Math.} \textbf{76} (2001), no.~1--2, 33--46.
+
+\bibitem{Gan1959}
+F.~R.~Gantmacher,
+\emph{The Theory of Matrices}, Vol.~2,
+Chelsea Publishing Co., New York, 1959.
+
+\bibitem{Gas2021}
+A.~Gasull,
+Some open problems in low dimensional dynamical systems,
+\emph{SeMA J.} \textbf{78} (2021), 233--269; \texttt{arXiv:2012.02524}.
+
+\bibitem{Las1976}
+J.~P.~LaSalle,
+\emph{The Stability of Dynamical Systems},
+CBMS-NSF Regional Conference Series in Applied Mathematics, Vol.~25,
+SIAM, Philadelphia, 1976.
+
+\end{thebibliography}
+
+\end{document}
