@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\spV}{\operatorname{sp}V_t}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\emergencystretch=3em
+
+\title{Jones span versus skein tree depth:\\
+a counterexample to a candidate inequality of Jab\l{}onowski}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jab\l{}onowski (arXiv:2605.22652, Section~5) lists the candidate inequality
+$\lceil \spV(K)/2\rceil \le \td(K)$ between the span of the Jones polynomial and the skein tree
+depth of a knot. We show that it fails for the $13$-crossing pretzel knot
+$K = P(-3,-3,-3,1,3)$, which has $\spV(K) = 11$ and $\td(K) = 5$. Every pretzel knot
+$P(-(2a_1+1), -(2a_2+1), -(2a_3+1), 1, 2b+1)$ with $a_1,a_2,a_3,b \ge 1$ is a counterexample, and
+connected sums of $K$ make the gap $\lceil \spV/2\rceil - \td$ unbounded. In the other direction,
+$\spV(K) \le 4\td(K) - 2$ for every nontrivial knot, and the candidate holds when $\td(K) \le 2$.
+The algebraic part of the argument, stated for abstract oriented skein trees, is formalized in
+Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Conventions and statement}
+
+We follow Convention~1.2 of the source: the HOMFLY-PT polynomial satisfies
+\[
+  a P_{L_+} - a^{-1} P_{L_-} = z P_{L_0}, \qquad P_{U_r} = \Bigl(\frac{a - a^{-1}}{z}\Bigr)^{r-1},
+\]
+where $U_r$ is the $r$-component unlink. The Jones polynomial is
+$V_L(t) = P_L(t^{-1}, t^{1/2} - t^{-1/2})$, so that
+$t^{-1} V_{L_+} - t V_{L_-} = (t^{1/2} - t^{-1/2}) V_{L_0}$ and
+$V_{U_r} = (-t^{1/2} - t^{-1/2})^{r-1}$. We write $q = t^{1/2}$ when half-integral exponents occur.
+The span is $\spV(L) = \max\deg_t V_L - \min\deg_t V_L$.
+
+An \emph{ordinary oriented binary skein tree} of a link $L$ (source, Appendix~A, item~4) has a
+diagram of $L$ at the root and unlink diagrams at the leaves; at an internal vertex one crossing is
+chosen, one child is obtained by switching it and the other by its oriented smoothing; Reidemeister
+moves are free. The depth is the maximal number of edges on a root-to-leaf path, and $\td(L)$ is the
+minimal depth over all trees and diagrams.
+
+The source records nine candidate inequalities, each passing a screen of $12{,}965$ prime knots
+through $13$ crossings. Candidate~(c7) is
+\[
+  \Bigl\lceil \frac{\spV(K)}{2} \Bigr\rceil \le \td(K).
+\]
+
+\begin{theorem}\label{thm:main}
+Let $K = P(-3,-3,-3,1,3)$. Then $\spV(K) = 11$ and $\td(K) = 5$; in particular (c7) fails for $K$.
+More generally, for $a_1,a_2,a_3,b \ge 1$ the knot
+$K(a_1,a_2,a_3,b) = P(-(2a_1+1), -(2a_2+1), -(2a_3+1), 1, 2b+1)$ satisfies
+\[
+  \spV = 2(a_1+a_2+a_3+b) + 3, \qquad \td \le a_1+a_2+a_3+b+1, \qquad \td \ge 5,
+\]
+so $\lceil \spV/2\rceil = a_1+a_2+a_3+b+2 > \td$. For the $m$-fold connected sum,
+$\spV(K^{\# m}) = 11m$ and $4m + 1 \le \td(K^{\# m}) \le 5m$, so
+$\lceil \spV/2 \rceil - \td \ge \lceil m/2 \rceil$.
+\end{theorem}
+
+\begin{theorem}\label{thm:bound}
+For a $c$-component link $L$, $\lvert \deg_t V_L \rvert \le 2\td(L) + (c-1)/2$ for every exponent
+of $V_L$, hence $\spV(L) \le 4\td(L) + c - 1$. For every nontrivial knot $K$,
+$\spV(K) \le 4\td(K) - 2$, and if $\td(K) \le 2$ then $\spV(K) \le 2\td(K)$. The bound
+$\max\deg_t V_K \le 2\td(K)$ is attained by $T(2,3)^{\# m}$ for all $m \ge 1$.
+\end{theorem}
+
+The correction $c - 1$ is needed: $\td(U_c) = 0$ and $\spV(U_c) = c - 1$. Together,
+$11/5 \le \sup_{K \ne U_1} \spV(K)/\td(K) \le 4$.
+
+\section{Abstract skein trees}
+
+\begin{definition}
+An \emph{abstract skein tree} is a leaf $U_r$ ($r \ge 0$) or a vertex
+$\langle \varepsilon; S, M\rangle$ with a sign $\varepsilon = \pm$ and subtrees $S$ (switch) and
+$M$ (smoothing). It is \emph{valid for $c$ components} if it is a leaf $U_c$ with $c \ge 1$, or a
+vertex whose $S$ is valid for $c$ and whose $M$ is valid for $c+1$ or $c-1 \ge 1$ components. Its
+invariants are defined recursively by $P(U_r) = ((a-a^{-1})/z)^{r-1}$,
+$V(U_r) = (-q - q^{-1})^{r-1}$ and
+\begin{align*}
+  P\langle +; S, M\rangle &= a^{-2} P(S) + a^{-1} z P(M), &
+  V\langle +; S, M\rangle &= q^4 V(S) + (q^3 - q) V(M),\\
+  P\langle -; S, M\rangle &= a^{2} P(S) - a z P(M), &
+  V\langle -; S, M\rangle &= q^{-4} V(S) + (q^{-3} - q^{-1}) V(M).
+\end{align*}
+\end{definition}
+
+These are the skein relations solved for the root: at a positive crossing the root is $L_+$ and
+the switched child is $L_-$, at a negative crossing the root is $L_-$. Switching preserves the
+number of components and an oriented smoothing changes it by one. Hence every diagrammatic skein
+tree of $L$ yields a valid abstract tree of the same depth with invariants $(P_L, V_L)$. Writing
+$\td_{\mathrm{abs}}(P, V)$ for the minimal depth of a valid abstract tree with invariants $(P, V)$,
+we get $\td_{\mathrm{abs}}(P_L, V_L) \le \td(L)$. All lower bounds below are proved for
+$\td_{\mathrm{abs}}$.
+
+\begin{lemma}[Degree bound]\label{lem:deg}
+If $T$ is valid for $c$ components and has depth $d$, every $q$-exponent $n$ of $V(T)$ satisfies
+$\lvert n\rvert \le 4d + c - 1$.
+\end{lemma}
+
+\begin{proof}
+Induction on $T$. For $U_c$ the exponents of $(-q-q^{-1})^{c-1}$ lie in $[-(c-1), c-1]$. At a
+positive vertex, $q^4 V(S)$ has exponents in $[-(4d + c - 5) + 4,\, 4d + c - 1]$ and
+$(q^3 - q)V(M)$ with $c' = c \pm 1$ has exponents in
+$[-(4d - 4 + c) + 1,\, 4d - 4 + c + 3]$; both lie in $[-(4d + c - 1), 4d + c - 1]$. Negative vertices
+are symmetric.
+\end{proof}
+
+\begin{proposition}\label{prop:knot}
+Let $T$ be valid for one component and of depth $d \ge 1$. Then $\spV(V(T)) \le 4d - 2$. If
+$d \le 2$ then $\spV(V(T)) \le 2d$.
+\end{proposition}
+
+\begin{proof}
+The root is a vertex; its switch child is valid for one component and its smoothing child for two.
+By Lemma~\ref{lem:deg}, $V(S)$ has exponents in $[-4(d-1), 4(d-1)]$ and $V(M)$ in
+$[-(4d-3), 4d-3]$. At a positive root, $V(T)$ has exponents in $[4 - 4d, 4d]$, a $q$-span of
+$8d - 4$; a negative root gives $[-4d, 4d - 4]$.
+
+If $d \le 1$, both children are leaves, $S = U_1$, $M = U_2$, and a direct computation gives
+$V(T) = 1$. If $d = 2$, then $V(S) = 1$ and $M$ is $U_2$ or a vertex with children $U_2$ and $U_1$
+or $U_3$. In the latter case $V(M)$ is supported in $[-1,5]$ for a positive and in $[-5,1]$ for a
+negative vertex. Substituting into the root recursion, $V(T)$ is supported in an interval of
+$q$-length $8$, so $\spV \le 4$.
+\end{proof}
+
+Applying Proposition~\ref{prop:knot} to an optimal tree proves the knot statements of
+Theorem~\ref{thm:bound}, since a tree of depth $0$ for a knot is $U_1$. For
+$T(2,3)^{\# m}$, $V = (t + t^3 - t^4)^m$ has $\max\deg_t V = 4m$, so Lemma~\ref{lem:deg} forces
+$\td \ge 2m$, while the tree of $T(2,3)$ has depth $2$ and Lemma~\ref{lem:graft} below gives
+$\td \le 2m$.
+
+\begin{lemma}[Theorem~3.1 of the source]\label{lem:lead}
+If $T$ has depth at most $d$, then $\deg_z P(T) \le d$ and $[z^d]P(T)$ is either $0$ or
+$(-1)^j a^{2j - d}$ for some $0 \le j \le d$.
+\end{lemma}
+
+\begin{proof}
+For a leaf the only $z$-exponent is $-(r-1) \le 0$, and $[z^0]P(U_1) = 1$. At a vertex the switch
+term has $z$-degree at most $d - 1$, so $[z^d]P(T)$ is $a^{-1}[z^{d-1}]P(M)$ at a positive and
+$-a[z^{d-1}]P(M)$ at a negative vertex.
+\end{proof}
+
+\begin{lemma}[Connected sums]\label{lem:graft}
+Let $T_1$, $T_2$ be valid knot trees. Replacing each leaf $U_r$ of $T_1$ by $T_2$ with $r-1$ extra
+split unknots at every vertex gives a valid knot tree of depth at most $d_1 + d_2$ with
+$P = P(T_1)P(T_2)$ and $V = V(T_1)V(T_2)$. Diagrammatically, the resolutions of $T_1$ are carried
+out on $D_1 \# D_2$ away from $D_2$; each leaf is $D_2 \sqcup U_{r-1}$, which is then resolved by
+$T_2$. Hence $\td(K_1 \# K_2) \le \td(K_1) + \td(K_2)$.
+\end{lemma}
+
+\begin{proof}
+Adding $k$ split unknots multiplies $V$ by $(-q-q^{-1})^k$ and $P$ by $((a-a^{-1})/z)^k$, by
+induction. The product formulas follow by induction on $T_1$, since the recursions are linear.
+\end{proof}
+
+\section{Pretzel diagrams}
+
+Let $P(p_1, \dots, p_k)$ be the standard diagram with $k$ vertical twist columns, all $p_i$ odd,
+column $i$ containing $\lvert p_i\rvert$ crossings with the NW--SE strand over if $p_i > 0$ and
+the NE--SW strand over if $p_i < 0$; top and bottom arcs join column $i$ to column $i+1$
+cyclically.
+
+\begin{lemma}\label{lem:pretzel}
+Orient all top and bottom arcs from left to right.
+\begin{enumerate}
+\item The orientation is consistent; every crossing of column $i$ has sign $\sgn p_i$; the diagram
+  has one component for odd $k$ and two for even $k$.
+\item Switching a crossing of column $i$ and applying one Reidemeister~II move replaces $p_i$ by
+  $p_i - 2\sgn p_i$.
+\item Smoothing a crossing of column $i$ and applying $\lvert p_i\rvert - 1$ Reidemeister~I moves
+  deletes column $i$ ($k \ge 2$), with the same orientation convention.
+\item Cyclically adjacent columns with parameters $+1, -1$ cancel by one Reidemeister~II move;
+  $P(+1,-1) = U_2$ and $P(p) = U_1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\lvert p_i\rvert$ is odd, a strand entering a column at the top left going down leaves at
+the bottom right, and a strand entering at the bottom left leaves at the top right. At even rows
+the strands run NW$\to$SE and SW$\to$NE, at odd rows NE$\to$SW and SE$\to$NW; in all four cases
+the determinant of (over, under) directions has sign $\sgn p_i$. Following a strand through two
+columns advances the column index by $2$ modulo $k$, which gives the component count. For (2),
+the switched crossing and an adjacent crossing of the same column form a bigon. For (3), the
+oriented smoothing joins NW to NE and SW to SE (or the reverse at odd rows), and the crossings
+above and below untwist by Reidemeister~I. For (4), one strand passes over the other at both
+crossings of the adjacent pair.
+\end{proof}
+
+By Lemma~\ref{lem:pretzel}, each resolution of a crossing in a negative column of
+$P(-p_1, -p_2, -p_3, 1, q)$ gives two diagrams of the same kind with fewer crossings. The resulting
+trees are listed recursively: write $A_m$ for the tree of $P(x,y)$ with $x + y = 2m \ge 0$ (the
+antiparallel torus link $T(2,2m)$), with $A_0 = U_2$ and $A_{m} = \langle +; A_{m-1}, U_1\rangle$;
+$B_a$ for $P(-(2a+1), 1, 2b+1)$ with $B_0 = U_1$, $B_a = \langle -; B_{a-1}, A_{b+1}\rangle$; and
+similarly for four and five columns, always resolving the leftmost column with parameter at most
+$-3$, with the four-column base case $P(-1,-1,1,q) \to P(-1,q) = A_b$ reducing directly to $A_b$
+and the five-column base case $P(-1,-1,-1,1,q) \to P(-1,-1,q)$ resolving a $-1$ column. For $K$ this gives
+the following tree of depth $5$ with $29$ vertices (each line shows the diagram after free
+Reidemeister moves and the resolved column).
+\begin{center}
+\small
+\begin{tabular}{ll}
+$P(-3,-3,-3,1,3)$, column 1 & switch: $P(-1,-3,-3,1,3)$; smooth: $P(-3,-3,1,3)$\\
+$P(-1,-3,-3,1,3)$, column 2 & switch: $P(-1,-1,-3,1,3)$; smooth: $P(-1,-3,1,3)$\\
+$P(-1,-1,-3,1,3)$, column 3 & switch: $P(-1,-1,3)$; smooth: $P(-1,3)$\\
+$P(-1,-1,3)$, column 1 & switch: $P(3) = U_1$; smooth: $P(-1,3)$\\
+$P(-1,-3,1,3)$, column 2 & switch: $P(-1,3)$; smooth: $P(3) = U_1$\\
+$P(-3,-3,1,3)$, column 1 & switch: $P(-1,-3,1,3)$; smooth: $P(-3,1,3)$\\
+$P(-3,1,3)$, column 1 & switch: $P(3) = U_1$; smooth: $P(1,3)$\\
+$P(1,3)$, column 2 & switch: $P(1,1)$; smooth: $P(1) = U_1$\\
+$P(-1,3)$ or $P(1,1)$ & switch: $U_2$; smooth: $U_1$
+\end{tabular}
+\end{center}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{The knot $K$.} Evaluating the recursion along the tree gives
+\begin{gather*}
+  P_K = (3a^2 - 2a^4 - a^6 + a^8) + (a^{-2} - 1 - a^6) z^2 - (1 + a^2) z^4,\\
+  V_K = t^{-8} - t^{-7} + t^{-6} - t^{-5} - 3t^{-4} + 4t^{-3} - 4t^{-2} + 7t^{-1} - 5 + 4t
+  - 3t^2 + t^3,
+\end{gather*}
+so $\spV(K) = 11$ and $\td(K) \le 5$. Since $\deg_z P_K = 4$ and $[z^4]P_K = -1 - a^2$ is not a
+signed monomial, Lemma~\ref{lem:lead} excludes trees of depth $\le 4$, so $\td(K) = 5$. The
+Conway polynomial is $\nabla_K = P_K(1,z) = 1 - z^2 - 2z^4$.
+
+$K$ is the Montesinos knot $M(1; (3,-1), (3,-1), (3,-1), (3,1))$ with four rational tangles, hence
+prime by Lickorish's theorem. The coefficients of $t^{-5}$ and $t^{-4}$ in $V_K$ are both negative,
+so $K$ is not alternating (Kauffman, Murasugi, Thistlethwaite), and $c(K) \ge \spV(K) + 1 = 12$.
+Seifert's algorithm on the diagram gives $13$ crossings and $10$ circles, so
+$4 = \deg \nabla_K \le 2g(K) \le 4$ and $g(K) = 2$.
+
+\paragraph{The family.}
+The trees have depth at most $a_1 + a_2 + a_3 + b + 1$ by induction on $a_1 + a_2 + a_3$: each
+switch lowers one $a_i$ by one, and each smoothing produces a diagram with fewer
+negative columns whose tree is shallower by at least one. For the Jones polynomial we track the
+extreme terms through the recursion. With $V$ in powers of $q$:
+\begin{itemize}
+\item $A_m$ is supported in $[-1, 4m + 1]$ with top coefficient $-1$; for $m \ge 1$ in
+  $[1, 4m + 1]$.
+\item $P(-1, -(2a+1), 1, 2b+1)$ has the Jones polynomial of $A_{b-a}$ if $a \le b$ and of the mirror
+  tree if $a \ge b$; for $a, b \ge 1$ it is supported in $[3 - 4a, 4b - 3]$.
+\item $B_a$ ($a \ge 1$) is supported in $[-4a, 4b + 4]$ with both extreme coefficients $1$.
+\item $P(-(2a_1+1), -(2a_2+1), 1, 2b+1)$ ($a_1, a_2, b \ge 1$) is supported in
+  $[-4a_1 - 4a_2 + 1, 4b + 3]$ with extreme coefficients $1$ and $-1$.
+\item $K(a_1,a_2,a_3,b)$ is supported in $[-4(a_1+a_2+a_3+1), 4b + 2]$ with both extreme
+  coefficients $1$.
+\end{itemize}
+Here $A_m$ uses the positive-crossing recursion $V = q^4 V(S) + (q^3 - q)V(M)$, whose highest
+term comes uniquely from $q^4 V(S)$. All remaining three-, four-, and five-column steps use the
+negative-crossing recursion $V = q^{-4}V(S) + (q^{-3} - q^{-1})V(M)$: the lowest term comes
+uniquely from $q^{-4}V(S)$ at every step except the $a_1 = 1$ base step of the four-column family,
+where it comes uniquely from $q^{-3}V(M)$ (since $q^{-4}V(S)$ starts at $-4a_2 - 1 > -4a_2 - 3$),
+and the highest term of $B_a$, of the four-column family, and of $K(a_1,a_2,a_3,b)$ ($a_1 \ge 1$,
+with the intermediate $a_1 = 0$ five-column step bounded above by $4b$) comes uniquely from $-q^{-1}V(M)$,
+so no cancellation occurs. Hence $\spV = (4b + 2 + 4(a_1 + a_2 + a_3 + 1))/2 = 2(a_1+a_2+a_3+b) + 3$.
+The same spans follow from the Kauffman bracket: with $d = -A^2 - A^{-2}$ and twist tangles
+$T_n = h_n H + v_n V$, one has
+$d\langle P(p_1,\dots,p_k)\rangle = (d^2 - 1)\prod h_{p_i} + \prod (h_{p_i} + d v_{p_i})$, and
+for $K(a_1,a_2,a_3,b)$ the second product strictly dominates the first at both ends.
+
+For the lower bound, the Conway skein relation along the same trees gives
+$\deg \nabla = 4$ and $[z^4]\nabla = -a_1 a_2 a_3 (b+1)$, whose absolute value is at least $2$, so
+$\td \ge 5$ by Lemma~\ref{lem:lead} at $a = 1$ (Corollary~3.3 of the source). Primality follows
+from Lickorish's theorem as for $K$.
+
+\paragraph{Connected sums.} $V$ is multiplicative and $\mathbb{Z}[t^{\pm 1}]$ is a domain, so
+$\spV(K^{\# m}) = 11m$; Lemma~\ref{lem:graft} gives $\td(K^{\# m}) \le 5m$; and
+$[z^{4m}]P_{K^{\# m}} = (-1-a^2)^m$ gives $\td \ge 4m + 1$ by Lemma~\ref{lem:lead}. Finally
+$\lceil 11m/2 \rceil - 5m = \lceil m/2 \rceil$. \qed
+
+\section{Formalization}
+
+The Lean file \lean{Conjectures/JablonowskiJonesSpanSkeinDepth.lean} (Lean 4.33.1, Mathlib)
+defines abstract skein trees, validity, depth, $P$ and $V$ (with values in Mathlib's
+\lean{LaurentPolynomial} $\mathbb{Z}$ and \lean{AddMonoidAlgebra} $\mathbb{Z}\,(\mathbb{Z}\times
+\mathbb{Z})$), and the minimal depth $\td_{\mathrm{abs}}$. It proves the skein relations of the
+recursion, Lemma~\ref{lem:deg}, Proposition~\ref{prop:knot}, Lemma~\ref{lem:lead},
+Lemma~\ref{lem:graft} on trees, the exact $P_K$ and $V_K$ of the depth-$5$ tree,
+$\td_{\mathrm{abs}}(P_K, V_K) = 5$, the extreme terms and spans of the family trees,
+$\spV(V_K^m) = 11m$ with $\td_{\mathrm{abs}}(P_K^m, V_K^m) \le 5m$, and
+$\td_{\mathrm{abs}} = 2m$ for $T(2,3)^{\# m}$. A labelled version of the tree of $K$ is checked by
+evaluation to follow the column rules of Lemma~\ref{lem:pretzel} from $P(-3,-3,-3,1,3)$. The
+theorems use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+Not formalized: Lemma~\ref{lem:pretzel} itself and the identification of the abstract trees with
+diagrammatic resolutions (needed for the upper bounds on $\td$ of the actual knots), the
+Kauffman bracket computation, the lower bounds $\td \ge 5$ for the family and $\td \ge 4m+1$ for
+$K^{\# m}$, primality, non-alternation and the genus. A standalone Python script checks $V_K$ by a
+$2^{13}$-state bracket sum on the $13$-crossing diagram, every vertex of the tree, the family for
+$1 \le a_i, b \le 4$, and all abstract knot trees of depth at most $3$; the largest span at depth
+$3$ is $10 = 4\cdot 3 - 2$, so Proposition~\ref{prop:knot} is sharp for abstract trees of depth
+$3$.
+
+\begin{thebibliography}{9}
+\bibitem{J} M. Jab\l{}onowski, \emph{Integer knot invariants: inequalities, computations, and open
+  problems}, arXiv:2605.22652v5, 2026.
+\bibitem{K} L. H. Kauffman, State models and the Jones polynomial, \emph{Topology} 26 (1987)
+  395--407.
+\bibitem{L} W. B. R. Lickorish, Prime knots and tangles, \emph{Trans. Amer. Math. Soc.} 267 (1981)
+  321--332.
+\bibitem{M} K. Murasugi, Jones polynomials and classical conjectures in knot theory,
+  \emph{Topology} 26 (1987) 187--194.
+\bibitem{T} M. B. Thistlethwaite, A spanning tree expansion of the Jones polynomial,
+  \emph{Topology} 26 (1987) 297--309.
+\end{thebibliography}
+
+\end{document}

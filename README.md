@@ -194,6 +194,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **182.** [Strong Choquet games and Baire property on Wijsman hyperspaces without separability (Cao Questions 3.9, 3.10, 4.7 / Zsilinszky 2006 / `ARXM-30058`)](results/cao-beer-wijsman-topology/) | Resolved Questions 3.9, 3.10, and 4.7 affirmatively in ZFC for arbitrary metrizable spaces (including non-separable Choquet theorem and isolation-metric construction), giving the all-compatible-metrics counterpart to Beer's Problem 3.1 | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **183.** [Freeness defect of reduced plane curves with identical ADE singularities (Dimca Conjecture 3.8 / `ARXM-30031`)](results/dimca-freeness-defect/) | Disproved via explicit degree-$7$ pair over $\mathbb{Z}$ with identical $3 \times D_8$ singularities ($\tau = 24$), $\mathrm{mdr}(f_1) = 2 \neq 4 = \mathrm{mdr}(f_2)$, and $\nu(C_1) = 4 \neq 3 = \nu(C_2)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **184.** [Graded Chevalley involutions on conical symplectic singularities (Xu–Zhuang 2026 Problem 30(3) Strong / `ARXM-30105`)](results/xu-zhuang-chevalley-involution/) | Disproved unconditionally via flat hyperkähler cones $(W \oplus W^*)/\Gamma_{p,d}$ ($d \ge 3$) covering both weights $r=2$ ($\dim 6$, $|\Gamma_{7,3}|=63$) and $r=1$ ($\dim 8$, $|\Gamma_{5,4}|=80$), with sharp positive threshold in dimensions $2$ and $4$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **185.** [Universal central extensions of equivariant map algebras (Neher–Savage 2012 §7.2.4 / `ARXM-30074`)](results/neher-savage-equivariant-map-uce/) | Resolved negatively in general: canonical map $\Phi : \mathfrak{uce}((\mathfrak{g} \otimes A)^\Gamma) \to (\mathfrak{uce}(\mathfrak{g} \otimes A))^\Gamma$ can have infinite-dimensional kernel ($\mathfrak{sp}_4 / \mathbb{Z}_2$ and $\mathfrak{so}_8$-triality) or cokernel ($\mathfrak{sp}_8 / (\mathbb{Z}_2)^3$); computed $H_2$ for all perfect $\mathbb{Z}/2$- and triality map algebras | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **186.** [Approximately equal normal PEPS and exponential orthogonality (Cirac–Garre-Rubio–Pérez-García Q12 / `ARXP-30027`)](results/cirac-normal-peps-rigidity/) | Proved volume-law exponential orthogonality for non-equivalent normal PEPS in every dimension $n \ge 1$ (sharp normalized threshold $\sqrt{2}$, sharp 2D phase rigidity threshold $2\sin(\pi/5)$); disproved the general PEPS version ($\mathcal{A} = \mathcal{B} \oplus c\,\mathcal{C}$) and proved 2D undecidability | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **187.** [Jones polynomial span versus skein tree depth (Jabłonowski Candidate (c7) / `ARXM-30128`)](results/jablonowski-jones-span-skein-depth/) | Disproved via prime non-alternating $13$-crossing pretzel knot $K = P(-3,-3,-3,1,3)$ ($\mathrm{sp}V_t(K) = 11$, $\mathrm{td}(K) = 5$, $\lceil 11/2\rceil = 6 > 5$), infinite four-parameter family, and unbounded gap on $K^{\# m}$; proved sharp replacement $\mathrm{sp}V_t(K) \le 4\,\mathrm{td}(K) - 2$ and $\mathrm{td} \le 2$ validity | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **188.** [Essential singularities of complex affine fibrations (Ruzhansky Open Problem & Conjecture / `ARXM-30178`)](results/ruzhansky-complex-affine-fibrations/) | Proved affine $(n-k)$-space ruling unconditionally, corrected Ruzhansky's printed Theorem 1 lower bound via explicit quartic gradient counterexamples to the sharp bound $\lceil n-k+(k-1)/(n-k+1)\rceil \le d \le n-2$, and established flatness rigidity & complete $n=4$ affine $2$-plane classification | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -384,6 +388,10 @@ python3 results/hajek-russo-valdivia-extension-operator/verify.py
 python3 results/cao-beer-wijsman-topology/verify.py
 python3 results/dimca-freeness-defect/verify.py
 python3 results/xu-zhuang-chevalley-involution/verify.py
+python3 results/neher-savage-equivariant-map-uce/verify.py
+python3 results/cirac-normal-peps-rigidity/verify.py
+python3 results/jablonowski-jones-span-skein-depth/verify.py
+python3 results/ruzhansky-complex-affine-fibrations/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

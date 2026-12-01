@@ -1,0 +1,461 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Os}{\Omega_{\mathrm{sing}}}
+\newcommand{\Ok}{\Omega_{k}}
+\newcommand{\kap}{\varkappa}
+\newcommand{\cC}{\mathcal{C}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+
+\title{Essential singularities of affine fibrations:\\
+ruling by affine spaces, a sharp dimension bound,\\ and gradient counterexamples}
+\author{Salem Levinstein}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\Gamma\colon\Omega\to\C^n$ be holomorphic on a connected open set $\Omega\subset\C^n$, with
+generic Jacobian rank $k\in[1,n-1]$, such that the level sets through points of maximal rank are
+affine $(n-k)$-planes. Ruzhansky asked for the structure of the set $\Os$ where the kernel map
+$\xi\mapsto\ker D\Gamma(\xi)$ does not extend continuously, conjectured that for gradient maps it
+is a union of affine spaces, and stated the estimate $\max\{k-1,n-k+1\}\le\dim_\xi\Os\le n-2$. We
+prove that every irreducible component of $\Os$ is a union of pieces of affine $(n-k)$-planes,
+for every such $\Gamma$ (gradient or not). We prove the bound
+$\lceil n-k+\frac{k-1}{n-k+1}\rceil\le\dim\Os\le n-2$ and show that equality before rounding forces
+a component to be a single affine space; for $n=4$ every component is an affine $2$-plane.
+Explicit quartic gradient maps show that the lower bound $k-1$ fails for all $n\ge6$ (with
+$\dim\Os=n/2$), that $\dim\Os=n-2$ is not necessary, and that $\Os$ need not be a finite union of
+affine spaces nor contain an affine space of dimension $n-2$ ($n=5$). An exponential variant
+gives an arbitrarily large gap between $\dim\Os$ and the dimension of affine subspaces of $\Os$.
+The algebraic parts are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{The problem and the results}
+
+Let $\Omega\subset\C^n$ be open and connected and $\Gamma\colon\Omega\to\C^n$ holomorphic.
+Following Ruzhansky \cite{R}:
+\begin{itemize}
+\item[(A1)] $k:=\max_{\xi\in\Omega}\rank D\Gamma(\xi)$ satisfies $1\le k\le n-1$;
+$\Ok:=\{\xi:\rank D\Gamma(\xi)=k\}$ and $D:=\Omega\setminus\Ok$.
+\item[(A2)] for every $\xi\in\Ok$ the level set $\Gamma^{-1}(\Gamma(\xi))$ is an affine
+$(n-k)$-dimensional space through $\xi$ (intersected with $\Omega$).
+\end{itemize}
+Put $f:=n-k$, $\G_f:=\G_f(\C^n)$, and $\kap(\xi):=\ker D\Gamma(\xi)\in\G_f$ for $\xi\in\Ok$. The set
+of essential singularities is
+\[
+\Os=\{\xi\in\Omega:\kap\text{ does not extend continuously to a neighbourhood of }\xi\}.
+\]
+For $\xi\in\Omega$ and $V\in\G_f$ let $A_{\xi,V}$ be the connected component of
+$(\xi+V)\cap\Omega$ containing $\xi$. We use (A2) only in the weaker form
+\begin{itemize}
+\item[(A2$'$)] for $\xi\in\Ok$, the connected component of $\Gamma^{-1}(\Gamma(\xi))$ containing
+$\xi$ is $A_{\xi,\kap(\xi)}$,
+\end{itemize}
+which follows from (A2) because the tangent space at $\xi$ of a level set through a point of
+maximal rank is $\kap(\xi)$. All examples below satisfy (A2) in the strongest form
+$\Gamma^{-1}(\Gamma(\xi))=(\xi+\kap(\xi))\cap\Omega$.
+
+Ruzhansky \cite[Theorem~1]{R} states: if $\Os\ne\emptyset$ then $\Os$ is analytic and
+$\max\{k-1,n-k+1\}\le\dim_\xi\Os\le n-2$; consequently $\Os=\emptyset$ when $n\le3$ or $k\le2$
+\cite[Corollary~1]{R}. He conjectures that for $\Gamma=\nabla\psi$ the set $\Os$ is a union of
+affine spaces, and asks whether $\dim\Os=n-2$ is necessary for gradient maps and whether all
+affine spaces in the conjecture are $(n-2)$-dimensional. Every set is a union of points, so the
+conjecture is meaningful only with a lower bound on the dimension of the affine pieces; Theorem~A
+gives dimension $n-k\ge1$.
+
+\begin{theorem}\label{thm:A}
+Assume (A1), (A2$'$). Let $S_0$ be an irreducible component of $\Os$. There is a closed
+irreducible analytic set $E_0\subset\Omega\times\G_f$ of dimension $n-1$ with $\pi_1(E_0)=S_0$
+such that $A_{\xi,V}\subset S_0$ for every $(\xi,V)\in E_0$. In particular
+\[
+S_0=\bigcup_{(\xi,V)\in E_0}A_{\xi,V}
+\]
+is a union of open pieces of affine $(n-k)$-planes (of entire affine planes if $\Omega=\C^n$), and
+through every $\xi\in S_0$ passes an analytic family of such pieces of dimension at least
+$n-1-\dim S_0\ge1$.
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+Assume (A1), (A2$'$) and let $S_0$ be an irreducible component of $\Os$, $d=\dim S_0$.
+\begin{enumerate}
+\item $\left\lceil f+\frac{k-1}{f+1}\right\rceil\le d\le n-2$; equivalently $(f+1)d\ge f^2+n-1$.
+For $k\ge2$ this implies $d\ge n-k+1$.
+\item If $n\le3$ or $k\le2$, then $\Os=\emptyset$.
+\item If $(f+1)d=f^2+n-1$, then $S_0=A_{\xi,T_\xi S_0}$ for every regular point $\xi$ of $S_0$; in
+particular $S_0$ is a piece of a single affine $d$-plane.
+\item If $n=4$, every irreducible component of $\Os$ is a piece of an affine $2$-plane.
+\end{enumerate}
+\end{theorem}
+
+For $m\ge1$, $r\ge0$ and $n=2m+r+2$ write points of $\C^n$ as $(x,y,z,w,s)$ with $x,z\in\C$,
+$y,w\in\C^m$, $s\in\C^r$, and put
+\[
+u=z-\sum_{j}y_jw_j+\sum_l s_l^2,\qquad
+\psi_{m,r}=x\sum_j y_j^2+u^2,\qquad
+v=\Big(u,\,0,\,\sum_j y_j^2,\,y,\,0\Big).
+\]
+For $m=1$, $r=0$ this is the four-dimensional example $\xi_1\xi_2^2+(\xi_3-\xi_2\xi_4)^2$ of \cite{R}.
+
+\begin{theorem}\label{thm:C}
+Let $m+r\ge2$, $\Omega=\C^n$, $\Gamma=\nabla\psi_{m,r}$.
+\begin{enumerate}
+\item $k=n-1$ and $\Ok=\{u\ne0\}$.
+\item For $\xi\in\Ok$, $\ker D^2\psi(\xi)=\C v(\xi)$ and $\Gamma^{-1}(\Gamma(\xi))=\xi+\C v(\xi)$.
+\item $\Os=\{v=0\}=\{y=0,\ z+\sum_l s_l^2=0\}$, a connected complex submanifold of dimension
+$m+r+1$.
+\item If $r=0$, $\Os=\{y=0,z=0\}$ is a linear space of dimension $m+1=n/2$. If $r=1$, every affine
+subspace contained in $\Os$ has dimension at most $m+1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+\begin{enumerate}
+\item For $m\ge2$, $\nabla\psi_{m,0}$ on $\C^{2m+2}$ has $k=2m+1$ and $\dim\Os=m+1<2m=k-1=n-2$.
+So the lower bound $k-1$ of \cite[Theorem~1]{R} fails for every even $n\ge6$, by $m-1$, and
+$\dim\Os=n-2$ is not necessary for gradient maps. Theorem~B(1) holds with equality.
+\item For every $n\ge4$ and every integer $d$ with $n/2\le d\le n-2$ there is a polynomial gradient
+map on a convex domain of $\C^n$ with $k=n-1$, (A2) in the strong form, and $\dim\Os=d$. For
+$k\ge5$ and $k+1\le n\le\lfloor(3k-3)/2\rfloor$ there is one with $\dim\Os<k-1$.
+\item For $n=5$, $\psi_{1,1}=x_1x_2^2+(x_3-x_2x_4+x_5^2)^2$ gives the smooth irreducible
+$\Os=\{x_2=0,\ x_3+x_5^2=0\}$ of dimension $3=n-2$, which contains no affine $3$-space and is not
+a finite union of affine spaces.
+\end{enumerate}
+\end{corollary}
+
+\begin{theorem}\label{thm:D}
+Let $m,r\ge1$, $n=2m+r+2$, $\Omega=\C^{2m+2}\times\{s\in\C^r:|\ImPart s_l|<\pi/2\}$, and
+$\psi=x\sum_j y_j^2+u^2$ with $u=z-\sum_j y_jw_j+\sum_l e^{s_l}$. Then $\nabla\psi$ satisfies (A1)
+with $k=n-1$, (A2) in the strong form, $\Os=\{y=0,\ z+\sum_l e^{s_l}=0\}$ is a connected
+submanifold of dimension $m+r+1$, and every affine subspace meeting $\Os$ in a nonempty
+relatively open set of the subspace has dimension at most $m+1$.
+\end{theorem}
+
+For $m=1$ Theorem~D gives $\dim\Os=n-2=r+2$ while affine pieces in $\Os$ have dimension at most
+$2$. Section~\ref{sec:seven} records a misprint in the seven-dimensional example of \cite{R}.
+
+\section{The graph of the kernel map}
+
+Let $\Phi\colon\G_f\to\Pp^N$, $N+1=\binom nk$, send $V$ to the Pl\"ucker coordinates of its
+annihilator $V^\perp\subset(\C^n)^*$; $\Phi$ is a holomorphic embedding with closed image, and if
+$B$ is a $k\times n$ matrix of rank $k$ then $\Phi(\ker B)=[M_I(B)]_I$, the maximal minors of $B$.
+We identify $\G_f$ with $\Phi(\G_f)$. Let $\cC$ be the closure in $\Omega\times\G_f$ of the graph
+of $\kap$, and $\pi_1,\pi_2$ the projections. Since $D$ is the common zero set of the $k\times k$
+minors of $D\Gamma$, a proper analytic subset of the connected manifold $\Omega$, $\Ok$ is
+connected, open and dense.
+
+\begin{lemma}\label{lem:local}
+For every $\xi_0\in\Omega$ there are a connected open neighbourhood $U$ and holomorphic functions
+$g_0,\dots,g_N$ on $U$ such that $Z:=\{\xi\in U:g(\xi)=0\}$ has dimension at most $n-2$ and
+$\kap(\xi)=[g(\xi)]$ for $\xi\in(U\cap\Ok)\setminus Z$.
+\end{lemma}
+
+\begin{proof}
+Choose $k$ rows of $D\Gamma$ forming a $k\times n$ matrix $B$ whose maximal minors $M_I$ do not
+all vanish identically ($\Omega$ is connected and $\rank D\Gamma=k$ somewhere). Where
+$\rank B=k$, the row spaces of $B$ and $D\Gamma$ coincide, so $\kap=[M_I]$ there. In the factorial
+ring $\mathcal O_{\xi_0}$ write $M_I=hg_I$ with $g_I$ coprime, and choose $U$ on which these
+identities hold. If $Z$ had dimension $n-1$ at $\xi_0$, an irreducible germ $p$ with $\{p=0\}\subset Z$
+would divide every $g_I$ by R\"uckert's Nullstellensatz \cite{L}; hence $\dim_{\xi_0}Z\le n-2$, and
+$\dim Z\le n-2$ after shrinking $U$. On the dense open set
+$\{\rank B=k\}\setminus\{h=0\}$ we have $\kap=[M]=[g]$; both sides are continuous on
+$(U\cap\Ok)\setminus Z$, so they agree there.
+\end{proof}
+
+\begin{proposition}\label{prop:graph}
+\begin{enumerate}
+\item $\cC$ is an irreducible analytic subset of $\Omega\times\G_f$ of dimension $n$, and
+$\pi_1\colon\cC\to\Omega$ is proper and surjective.
+\item $\Os=\{\xi:\pi_1^{-1}(\xi)\text{ has at least two points}\}$; in the notation of
+Lemma~\ref{lem:local}, $\Os\cap U=Z$. Hence $\Os$ is a closed analytic subset of $\Omega$ of
+dimension at most $n-2$ contained in $D$.
+\item $\pi_1^{-1}(\Os)$ is empty or of pure dimension $n-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix $U,g,Z$ as in Lemma~\ref{lem:local}. The set $U\setminus Z$ is connected, so the graph $G_0$ of
+$[g]$ over $U\setminus Z$ is a connected $n$-dimensional manifold. Since $\kap$ is continuous on
+$\Ok$ and $\Ok\setminus Z$ is dense, $\cC_U:=\cC\cap(U\times\G_f)$ equals the closure of $G_0$. The
+analytic set $\mathcal A=\{(\xi,[\zeta]):g_I(\xi)\zeta_J=g_J(\xi)\zeta_I\ \forall I,J\}$ satisfies
+$\mathcal A\cap((U\setminus Z)\times\Pp^N)=G_0$, so $G_0$ is an open connected subset of the regular
+locus of $\mathcal A$; the connected component $Y$ of $\mathcal A_{\mathrm{reg}}$ containing $G_0$
+satisfies $Y\setminus G_0=Y\cap(Z\times\Pp^N)$, a proper analytic subset of $Y$, so
+$\overline{G_0}=\overline Y$ is an irreducible component of $\mathcal A$ of dimension $n$. Thus
+$\cC$ is analytic of pure dimension $n$. The graph of $\kap|_{\Ok}$ is a connected open dense
+subset of $\cC_{\mathrm{reg}}$, so $\cC$ is irreducible. As $\G_f$ is compact, $\pi_1$ is proper;
+$\pi_1(\cC)$ is closed and contains $\Ok$, so $\pi_1$ is onto. This proves (1).
+
+The fibre $\pi_1^{-1}(\xi)$ is the set of limits of $\kap(\xi_j)$ with $\Ok\ni\xi_j\to\xi$. On
+$U\setminus Z$ the map $[g]$ is a continuous extension of $\kap$, so these points are not in $\Os$
+and have one-point fibres. Let $\xi\in Z$ and $p=(\xi,[\zeta])\in\cC_U$, and choose $I_0$ with
+$\zeta_{I_0}\ne0$. On the neighbourhood $W=\cC_U\cap\{\zeta_{I_0}\ne0\}$ of $p$ the functions
+$q_I=\zeta_I/\zeta_{I_0}$ are holomorphic and $g_I\circ\pi_1=q_I\cdot(g_{I_0}\circ\pi_1)$ on the
+dense subset $W\cap G_0$, hence on $W$. Therefore $\pi_1^{-1}(Z)\cap W$ is the zero set of the
+single function $F=g_{I_0}\circ\pi_1$, which does not vanish on the dense set $W\cap G_0$. The zero
+set of such a function on a pure $n$-dimensional analytic set is empty or of pure dimension $n-1$
+\cite{Ch,L}; so $\pi_1^{-1}(Z)$ has pure dimension $n-1$. If $\pi_1^{-1}(\xi)=\{p\}$ for some
+$\xi\in Z$, then by the fibre-dimension inequality \cite{Ch,L}
+\[
+\dim_p\pi_1^{-1}(Z)\le\dim_p\big(\pi_1^{-1}(\xi)\big)+\dim_\xi Z\le0+(n-2),
+\]
+a contradiction. Hence every fibre over $Z$ has at least two points, and $\kap$ has no continuous
+extension near any $\xi\in Z$ (it would force all limits at $\xi$ to coincide). This gives
+$\Os\cap U=Z$ and (2); (3) follows since $\pi_1^{-1}(\Os\cap U)=\pi_1^{-1}(Z)$.
+\end{proof}
+
+\begin{lemma}\label{lem:dominant}
+Let $S_0$ be an irreducible component of $\Os$. Some irreducible component $E_0$ of
+$\pi_1^{-1}(\Os)$ satisfies $\pi_1(E_0)=S_0$, and $\dim E_0=n-1$.
+\end{lemma}
+
+\begin{proof}
+The components $E_\alpha$ of $E=\pi_1^{-1}(\Os)$ form a locally finite family and have dimension
+$n-1$ (Proposition~\ref{prop:graph}(3)). As $\pi_1|_E$ is proper, Remmert's proper mapping theorem
+\cite{Rem} makes each $\pi_1(E_\alpha)$ an irreducible analytic subset of $\Os$, and the family is
+locally finite with union $\Os$. The irreducible set $S_0$ lies in one of them, and maximality of
+$S_0$ gives equality.
+\end{proof}
+
+\section{Proof of Theorem A}
+
+Let $E_0$ be as in Lemma~\ref{lem:dominant}.
+
+\emph{Claim 1. For $(\xi,V)\in\cC$, $A_{\xi,V}\times\{V\}\subset\cC$ and $\Gamma$ is constant on
+$A_{\xi,V}$.} Let $\eta\in A_{\xi,V}$ and $\gamma\colon[0,1]\to A_{\xi,V}$ a path from $\xi$ to
+$\eta$; let $\delta>0$ be such that the $\delta$-neighbourhood of $\gamma([0,1])$ lies in $\Omega$.
+Take $\Ok\ni\xi_j\to\xi$ with $\kap(\xi_j)\to V$, and let $P_j$ be the orthogonal projection onto
+$\kap(\xi_j)$. Then $\gamma_j(t)=\xi_j+P_j(\gamma(t)-\xi)$ is a path in $\xi_j+\kap(\xi_j)$ with
+$\gamma_j\to\gamma$ uniformly, so for large $j$ it lies in $\Omega$ and $\gamma_j(1)\in
+A_j:=A_{\xi_j,\kap(\xi_j)}$. By (A2$'$), $\Gamma\equiv\Gamma(\xi_j)$ on $A_j$; letting
+$j\to\infty$ gives $\Gamma(\eta)=\Gamma(\xi)$. Since $A_j\cap D$ is a proper analytic subset of
+the connected manifold $A_j$, there are $\tilde\eta_j\in A_j\cap\Ok$ with
+$|\tilde\eta_j-\gamma_j(1)|<1/j$. The component of $\Gamma^{-1}(\Gamma(\xi_j))$ through
+$\tilde\eta_j$ is $A_j$, and by (A2$'$) at $\tilde\eta_j$ it is also $A_{\tilde\eta_j,\kap(\tilde\eta_j)}$;
+comparing directions, $\kap(\tilde\eta_j)=\kap(\xi_j)\to V$. Hence $(\eta,V)\in\cC$.
+
+\emph{Claim 2. If $\xi\in\Os$ and $(\xi,V)\in\cC$, then $A_{\xi,V}\subset D$.} By
+Proposition~\ref{prop:graph}(2) there is $V'\ne V$ with $(\xi,V')\in\cC$. Suppose
+$\eta\in A_{\xi,V}\cap\Ok$. By Claim~1, $A_{\xi,V}\cup A_{\xi,V'}$ is a connected subset of
+$\Gamma^{-1}(\Gamma(\eta))$ containing $\eta$, hence contained in
+$A_{\eta,\kap(\eta)}\subset\eta+\kap(\eta)$ by (A2$'$). Nonempty open subsets of the $f$-planes
+$\xi+V$ and $\xi+V'$ then lie in the $f$-plane $\eta+\kap(\eta)$, so $V=\kap(\eta)=V'$, a
+contradiction.
+
+\emph{Claim 3. $A_{\xi,V}\times\{V\}\subset E_0$ for every $(\xi,V)\in E_0$.} The set
+$\tilde D=\pi_1^{-1}(D)$ is a proper analytic subset of the irreducible $n$-dimensional set $\cC$,
+so its components have dimension at most $n-1$; since $E_0\subset\tilde D$ is irreducible of
+dimension $n-1$, it is a component of $\tilde D$. Let $F$ be the union of the other components;
+$E_0\setminus F$ is dense in $E_0$. For $(\xi,V)\in E_0\setminus F$, the connected manifold
+$A_{\xi,V}\times\{V\}$ lies in $\tilde D$ (Claims~1 and~2), and near $(\xi,V)$ the set $\tilde D$
+coincides with $E_0$. So the analytic subset $E_0\cap(A_{\xi,V}\times\{V\})$ of
+$A_{\xi,V}\times\{V\}$ has interior, and by the identity theorem it is everything. For general
+$(\xi,V)\in E_0$ and $\eta\in A_{\xi,V}$ take $(\xi_j,V_j)\in E_0\setminus F$ converging to
+$(\xi,V)$; the projection argument of Claim~1 gives $\eta_j\in A_{\xi_j,V_j}$ with $\eta_j\to\eta$,
+and $(\eta_j,V_j)\in E_0$, so $(\eta,V)\in E_0$ as $E_0$ is closed.
+
+Projecting Claim~3 gives $A_{\xi,V}\subset\pi_1(E_0)=S_0$. For $\xi\in S_0$ the fibre
+$E_{0,\xi}=\{V:(\xi,V)\in E_0\}$ is a nonempty compact analytic subset of $\G_f$, and the
+fibre-dimension inequality for $\pi_1|_{E_0}\colon E_0\to S_0$ gives
+$\dim E_{0,\xi}\ge n-1-\dim S_0\ge1$. \qed
+
+\section{Proof of Theorem B}
+
+Let $\xi$ be a regular point of $S_0$ and $T=T_\xi S_0$, $\dim T=d$. For $V\in E_{0,\xi}$,
+$A_{\xi,V}\subset S_0$ is a neighbourhood of $\xi$ in $\xi+V$, so $V\subset T$. Thus $E_{0,\xi}$
+is a nonempty closed analytic subset of $\G_f(T)$, whose affine charts are
+$\mathrm{Hom}(\C^f,\C^{d-f})$; hence $d\ge f$ and
+\begin{equation}\label{eq:count}
+n-1-d\le\dim E_{0,\xi}\le\dim\G_f(T)=f(d-f).
+\end{equation}
+Since $n=f+k$, \eqref{eq:count} is equivalent to $(f+1)d\ge f^2+f+k-1$, i.e.
+$d\ge f+\frac{k-1}{f+1}$. With $d\le n-2$ (Proposition~\ref{prop:graph}) this is (1). For $k\ge2$
+the bound exceeds $f$, so $d\ge f+1=n-k+1$.
+
+(2) If $k\le2$ and $f\ge1$, then $(f+1)(f+k-2)<f^2+f+k-1$, so no integer $d\le n-2$ satisfies (1).
+If $n\le3$, then $k\le n-1\le2$.
+
+(3) If $(f+1)d=f^2+n-1$, both inequalities in \eqref{eq:count} are equalities, so $E_{0,\xi}$ is a
+closed analytic subset of the irreducible manifold $\G_f(T)$ of full dimension, and
+$E_{0,\xi}=\G_f(T)$. Every $w\in T$ lies in some $f$-dimensional $V\subset T$ (as $1\le f\le d$), and
+$A_{\xi,V}\subset S_0$; so a neighbourhood of $\xi$ in $\xi+T$ lies in $S_0$. By the identity
+theorem $A_{\xi,T}\subset S_0$. Now $A_{\xi,T}$ is a closed connected $d$-dimensional submanifold of
+$\Omega$ and $S_0$ is irreducible of dimension $d$, so $S_0=A_{\xi,T}$.
+
+(4) By (2), $\Os\ne\emptyset$ forces $k=3$, $f=1$; then $(f+1)d\ge f^2+n-1$ reads $2d\ge4$, and
+$d\le2$; equality holds and (3) applies. \qed
+
+\section{The quartic gradient family}\label{sec:quartic}
+
+Index the coordinates as in Theorem~C, let $|y|^2=\sum_jy_j^2$ and write $du(\delta)=\delta_z-
+\sum_j(y_j\delta_{w_j}+w_j\delta_{y_j})+2\sum_ls_l\delta_{s_l}$. Then
+$\nabla\psi=(|y|^2,\ 2xy_j-2w_ju,\ 2u,\ -2y_ju,\ 4s_lu)$ and $H=D^2\psi$ acts by
+\[
+(H\delta)_x=2\textstyle\sum_jy_j\delta_{y_j},\quad
+(H\delta)_{y_j}=2(x\delta_{y_j}+y_j\delta_x)-2(w_j\,du(\delta)+u\delta_{w_j}),\quad
+(H\delta)_z=2\,du(\delta),
+\]
+\[
+(H\delta)_{w_j}=-2(y_j\,du(\delta)+u\delta_{y_j}),\qquad
+(H\delta)_{s_l}=4(s_l\,du(\delta)+u\delta_{s_l}).
+\]
+
+\begin{proof}[Proof of Theorem~C]
+\emph{Kernel for $u\ne0$.} $du(v)=|y|^2-\sum_jy_j^2=0$, and each row vanishes on $v$, so $Hv=0$.
+Conversely let $H\delta=0$ with $u\ne0$. Row $z$ gives $du(\delta)=0$; rows $w_j$, $s_l$ give
+$\delta_y=0$, $\delta_s=0$; rows $y_j$ give $\delta_{w_j}=y_j\delta_x/u$; then $du(\delta)=0$ gives
+$\delta_z=|y|^2\delta_x/u$. So $\delta=(\delta_x/u)v$ and $\rank H=n-1$.
+
+\emph{Rank for $u=0$.} For $a\in\C^m$, $b\in\C^r$, the vector with $\delta_x=0$, $\delta_y=0$,
+$\delta_w=a$, $\delta_s=b$, $\delta_z=\sum_jy_ja_j-2\sum_ls_lb_l$ has $du(\delta)=0$, and every row
+vanishes on it when $u=0$. These vectors form an $(m+r)$-dimensional subspace of $\ker H$, so
+$\rank H\le n-m-r\le n-2$. Hence $k=n-1$ and $\Ok=\{u\ne0\}$, which is nonempty.
+
+\emph{Level sets.} Let $u(\xi)\ne0$ and $\nabla\psi(\eta)=\nabla\psi(\xi)$, $\eta=(X,Y,Z,W,S)$. The
+$z$-component gives $u(\eta)=u(\xi)$; then the $w$- and $s$-components give $Y=y$, $S=s$; the
+$y$-components give $W_j=w_j+t\,y_j$ with $t=(X-x)/u$; and $u(\eta)=u(\xi)$ gives
+$Z=z+t|y|^2$. So $\eta=\xi+t\,v(\xi)$. Conversely, along $\xi+tv(\xi)$ the quantities $y$, $s$, $u$
+and $|y|^2$ are constant while $x$ and $w$ change by $tu$ and $ty$, which leaves every component of
+$\nabla\psi$ unchanged.
+
+\emph{Singular set.} On $\Ok$, $\kap=[v]$, and $v$ vanishes exactly on
+$Z_v=\{y=0,u=0\}=\{y=0,\ z+\sum s_l^2=0\}$; so $[v]$ is a holomorphic extension of $\kap$ to
+$\C^n\setminus Z_v$, and $\Os\subset Z_v$. Let $\xi_0\in Z_v$, $b\in\C^m\setminus\{0\}$, $\alpha\in\C$,
+$c=\alpha-\sum_jb_jw_j(\xi_0)$, and $\xi(\varepsilon)=\xi_0+\varepsilon(0,b,\alpha,0,0)$. Then
+$u(\xi(\varepsilon))=\varepsilon c$ and
+\[
+v(\xi(\varepsilon))=\varepsilon\big(\ell_\alpha+\varepsilon\,|b|^2e_z\big),\qquad
+\ell_\alpha=(c,0,0,b,0).
+\]
+For $c\ne0$ and small $\varepsilon\ne0$ we have $\xi(\varepsilon)\in\Ok$ and
+$\kap(\xi(\varepsilon))\to[\ell_\alpha]$. The vectors $\ell_\alpha$, $\ell_{\alpha'}$ have the same
+$w$-part $b\ne0$ and different $x$-parts when $\alpha\ne\alpha'$, so they are not proportional.
+Two distinct limits exclude a continuous extension, and $\Os=Z_v$. It is the graph of
+$z=-\sum s_l^2$ over $\{y=0\}$, a connected submanifold of dimension $1+m+r$.
+
+\emph{Affine subspaces.} For $r=0$, $Z_v=\{y=0,z=0\}$. For $r=1$, if $\xi^0+V\subset Z_v$ and
+$\delta\in V$, then $\delta_y=0$ and $(z^0+t\delta_z)+(s^0+t\delta_s)^2=0$ for all $t$; the
+coefficients of $t^2$ and $t$ give $\delta_s=0$ and $\delta_z=0$. Thus $V$ lies in the
+$(m+1)$-dimensional space of the coordinates $(x,w)$.
+\end{proof}
+
+\begin{remark}
+Ordering the variables other than $x$ as $(z,w,y,s)$ and conjugating the corresponding principal
+submatrix $H'$ of $H$ by the unimodular matrix that adds $y_j$, $w_j$, $-2s_l$ times the
+$z$-row to the $w_j$-, $y_j$-, $s_l$-rows gives the block matrix with blocks $2$,
+$\left(\begin{smallmatrix}0&-2uI\\-2uI&2xI\end{smallmatrix}\right)$, $4uI_r$, hence
+$\det H'=(-1)^m2^{2m+2r+1}u^{2m+r}$. This identity is checked symbolically in \texttt{verify.py}.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+(1) Theorem~C with $r=0$, $m\ge2$: $n=2m+2$, $k=2m+1$, $\dim\Os=m+1$, while
+$\max\{k-1,n-k+1\}=2m$; and $f+\frac{k-1}{f+1}=1+m$.
+
+(2) Adding $\sum_{i\le a}t_i^2$ in new variables replaces $\Gamma$ by $(\Gamma,2t)$ and $D\Gamma$ by
+$D\Gamma\oplus2I_a$: $k$, $n$ and $\Os$ change to $k+a$, $n+a$ and $\Os\times\C^a$, and level sets and
+kernels are unchanged up to the product. Adding $b$ variables on which $\psi$ does not depend
+replaces $D\Gamma$ by $D\Gamma\oplus0_b$: $k$ is unchanged, level sets and kernels acquire the factor
+$\C^b$, and $\Os$ becomes $\Os\times\C^b$ (the map $V\mapsto V\oplus\C^b$ is a closed embedding of
+Grassmannians). Given $n\ge4$ and $n/2\le d\le n-2$, let $m=n-1-d\ge1$ and $a=2d-n\ge0$. If
+$m\ge2$, use $\psi_{m,0}+\sum_{i\le a}t_i^2$ on $\C^n$. If $m=1$ and $n\ge5$, use
+$\psi_{1,1}+\sum_{i\le n-5}t_i^2$ on $\C^n$. If $n=4$, $d=2$, use $\psi_{1,0}$ on the half-space
+$\{\RePart x>0\}$: there $\Ok=\{u\ne0\}\cup\{u=0,\,y\ne0\}$; for $u\ne0$ the level set is
+$(\xi+\C v)\cap\Omega$ as above, for $u=0\ne y$ the equations give $Y=\pm y$, $XY=xy$, $Z=YW$, and
+the branch $Y=-y$ has $X=-x\notin\Omega$, so the level set is the line $\xi+\C(0,0,y,1)$; the
+kernel is $\C v$ wherever $v\ne0$, and $\Os=\{y=z=0,\ \RePart x>0\}$ by the curve argument. For the
+second statement let $k\ge5$, $f\ge1$, $2n\le3k-3$, $n=k+f$; take $m=\lfloor(k-1)/2\rfloor\ge2$,
+$a=k-1-2m$, $b=f-1$ and the map $\psi_{m,0}+\sum_{i\le a}t_i^2$ with $b$ further variables. Its
+rank is $2m+1+a=k$, its dimension $2m+2+a+b=n$, and $\dim\Os=m+1+a+b<k-1$.
+
+(3) Theorem~C with $m=r=1$: affine subspaces of $\Os$ have dimension at most $2$. A finite union of
+affine spaces of dimension at most $2$ has dimension at most $2<3$.
+\end{proof}
+
+\section{The exponential family}
+
+\begin{proof}[Proof of Theorem~D]
+Write $E_l=e^{s_l}$. Now $\partial_{s_l}\psi=2E_lu$ and $du(\delta)=\delta_z-\sum_j(y_j\delta_{w_j}
++w_j\delta_{y_j})+\sum_lE_l\delta_{s_l}$; the rows $x,y,z,w$ of $D^2\psi$ are as in Section~\ref{sec:quartic} and
+$(D^2\psi\,\delta)_{s_l}=2E_l(du(\delta)+u\delta_{s_l})$. Since $E_l\ne0$, the arguments of
+Theorem~C apply verbatim: $\ker D^2\psi=\C v$ when $u\ne0$; when $u=0$ the vectors with
+$\delta_x=\delta_y=0$, $\delta_w=a$, $\delta_s=b$, $\delta_z=\sum_jy_ja_j-\sum_lE_lb_l$ form an
+$(m+r)$-dimensional subspace of the kernel. So $k=n-1$ and $\Ok=\{u\ne0\}$.
+
+If $u(\xi)\ne0$ and $\nabla\psi(\eta)=\nabla\psi(\xi)$, then $u(\eta)=u(\xi)$, $Y=y$ and
+$e^{S_l}=e^{s_l}$. As $|\ImPart S_l|,|\ImPart s_l|<\pi/2$, the difference $S_l-s_l\in2\pi i\mathbb Z$
+has imaginary part of modulus $<\pi$, so $S_l=s_l$. The remaining coordinates are recovered as in
+Theorem~C, so $\Gamma^{-1}(\Gamma(\xi))=\xi+\C v(\xi)$, which lies in $\Omega$ because $v$ has zero
+$s$-components. The curve argument of Theorem~C gives $\Os=\{y=0,\ z+\sum_lE_l=0\}$, the graph of
+$z=-\sum_le^{s_l}$ over the connected set of $(x,w,s)$.
+
+Let $\xi^0+V$ be an affine subspace with $\xi^0\in\Os$ such that $\xi^0+\delta\in\Os$ for $\delta$ in
+a neighbourhood of $0$ in $V$, and let $\delta\in V$. Then $\delta_y=0$ and
+$h(t)=z^0+t\delta_z+\sum_le^{s^0_l}e^{t\delta_{s_l}}$ vanishes near $t=0$, hence for all $t\in\C$.
+Group the terms by the distinct values $\lambda$ of $\delta_{s_l}$; for $\lambda\ne0$ the
+coefficient $C_\lambda=\sum_{\delta_{s_l}=\lambda}e^{s^0_l}$ has positive real part, since
+$\RePart e^{s}=e^{\RePart s}\cos\ImPart s>0$ on the strip. The functions $1,t$ and $e^{\lambda t}$
+($\lambda\ne0$ distinct) are linearly independent, so no $\lambda\ne0$ occurs: $\delta_s=0$, and
+then $\delta_z=0$. Thus $V$ lies in the $(m+1)$-dimensional space of the coordinates $(x,w)$.
+\end{proof}
+
+\section{The seven-dimensional example of \texorpdfstring{\cite{R}}{[R]}}\label{sec:seven}
+
+For $\psi_7=xy^2+sv^2+(z-yw-vt)^2$ in the variables $(x,y,z,v,w,s,t)$, \cite{R} lists the kernel
+vectors $(\frac uy,0,0,y,1,0,0)$ and $(0,0,0,v,0,\frac uv,1)$, $u=z-yw-vt$. These are not in
+$\ker D^2\psi_7$; the kernel is spanned by $(\frac uy,0,y,0,1,0,0)$ and $(0,0,v,0,0,\frac uv,1)$
+(the third and fourth coordinates are interchanged), and $\nabla\psi_7$ is constant on the
+corresponding affine $2$-planes. The sets $\{y=0,\ z=vt\}$ and $\{v=0,\ z=yw\}$ named in \cite{R}
+are quadric cylinders of dimension $5$; since $z=vt$ contains no affine $2$-plane of $\C^3$, their
+affine subspaces have dimension at most $4$. These facts are checked in exact arithmetic in
+\texttt{verify.py}.
+
+\section{Formal verification}
+
+The Lean~4 file \texttt{lean/Conjectures/RuzhanskyComplexAffineFibrations.lean} (Lean v4.33.1,
+Mathlib) proves, with no axioms beyond \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}: the arithmetic of Theorem~B (the equivalence of \eqref{eq:count} with the
+bound, Corollary~1, the case $n=4$, equality for the family, the parameter ranges of
+Corollary~\ref{cor:main}(2)); the linear-algebra step of Theorem~B(3) and the chart dimension
+$\dim\mathrm{Hom}(\C^f,\C^e)=fe$; for $\psi_{m,r}$ on $\C^{2m+r+2}$ that $\nabla\psi$ is the derivative of
+$\psi$ and the stated matrix is the derivative of $\nabla\psi$, the kernel and rank statements, the
+level sets, the zero set of $v$, the two curves with non-proportional limits, Theorem~C(4) and
+Corollary~\ref{cor:main}(1); and the positivity and injectivity facts for $e^s$ on the strip used in
+Theorem~D. Section~2, Theorems~A and B(3)--(4) as statements about analytic sets, the passage from
+two limit lines to $\Os$, and the linear independence of exponentials are proved here and not in
+Lean. The script \texttt{verify.py} checks the polynomial identities above, the determinant
+formula, the exponential family in a differential polynomial ring, and Section~\ref{sec:seven} in
+exact rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{R} M.~Ruzhansky, \emph{An open problem in complex analytic geometry arising in harmonic
+analysis}, arXiv:0711.0605; Math.\ Model.\ Nat.\ Phenom.\ \textbf{8} (2013), 230--236.
+\bibitem{Rem} R.~Remmert, \emph{Holomorphe und meromorphe Abbildungen komplexer R\"aume}, Math.\
+Ann.\ \textbf{133} (1957), 328--370.
+\bibitem{Ch} E.~M.~Chirka, \emph{Complex Analytic Sets}, Kluwer, Dordrecht, 1989.
+\bibitem{L} S.~{\L}ojasiewicz, \emph{Introduction to Complex Analytic Geometry}, Birkh\"auser,
+Basel, 1991.
+\end{thebibliography}
+
+\end{document}
