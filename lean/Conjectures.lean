@@ -209,3 +209,7 @@ import Conjectures.TeplitskayaMaximalDistanceMinimizers
 import Conjectures.GanikhodjaevQsoRegularityThreshold
 import Conjectures.ChenTwoTypeEvenSphereTori
 import Conjectures.EllulShallitLssnsExponent
+import Conjectures.Kourovka143CentralUnits
+import Conjectures.BallicoGasparimEulerRange
+import Conjectures.OkamotoBicriteriaMst
+import Conjectures.CabelloDistanceBalanced

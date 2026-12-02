@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Zc}{\mathcal{Z}}
+\newcommand{\Irr}{\mathrm{Irr}}
+\newcommand{\ZG}{\Z[G]}
+
+\title{Central units of integral group rings that are not\\ a central element times a symmetric unit}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Aleev asked in the Kourovka Notebook (Problem 14.3) whether every central unit of the integral
+group ring of a finite group is the product of a central element of the group and a symmetric
+central unit. We answer the question in the negative. For the solvable group
+$G=(C_{257}\rtimes Q_{257})*_{C_2}H$ of order $257\cdot 2^{14}$, with $Z(G)=\langle z\rangle$ of
+order $2$, we give an explicit central unit $u$ of $\Z[G]$ and its inverse, with $u^*=zu$; since
+every $g\in Z(G)$ satisfies $g^2=1$, $u$ is not of the form $gw$ with $w^*=w$. We also prove that
+no counterexample exists when the square root of $z$ in the centre of a Sylow $2$-subgroup lies in
+a normal abelian $2$-subgroup, and that odd-prime blocks on which $z$ acts as $-1$ cannot be
+self-dual. The construction is checked in Lean~4 with Mathlib and by an exact Python script.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite group $G$ let $*$ be the $\Z$-linear antiinvolution of $\ZG$ with $g^*=g^{-1}$, and
+let $\Zc(\ZG)^\times$ be the group of central units. A unit $w$ is \emph{symmetric} if $w^*=w$.
+
+\medskip\noindent\textbf{Problem 14.3} (R.~Zh.~Aleev, Kourovka Notebook, 1999).
+\emph{Is it true that every central unit of the integral group ring of a finite group is a product
+of a central element of the group and a symmetric central unit?}
+
+\medskip
+Bakshi, Maheshwary and Passi \cite[Theorem~13(ii)]{BMP} showed that every
+$u\in\Zc(\ZG)^\times$ satisfies $u^*=gu$ for some $g\in Z(G)$. The open notes \cite{kour1}
+record that the question reduces to whether this $g$ is a square in $Z(G)$, and settle it for
+$2$-groups, nilpotent groups and groups with a normal Sylow $2$-subgroup. We show:
+
+\begin{theorem}\label{thm:main}
+Let $G=(C_{257}\rtimes Q_{257})*_{C_2}H$ be the group of Section~\ref{sec:groups}, of order
+$4\,210\,688$. There is $u\in\Zc(\ZG)^\times$, given explicitly in Section~\ref{sec:unit}, with
+$u^*=zu$, where $Z(G)=\{1,z\}$. Consequently $u\neq gw$ for all $g\in Z(G)$ and all
+$w\in\Zc(\ZG)^\times$ with $w^*=w$, and the answer to Problem~14.3 is negative.
+\end{theorem}
+
+Section~\ref{sec:structure} explains why a counterexample must be fairly large.
+
+\section{Reduction and structural restrictions}\label{sec:structure}
+
+\begin{proposition}[{\cite[Theorem~13(ii)]{BMP}, \cite{kour1}}]\label{prop:red}
+Let $u\in\Zc(\ZG)^\times$. There is a unique $z\in Z(G)$ with $u^*=z^{-1}u$, and $u=gw$ with
+$g\in Z(G)$ and $w\in\Zc(\ZG)^\times$ symmetric if and only if $z\in Z(G)^2$.
+\end{proposition}
+
+\begin{proof}
+For $\chi\in\Irr(G)$ let $\omega_\chi$ be its central character. The unit $t=u^*u^{-1}$ is central,
+and $\omega_\chi(t)=\overline{\omega_\chi(u)}/\omega_\chi(u)$. Since $\Q(\chi)$ is abelian over
+$\Q$, complex conjugation commutes with its automorphisms, so every conjugate of $\omega_\chi(t)$
+has absolute value $1$; by Kronecker's theorem $\omega_\chi(t)$ is a root of unity. Hence $t$ has
+finite order and by the Berman--Higman theorem $t=\pm z^{-1}$ with $z\in Z(G)$; the augmentation
+gives the sign $+$. If $u=gw$ then $u^*=wg^{-1}=g^{-2}u$, so $z=g^2$. Conversely, if $z=g^2$ with
+$g\in Z(G)$, then $w=g^{-1}u$ satisfies $w^*=u^*g=g^{-1}u=w$.
+\end{proof}
+
+Writing $z=z_2z_{2'}$ with $z_2$ of $2$-power and $z_{2'}$ of odd order, $z_{2'}$ is a square in
+$\langle z_{2'}\rangle$, so a counterexample needs $z_2\notin Z(G)^2$.
+
+\begin{theorem}\label{thm:sylow}
+Let $u\in\Zc(\ZG)^\times$ with $u^*=z^{-1}u$, $z$ of $2$-power order, and $P\in\mathrm{Syl}_2(G)$.
+\begin{enumerate}
+\item There is $g_2\in Z(P)$ with $g_2^2=z$.
+\item If $g_2$ lies in a normal abelian $2$-subgroup $A$ of $G$, then $z\in Z(G)^2$. This applies
+when $P\trianglelefteq G$ (take $A=Z(P)$) and when $C_G(O_2(G))\le O_2(G)$ (take $A=Z(O_2(G))$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Write $u=\sum_C a_C\widehat C$ over conjugacy classes. The relation $u^*=z^{-1}u$ says
+$a_{zC^{-1}}=a_C$. Classes $C\ne zC^{-1}$ pair off with equal sizes and coefficients, so
+$\varepsilon(u)=\pm1$ forces a class $C=g^G$ of odd size with $C^{-1}=z^{-1}C$. We may take
+$P\le C_G(g)$, so the $2$-part $g_2$ of $g$ lies in $Z(P)$, and $g_2$ is $G$-conjugate to
+$z^{-1}g_2^{-1}\in Z(P)$. By Burnside's fusion theorem some $h\in N_G(P)$ conjugates $g_2$ to
+$z^{-1}g_2^{-1}$; replacing $h$ by a suitable power we may assume that $h$ induces an automorphism
+of odd order $k$ on $Z(P)$. Then $h^2$ fixes $g_2$, hence so does $h$, and $g_2^2=z$.
+
+(2) Since $A$ is abelian and normal, $b=\prod_{xP\in G/P}xg_2x^{-1}\in A$ is well defined and
+$G$-invariant, so $b\in Z(G)$, and $b^2=z^{|G:P|}$. As $|G:P|$ is odd and $z$ has $2$-power order,
+some power $c$ of $b$ satisfies $c^2=z$.
+\end{proof}
+
+\begin{theorem}\label{thm:blocks}
+Let $u$, $z$ be as in Theorem~\ref{thm:sylow}, $p$ an odd prime and $B$ a $p$-block of $G$ on whose
+characters $z$ acts by $-1$. Then $B^*\ne B$.
+\end{theorem}
+
+\begin{proof}
+If $B^*=B$, the central character $\bar\omega_B$ of $B$ in characteristic $p$ satisfies
+$\bar\omega_B(x^*)=\bar\omega_B(x)$ for central $x$. Reducing $u^*=z^{-1}u$ gives
+$\bar\omega_B(u)=-\bar\omega_B(u)$, so $\bar\omega_B(u)=0$, which is impossible for a unit.
+\end{proof}
+
+In addition, $\omega_\chi(u)$ is a purely imaginary unit whenever $z$ acts as $-1$ on $\chi$, so no
+such $\chi$ is real-valued. These restrictions dictate the shape of the example: $G$ must have
+$O_{2'}(G)\ne1$, and the odd-prime blocks with $z\mapsto-1$ must come in dual pairs. The central
+product with $H$, whose two faithful characters $\eta_\pm$ are complex conjugate, splits such blocks
+into pairs.
+
+\section{The groups}\label{sec:groups}
+
+\paragraph{The group $H$.} Let $H=A_H\rtimes B_H$ of order $64$, where
+$A_H=\langle g\rangle\times\langle u\rangle\times\langle v\rangle\cong C_4\times C_2\times C_2$,
+$B_H=\langle y\rangle\times\langle w\rangle\cong C_2\times C_2$, $z_H=g^2$, and
+\[
+g^y=gu,\quad u^y=u,\quad v^y=vz_H,\qquad g^w=gv,\quad u^w=uz_H,\quad v^w=v.
+\]
+
+\begin{lemma}\label{lem:H}
+$Z(H)=\{1,z_H\}$. The class of $g$ is $C=\{g,gu,gv,z_Hguv\}$, $C^{-1}=z_HC$, and
+$\widehat C^2=4z_H+(1+z_H)\cdot2(u+v+uv)$. In particular $\widehat C^*=z_H\widehat C$ and
+$(1-z_H)\widehat C^2=-4(1-z_H)$.
+\end{lemma}
+
+\begin{proof}
+Conjugating $g$ by $1,y,w,yw$ gives $C$. Each $h\in C$ has $h^2=z_H$, and the six products of
+distinct elements of $C$ are $z_Hu,z_Hv,uv,z_Huv,v,u$, each occurring twice. The centre is computed
+directly.
+\end{proof}
+
+\paragraph{The group $G_1$.} Let $p=257$. Since $3$ is a primitive root modulo $257$, $9$ has order
+$128$. Let $Q_{257}=\langle x,p_0\mid x^{256}=1,\ p_0^2=x^{128},\ x^{-1}p_0x=x^{128}p_0\rangle$ of
+order $512$, and $G_1=C_{257}\rtimes Q_{257}$ with $xax^{-1}=a^9$ and $p_0ap_0^{-1}=a$. Writing
+elements as $a^rx^sp_0^t$, the product is
+\[
+(a^{r_1}x^{s_1}p_0^{t_1})(a^{r_2}x^{s_2}p_0^{t_2})=
+a^{r_1+9^{s_1}r_2}\,x^{s_1+s_2+128(t_1s_2+t_1t_2)}\,p_0^{t_1+t_2}.
+\]
+Set $z=x^{128}$.
+
+\begin{lemma}\label{lem:G1}
+$Z(G_1)=\{1,z\}$. More precisely, an element commuting with $a$ and $x$ lies in $\{1,z\}$.
+\end{lemma}
+
+\begin{proof}
+Commuting with $a$ gives $9^s=1$, so $s\in\{0,128\}$; commuting with $x$ gives $9r=r$ and
+$128t=0$, so $r=0$ and $t=0$.
+\end{proof}
+
+\paragraph{The central product.} Let $G=(G_1\times H)/\langle(z,z_H)\rangle$, of order
+$131584\cdot64/2=257\cdot2^{14}$. Denote by $z$ the image of $(z,1)=(1,z_H)$.
+
+\begin{lemma}\label{lem:G}
+$Z(G)=\{1,z\}$; in particular $g^2=1$ for all $g\in Z(G)$ and $z\notin Z(G)^2$.
+\end{lemma}
+
+\begin{proof}
+The maps $G_1\to G$ and $H\to G$ are injective. If the image of $(g_1,h)$ is central, then
+$g_1$ commutes with $a$ and $x$, and $h$ with all of $H$, since the commutators lie in
+$\langle(z,z_H)\rangle\cap(G_1\times1)=1$ and $\langle(z,z_H)\rangle\cap(1\times H)=1$.
+Lemmas~\ref{lem:H} and \ref{lem:G1} finish the proof.
+\end{proof}
+
+\section{Arithmetic ingredients}
+
+\paragraph{The unit $(1+\sqrt2)^{64}=X+Y\sqrt2$,} with
+$X=1572584048032918633353217$ and $Y=1111984844349868137938112$. Then $X^2-2Y^2=1$,
+$X\equiv-1$, $Y\equiv0\pmod{257}$ (as $60^2\equiv2$ and $61^{64}\equiv-1\pmod{257}$), and
+$X\equiv1$, $Y\equiv0\pmod{64}$.
+
+\paragraph{The unit $\delta=-(16+\sqrt{257})^2=-513-32\sqrt{257}$,} of norm $1$.
+
+\paragraph{A unit of the quartic field.} Let $H_0=\langle3^4\rangle$, $H_1=3^2H_0$, $H_2=3H_0$,
+$H_3=3^3H_0$ be the cosets of the fourth powers in $\F_{257}^\times$, and $\eta_k$ the Gauss
+periods, an integral basis of the quartic subfield $L_4$ of $\Q(\zeta_{257})$. With
+$u_3=\prod_{s\in H_0,\,s\le128}(\zeta^{2s}+1+\zeta^{-2s})$ and $\sigma:\zeta\mapsto\zeta^3$, the
+unit $\epsilon=u_3\sigma(u_3)^{-1}$ has coordinates
+$(c_0,c_1,c_2,c_3)=(23342465,19444431,26314617,22165351)$ and
+$\epsilon^{-1}$ has $(3596680081,3029558815,2657663801,3190446567)$. Here $8\mid c_0+c_1$,
+$8\mid c_2+c_3$, $(c_0-c_1)/2$ and $(c_2-c_3)/2$ are odd, and $\sum c_k\equiv-4\pmod{257}$, and
+likewise for $\epsilon^{-1}$.
+
+\section{The unit}\label{sec:unit}
+
+The characters of $G$ are the products $\theta_1\otimes\theta_2$ with $\theta_1\in\Irr(G_1)$,
+$\theta_2\in\Irr(H)$ agreeing on $z$. We prescribe central eigenvalues $\alpha_\chi$, units in
+$\Q(\chi)$, Galois equivariant, real when $z\mapsto1$ and purely imaginary when $z\mapsto-1$:
+$\alpha=1$ on the characters with $x$ acting through $\zeta_{128}^{j}$, $j$ even, and on
+$\psi_0^{(1,2)}$; $-\sigma_j(X+Y\sqrt2)$ for $j$ odd; $\delta$ and its conjugate on
+$\psi_2^{(1,2)}$; $\pm i$ and $\pm i\sigma_j(X+Y\sqrt2)$ on $\chi_j\otimes\eta_\pm$; and
+$\pm i\sigma^k(\epsilon)$ on $\psi_{1,3}^{(1,2)}\otimes\eta_\pm$. Fourier inversion yields
+\[
+u=U_0+U_1\widehat C,\qquad U_0,U_1\in\Zc(\Q[G_1]),\quad zU_1=-U_1,
+\]
+and the congruences of the previous section make all coefficients integral. The coefficients of
+$U_0$ on $a^rx^sp_0^t$ are:
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+support & coefficient\\
+\midrule
+$t=0$, $s\in\{0,128\}$, $r=0$ / $r\in QR$ / $r\in NQR$ &
+$\tfrac12(-255-\tfrac{1+X}{514})$ / $\tfrac12(-15-\tfrac{1+X}{514})$ / $\tfrac12(17-\tfrac{1+X}{514})$\\
+$t=0$, $s=64$ / $s=192$ & $\tfrac{1+X}{514}$ / $0$\\
+$t=0$, $s\in\{16,112,144,240\}$ / $s\in\{48,80,176,208\}$ & $-\tfrac{Y}{1028}$ / $\tfrac{Y}{1028}$\\
+$t=0$, $s\in\{32,96\}$ / $s\in\{160,224\}$ & $\tfrac{Y}{1028}$ / $-\tfrac{Y}{1028}$\\
+$t=1$, $s\in\{0,128\}$, $r=0$ & $128$\\
+$t=1$, $s=0$, $r\in H_0,H_1,H_2,H_3$ &
+$\tfrac12(15\pm\tfrac{c_0-c_1}2)$, $\tfrac12(-17\pm\tfrac{c_2-c_3}2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+(at $s=128$, $t=1$ the roles of $H_0,H_1$ and of $H_2,H_3$ are exchanged). With
+$A_2=(1-X)/2$, the slice $U_1$ is supported on $t=0$ with $U_1(a^rx^{s+128})=-U_1(a^rx^s)$:
+it equals $\tfrac{A_2-64(S_{01}+S_{23})}{1028}$ at $s=0,r=0$, plus $S_{01}/8$ for $r\in QR$
+and $S_{23}/8$ for $r\in NQR$, where $S_{01}=c_0+c_1$, $S_{23}=c_2+c_3$; and $\mp Y/2056$ at
+$s\in\{32,224\}$, resp.\ $s\in\{96,160\}$. The inverse $v=V_0+V_1\widehat C$ is obtained by
+replacing $(Y,\epsilon,\delta,i)$ by $(-Y,\epsilon^{-1},\delta^{-1},-i)$.
+In particular the coefficient of $x^{64}$ in $u$ is $(1+X)/514=3059502038974549870337$ and that
+of $x^{-64}=zx^{64}$ is $0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Centrality.} $\widehat C$ is central in $\Z[H]$. The coefficients of $U_0,U_1$ are invariant
+under conjugation by $a$, $x$ and $p_0$: conjugation by $x$ maps $r\mapsto 9r$, exchanging
+$H_0\leftrightarrow H_1$ and $H_2\leftrightarrow H_3$, and $p_0$ to $zp_0$; for $s\notin\{0,128\}$
+the coefficients do not depend on $r$.
+
+\emph{Inverse.} By Lemma~\ref{lem:H} and $zU_1=-U_1$, $zV_1=-V_1$,
+\[
+uv=U_0V_0-4U_1V_1+(U_0V_1+U_1V_0)\widehat C,
+\]
+and $U_0V_0-4U_1V_1=1$, $U_0V_1+U_1V_0=0$ in $\Z[G_1]$, because both sides have the same central
+characters. These two identities are also checked directly (Section~\ref{sec:verify}).
+
+\emph{Antiinvolution.} $U_1^*=U_1$, $U_0^*=zU_0$ (from the table, using $-1\in H_0$ and
+$(x^{64})^{-1}=zx^{64}$) and $\widehat C^*=z_H\widehat C$ give $u^*=zu$.
+
+\emph{Conclusion.} If $u=gw$ with $g\in Z(G)$ and $w^*=w$ central, then
+$u^*=w g^{-1}=g^{-2}u=u$ by Lemma~\ref{lem:G}, so $zu=u$ and $z=1$, a contradiction.
+\end{proof}
+
+\section{Verification}\label{sec:verify}
+
+\paragraph{Lean.} The file \texttt{Conjectures/Kourovka143CentralUnits.lean} constructs $H$, $G_1$
+and $G$ as Mathlib groups, defines the canonical antiinvolution on \texttt{MonoidAlgebra}~$\Z$~$G$, and
+proves Lemmas~\ref{lem:H}, \ref{lem:G1}, \ref{lem:G}, $|G|=4210688$, and that the explicit
+$u$, $v$ satisfy $uv=vu=1$, $u$ central, $u^*=zu$, and the statement of Theorem~\ref{thm:main}.
+The four slices lie in the commutative subring of $\Z[G_1]$ spanned by $w_k x^{16j+64t}p_0^t$,
+where $w_0=1$ and $w_{k+1}=\sum_{r\in H_k}a^r$. The products $w_kw_{k'}$ (cyclotomic numbers of
+order $4$) are proved by counting at one representative of each orbit of $H_0$, and the two
+identities of the inverse step become identities between integer tables of size $5\times32$,
+checked by kernel evaluation. Every theorem depends only on the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Theorems~\ref{thm:sylow}
+and \ref{thm:blocks} and the character-theoretic derivation of $u$ are not formalized; the
+formal proof does not need them.
+
+\paragraph{Python.} \texttt{verify.py} checks the group laws, the centres, the arithmetic
+identities, integrality, centrality, $u^*=zu$, and $uv=vu=1$ by exact convolution in $\Z[G_1]$,
+and compares the tables used in Lean with the slices it constructs.
+
+\paragraph{Acknowledgements of prior work.} The reduction in Proposition~\ref{prop:red} combines
+\cite[Theorem~13(ii)]{BMP} with the observations of \cite{kour1}.
+
+\begin{thebibliography}{9}
+\bibitem{BMP} G.~K.~Bakshi, S.~Maheshwary, I.~B.~S.~Passi, arXiv:1805.08965 (2018),
+Theorem~13(ii).
+\bibitem{kour1} GitHub repository \texttt{JUrban/kour1}, research notes
+\texttt{research/14.3-reduction.md} and \texttt{research/14.3-central-product.md},
+September 2026.
+\bibitem{K} E.~I.~Khukhro, V.~D.~Mazurov (eds.), \emph{Unsolved problems in group theory. The
+Kourovka Notebook}, No.~18, Novosibirsk, 2014; Problem 14.3 (R.~Zh.~Aleev, 1999).
+\end{thebibliography}
+
+\end{document}
