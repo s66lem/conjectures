@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\dist}{\operatorname{d}}
+\newcommand{\Len}{\operatorname{Length}}
+
+\title{Uniform metric-graph approximation of round spheres\\ and of the paraboloid of revolution}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A metric space is approximable by a uniform graph if it lies within finite Gromov--Hausdorff
+distance of a connected metric graph with bounded degrees and edge lengths in a fixed interval
+$[\delta,D]$. Burago and Ivanov (2015) asked whether round spheres are approximable with
+constants independent of the radius, equivalently whether $\bigsqcup_{n\ge1}\Sph^2(n)$ is
+approximable, and Burago, Chen, Lu and Qiu (2026) list this space and the paraboloid of
+revolution among the basic open cases. We show that both $\bigsqcup_{n\ge1}\Sph^2(n)$ and the
+paraboloid $P=\{z=x^2+y^2\}$ with its intrinsic metric are approximable by uniform graphs. The
+construction covers each space by checkerboard strip graphs on warped cylinders whose edge
+lengths are driven by a golden-ratio sequence adapted to a slowly varying dual profile, and on
+the paraboloid adds a binary meridional tree and flat rectangles. The key analytic input is a
+discrepancy bound, uniform in the scale, for golden-ratio sequences modulated by a slowly varying
+profile; it rests on an exact Wronskian non-vanishing identity. The algebraic, Diophantine and
+geometric core of the argument is formalised in Lean~4.
+\end{abstract}
+
+\section{The problem}
+
+A \emph{metric graph} is a connected graph with positive edge lengths and the induced path
+metric on vertices; it is \emph{uniform} if every degree is at most $N$ and every edge length
+lies in $[\delta,D]$ for fixed $N,\delta,D>0$. A metric space $X$ is \emph{approximable} if some
+uniform graph is within finite Gromov--Hausdorff distance of $X$. Burago and
+Ivanov~\cite{BI} proved that $\R^2$ and Gromov-hyperbolic spaces of bounded geometry are
+approximable and that $\R^n$ is not approximable by graphs coming from periodic lattices for
+$n\ge3$. They observed that asking whether round spheres are approximable with the same constants
+is the same as asking whether the disjoint union of spheres of integer radii is approximable.
+Burago, Chen, Lu and Qiu~\cite{BCLQ}, Section~3, write: ``Even though it may be shocking, it is
+not known whether the paraboloid $\{(x,y,z)\in\R^3: x^2+y^2\le x\}$ is approximable, nor is the
+disjoint union of spheres of radii $n:n\in\N$.'' We read the paraboloid as the surface of
+revolution $P=\{z=x^2+y^2\}$ with its intrinsic Riemannian metric. (The solid region
+$\{x^2+y^2\le z\}$ contains Euclidean balls of every radius, so its approximability would give
+that of $\R^3$, which is open.)
+
+By the standard reformulation~\cite{BI}, $X$ is approximable if and only if there are a uniform
+graph $\Gamma=(V,E,\ell)$, a map $\iota:V\to X$ with $C_1$-dense image and a constant $C_2$ with
+$|\dist_\Gamma(p,q)-\dist_X(\iota p,\iota q)|\le C_2$ for all $p,q\in V$. For a disjoint union
+this means uniform constants for all components.
+
+\begin{theorem}\label{thm:A}
+$\bigsqcup_{n\ge1}\Sph^2(n)$ is approximable by a uniform graph.
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+The paraboloid $P=\{(x,y,z)\in\R^3:z=x^2+y^2\}$ with its intrinsic metric is approximable by a
+uniform graph.
+\end{theorem}
+
+Prior to this work the known approximable manifolds of bounded geometry were $\R^2$ and
+Gromov-hyperbolic examples~\cite{BI}. Questions (1) and (2) of~\cite{BCLQ} (approximability of
+$\R^3$, and existence of a non-approximable manifold of bounded geometry) remain open.
+
+\section{Strip graphs on warped cylinders}
+
+Fix $D>0$, an even $L$, integers $m_0<n_0$ and parameters $\beta_j\in[-D_1,D_1]$ with
+$0<D_1<D$. On $V=\{(i,j)\in(\Z/L\Z)\times\{m_0,\dots,n_0\}:i+j\text{ even}\}$ join $(i,j)$ to
+$(i+1,j+1)$ by an edge of length $u_j=D+\beta_j$ and to $(i-1,j+1)$ by an edge of length
+$v_j=D-\beta_j$. Degrees are at most $4$ and $u_j+v_j=2D$.
+
+\begin{lemma}[Legendre formula]\label{lem:legendre}
+On the universal cover, for $m<n$,
+\[
+\dist\big((x_1,m),(x_2,n)\big)=\sup_{|\xi|\le D}\Big(\xi(x_2-x_1)+\sum_{j=m}^{n-1}(D-|\xi-\beta_j|)\Big),
+\]
+and $\dist((x_1,m),(x_2,m))=D|x_2-x_1|$; on the cylinder one minimises over the deck group.
+\end{lemma}
+
+\begin{proof}
+Give the strip $\R\times[j,j+1]$ the rhombus norm
+$\|(x,y)\|_j=\tfrac{u_j}{2}|x+y|+\tfrac{v_j}{2}|x-y|$. Horizontal vectors have length $D|x|$ in
+every strip, and $\|(x,y)\|_j+\|(x',-y)\|_j\ge D|x+x'|$, so a shortest broken line crosses the
+strips monotonically. Shifting the breakpoints as in~\cite[Section~3]{BI} puts them on vertices,
+so graph and strip distances agree. The crossing length $f_j(x)=\|(x,1)\|_j$ has concave
+conjugate $\inf_x(f_j(x)-\xi x)=D-|\xi-\beta_j|$ for $|\xi|\le D$: the infimum is attained at
+$x=1$ if $\xi\ge\beta_j$ and at $x=-1$ otherwise, and $f_j(x)-\xi x\ge D-|\xi-\beta_j|$ on each of
+$x\ge1$, $|x|\le1$, $x\le-1$. Infimal convolution of the $f_j$ corresponds to the sum of the
+conjugates.
+\end{proof}
+
+Let $B$ carry the warped metric $dy^2+a(y)^2dx^2$ with $a<D$, and let $\Hc(\xi,y)$ be even and
+concave in $\xi$, vanish at $\xi=\pm D$, satisfy $\Hc(\xi,y)\ge\sqrt{1-\xi^2/a(y)^2}$ for
+$|\xi|\le a(y)$ and equal it for $|\xi|\le\xi_0$. Put
+$F_\Hc(v_x,v_y;y)=\sup_{|\xi|\le D}(\xi v_x+\Hc(\xi,y)|v_y|)$.
+
+\begin{lemma}[Finsler comparison]\label{lem:finsler}
+Suppose
+$\big|\sum_{j=m}^{n-1}(D-|\xi-\beta_j|)-\int_m^n\Hc(\xi,y)\,dy\big|\le C_{\rm disc}$ for all
+$m<n$ and $|\xi|\le D$. Then $\dist_\Gamma\ge\dist_a-C_{\rm disc}$ on all vertex pairs, and
+$\dist_\Gamma(p,q)\le\Len_a(\gamma)+C_{\rm disc}$ whenever $p,q$ are joined by a Clairaut geodesic
+$\gamma$ of $dy^2+a^2dx^2$, monotone in $y$, with Clairaut constant $|\xi|\le\xi_0$.
+\end{lemma}
+
+\begin{proof}
+For $|\eta|\le a$, the Cauchy--Schwarz inequality gives
+$\eta v_x+\sqrt{1-\eta^2/a^2}\,|v_y|\le\sqrt{v_y^2+a^2v_x^2}$, so $F_\Hc$ dominates the
+Riemannian norm. The $F_\Hc$-distance between $(x_1,m)$ and $(x_2,n)$ equals
+$\sup_\xi(\xi(x_2-x_1)+\int_m^n\Hc)$ by the same monotonisation and duality as in
+Lemma~\ref{lem:legendre}; comparing with Lemma~\ref{lem:legendre} gives the lower bound. Along a
+Clairaut geodesic with constant $\xi$, $|\xi|<a$, we have $x'=\xi/(a^2s)$ with
+$s=\sqrt{1-\xi^2/a^2}$, and
+$\xi x'+s=1/s=\sqrt{1+a^2x'^2}$, so the supremum defining $F_\Hc(x',1)$ is attained at $\xi$ and
+the Finsler and Riemannian lengths of $\gamma$ agree.
+\end{proof}
+
+\begin{lemma}[Gluing]\label{lem:gluing}
+Let $\Gamma_\alpha$ be uniform graphs with maps $\iota_\alpha$ into a metric space $X$ satisfying
+$\dist_{\Gamma_\alpha}\ge\dist_X-C_0$. Add switching edges of length $2C_0+2\rho_0+2$ between
+vertices of different charts at $X$-distance at most $\rho_0$, with bounded multiplicity. The
+resulting graph is uniform and satisfies $\dist_\Gamma\ge\dist_X-C_0$.
+\end{lemma}
+
+\begin{proof}
+Split a path into $r$ chart segments joined by $r-1$ switching edges. By the triangle inequality
+its length is at least
+$\dist_X(\iota p,\iota q)-(r-1)\rho_0-rC_0+(r-1)(2C_0+2\rho_0+2)\ge\dist_X(\iota p,\iota q)-C_0$.
+\end{proof}
+
+\section{The unified dual profile}
+
+Fix $\xi_0=0.30$, $D_1=1.30$, $D=1.55$. For $a\in[0.80,1.01]$ let
+$g_0(a)=\sqrt{1-\xi_0^2/a^2}$, $s_0(a)=\xi_0/(a^2g_0(a))$, $c(a)=3g_0(a)-1.75-s_0(a)$ and
+$P_a(t)=s_0(1-t)^2+2c\,t(1-t)+t^2$. Define $\Hc(\cdot,a)$ as the even function equal to
+$\sqrt{1-\xi^2/a^2}$ on $[0,\xi_0]$, to $(D-D_1)+\int_{\xi-\xi_0}^1P_a$ on $[\xi_0,D_1]$ and to
+$D-\xi$ on $[D_1,D]$.
+
+\begin{lemma}\label{lem:profile}
+For $a\in[0.80,1.01]$:
+\begin{enumerate}
+\item $0.019\le c-s_0\le0.5$ and $0.19\le1-c\le0.48$, so $0.038\le P_a'\le1$ on $[0,1]$;
+\item $\int_0^1P_a=(s_0+c+1)/3=g_0-(D-D_1)$, $P_a(0)=s_0$ and $P_a(1)=1$, so $\Hc$ is $C^1$;
+\item $\Hc(\xi,a)\ge\sqrt{1-\xi^2/a^2}$ for $|\xi|\le a$, with equality on $[-\xi_0,\xi_0]$;
+\item with $\varphi_a(\beta)=\tfrac12(1-\partial_\xi\Hc(\beta,a))$ and $\Psi=\varphi_a^{-1}$,
+$\int_0^1(D-|\xi-\Psi(u,a)|)\,du=\Hc(\xi,a)$ for $|\xi|\le D$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $A=a^2$ and $P=a^2g_0$, so $P^2=A(A-0.09)$. Clearing the denominator $P$, the four
+inequalities become $1.769P\le3A-0.87\le2.25P$ and $2.27P\le3A-0.57\le2.56P$. Squaring, each is a
+quadratic inequality in $A$ on $[0.64,1.0201]$, verified from its endpoint values and convexity.
+(2) is direct integration. (3) On $[\xi_0,a]$, $-\partial_\xi^2\sqrt{1-\xi^2/a^2}=1/(a^2s^3)$ with
+$s=\sqrt{1-\xi^2/a^2}$, and $a^2s^3\le a^2s^2=a^2-\xi^2\le0.9301<1$, while
+$-\partial_\xi^2\Hc=P_a'\le1$; the difference vanishes to first order at $\xi_0$. Also
+$D>\sqrt{1+1.01^2}$. (4) Substitute $u=\varphi_a(\beta)$ and differentiate twice in $\xi$.
+\end{proof}
+
+\section{A slowly varying golden-ratio discrepancy bound}
+
+Let $\alpha=(\sqrt5-1)/2$, $\rho(s)=2\,\|s\|$ the tent map, where $\|s\|$ is the distance to
+the nearest integer, and for a $C^4$ function $a:[\tau_0,\tau_1]\to[0.80,1.01]$ put
+$\beta_j=\Psi(\rho(j\alpha),a((j+1/2)/R))$.
+
+\begin{theorem}\label{thm:disc}
+Assume $a''\le-c_a<0$ and that $f_1=s_0\circ a$, $f_2=g_0\circ a$ have Wronskian
+$W=f_1''f_2'''-f_2''f_1'''$ with $|W|\ge c_W>0$. Then there is $C_{\rm disc}$, independent of
+$R\ge1$, with
+$\big|\sum_{j=m}^{n-1}(D-|\xi-\beta_j|)-\int_m^n\Hc(\xi,a(y/R))\,dy\big|\le C_{\rm disc}$
+for all $[m,n]\subset[R\tau_0,R\tau_1]$ and $|\xi|\le D$.
+\end{theorem}
+
+\begin{proof}[Outline]
+For $|\xi|\ge D_1$ the summand is $D-|\xi|\pm\beta_j$, which reduces to the case $\xi=\pm D_1$.
+Midpoint quadrature costs $O(1/R)$, so it suffices to bound
+$\sum_jG_\xi(j\alpha,(j+1/2)/R)$, where $G_\xi(\cdot,\tau)$ has mean zero by
+Lemma~\ref{lem:profile}(4). Integrating its Fourier coefficients by parts twice isolates
+$O(k^{-2})$ terms with $C^1$ amplitudes and three moving kinks $s_*(\tau)$, $s_\pm(\tau)$.
+
+\emph{Diophantine input.} From $\alpha^2+\alpha=1$,
+$(k\alpha-p)(k\alpha+p+k)=k^2-kp-p^2$, a nonzero integer for $k\ne0$ (otherwise
+$(k+2p)^2=5k^2$ and $\sqrt5$ would be rational). Hence $\|k\alpha\|\ge1/(3k)$ for $k\ge1$, and
+the Cassini identity $F_{n+1}^2-F_{n+1}F_n-F_n^2=(-1)^n$ shows the numerator bound $1$ is
+attained. Two integers $k_1>k_2$ with $\|k_i\alpha\|\le\Delta$ satisfy $6\Delta(k_1-k_2)\ge1$.
+With Abel summation against
+$|\sum_{j<N}z^j|\le2/|z-1|$, the non-oscillatory terms contribute
+$\sum_k1/(k^2\|k\alpha\|)<\infty$.
+
+\emph{Kinks.} Each kink satisfies $|s^{(q)}|\le C\Lambda$ ($q\le4$) and
+$\max(|s''|,|s'''|)\ge c\Lambda$ for a scale $\Lambda=\Lambda(\xi)$. For $s_\pm$ this follows
+from concavity of $a$; for $s_*$ with $|\xi|\ge\xi_0$ one has the affine decomposition
+$1+P_a(t)=(1-t)(1-3t)f_1+6t(1-t)f_2+w_0(t)$, and inverting the $2\times2$ system with determinant
+$W$ gives $\max(|s_*''|,|s_*'''|)\ge c_W(|w_1|+|w_2|)/M$. Splitting $k$ into the non-resonant
+range, the resonant range $k\le R$ (van der Corput second- and third-derivative estimates,
+resonances counted by the spacing bound) and the tail $k>R$ gives a bound independent of $R$.
+\end{proof}
+
+\section{Exact Wronskians}
+
+\begin{lemma}\label{lem:wronskian}
+(1) For $a(\tau)=\lambda\cos\tau$, $\lambda\in[1,1.01]$, $\tau\in[0.15,0.60]$, with $x=\cos^2\tau$
+and $q=\xi_0^2/\lambda^2$,
+\[
+W(\tau)=\frac{\xi_0q^2\sqrt{1-x}}{\lambda^2x^{3/2}(x-q)^5}P_{\rm sph}(x,q),\qquad
+P_{\rm sph}=2x(15-20x+8x^2)-4q(6-5x+2x^2)+2q^2(4-x),
+\]
+and $P_{\rm sph}\ge6x-24q\ge1.92$, so $W>0$.
+
+(2) For $a(\tau)=c_0\sqrt\tau$ with $q=\xi_0^2/c_0^2$, $K=\xi_0/(c_0^2q)$ and $\tau>q$, with
+$u=q/\tau$,
+\[
+W(\tau)=-\frac{3Kq^3}{16\tau^8}\cdot\frac{8(1-u)+u^2}{(1-u)^5}<0 .
+\]
+\end{lemma}
+
+\begin{proof}
+(2) Here $f_2(\tau)=\sqrt{1-u}$ and $f_1(\tau)=Ku/\sqrt{1-u}$. With $\mathcal D=u^2\,d/du$ one has
+$d/d\tau=-q^{-1}\mathcal D$, and $\mathcal D^k$ maps $N(u)/\sqrt{1-u}^{\,m}$ to
+$u^2(N'(1-u)+\tfrac m2N)/\sqrt{1-u}^{\,m+2}$. Starting from $N=1-u$ and $N=u$ (with $m=1$) this
+gives explicit numerators, and
+$\mathcal D^2\tilde s\cdot\mathcal D^3g-\mathcal D^2g\cdot\mathcal D^3\tilde s
+=\tfrac3{16}u^8(8(1-u)+u^2)(1-u)/\sqrt{1-u}^{\,12}$; the factor $-K/q^5$ and $u^8/q^5=q^3/\tau^8$
+give the formula. (1) is the same computation with $d/d\tau=-2\sqrt x\sqrt{1-x}\,d/dx$; the
+identity was checked in exact rational arithmetic. For the bound,
+$P_{\rm sph}-(6x-24q)=8x(1-x)(3-2x)+4qx(5-2x)+2q^2(4-x)\ge0$ for $0\le x\le1$, $q\ge0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+Spheres of radius $n<2000$ are approximated by one vertex each. For $R\ge2000$ put
+$L_R=2\lfloor\pi R\rfloor$ and $\lambda_R=2\pi R/L_R\in[1,1.01]$. Fix a finite $0.05$-net
+$\{e^{(k)}\}$ of $\Sph^2$. For each axis $e^{(k)}$, the band of latitudes $[0.15R,0.60R]$ about
+$e^{(k)}$ has metric $dy^2+a_R(y/R)^2dx^2$ with $a_R(\tau)=\lambda_R\cos\tau\in[0.80,1.01]$ and
+$a_R''\le-0.8$; by Lemma~\ref{lem:wronskian}(1), Theorem~\ref{thm:disc} and
+Lemma~\ref{lem:finsler} the strip graph on it has two-sided error $C_{\rm sph}$ for
+near-meridional pairs and one-sided error everywhere. Glue the finitely many charts with
+Lemma~\ref{lem:gluing}.
+
+For the upper bound split a minimising great-circle arc into at most $10$ sub-arcs of length at
+most $0.32R$. A sub-arc with midpoint $m$ and unit tangent $v$ satisfies
+$\langle\cos t\,m+\sin t\,v,\ \sin c\,m+\cos c\,v\rangle=\sin(c+t)$, so for the ideal axis
+$e^*=\sin(0.375)m+\cos(0.375)v$ it stays in latitudes $[0.215,0.535]$. Its unit normal $N$ is
+orthogonal to $e^*$, so for the net axis $e$ with $|e-e^*|\le0.05$ the rescaled Clairaut constant
+is $\lambda_R|\langle N,e\rangle|\le1.01\cdot0.05<\xi_0$. Snapping endpoints to vertices keeps it
+below $0.16$, and Lemma~\ref{lem:finsler} applies chart by chart, with one switching edge between
+consecutive sub-arcs.
+
+\section{Proof of Theorem~\ref{thm:B}}
+
+Parametrise $P$ by meridional arclength
+$y(r)=\tfrac12r\sqrt{1+4r^2}+\tfrac14\operatorname{arsinh}(2r)$, so $y'(r)=\sqrt{1+4r^2}$,
+$y(r)>r^2$ and the metric is $dy^2+r(y)^2d\theta^2$ with $r(y)<\sqrt y$. For a minimising
+geodesic between heights $4\le y_1\le y_2$: $|\Delta\theta|\le\pi$; the dip below $y_1$ is at
+most $\tfrac\pi2\sqrt{y_1}$; $\dist_P\le y_2-y_1+\pi^2/(2\ln(y_2/y_1))$; and if $y_1\ge1000$,
+$y_2\le2y_1$ and $y_2-y_1>28\sqrt{y_1}$, the geodesic is monotone with Clairaut constant at most
+$0.225\sqrt{y_1}$ (since $2\pi/0.225<28$).
+
+Four chart families cover $P$:
+\begin{enumerate}
+\item a compact cap $\{y\le2Y_0\}$, $Y_0=4^{k_0}$, $k_0\ge9$, with any net graph whose edges are
+geodesic segments;
+\item a binary meridional tree on $\{y\ge Y_0\}$: on $[4^k,4^{k+1}]$ each of $2^k$ branches
+splits into a meridian and a branch turning by $\pi/2^k$; edges have length in $[1,1.001]$
+because $r\,|\theta'|\le2\pi/(3\cdot4^k)<0.01$, and the excess of a climb over its height is at
+most $\sum_{k\ge k_0}3\cdot4^k(\sqrt{1+(2\pi/(3\cdot4^k))^2}-1)<0.01$;
+\item annuli $A_m=\{y\in[Y_m,1.5Y_m]\}$, $Y_m=\lfloor(4/3)^m\rfloor$, each with a strip graph for
+$a_m(\tau)=\tfrac{2\pi}{L_m}r(Y_m\tau)$, which is $C^4$-close to $0.815\sqrt\tau$ on $[1,1.5]$, so
+that Lemma~\ref{lem:wronskian}(2) and Theorem~\ref{thm:disc} apply; each point lies in at most two
+annuli since $1.5<(4/3)^2$;
+\item flat rectangles: bands of height $256\cdot2^k$ near $y\approx4^k$, cut into four angular
+sectors of width $7\pi/4$ and mapped to $\R^2$ by $(y,\theta)\mapsto(r_{\max}\theta,y)$, each
+carrying the induced subgraph of the planar graph of~\cite{BI}. Since $r'\le1/(2r)$, the width
+varies by less than $165$ across a band.
+\end{enumerate}
+In a flat rectangle, if a shortest path of the planar graph joins two vertices at distance
+$d\le100\cdot2^k$, each of its vertices $w$ satisfies $|w-u|+|w-v|\le d+3C_{\rm BI}$; a point
+of this ellipse lies within $\tfrac12\sqrt{(d+3C_{\rm BI})^2-d^2}\le\tfrac12\sqrt{600C_{\rm BI}2^k
++9C_{\rm BI}^2}$ of the segment, which is less than the margin $0.25\cdot2^k$ for $k\ge k_0$, so
+the path stays in the induced subgraph. Gluing with Lemma~\ref{lem:gluing} gives the lower bound.
+
+For the upper bound, with $y_1\le y_2$: if $y_2\le2Y_0$ use the cap; if $y_1<Y_0<2Y_0<y_2$ use
+the cap and the tree; if $y_2-y_1\le28\sqrt{y_1}$ the geodesic lies in one flat rectangle with
+vertical margin $64\cdot2^k$ and angular margin $\pi/8$, worth more than $0.30\cdot2^k$; if
+$28\sqrt{y_1}<y_2-y_1\le y_1$ the geodesic crosses at most four annuli with rescaled Clairaut
+constant at most $0.82\cdot0.225\sqrt{4/3}<0.214<\xi_0$; if $y_2>2y_1$ go to height $2y_1$ by the
+previous case and climb the tree. Each case costs a bounded additive error.
+
+\section{Verification and formalisation}
+
+The script \texttt{verify.py} (Python standard library) checks the profile inequalities on a
+grid, the integral representation of Lemma~\ref{lem:profile}(4), both Wronskian identities in
+exact rational arithmetic and against fourth-order jets, the discrepancy bound for
+$R\le8000$ on spheres and $Y_m\le6400$ on the paraboloid (worst value $1.77$), shortest paths on
+a spherical band graph with $9287$ vertices and a paraboloid annulus graph with $15678$ vertices,
+a $0.05$-net of $6168$ axes, the tree climb excess, and the Lean certificates below.
+
+The Lean~4 file \texttt{BuragoIvanovMetricGraphApproximation.lean} (Mathlib) proves, using only
+the standard axioms: the strip conjugate $D-|\xi-\beta|$ (bound and attainment), weak Legendre
+duality and horizontal flattening; the Clairaut comparison and geodesic identity; the gluing
+lower bound in any pseudometric space; Lemma~\ref{lem:profile}(1)--(3) in the form of the
+Bernstein slope and curvature bounds; $\alpha^2+\alpha=1$, the bound $\|k\alpha\|\ge1/(3k)$, the
+spacing bound, the Cassini identity, Abel summation, the geometric-sum bound, the kink
+decomposition and the $2\times2$ inversion; the paraboloid Wronskian of
+Lemma~\ref{lem:wronskian}(2) by explicit third-order derivatives; the bounds on $P_{\rm sph}$;
+the sphere scale and latitude identities; $y'(r)=\sqrt{1+4r^2}$, $y(r)>r^2$, the tree excess, the
+ellipse bound and the numerical thresholds of the case analysis. The van der Corput estimates,
+Theorem~\ref{thm:disc}, Lemma~\ref{lem:profile}(4), the derivative computation behind
+Lemma~\ref{lem:wronskian}(1), the Riemannian geodesic facts and the graph-level assembly are
+proved here only.
+
+\begin{thebibliography}{9}
+\bibitem{BCLQ} D.~Burago, D.~Chen, J.~Lu and H.~Qiu, Some open problems of geometric origin,
+Groups Geom.\ Dyn.\ 20 (2026), no.~4, 1245--1270, doi:10.4171/ggd/1020.
+\bibitem{BI} D.~Burago and S.~Ivanov, Uniform approximation of metrics by graphs,
+Proc.\ Amer.\ Math.\ Soc.\ 143 (2015), no.~3, 1241--1256, arXiv:1210.2435.
+\bibitem{GK} S.~W.~Graham and G.~Kolesnik, \emph{Van der Corput's Method of Exponential Sums},
+Cambridge University Press, 1991.
+\end{thebibliography}
+
+\end{document}
