@@ -1,0 +1,386 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\DMA}{\mathrm{DMA}}
+\newcommand{\PSH}{\mathrm{PSH}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\title{Monge--Amp\`ere domains of definition on compact K\"ahler surfaces:\\
+the inclusion $\DMA(X,\omega)\subset\cE(\omega,\omega)$ and the potentials $\varphi_\alpha$ on $\PP^2$}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a compact K\"ahler manifold $(X,\omega)$, $\DMA(X,\omega)$ is the set of
+$\omega$-plurisubharmonic functions $\varphi$ such that $(\omega+dd^c\varphi_j)^n$ has the same
+weak limit for every sequence of bounded $\omega$-psh functions $\varphi_j\downarrow\varphi$.
+Coman, Guedj and Zeriahi asked whether, on surfaces, $\DMA(X,\omega)$ is contained in
+$\cE(\omega,\omega)=\{\varphi:(\omega+dd^c\varphi)\wedge\omega(\{\varphi=-\infty\})=0\}$, and
+whether the explicit potentials $\varphi_\alpha$ on $\PP^2$ with a logarithmic pole lie in
+$\DMA(\PP^2,\omega)$ for $\alpha\in[1/2,1]$. We prove $\DMA(X,\omega)\subset\cE(\omega,\omega)$
+on every compact K\"ahler surface (more generally
+$\DMA_2(X,\omega)\subset\cE(\omega^{n-1},\omega)$), extending the case
+$\DMA\cap\mathcal G$ due to Liu and Andersson--Witt Nystr\"om--Wulcan. For $\varphi$ on $\PP^2$
+with Lelong number $1$ at $p=[1:0:0]$, written $\varphi=v_p+u\circ\pi$, we show
+$\varphi\in\DMA(\PP^2,\omega)\iff u\in\cE(\PP^1,\omega')\iff\varphi\in\cE(\omega,\omega)$; in
+particular $\varphi_\alpha\in\DMA(\PP^2,\omega)$ for all $\alpha\in(0,1)$ and
+$\varphi_1\notin\DMA(\PP^2,\omega)$. We also characterize the toric elements of
+$\cE(\omega,\omega)$ on $\PP^2$ through the Legendre transform. The real-variable and
+measure-theoretic steps are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let $(X,\omega)$ be a compact K\"ahler manifold of dimension $n$, with
+$d^c=\frac{i}{2\pi}(\bar\partial-\partial)$, $dd^c=\frac i\pi\partial\bar\partial$ and
+$\omega_\varphi=\omega+dd^c\varphi$. Following \cite{cgz2008,dgz2016}, $\varphi\in\PSH(X,\omega)$
+belongs to $\DMA(X,\omega)$ if there is a Radon measure $\mu$ with
+$\omega_{\varphi_j}^n\to\mu$ weakly for every sequence of smooth (equivalently, bounded)
+$\omega$-psh $\varphi_j\downarrow\varphi$. Dinew, Guedj and Zeriahi \cite[Questions~5--6]{dgz2016}
+ask for a characterization of $\DMA(X,\omega)$ and whether it is convex and stable under maxima,
+referring to \cite{cgz2008} for a candidate in dimension two. There, for $n=2$,
+\[
+\cE(\omega,\omega)=\{\varphi\in\PSH(X,\omega):\ \omega_\varphi\wedge\omega(\{\varphi=-\infty\})=0\},
+\]
+and \cite[\S5.3]{cgz2008} asks whether $\DMA(X,\omega)\subset\cE(\omega,\omega)$ and/or the reverse
+inclusion holds. In \cite[\S5.2]{cgz2008}, on $\PP^2$ with $\int\omega^2=1$, any $\varphi$ with
+Lelong number $1$ at $p=[1:0:0]$ is written
+\begin{equation}\label{eq:decomp}
+\varphi([t:z:w])=v_p+u([z:w]),\qquad
+v_p=\tfrac12\log\frac{|z|^2+|w|^2}{|t|^2+|z|^2+|w|^2},\quad u\in\PSH(\PP^1,\omega'),
+\end{equation}
+and the example
+$\varphi_\alpha=v_p-\bigl[1-\tfrac12\log\frac{|z|^2}{|z|^2+|w|^2}\bigr]^\alpha$ is given; it lies
+outside $\cE(\PP^2,\omega)$ and, for $\alpha\ge1/2$, outside $\DMA_{\mathrm{loc}}$, and the
+question is whether $\varphi_\alpha\in\DMA(\PP^2,\omega)$ for some $\alpha\in[1/2,1]$.
+
+\paragraph{Prior work.}
+For $n=2$, $\DMA_{\mathrm{loc}}=W^{1,2}\cap\PSH$ (B{\l}ocki \cite{blocki2004,blocki2006}) and
+$\cE(X,\omega)\subset\DMA(X,\omega)$ \cite{gz2007,cgz2008}. Direct sums on
+$\PP^1\times\PP^1$ satisfy $\varphi\in\DMA\iff\varphi\in\cE(\omega,\omega)$
+\cite[Prop.~5.1]{cgz2008}, and $u\notin\cE(\PP^1,\omega')$ implies $v_p+u\circ\pi\notin\DMA$
+\cite[Prop.~5.2]{cgz2008}. Andersson, Witt Nystr\"om and Wulcan \cite[Thm.~6.8]{awnw2022} and
+Liu \cite[Prop.~3.1]{liu2025} prove $\DMA(X,\omega)\cap\mathcal G(X,\omega)\subset\cE(\omega,\omega)$
+on surfaces by comparing two approximating sequences. The functions $\varphi_\alpha$ with
+$\alpha\ge1/2$ are not in $\mathcal G$, so that result does not apply to them.
+
+\begin{theorem}\label{thm:1}
+Let $(X,\omega)$ be compact K\"ahler of dimension $n\ge2$, $\varphi\in\PSH(X,\omega)$ with
+$\varphi\le0$, $v\in C^\infty(X)\cap\PSH(X,\omega)$ with $v\le0$ and $\chi\in C^\infty(X)$. With
+$\varphi_j=\max(\varphi,-j)$ and $\psi_j=\max(\varphi,v-j)$,
+\[
+\lim_{j\to\infty}\int_X\chi\bigl(\omega_{\varphi_j}^2-\omega_{\psi_j}^2\bigr)\wedge\omega^{n-2}
+=\int_{\{\varphi=-\infty\}}(-v)\,dd^c\chi\wedge\omega_\varphi\wedge\omega^{n-2}.
+\]
+Consequently $\DMA_2(X,\omega)\subset\cE(\omega^{n-1},\omega)$, where $\DMA_2$ requires
+uniqueness of the limit of $\omega_{\varphi_j}^2\wedge\omega^{n-2}$; for $n=2$,
+$\DMA(X,\omega)\subset\cE(\omega,\omega)$.
+\end{theorem}
+
+\begin{theorem}\label{thm:2}
+Let $\varphi\in\PSH(\PP^2,\omega)$ have Lelong number $1$ at $p$, decomposed as in
+\eqref{eq:decomp}. The following are equivalent: (1) $\varphi\in\DMA(\PP^2,\omega)$;
+(2) $u\in\cE(\PP^1,\omega')$; (3) $\varphi\in\cE(\omega,\omega)$. In that case
+$(\omega+dd^c\varphi)^2=\delta_p$. In particular $\varphi_\alpha\in\DMA(\PP^2,\omega)$ for every
+$\alpha\in(0,1)$, while $\varphi_1\notin\DMA(\PP^2,\omega)$. On the cone
+$\mathcal C_p=\{\varphi:\nu(\varphi,p)=1\}$, the set $\DMA\cap\mathcal C_p$ is convex and stable
+under $\max(\cdot,\psi)$ for $\psi\in\mathcal C_p$.
+\end{theorem}
+
+\begin{theorem}\label{thm:3}
+Let $\varphi\in\PSH(\PP^2,\omega)$ be toric with convex potential $U$, Legendre transform
+$U^*$ on the moment simplex $\Delta$, and $D=\{U^*<\infty\}$. Then $\varphi\in\cE(\omega,\omega)$
+iff $\overline D$ meets all three edges of $\Delta$, iff every decreasing sequence of bounded
+toric $\omega$-psh functions $\psi_j\downarrow\varphi$ has $(\omega+dd^c\psi_j)^2\to
+\mu(\varphi)+\sum_{k=0}^2 2\,\mathrm{Area}(C_k)\delta_{p_k}$, where $\mu(\varphi)$ is the
+non-pluripolar Monge--Amp\`ere measure and $C_k$ is the component of $\Delta\setminus\overline D$
+at the vertex corresponding to the fixed point $p_k$.
+\end{theorem}
+
+The reverse inclusion $\cE(\omega,\omega)\subset\DMA(X,\omega)$ for general non-conical
+$\varphi$ on general surfaces remains open.
+
+\section{Proof of Theorem~\ref{thm:1}}
+
+\begin{lemma}\label{lem:1}
+Let $\eta$ be a wedge product of $n-1$ smooth K\"ahler forms and $\varphi\le0$ $\omega$-psh.
+(i) For bounded $\omega$-psh $\phi_k\downarrow\varphi$ and bounded $\omega$-psh $u\ge0$,
+$\int u\,\omega_{\phi_k}\wedge\eta\to\int u\,\omega_\varphi\wedge\eta$.
+(ii) For $v\in C^\infty\cap\PSH(X,\omega)$, $v\le0$, $\psi_j=\max(\varphi,v-j)$ and
+$W_j=\{\varphi>v-j\}$, one has
+$\mathbf 1_{W_j}\omega_{\psi_j}\wedge\eta=\mathbf 1_{W_j}\omega_\varphi\wedge\eta$.
+\end{lemma}
+
+\begin{proof}
+(i) The upper bound $\limsup\le$ is the portmanteau inequality for the bounded upper
+semicontinuous $u$. For the lower bound take smooth $\omega$-psh $u^{(m)}\downarrow u$
+\cite{bk2007}. By Stokes,
+$\int u^{(m)}\omega_{\phi_k}\wedge\eta=\int u^{(m)}\omega\wedge\eta-\int\phi_k\,\omega\wedge\eta
++\int\phi_k\,\omega_{u^{(m)}}\wedge\eta$. Letting $k\to\infty$ (monotone convergence), then
+$m\to\infty$ (monotone convergence and portmanteau for the lower semicontinuous $-\varphi\ge0$)
+gives $\int u\,\omega_\varphi\wedge\eta\le\int u\,\omega\wedge\eta-\int\varphi\,\omega\wedge\eta
++\int\varphi\,\omega_u\wedge\eta$ and $\varphi\in L^1(\omega_u\wedge\eta)$. Taking first
+$m\to\infty$ with $k$ fixed (Bedford--Taylor) and then $k\to\infty$ shows that
+$\lim_k\int u\,\omega_{\phi_k}\wedge\eta$ equals the right-hand side, which is
+$\ge\int u\,\omega_\varphi\wedge\eta$.
+
+(ii) With $\phi_k=\max(\varphi,-k)$, plurifine locality \cite{bt1987} shows that
+$\mu_k=\mathbf 1_{\{\varphi>-k\}}\omega_{\phi_k}\wedge\eta$ increases to a measure $\mu_\infty$
+with $\mathbf 1_{\{\varphi>-k\}}\mu_m=\mu_k$ for $m\ge k$. For $s\ge1$,
+$u_s=\max(\varphi/s+1,0)$ is bounded and $\omega$-psh and $\{u_s>0\}=\{\varphi>-s\}$. Portmanteau
+gives $u_s\mu_\infty\le u_s\,\omega_\varphi\wedge\eta$ and (i) gives equality of total masses,
+so $u_s\mu_\infty=u_s\,\omega_\varphi\wedge\eta$; letting $s\to\infty$,
+$\mu_\infty=\mathbf 1_{\{\varphi>-\infty\}}\omega_\varphi\wedge\eta$. On $W_j$, $\psi_j=\phi_k$
+for $k>j+\|v\|_\infty$, and plurifine locality gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}]
+Put $\Theta=\omega^{n-2}$ and $g_j=\varphi_j-\psi_j$. Pointwise,
+\begin{equation}\label{eq:trunc}
+g_j=\min\bigl(-v,\max(0,-j-\varphi)\bigr)\in[0,\|v\|_\infty],
+\end{equation}
+with $g_j=0$ on $\{\varphi\ge-j\}$ and $g_j=-v$ on $\{\varphi\le v-j\}$. Integration by parts
+for bounded potentials gives
+$\int\chi(\omega_{\varphi_j}^2-\omega_{\psi_j}^2)\wedge\Theta
+=\int g_j\,dd^c\chi\wedge(\omega_{\varphi_j}+\omega_{\psi_j})\wedge\Theta$. Write
+$dd^c\chi\wedge\Theta=\eta_1-\eta_2$ with $\eta_1=(C\omega+dd^c\chi)\wedge\Theta$ and
+$\eta_2=C\omega\wedge\Theta$ positive. On the open set $\{\varphi<-j\}$, $\varphi_j\equiv-j$, so
+$\int g_j\,\omega_{\varphi_j}\wedge\eta=\int_{\{\varphi<-j\}}g_j\,\omega\wedge\eta\to0$. For
+$\omega_{\psi_j}$, split $X$ into $\{\varphi\ge-j\}$ (where $g_j=0$),
+$\{v-j<\varphi<-j\}$ (where Lemma~\ref{lem:1}(ii) and dominated convergence give a vanishing
+contribution) and $\{\varphi\le v-j\}$ (where $g_j=-v$). On the last set, by
+Lemma~\ref{lem:1}(ii),
+$\int_{\{\varphi\le v-j\}}(-v)\,\omega_{\psi_j}\wedge\eta=\int(-v)\,\omega_{\psi_j}\wedge\eta
+-\int_{W_j}(-v)\,\omega_\varphi\wedge\eta\to\int_{\{\varphi=-\infty\}}(-v)\,\omega_\varphi\wedge\eta$.
+This proves the formula.
+
+If $\varphi\in\DMA_2$, both $\varphi_j$ and $\psi_j$ decrease to $\varphi$, so the left side
+vanishes for all $v$ and $\chi$. Given $f\in C^\infty(X)$ choose $\varepsilon>0$ and $M$ with
+$v_1=\varepsilon f-M$ and $v_2=-M$ both $\omega$-psh and $\le0$; since
+$(-v_2)-(-v_1)=\varepsilon f$, subtracting the two formulas gives
+$\int_{\{\varphi=-\infty\}}f\,dd^c\chi\wedge\omega_\varphi\wedge\omega^{n-2}=0$ for all $f,\chi$.
+In a coordinate ball take $\chi=|z-x_0|^2$ near $x_0$ (so $dd^c\chi\ge c_0\omega$ there) and a
+cutoff $f\ge\mathbf 1_{B(x_0,r/2)}$ supported where this holds; then
+$c_0\,\omega_\varphi\wedge\omega^{n-1}(B(x_0,r/2)\cap\{\varphi=-\infty\})\le0$. Covering $X$ by
+finitely many such balls gives $\varphi\in\cE(\omega^{n-1},\omega)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:2}}
+
+\paragraph{Reductions.} On $\PP^2\setminus\{p\}$, $\omega_\varphi=\pi^*(\omega'+dd^cu)$ and
+$\{\varphi=-\infty\}=\{p\}\cup\pi^{-1}(\{u=-\infty\})$; a point carries no
+$\omega_\varphi\wedge\omega$ mass, so (2)$\iff$(3). (1)$\Rightarrow$(3) is Theorem~\ref{thm:1}.
+
+\begin{lemma}\label{lem:2}
+Let $u\in\cE(\PP^1,\omega')$ and $\nu=\omega'+dd^cu$. Then $\nu$ charges no polar set. In the
+chart $z\mapsto[z:1]$ let $\Phi(z)=\frac12\log(1+|z|^2)+u([z:1])$. For every disc there are
+decreasing open sets $O_m$ with $\nu(O_m)\to0$ such that $\Phi$ is continuous on
+$K_m=\overline{\D(z_0,r)}\setminus O_m$.
+\end{lemma}
+
+\begin{proof}
+If a compact polar $K\subset\{u>-\infty\}$ had $\nu(K)>0$, inner regularity gives $K'\subset K$
+with $\nu(K')>0$ and $\Phi\ge-M$ on $K'$; the Riesz representation then bounds the logarithmic
+energy of $\mathbf 1_{K'}\nu$ from below, so $K'$ has positive capacity, a contradiction. The
+second claim follows from quasicontinuity \cite{bt1982}: the intersection of the exceptional
+open sets is polar, hence $\nu$-null.
+\end{proof}
+
+\begin{lemma}\label{lem:3}
+(i) If $|z-z_0|\le r/2$ and $r-\delta\le|\zeta-z_0|<r$ with $\delta<r/4$, then
+$0\le g_{\D(z_0,r)}(z,\zeta)\le16\delta/r$. (ii) Let
+$\rho_1(u)=\frac{15}{16}(1-u^2)^2\mathbf 1_{[-1,1]}$ and
+$\theta_\tau(s)=\int\max(0,s-\tau u)\rho_1(u)\dd u$. Then $\theta_\tau\in C^3$ is convex,
+$0\le\theta_\tau'\le1$, $\theta_\tau=0$ for $s\le-\tau$, $\theta_\tau(s)=s$ for $s\ge\tau$,
+$\int\theta_\tau''(1-\theta_\tau')\dd s=\frac12$, and $\theta_\tau\downarrow\max(0,s)$ as
+$\tau\downarrow0$. (iii) If $s_0<\min_{\partial\D(z_0,r)}f-\tau$, then
+$\int_{\D(z_0,r)}\theta_\tau''(s_0-f)\,df\wedge d^cf=\int_{\D(z_0,r)}\theta_\tau'(s_0-f)\,dd^cf$.
+\end{lemma}
+
+\begin{proof}
+(i) After normalizing to the unit disc, $|1-\bar\zeta z|^2-|z-\zeta|^2=(1-|z|^2)(1-|\zeta|^2)$,
+$|z-\zeta|\ge1/4$ and $1-|\zeta|^2\le2\delta$, so
+$g=\frac12\log\bigl(1+\frac{(1-|z|^2)(1-|\zeta|^2)}{|z-\zeta|^2}\bigr)\le16\delta$.
+(ii) For $|s|\le\tau$, $\theta_\tau(s)=\tau\Theta(s/\tau)$ with
+$\Theta(a)=a\,d(a)+\frac5{32}(1-a^2)^3$ and $d(a)=\frac12+\frac{15}{16}(a-\frac23a^3+\frac15a^5)$.
+One has $d'=\rho_1$, $\Theta'=d$, $d=(1+a)^3(3a^2-9a+8)/16$,
+$1-d=(1-a)^3(3a^2+9a+8)/16$, $\Theta=(1+a)^4((a-2)^2+1)/32$,
+$\Theta(a)-a=(1-a)^4((a+2)^2+1)/32$, $\rho_1(\pm1)=\rho_1'(\pm1)=0$, and
+$\int_{-1}^1\rho_1(1-d)=[-(1-d)^2/2]_{-1}^1=\frac12$. Monotonicity in $\tau$ follows from
+$\partial_\tau(\tau\Theta(s/\tau))=\frac5{32}(1-(s/\tau)^2)^3\ge0$. (iii) Integrate
+$dd^c\theta_\tau(s_0-f)=-\theta_\tau'dd^cf+\theta_\tau''df\wedge d^cf$, which vanishes near the
+boundary.
+\end{proof}
+
+\begin{proof}[Proof of (2)$\Rightarrow$(1)]
+Let $u\in\cE(\PP^1,\omega')$, $u\le0$, and let $\psi_j$ be any decreasing sequence of bounded
+$\omega$-psh functions with $\psi_j\downarrow\varphi$ and $(\omega+dd^c\psi_j)^2\to\mu$. It
+suffices to show $\mu(\D(z_0,r/2)\times\D_R)=0$ in the chart $\{[t:z:1]\}$ for all $z_0,r,R$.
+Put $\tilde\psi_j=\psi_j+\frac12\log(1+|t|^2+|z|^2)$, which decreases to $\Phi(z)$ and satisfies
+$\tilde\psi_j\le\log|t|+C_1$ for large $|t|$.
+
+Fix $\varepsilon\in(0,1/16)$ and $m$. Choose smooth $\Phi_k\downarrow\Phi$ with
+$P_{\D(z_0,r)}(\Phi_k-\Phi)\le\varepsilon/4$ on $\D(z_0,r/2)$ and $\delta$ with
+$\frac{16\delta}{r}\nu(\D(z_0,r))\le\varepsilon/4$. Put $R_0=eR$. By Dini's lemma (using the
+continuity of $\Phi|_{K_m}$), for $j\ge j_0$, $\tilde\psi_j\le\Phi_k+\varepsilon$ on
+$\partial\D(z_0,r)\times\overline{\D_{R_0}}$ and $\tilde\psi_j\le\Phi+\varepsilon$ on
+$K_m\times\overline{\D_{R_0}}$. For $R_j$ large set
+$\lambda_j=(\log R_j+C_1+L_m')/(\log R_j-\log R_0)\le5/4$. The three-circles inequality for the
+subharmonic $t\mapsto\tilde\psi_j(z,t)$ on $R_0\le|t|\le R_j$ gives
+$\tilde\psi_j\le\Phi_k+\varepsilon+\lambda_j\max(0,\log(|t|/R_0))$ on the lateral boundary and the
+same with $\Phi$ on $K_m$.
+
+Define
+$f_m=P_{\D(z_0,r)}(\Phi_k)-\int_{\D(z_0,r-\delta)}g(\cdot,\zeta)\dd\nu(\zeta)
++\frac{4\varepsilon}{r^2}(|z-z_0|^2-\frac{r^2}2)$,
+$a_j=4\varepsilon\max(0,\log\frac{|t|}R)+\lambda_j\max(0,\log\frac{|t|}{R_0})$,
+$G_j=C_1+1-\log R_j+2\max(\log|t|,\log R)$ and $B_j=\max(f_m+a_j,G_j)$ on
+$Q_j=\D(z_0,r)\times\D_{R_j}$. By the Riesz decomposition
+$f_m-\Phi=P(\Phi_k-\Phi)+\int_{\D(z_0,r)\setminus\D(z_0,r-\delta)}g\dd\nu
++\frac{4\varepsilon}{r^2}(|z-z_0|^2-\frac{r^2}2)$. Hence: $B_j>\tilde\psi_j$ near $\partial Q_j$;
+$B_j<\tilde\psi_j$ on $\D(z_0,r/2)\times\D_R$ (since $f_m\le\Phi-\varepsilon/2$ there and
+$G_j<-m_j$); and $B_j\ge\tilde\psi_j+\varepsilon$ on $K_m\times\{R_0\le|t|<R_j\}$. So
+$W=\{B_j<\tilde\psi_j\}\Subset Q_j$ lies in
+$U_m=(\D(z_0,r)\times\D_{R_0})\cup(O_m\times\D_{R_j})$, and the comparison principle
+\cite{bt1982} gives
+$\int_{\D(z_0,r/2)\times\D_R}(dd^c\tilde\psi_j)^2\le\int_{U_m}(dd^cB_j)^2$.
+
+To bound the right side, smooth $B_j$ as
+$B_{\sigma,\tau}=f_\sigma+a_\sigma+\theta_\tau(s_\sigma-f_\sigma)$ with $s_\sigma=G_\sigma-a_\sigma$.
+In $x=\log|t|$, $s_\sigma'(x)=(2-4\varepsilon)\theta_\sigma'(x-\log R)
+-\lambda_j\theta_\sigma'(x-\log R_0)\in[0,2]$. In split variables the Levi form of
+$B_{\sigma,\tau}$ has diagonal entries $(1-\theta')f_{z\bar z}+\theta''|f_z|^2$ and
+$(1-\theta')a_{t\bar t}+\theta'G_{t\bar t}+\theta''|s_t|^2$ and off-diagonal entry
+$-\theta''f_z\overline{s_t}$, so its determinant equals
+\[
+(1-\theta')f_{z\bar z}H+\theta''H|f_z|^2+\theta''(1-\theta')f_{z\bar z}|s_t|^2,\qquad
+H=(1-\theta')a_{t\bar t}+\theta'G_{t\bar t},
+\]
+a sum of three nonnegative terms. Bounding each term with Lemma~\ref{lem:3}(iii), the bound
+$s_\sigma'^2\le4$ and $\int\theta''(1-\theta')=\frac12$, and passing to the limit gives
+\[
+\int_{\D(z_0,r/2)\times\D_R}(dd^c\tilde\psi_j)^2\le8\varepsilon(\nu(\D(z_0,r))+8\varepsilon)
++10(\nu(O_m)+8\varepsilon)+30\int_{\{f_m\le-\Lambda_j+4\}}dd^cf_m,
+\]
+with $\Lambda_j\to\infty$ as $R_j\to\infty$. Since $dd^cf_m$ does not charge
+$\{f_m=-\infty\}$ (Lemma~\ref{lem:2}), the last term tends to $0$. Letting $j\to\infty$, then
+$\varepsilon\to0$ and $m\to\infty$ gives $\mu(\D(z_0,r/2)\times\D_R)=0$, so $\mu=\delta_p$.
+\end{proof}
+
+\paragraph{The potentials $\varphi_\alpha$.} In $y=\log|z|$, $g=y-\frac12\log(1+e^{2y})\le0$,
+$u_\alpha=-(1-g)^\alpha$ and $\Phi_\alpha=\frac12\log(1+e^{2y})+u_\alpha$. Then
+\[
+\Phi_\alpha'=\frac{e^{2y}+\alpha(1-g)^{\alpha-1}}{1+e^{2y}}\in(0,1),\qquad
+\Phi_\alpha''=\frac{2e^{2y}(1-\alpha(1-g)^{\alpha-1})+\alpha(1-\alpha)(1-g)^{\alpha-2}}{(1+e^{2y})^2}>0
+\]
+for $0<\alpha<1$, $\Phi_\alpha'\to1$ as $y\to\infty$ and $\Phi_\alpha'\to0$ as $y\to-\infty$.
+So $\omega'+dd^cu_\alpha\ge(1-\alpha)\omega'$ away from $[0:1]$, has total mass $1$ and no atom at
+$[0:1]$: $u_\alpha\in\cE(\PP^1,\omega')$ and $\varphi_\alpha\in\DMA(\PP^2,\omega)$ with
+$(\omega+dd^c\varphi_\alpha)^2=\delta_p$. With $t=1-y$, the Dirichlet density $(u_\alpha')^2$
+lies between $(\alpha2^{\alpha-2})^2t^{2\alpha-2}$ and $\alpha^2t^{2\alpha-2}$ for $t\ge1$, so
+$\int|\nabla u_\alpha|^2<\infty$ iff $\alpha<1/2$, matching
+$\varphi_\alpha\in\DMA_{\mathrm{loc}}\iff\alpha<1/2$ \cite{cgz2008}. For $\alpha=1$,
+$\Phi_1=y-1$ and $\Phi_1'\equiv1$, so $\omega'+dd^cu_1=\delta_{[0:1]}$ and
+$\varphi_1\notin\DMA(\PP^2,\omega)$.
+
+\paragraph{Convexity and maxima on $\mathcal C_p$.} For $\varphi^{(i)}=v_p+u_i\circ\pi$,
+$(1-t)\varphi^{(1)}+t\varphi^{(2)}=v_p+((1-t)u_1+tu_2)\circ\pi$ and
+$\max(\varphi^{(1)},v_p+w\circ\pi)=v_p+\max(u_1,w)\circ\pi$; $\cE(\PP^1,\omega')$ is convex and
+stable under maxima \cite{gz2007}.
+
+\section{Proof of Theorem~\ref{thm:3}}
+
+In the chart $z_0=1$ with $x=\log|z_1|$, $y=\log|z_2|$, $U=\varphi+\frac12\log(1+e^{2x}+e^{2y})$
+is convex and $U^*$ is finite on $D\subset\Delta$. By Kiselman's formula the generic Lelong
+numbers along the coordinate lines are $\inf_D\xi$, $\inf_D\eta$ and $\inf_D(1-\xi-\eta)$, and
+$\omega_\varphi\wedge\omega(L_k)=\nu(\varphi,L_k)$. Hence $\varphi\in\cE(\omega,\omega)$ iff
+$\overline D$ meets all three edges.
+
+\emph{Necessity.} If $\nu(\varphi,L_k)>0$, apply Theorem~\ref{thm:1} with the toric
+$\chi=|z_i|^2/\|z\|^2$ ($i\ne k$) and $v=-\varepsilon\chi$. Siu's decomposition gives the limit
+$-\varepsilon\sum_m\nu(\varphi,L_m)\int_{L_m}d\chi\wedge d^c\chi$, a sum of nonpositive terms
+with a negative $k$-th term. The toric sequences $\varphi_j$ and $\psi_j$ therefore have
+different limits. For $\varphi=c\log(|z_1|/\|z\|)$, $\chi=|z_0|^2/\|z\|^2$ and
+$v=-\varepsilon_v\chi$, the limit equals $2c\varepsilon_v\int_0^1u(1-2u)\dd u=-c\varepsilon_v/3$.
+
+\emph{Sufficiency.} Let $\psi_j\downarrow\varphi$ be bounded toric with Legendre transforms
+$v_j\uparrow U^*$. Then $\int f(\omega+dd^c\psi_j)^2=2\int_{\Delta^\circ}\bar f([1:e^{\partial_\xi v_j}:
+e^{\partial_\eta v_j}])\dd\xi\dd\eta$. On $D^\circ$ the gradients converge a.e. to $\nabla U^*$.
+At a.e.\ $q=(\xi_0,\eta_0)\in C_1$, convexity gives $\nabla v_j(q)\cdot(q-w)\ge v_j(q)-U^*(w)\to\infty$
+for $w\in D$, so $|\nabla v_j(q)|\to\infty$; every limit direction $(a,b)$ satisfies
+$L(w)\le L(q)$ on $\overline D$ with $L=a\xi+b\eta$. If $a\le0$ or $a\le b$, then
+$L(q)<L(V_0)=0$ or $L(q)<L(V_2)=b$ (as $\xi_0,\eta_0>0$, $\xi_0+\eta_0<1$), so $q$ would be
+connected to $V_0$ or $V_2$ in $\Delta\setminus\overline D$. Hence $a>0$ and $a>b$, so
+$x_j\to\infty$, $x_j-y_j\to\infty$ and $[1:e^{x_j}:e^{y_j}]\to p_1$. Dominated convergence gives
+the stated limit, independent of $(\psi_j)$.
+
+For the model $\varphi_\alpha$, $\sup_{y\le1}(\eta y+(1-y)^\alpha)
+=\eta+(1-\alpha)\alpha^{\alpha/(1-\alpha)}\eta^{-\alpha/(1-\alpha)}$, attained at
+$1-y=(\alpha/\eta)^{1/(1-\alpha)}$; this follows from the weighted AM--GM inequality.
+
+\section{Formalization and verification}
+
+The Lean~4 file \texttt{ComanGuedjZeriahiComplexMongeAmpere.lean} (Lean \texttt{v4.33.1},
+Mathlib) proves, with only the standard axioms: the polynomial identities, derivatives,
+endpoint values and integrals of Lemma~\ref{lem:3}(ii); the radial formulas for $\Phi_\alpha'$
+and $\Phi_\alpha''$, strict convexity of $\Phi_\alpha$, the limits of $\Phi_\alpha'$ at
+$\pm\infty$ and the endpoint $\alpha=1$; the equivalence of $\int_1^\infty(u_\alpha')^2<\infty$
+and $\alpha<1/2$; Lemma~\ref{lem:3}(i); the three-circles inequality and the parameter, slope
+and barrier inequalities of the proof of Theorem~\ref{thm:2}; the three-term Levi-form
+identity; the truncation identity \eqref{eq:trunc}, the cutoff $u_s$, and the deduction of
+$\mu(B)=0$ from the two limiting difference formulas and a positive lower bound on a finite
+measure; the logical assembly of Theorem~\ref{thm:2} and the conical identities; and the
+Legendre transform of the model, the direction lemma, convergence to the fixed point, the sign
+in the necessity step and the toric example. The pluripotential steps (Bedford--Taylor
+convergence and comparison, plurifine locality, quasicontinuity, Siu decomposition, Kiselman's
+formula and the toric Monge--Amp\`ere representation) are used as stated above.
+
+The script \texttt{verify.py} checks the limiting difference formula by direct quadrature of
+toric Monge--Amp\`ere determinants, the energy threshold, the barrier inequalities, the Stokes
+identity, the Legendre asymptotics, and the formalized identities on grids and random inputs.
+
+\begin{thebibliography}{99}
+\bibitem{awnw2022} M.~Andersson, D.~Witt Nystr\"om and E.~Wulcan, Non-pluripolar energy and the
+complex Monge--Amp\`ere operator, \emph{J. Reine Angew. Math.} 792 (2022), 205--238.
+\bibitem{bt1982} E.~Bedford and B.~A.~Taylor, A new capacity for plurisubharmonic functions,
+\emph{Acta Math.} 149 (1982), 1--40.
+\bibitem{bt1987} E.~Bedford and B.~A.~Taylor, Fine topology, \v{S}ilov boundary, and
+$(dd^c)^n$, \emph{J. Funct. Anal.} 72 (1987), 225--251.
+\bibitem{blocki2004} Z.~B{\l}ocki, On the definition of the Monge--Amp\`ere operator in $\C^2$,
+\emph{Math. Ann.} 328 (2004), 415--423.
+\bibitem{blocki2006} Z.~B{\l}ocki, The domain of definition of the complex Monge--Amp\`ere
+operator, \emph{Amer. J. Math.} 128 (2006), 519--530.
+\bibitem{bk2007} Z.~B{\l}ocki and S.~Ko{\l}odziej, On regularization of plurisubharmonic
+functions on manifolds, \emph{Proc. Amer. Math. Soc.} 135 (2007), 2089--2093.
+\bibitem{cgz2008} D.~Coman, V.~Guedj and A.~Zeriahi, Domains of definition of Monge--Amp\`ere
+operators on compact K\"ahler manifolds, \emph{Math. Z.} 259 (2008), 393--418.
+\bibitem{dgz2016} S.~Dinew, V.~Guedj and A.~Zeriahi, Open problems in pluripotential theory,
+\emph{Complex Var. Elliptic Equ.} 61 (2016), 902--930.
+\bibitem{gz2007} V.~Guedj and A.~Zeriahi, The weighted Monge--Amp\`ere energy of
+quasiplurisubharmonic functions, \emph{J. Funct. Anal.} 250 (2007), 442--482.
+\bibitem{liu2025} S.~Liu, On the domain of definition of the complex Monge--Amp\`ere operator,
+arXiv:2412.03445 (2025).
+\end{thebibliography}
+
+\end{document}

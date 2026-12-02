@@ -229,6 +229,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **217.** [Smooth topologically exact torus endomorphism with unique Bernoulli MME on a segment (García-Ramos Question 2.6 / `FORM-21805`)](results/garcia-ramos-torus-unique-mme/) | Constructed explicit $C^\infty(\mathbb{T}^2, \mathbb{T}^2)$ topologically exact endomorphism with invariant segment $[1/4, 3/4] \times \{0\}$ carrying the unique Bernoulli MME (diffeomorphism variant remains open) | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **218.** [Positive-density Lieb–Thirring semiclassical constants and 1D log-free threshold (Frank `arXiv:2007.09326` Questions A & B / `ARXM-30154`)](results/frank-positive-density-lieb-thirring/) | Proved $L'_{\gamma,d} = L^{\mathrm{cl}}_{\gamma,d}$ for all $d \ge 1, \gamma \ge 3/2$ via positive-density Aizenman–Lieb lifting, removed the 1D logarithmic correction for all $\gamma > 1$, and established the exact Lindhard threshold $\gamma = 3/2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **219.** [Weighted $p$-Hardy inequality threshold and spherical-shell modulus (Avkhadiev 2021 Problem 10 / `FORM-20196`)](results/avkhadiev-weighted-hardy-threshold/) | Affirmatively resolved Problem 10 for all $n \ge 2, p \in [1, \infty), s > n$: $M_0(\Omega) < \infty \iff c_p(n, \Omega) > 0 \iff c_p(s, \Omega) > ((s-n)/p)^p$ (including $p = 1$ via $BV$-rigidity) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **220.** [Uniform metric-graph approximation of round spheres and of the paraboloid (Burago–Ivanov / Burago–Chen–Lu–Qiu §3 / `FORM-20816`)](results/burago-ivanov-metric-graph-approximation/) | Affirmatively resolved both: $\bigsqcup_{n \ge 1} \mathbb{S}^2(n)$ and the intrinsic paraboloid $P = \{z = x^2+y^2\}$ are each within finite Gromov–Hausdorff distance of a uniform metric graph via strip graphs, quadratic Bernstein splines, golden-ratio discrepancy, and Wronskian nonvanishing | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **221.** [Monge–Ampère domains of definition on compact Kähler surfaces (Coman–Guedj–Zeriahi §§5.2–5.3 / `ARXM-30009`)](results/coman-guedj-zeriahi-complex-monge-ampere/) | Proved $\mathrm{DMA}(X,\omega) \subset \mathcal{E}(\omega,\omega)$ on every compact Kähler surface (and $\mathrm{DMA}_2 \subset \mathcal{E}(\omega^{n-1},\omega)$), resolved $\varphi_\alpha \in \mathrm{DMA}(\mathbb{P}^2,\omega) \iff \alpha \in (0,1)$, and characterized toric $\mathcal{E}(\omega,\omega)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **222.** [Trade robustness of complete simple games (Freixas–Freixas–Kurz Section 8, Question 8.5 / `ARXC-30163`)](results/freixas-kurz-trade-robustness/) | Answered Question 8.5 positively for all $t \ge 5, k \ge 2$ (lowering the record from $t = 9$), constructed $(3,4)$ and $(4,4)$ exact-gap games, and proved Lemma 8.3 for all parameters | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **223.** [Disproof of Lezama's Problems 4 and 5 on semi-graded Artin–Schelter regular algebras (Lezama 2021 / `FORM-20308`)](results/lezama-sas-algebras/) | Resolved both negatively: ring-indecomposable $\mathcal{SAS}$ algebra $T$ of GK-dim $1$ that is neither left noetherian nor a domain (Problem 4), and non-cancellative smooth/non-PI $\mathcal{SAS}$ domains $D_1 \otimes C$ and $A_1(K) \otimes D_1$ via Danielewski cylinder isomorphism (Problem 5) | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -454,6 +458,10 @@ python3 results/bracci-okten-kobayashi-horosphere/verify.py
 python3 results/garcia-ramos-torus-unique-mme/verify.py
 python3 results/frank-positive-density-lieb-thirring/verify.py
 python3 results/avkhadiev-weighted-hardy-threshold/verify.py
+python3 results/burago-ivanov-metric-graph-approximation/verify.py
+python3 results/coman-guedj-zeriahi-complex-monge-ampere/verify.py
+python3 results/freixas-kurz-trade-robustness/verify.py
+python3 results/lezama-sas-algebras/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

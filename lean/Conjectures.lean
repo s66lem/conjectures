@@ -217,3 +217,7 @@ import Conjectures.BracciOktenKobayashiHorosphere
 import Conjectures.GarciaRamosTorusUniqueMME
 import Conjectures.FrankPositiveDensityLiebThirring
 import Conjectures.AvkhadievWeightedHardyThreshold
+import Conjectures.BuragoIvanovMetricGraphApproximation
+import Conjectures.ComanGuedjZeriahiComplexMongeAmpere
+import Conjectures.FreixasKurzTradeRobustness
+import Conjectures.LezamaSasAlgebras

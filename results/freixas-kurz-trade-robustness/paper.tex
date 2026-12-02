@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\Lo}{\mathcal{L}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\conv}{\mathrm{conv}}
+
+\title{Trade robustness of complete simple games:\\ results on Section~8 of Freixas, Freixas and Kurz}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Freixas, Freixas and Kurz (\emph{Theory and Decision} 83, 2017) ask in their Question~8.5 for which
+numbers $t$ of voter types there are complete simple games that are $k$-trade robust but not
+$(k+1)$-trade robust for every $k\ge2$, and state Lemma~8.3 without proof. We answer Question~8.5
+positively for every $t\ge5$, using an explicit five-type family with $4k$ voters and a lifting
+step that adds one voter type without changing the trade-robustness level. We give four-type games
+that are $3$-trade robust but not $4$-trade robust with $r=3$ shift-minimal winning vectors, and
+$4$-trade robust but not $5$-trade robust with $r=4$; a proof of Lemma~8.3; a reduction of trades
+to partial-sum inequalities between shift-minimal winning and shift-maximal losing vectors; and a
+proof that a $3$-trade robust partition of the lattice points of a planar convex set is linearly
+separable. Theorem~A, Theorem~B and Lemma~8.3 are formalised in Lean~4.
+\end{abstract}
+
+\section{Setting}
+
+We follow Sections 2--4 of~\cite{FFK}. A complete simple game with $t$ types and cardinality
+vector $\bar n=(n_1,\dots,n_t)\in\Z_{>0}^t$ is a partition
+$\Lambda(\bar n)=\prod_{c=1}^t\{0,\dots,n_c\}=\W\sqcup\Lo$ into nonempty sets such that $\W$ is an
+upper set for shift dominance
+\[
+x\succeq y\iff S_c(x)\ge S_c(y)\ (1\le c\le t),\qquad S_c(x)=\textstyle\sum_{i\le c}x_i .
+\]
+The $t$ types are distinct if for each $c<t$ some $x\in\W$ with $x_c>0$, $x_{c+1}<n_{c+1}$ has
+$x-e_c+e_{c+1}\in\Lo$. The shift-minimal winning vectors form the matrix $\mathcal M$ with $r$ rows.
+A trade of length $j$ is a pair of sequences $x^{(1)},\dots,x^{(j)}\in\W$ and
+$y^{(1)},\dots,y^{(j)}\in\Lo$ with $\sum_ix^{(i)}=\sum_iy^{(i)}$; the game is $k$-trade robust if
+no trade of length $1\le j\le k$ exists. A weighted game ($x\in\W\iff w\cdot x\ge q$) is $k$-trade
+robust for every $k$, since a trade would give $jq\le\sum_iw\cdot x^{(i)}=\sum_iw\cdot y^{(i)}<jq$.
+Hence a game that is $k$- but not $(k+1)$-trade robust is not weighted. We say such a game has an
+\emph{exact gap} $k$.
+
+\begin{quote}
+\textbf{Question 8.5 of \cite{FFK}.} For which values of $t$ does a sequence $G_k$ of complete
+simple games with $t$ types of voters exist such that $G_k$ is $k$-trade robust but not
+$(k+1)$-trade robust for all $k\ge2$?
+\end{quote}
+
+The previous record is $t=9$ (Gvozdeva and Slinko~\cite{GS}, as cited in~\cite[Section~7]{FFK}).
+
+Two elementary tools recur. If $w_1>w_2>\dots>w_t>0$, then Abel summation gives
+$w\cdot x=\sum_{c<t}(w_c-w_{c+1})S_c(x)+w_tS_t(x)$, so $y\succeq x$ implies $w\cdot y\ge w\cdot x$
+with equality only for $y=x$. Consequently $\{x:w\cdot x>S\}\cup A$ is an upper set whenever $A$
+lies on the hyperplane $w\cdot x=S$. Second, if every winning vector satisfies $w\cdot x\ge S$ and
+every losing vector $w\cdot y\le S$, then every trade lies on the hyperplane $w\cdot x=S$.
+
+\section{Theorem A: Question 8.5 for $t\ge5$}
+
+Fix $m\ge2$, $M=2m+3$, $\bar n=(m,m+1,m+1,m+1,1)$ (so $4m+4$ voters),
+\[
+w=\bigl(M(m+1),\,Mm+1,\,Mm,\,M(m-1)+1,\,m+1\bigr),\qquad S=Mm(m+1)+(m+1).
+\]
+The consecutive differences are $(2m+2,1,2m+2,2m^2-3)$ and $w_5=m+1$, all positive.
+
+\begin{lemma}\label{slice}
+The hyperplane $w\cdot x=S$ meets $\Lambda(\bar n)$ in the five points
+$a_1=(0,0,m+1,0,1)$, $a_2=(0,m+1,0,0,0)$, $a_3=(1,0,0,m+1,0)$, $b_1=(0,1,1,m,0)$,
+$b_2=(m,0,0,0,1)$.
+\end{lemma}
+
+\begin{proof}
+Write $w\cdot x-S=ME_0+E_1$ with $E_0=(m+1)x_1+mx_2+mx_3+(m-1)x_4-m(m+1)$ and
+$E_1=x_2+x_4+(m+1)x_5-(m+1)$. In the box $-(m+1)\le E_1\le2m+2<M$, so $w\cdot x=S$ forces
+$E_0=E_1=0$. If $x_5=1$ then $x_2=x_4=0$ and $(m+1)x_1+mx_3=m(m+1)$, so $m\mid x_1\le m$ and
+$x\in\{a_1,b_2\}$. If $x_5=0$ then $x_4=m+1-x_2$ and $(m+1)x_1+x_2+mx_3=m+1$, so $x_1\le1$, and
+the cases give $a_3$, $a_2$, $b_1$.
+\end{proof}
+
+Let $G_{5,m}$ have $\W=\{w\cdot x>S\}\cup\{a_1,a_2,a_3\}$. It is complete by the Abel summation
+remark. The witnesses $a_3\to(0,1,0,m+1,0)$, $a_2\to(0,m,1,0,0)$, $a_1\to(0,0,m,1,1)$ and
+$a_3\to(1,0,0,m,1)$ move one voter from type $c$ to type $c+1$ ($c=1,\dots,4$) and lower $w\cdot x$
+below $S$, so the five types are distinct.
+
+\begin{theorem}\label{thmA5}
+$G_{5,m}$ is $(m+1)$-trade robust and not $(m+2)$-trade robust.
+\end{theorem}
+
+\begin{proof}
+$a_1+a_2+m\,a_3=(m,m+1,m+1,m(m+1),1)=(m+1)b_1+b_2$ is a trade of length $m+2$. Conversely a
+trade of length $j\ge1$ lies on the hyperplane, so every winning vector is one of $a_1,a_2,a_3$
+and every losing vector is $b_1$ or $b_2$ (Lemma~\ref{slice}). The functional
+$\varphi(x)=x_3+x_5$ equals $1$ on $b_1,b_2$ and $(m+2)x_5$ on $a_1,a_2,a_3$. Summing over the
+trade, $j=\sum_i\varphi(y^{(i)})=\sum_i\varphi(x^{(i)})=(m+2)\sum_ix^{(i)}_5
+=(m+2)\sum_iy^{(i)}_5$, so $j\ge m+2$.
+\end{proof}
+
+\paragraph{Adding a type.} For a game $G$ on $\bar n$ define two games on $(1,\bar n)$: the
+\emph{veto lift} with $(y,x)\in\W'$ iff $y=1$ and $x\in\W$, and the \emph{passer lift} with
+$(y,x)\in\W'$ iff $y=1$ or $x\in\W$. These are the one-bit cases ($Q=1$ and $Q=0$) of the
+binary-prefix construction $(y,x)\in\W'\iff v\cdot y>Q$ or ($v\cdot y=Q$ and $x\in\W$) with
+$v_j=2^{d-j}$.
+
+\begin{lemma}\label{lift}
+Both lifts of a complete game are complete, and $G'$ has a trade of length $j$ iff $G$ has one.
+If $G$ has $t$ distinct types, the veto lift has $t+1$ distinct types when some $x\in\W$ has
+$x_1<n_1$, and the passer lift has $t+1$ distinct types when some $x\in\Lo$ has $x_1>0$. If $G$ has
+a trade, one of these two conditions holds.
+\end{lemma}
+
+\begin{proof}
+For the veto lift every winning vector has head $1$; in a trade the heads of the losing side are
+at most $1$ and sum to $j$, so all equal $1$ and the tails form a trade of $G$. For the passer
+lift every losing vector has head $0$, so the winning heads sum to $0$ and the tails form a trade.
+Conversely prepend $1$ (veto) or $0$ (passer) to a trade of $G$. Old type witnesses lift by the
+same prefix; for the new pair use $(1,a)\to(0,a+e_1)$ (veto) or $(1,b-e_1)\to(0,b)$ (passer). If
+neither condition holds, every winning vector has $x_1=n_1>0$ and every losing vector has
+$x_1=0$, so the first coordinates of the two sides of a trade sum to $jn_1>0$ and $0$.
+\end{proof}
+
+\begin{theorem}[Theorem A]
+For every $t\ge5$ and $k\ge2$ there is a complete simple game with exactly $t$ distinct types that
+is $k$-trade robust and not $(k+1)$-trade robust; it is not weighted. Exact gap $2$ occurs for
+every $t\ge3$, and exact gaps $3$ and $4$ for every $t\ge4$.
+\end{theorem}
+
+\begin{proof}
+For $k\ge3$ apply Lemma~\ref{lift} $t-5$ times to $G_{5,k-1}$. For $k=2$ lift the three-type game
+$\mathcal M_1$ of Lemma~8.3 with $k_1=k_2=k_3=l=0$ (Section~\ref{sec83}). For $t\ge4$ and
+$k\in\{3,4\}$ lift the games of Theorem~B.
+\end{proof}
+
+For $t\le4$ Question~8.5 is not settled here; the construction gives only the levels listed
+above.
+
+\section{Theorem B: four types}
+
+\begin{theorem}[Theorem B]
+(i) On $\bar n=(3,4,3,4)$ ($14$ voters) let $\W=\{x:12x_1+9x_2+8x_3+7x_4>88\}\cup\{(2,3,2,3)\}$.
+This complete simple game has $t=4$, shift-minimal winning vectors $(3,1,2,4)$, $(2,3,2,3)$,
+$(1,3,3,4)$ ($r=3$), and is $3$-trade robust but not $4$-trade robust.
+
+(ii) On $\bar n=(4,5,4,5)$ ($18$ voters) let $\W=\{x:20x_1+16x_2+15x_3+13x_4>205\}\cup\{(3,3,3,4)\}$.
+This game has $t=4$, shift-minimal winning vectors $(4,1,3,5)$, $(3,3,3,4)$, $(2,5,4,2)$, $(1,4,4,5)$
+($r=4$), and is $4$-trade robust but not $5$-trade robust.
+\end{theorem}
+
+\begin{proof}
+(i) The hyperplane $w\cdot x=88$ meets the box in $p^*=(2,3,2,3)$ and $v_1=(0,4,3,4)$,
+$v_2=(3,0,3,4)$, $v_3=(2,4,0,4)$, $v_4=(3,4,2,0)$ (substitute $y=\bar n-x$ and solve
+$12y_1+9y_2+8y_3+7y_4=36$). Then $4p^*=v_1+v_2+v_3+v_4$. A trade lies on the hyperplane, its
+winning side consists of copies of $p^*$ and its losing side of the $v_i$, so
+$3j=\sum_iy^{(i)}_4\in4\N$ and $j\ge4$. Type witnesses are $(1,3,3,4)\to(0,4,3,4)$,
+$(2,3,2,3)\to(2,2,3,3)$ and $(2,3,2,3)\to(2,3,1,4)$. The rows are pairwise incomparable and their
+upper closure is $\W$, which is a finite check.
+(ii) Likewise the slice is $p^*=(3,3,3,4)$, $(0,5,4,5)$, $(4,0,4,5)$, $(3,5,0,5)$, $(4,5,3,0)$,
+$5p^*=v_1+2v_2+v_3+v_4$, and $4j=\sum_iy^{(i)}_4\in5\N$ gives $j\ge5$. Type witnesses are
+$(1,4,4,5)\to(0,5,4,5)$, $(3,3,3,4)\to(3,2,4,4)$ and $(2,5,4,2)\to(2,5,3,3)$.
+\end{proof}
+
+In Table~3 of~\cite{FFK} the entries $(r,t)=(3,4)$ and $(4,4)$ ask whether some $m$ makes
+$m$-trade robustness imply weightedness. Theorem~B shows that $m=3$ does not suffice at $(3,4)$
+and $m=4$ does not suffice at $(4,4)$; whether a larger $m$ does remains open.
+
+\section{Theorem C: trades and partial sums}
+
+Let $\mathcal M=\{m^{(u)}\}$ be the shift-minimal winning and $\mathcal Y=\{\alpha^{(v)}\}$ the
+shift-maximal losing vectors.
+
+\begin{theorem}[Theorem C]
+A trade of length $k$ exists iff there are $a\in\N^{\mathcal M}$, $b\in\N^{\mathcal Y}$ with
+$\sum a_u=\sum b_v=k$ and $\sum_ua_uS(m^{(u)})\le\sum_vb_vS(\alpha^{(v)})$ componentwise.
+\end{theorem}
+
+\begin{proof}
+One direction sums the dominance inequalities. For the other, given vectors with
+$\sum_iS(x^{(i)})\le\sum_iS(y^{(i)})$ we raise the $x^{(i)}$ and lower the $y^{(i)}$ in dominance
+until the sums agree. Let $D_c=\sum_iS_c(y^{(i)})-\sum_iS_c(x^{(i)})\ge0$, let $r$ be the largest
+index with $D_r>0$ and $m\le r$ the start of the run of positive $D$ ending at $r$, so
+$\sum_iy^{(i)}_m>\sum_ix^{(i)}_m$. If $r=t$, remove a type-$m$ voter from some $y^{(i)}$. If $r<t$
+then $\sum_ix^{(i)}_{r+1}>\sum_iy^{(i)}_{r+1}$, and either some $y^{(i)}$ has $y_m>0$,
+$y_{r+1}<n_{r+1}$ (move a voter from $m$ to $r+1$) or some $x^{(j)}$ has $x_m<n_m$, $x_{r+1}>0$
+(move one from $r+1$ to $m$): otherwise, with $p=|\{i:y^{(i)}_m>0\}|$ and
+$q=|\{j:x^{(j)}_{r+1}>0\}|$, the two strict inequalities give $qn_{r+1}>pn_{r+1}$ and
+$pn_m>qn_m$. Each move lowers $\sum_cD_c$ and keeps $D\ge0$.
+\end{proof}
+
+\section{Theorem D: planar lattice sets}
+
+\begin{theorem}[Theorem D]
+Let $C\subseteq\mathbb R^2$ be convex and $C\cap\Z^2=A\sqcup B$. If no trade of length at most $3$
+exists between $A$ and $B$, then $\conv(A)\cap\conv(B)=\emptyset$.
+\end{theorem}
+
+\begin{proof}
+A collinear obstruction $a_1,b,a_2$ of minimal length along a primitive direction $v$ has all
+interior points in $B$, and $0+Lv=\lfloor L/2\rfloor v+\lceil L/2\rceil v$ is a $2$-trade. Otherwise
+Kirchberger's theorem gives a minimal-area witness with four points. Two crossing segments span an
+empty lattice quadrilateral, of area $1$ by Pick's theorem, hence a parallelogram and a $2$-trade.
+A point $b$ inside a triangle $a_1a_2a_3$ with primitive edges is, after a unimodular map,
+$T=\conv\{(0,0),(1,0),(p,q)\}$ with $q\ge3$ odd and $\gcd(p,q)=\gcd(p-1,q)=1$. Writing
+$r_y=py\bmod q$, the interior points of $T$ are $(x_y,y)$ for $y\in S=\{y:r_y>y\}$, with
+$|S|=(q-1)/2$ and $1\in S$. By pigeonhole on the pairs $\{y,q-1-y\}$ there are
+$y_1,y_2,y_3\in S$ with $y_1+y_2+y_3=q$; then $r_{y_1}+r_{y_2}+r_{y_3}=2q$ and the three
+interior points sum to $(p+1,q)=a_1+a_2+a_3$, a $3$-trade.
+\end{proof}
+
+Hence a $3$-trade robust non-weighted complete simple game with $t=3$ cannot have a planar
+(coplanar) minimal obstruction; this does not settle Question~8.1 of~\cite{FFK}.
+
+\section{Lemma 8.3}\label{sec83}
+
+\begin{theorem}[Lemma 8.3 of \cite{FFK}]
+For $k_1,k_2,k_3,l\in\N$ let $n_1=3+k_1+2l$, $n_2=3+k_2$, $n_3=5+k_3+2l$. The complete simple games
+with $\bar n_1=(n_1,n_2,n_3)$, $\mathcal M_1=\{(n_1-l-1,n_2-1,n_3-l-2),(n_1-2l-2,n_2-1,n_3)\}$ and
+with $\bar n_2=(n_1,n_2,5+2l)$, $\mathcal M_2=\{(l+1,1,l+2),(0,1,2l+4)\}$ have $t=3$ distinct
+types and $r=2$, and are $2$-trade robust but not $3$-trade robust.
+\end{theorem}
+
+\begin{proof}
+For $\mathcal M_1$ let $m^{(1)}$ be the first row. Then
+\[
+3m^{(1)}=(k_1,n_2,n_3)+(n_1-l,n_2-3,n_3-l-1)+(n_1,n_2,n_3-2l-5),
+\]
+and each summand fails dominance over both rows: the first in $S_1$, the other two in $S_3$. For
+$\mathcal M_2$, $3(l+1,1,l+2)=(0,0,2l+5)+(2l+3,0,0)+(l,3,l+1)$ with the same property. Type
+witnesses: $(n_1-l-1,n_2-1,n_3-l-2)$ shifted at $c=1$ and $c=2$ for $\mathcal M_1$, and
+$(l+1,1,l+2)$ shifted at $c=1,2$ for $\mathcal M_2$. For $2$-trade robustness, let
+$x^{(1)}+x^{(2)}=y^{(1)}+y^{(2)}$ with $x^{(i)}$ winning and $y^{(i)}$ losing. Winning means
+$S(x)\ge S(m)$ for a row $m$; losing means $S_i(y)<S_i(m)$ for some $i$ for each row. Together
+with the box constraints this is a finite disjunction of systems of linear inequalities in the
+twelve coordinates and $k_1,k_2,k_3,l$, each of which is infeasible over the integers. (By
+Theorem~C this is equivalent to comparing $X\in\{2A,A+B,2B\}$ with sums of two of the four
+shift-maximal losing partial-sum vectors.)
+\end{proof}
+
+The paper's Conjecture~8.4 also asserts that these are the only $2$-trade robust non-weighted
+games with $t=3$, $r=2$, and that $3$-trade robust such games are weighted; that part is not
+addressed here.
+
+\section{Formalisation and verification}
+
+The Lean~4 file \texttt{lean/Conjectures/FreixasKurzTradeRobustness.lean} (Mathlib) defines
+complete simple games, shift dominance, distinct types, trades, trade robustness and weighted
+games, and proves: weighted games are $k$-trade robust for all $k$; Theorem~\ref{thmA5}
+including Lemma~\ref{slice}; Lemma~\ref{lift} and its iteration to every $t\ge t_0$; Theorem~A
+with the corollaries above; Theorem~B with the shift-minimal rows; and Lemma~8.3 for all
+parameters. Theorems~C and~D are proved here only. The script \texttt{verify.py} (Python standard
+library) checks all statements numerically, including Theorem~C on random instances against brute
+force and Theorem~D for odd $q\le51$.
+
+\begin{thebibliography}{9}
+\bibitem{FFK} J.~Freixas, M.~Freixas and S.~Kurz, On the characterization of weighted simple
+games, \emph{Theory and Decision} 83 (2017), 469--498; arXiv:1603.00329.
+\bibitem{GS} T.~Gvozdeva and A.~Slinko, Weighted and roughly weighted simple games,
+\emph{Mathematical Social Sciences} 61 (2011), 20--30.
+\end{thebibliography}
+
+\end{document}
