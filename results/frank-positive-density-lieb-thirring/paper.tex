@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\Lcl}{L^{\mathrm{cl}}}
+\newcommand{\Sone}{\mathfrak{S}_1}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Semiclassical constants and the one-dimensional threshold\\
+for positive-density Lieb--Thirring inequalities}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Frank, Lewin, Lieb and Seiringer proved a Lieb--Thirring inequality for Schr\"odinger operators
+whose potential tends to a positive constant $\mu$ at infinity. In his survey of Lieb--Thirring
+inequalities, Frank asked (A) whether the optimal constants $L'_{\gamma,d}$ in this inequality are
+semiclassical for $\gamma\ge 3/2$, and (B) whether in dimension one the inequality holds without
+a logarithmic correction for $\gamma>1$. We answer both questions affirmatively:
+$L'_{\gamma,d}=\Lcl_{\gamma,d}$ for all $d\ge1$ and $\gamma\ge3/2$, and for every $\gamma>1$ the
+one-dimensional inequality holds with an explicit finite constant and no logarithmic term. We
+also compute the one-dimensional Lindhard ratio $\chi_{\gamma,1}(2\sqrt\mu)/\chi_{\gamma,1}(0)
+=1/(2(\gamma-1))$, which shows that $L'_{\gamma,1}>\Lcl_{\gamma,1}$ for $1<\gamma<3/2$, so
+$\gamma=3/2$ is the exact semiclassicality threshold in $d=1$. The constant algebra, the
+Beta-function lifting, the phase-space integrals, the Lindhard ratio and the pointwise
+inequalities of the $\gamma>1$ argument are formalized in Lean~4.
+\end{abstract}
+
+\section{The problem}
+
+For $\mu>0$, $\gamma>0$ and a real potential $V$ on $\R^d$, the positive-density Lieb--Thirring
+inequality of \cite{FLLS} reads
+\begin{equation}\label{eq:LT}
+\mathcal E_{\gamma,d}(V;\mu)\le L'_{\gamma,d}\,\mathcal I_{\gamma,d}(V;\mu),
+\end{equation}
+where
+\[
+\mathcal E_{\gamma,d}(V;\mu)=\Tr\bigl((-\Delta+V-\mu)_-^\gamma-(-\Delta-\mu)_-^\gamma
++\gamma(-\Delta-\mu)_-^{\gamma-1}V\bigr),\qquad
+\mathcal I_{\gamma,d}(V;\mu)=\int_{\R^d}\psi_{\gamma,d,\mu}(V(x))\,\dd x,
+\]
+and $\psi_{\gamma,d,\mu}(v)=(v-\mu)_-^{\gamma+d/2}-\mu^{\gamma+d/2}
++(\gamma+\tfrac d2)\mu^{\gamma+d/2-1}v\ge0$. Frank, Lewin, Lieb and Seiringer proved
+\eqref{eq:LT} for $\gamma\ge1$ in $d\ge2$, and in $d=1$ at $\gamma=1$ with an additional
+logarithmic term. Frank's survey \cite[Section on positive density]{Fr} asks:
+
+\begin{quote}
+(A) The optimal values of the constants $L'_{\gamma,d}$ are not known. Are they semiclassical for
+$\gamma\ge3/2$? (B) For $\gamma=1$ in $d=1$ the inequality holds only with a logarithmic
+correction term. Does the inequality hold without this term for $\gamma>1$?
+\end{quote}
+
+The semiclassical constant is
+\[
+\Lcl_{\gamma,d}=\int_{\R^d}(|\xi|^2-1)_-^\gamma\frac{\dd\xi}{(2\pi)^d}
+=\frac{\Gamma(\gamma+1)}{(4\pi)^{d/2}\Gamma(\gamma+1+d/2)}.
+\]
+For $V\in L^\infty_c(\R^d;\R)$ and $\gamma>1$ both operator differences in $\mathcal E_{\gamma,d}$
+are trace class (Lemma~\ref{lem:duhamel}), and passing to polar coordinates gives
+\begin{equation}\label{eq:linear}
+\gamma\,\Tr\bigl((-\Delta-\mu)_-^{\gamma-1}V\bigr)
+=\Lcl_{\gamma,d}\bigl(\gamma+\tfrac d2\bigr)\mu^{\gamma+d/2-1}\int_{\R^d}V\,\dd x .
+\end{equation}
+
+\begin{theorem}[Question A]\label{thm:A}
+For all $d\ge1$, $\gamma\ge3/2$, $\mu>0$ and $V\in L^\infty_c(\R^d;\R)$,
+$\mathcal E_{\gamma,d}(V;\mu)\le\Lcl_{\gamma,d}\,\mathcal I_{\gamma,d}(V;\mu)$. The constant is
+sharp, so $L'_{\gamma,d}=\Lcl_{\gamma,d}$.
+\end{theorem}
+
+\begin{theorem}[Question B and the threshold]\label{thm:B}
+\begin{enumerate}
+\item For every $\gamma>1$ there is an explicit $C_\gamma<\infty$ such that
+$\mathcal E_{\gamma,1}(V;\mu)\le C_\gamma\,\mathcal I_{\gamma,1}(V;\mu)$ for all $\mu>0$ and
+$V\in L^\infty_c(\R;\R)$.
+\item For every $\gamma>1$, $\chi_{\gamma,1}(2\sqrt\mu)/\chi_{\gamma,1}(0)=1/(2(\gamma-1))$.
+Hence $L'_{\gamma,1}\ge\Lcl_{\gamma,1}/(2(\gamma-1))>\Lcl_{\gamma,1}$ for $1<\gamma<3/2$.
+\end{enumerate}
+\end{theorem}
+
+The proofs combine the matrix-valued Laptev--Weidl inequality \cite{LW} at $\gamma=3/2$, the
+Buslaev--Faddeev trace identity \cite{BF}, a positive-density form of the Aizenman--Lieb lifting
+argument, and, for $1<\gamma<3/2$, the integrated $\gamma=1$ bound of \cite{FLLS} together with a
+spectral-shift estimate.
+
+\section{Trace-class lemmas}
+
+\begin{lemma}[adiabatic vanishing]\label{lem:adiabatic}
+Let $\chi\in C_c^\infty(\R)$ be even, nonincreasing on $[0,\infty)$, $0\le\chi\le1$,
+$\chi=1$ on $[-1,1]$ and $\chi=0$ outside $[-2,2]$. For $c>0$ let $a_L(k)$ be the Jost function
+of $-\partial_x^2-c\chi(x/L)$. Then $\log|a_L(k)|\le\frac12\log(1+c/k^2)$ and
+$R_L(c)=\frac3\pi\int_0^\infty k^2\log|a_L(k)|\,\dd k\to0$ as $L\to\infty$.
+\end{lemma}
+
+\begin{proof}
+With $p(x)=\sqrt{k^2+c\chi(x/L)}$ and the Liouville--Green amplitudes $\alpha,\beta$ of the Jost
+solution, $\alpha'=re^{-2i\Phi}\beta$, $\beta'=re^{2i\Phi}\alpha$ with $r=p'/(2p)$ and
+$\Phi'=p$. Gr\"onwall's inequality and the monotonicity of $p$ on each half-line give
+$|a_L(k)|\le\exp\int|p'|/(2p)=\sqrt{1+c/k^2}$. One integration by parts in the equation for
+$\beta$ gives $|b_L(k)|\le C(\chi,c)L^{-1}(k^{-3}+k^{-5})\sqrt{1+c/k^2}$, since $r$ and
+$(r/p)'$ are $O(L^{-1})$ and $O(L^{-2})$ on a set of measure $2L$. As
+$\log|a_L|=\frac12\log(1+|b_L|^2)$, dominated convergence gives $R_L(c)\to0$.
+\end{proof}
+
+\begin{lemma}[Duhamel transfer]\label{lem:duhamel}
+Let $\gamma>1$ and $E_0<\mu$. There is $C_h<\infty$, uniform for $\mu$ in compact intervals,
+such that for self-adjoint $A,B\ge E_0$ with $e^{-A}-e^{-B}\in\Sone$,
+\[
+\bigl\|(A-\mu)_-^\gamma-(B-\mu)_-^\gamma\bigr\|_{\Sone}\le C_h\|e^{-A}-e^{-B}\|_{\Sone},
+\]
+and $\Sone$-convergence of $e^{-A_n}-e^{-B_n}$ with strong convergence of $e^{-A_n},e^{-B_n}$
+transfers to $(A_n-\mu)_-^\gamma-(B_n-\mu)_-^\gamma$. For a bounded compactly supported
+perturbation, the heat-kernel differences under an adiabatic cutoff, a transverse Galerkin cutoff,
+and expanding Dirichlet boxes all converge in $\Sone$.
+\end{lemma}
+
+\begin{proof}
+Write $(\lambda-\mu)_-^\gamma=h(e^{-\lambda})$ on $[E_0,\infty)$ with $h$ compactly supported,
+$h(u)=(u-u_0)_+^\gamma\phi(u)$ near $u_0=e^{-\mu}$. Two integrations by parts and a splitting of
+the singular integral at $|s|^{-1}$ give $|\widehat h(s)|\le C(1+|s|)^{-\min(3,\gamma+1)}$, so
+$C_h=\int|s||\widehat h(s)|\,\dd s/(2\pi)<\infty$ for $\gamma>1$. Fourier inversion and Duhamel's
+formula give the bound and, by dominated convergence, the transfer statement. For the cutoffs,
+expand $e^{-(H_0+V)}-e^{-H_0}$ in a Dyson series; in each term one time gap is at least
+$1/(n+1)$, the corresponding factor $e^{-\tau H_0}\mathbf 1_S$ is trace class with norm
+$O(\tau^{-d/2})$ by a weighted Hilbert--Schmidt factorization, and the terms are summable
+uniformly in the cutoff parameter.
+\end{proof}
+
+\section{The matrix-valued inequality at \texorpdfstring{$\gamma=3/2$}{gamma=3/2}}
+
+\begin{theorem}\label{thm:matrix}
+Let $M_0=\mathrm{diag}(m_1,\dots,m_N)$ be real, $\mu\in\R$, $V\in L^\infty_c(\R;\mathrm{Herm}(\C^N))$,
+$H_0=-\partial_x^2\otimes I_N+M_0$ and $H=H_0+V$. Then
+\begin{multline*}
+\Tr\Bigl((H-\mu)_-^{3/2}-(H_0-\mu)_-^{3/2}+\tfrac32(H_0-\mu)_-^{1/2}V\Bigr)\\
+\le\frac3{16}\int_\R\tr\Bigl((M_0+V-\mu)_-^2-(M_0-\mu)_-^2+2(M_0-\mu)_-V\Bigr)\dd x .
+\end{multline*}
+For $N=1$, $M_0=0$, $\mu>0$ and $V\in C_c^\infty(\R;\R)$,
+\[
+\mathcal E_{3/2,1}(V;\mu)+\frac3\pi\int_{\sqrt\mu}^\infty k(k^2-\mu)^{1/2}\log|a(k)|\,\dd k
+=\frac3{16}\int_\R V^2\,\dd x .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\operatorname{supp}V\subset[-R,R]$, $\chi_L=\chi(\cdot/L)$ with $L>R$,
+$U=(M_0+V-\mu)_-$, $U_\infty=(M_0-\mu)_-$, $U_L=\chi_LU_\infty+(U-U_\infty)\ge0$. Compare
+$B_{1,L}=-\partial_x^2+\chi_L(M_0-\mu)+V$ with $B_{2,L}=-\partial_x^2-U_L$: pointwise,
+$B_{1,L}-B_{2,L}$ is $(M_0+V-\mu)_+$ on $|x|\le L$ and $\chi_L(M_0-\mu)_+$ outside, so
+$B_{1,L}\ge B_{2,L}$ and $\Tr(B_{1,L})_-^{3/2}\le\Tr(B_{2,L})_-^{3/2}$. The unperturbed operators
+$B^{(0)}_{1,L}=-\partial_x^2+\chi_L(M_0-\mu)$ and $B^{(0)}_{2,L}=-\partial_x^2-\chi_LU_\infty$ have
+the same negative spectrum: open channels ($m_j<\mu$) coincide and closed channels have none. By
+the Laptev--Weidl inequality $\Tr(B_{2,L})_-^{3/2}\le\frac3{16}\int\tr U_L^2$, and by the
+Buslaev--Faddeev identity each open channel of $B^{(0)}_{2,L}$ satisfies
+$\Tr(-\partial_x^2-c_j\chi_L)_-^{3/2}+R_L(c_j)=\frac3{16}\int c_j^2\chi_L^2$. Since
+$U_L^2-\chi_L^2U_\infty^2=U^2-U_\infty^2$,
+\[
+\Tr\bigl((B_{1,L})_-^{3/2}-(B^{(0)}_{1,L})_-^{3/2}\bigr)\le
+\frac3{16}\int\tr\bigl((M_0+V-\mu)_-^2-(M_0-\mu)_-^2\bigr)+\sum_{m_j<\mu}R_L(\mu-m_j).
+\]
+Let $L\to\infty$ using Lemmas~\ref{lem:adiabatic} and~\ref{lem:duhamel}, and add the linear term
+$\frac32\Tr((H_0-\mu)_-^{1/2}V)=\frac38\int\tr((M_0-\mu)_-V)$, which is \eqref{eq:linear} channel
+by channel.
+
+For the identity, integrate $(\mu-k^2)^{3/2}a'(k)/a(k)$ over the boundary of the upper half-disc
+indented at $0$. The residues at the zeros $i\kappa_j$ give $\sum_j(\mu+\kappa_j^2)^{3/2}$; the
+large arc gives $\frac3{16}\int V^2-\frac38\mu\int V$ from the expansion
+$\log a(k)=-\frac1{2ik}\int V+\frac1{(2ik)^3}\int V^2+O(k^{-4})$; on $(-\sqrt\mu,\sqrt\mu)$ the
+boundary term and the indentation together contribute $M\mu^{3/2}$ in both the generic and the
+zero-resonance case, and the remaining integral is $\frac32\int_0^\mu(\mu-\lambda)^{1/2}\xi(\lambda)
+\,\dd\lambda$; on $|k|>\sqrt\mu$ one gets $-\frac3\pi\int_{\sqrt\mu}^\infty k(k^2-\mu)^{1/2}
+\log|a(k)|\,\dd k$. Kre\u\i n's trace formula identifies the eigenvalue and spectral-shift terms
+with $\Tr((H-\mu)_-^{3/2}-(H_0-\mu)_-^{3/2})$.
+\end{proof}
+
+For the reflectionless potentials $V=-N(N+1)\operatorname{sech}^2$ the scattering term vanishes,
+and the identity at $\mu\to0$ reduces to $\sum_{j\le N}j^3=\frac3{16}\cdot\frac43N^2(N+1)^2$.
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+\paragraph{Lifting in $\gamma$.}
+Fix $d$ and assume $\mathcal E_{3/2,d}(V;\nu)\le\Lcl_{3/2,d}\,\mathcal I_{3/2,d}(V;\nu)$ for all
+$\nu>0$. Let $\gamma>3/2$, $E_0=-\|V\|_\infty$ and $c_\gamma=1/B(5/2,\gamma-3/2)$. The Beta
+integral gives, for each eigenvalue, $c_\gamma\int_{E_0}^\mu(\mu-\nu)^{\gamma-5/2}
+(a-\nu)_-^{3/2}\dd\nu=(a-\mu)_-^\gamma$, and the same for the linear term. On Dirichlet boxes this
+yields
+\[
+\mathcal E_{\gamma,d}(V;\mu)=c_\gamma\int_{E_0}^\mu(\mu-\nu)^{\gamma-5/2}\,
+\mathcal E_{3/2,d}(V;\nu)\,\dd\nu ,
+\]
+and Lemma~\ref{lem:duhamel} with dominated convergence passes to $\R^d$. For $\nu\le0$ the
+integrand is the vacuum quantity, bounded by Laptev--Weidl with $\Lcl_{3/2,d}$; for $\nu>0$ use
+the hypothesis. The pointwise identity
+\begin{equation}\label{eq:liftpoint}
+\int_{E_0}^\mu(\mu-\nu)^{y-1}\Bigl[(\nu-a)_+^t-\nu_+^t+t\nu_+^{t-1}a\Bigr]\dd\nu
+=B(t+1,y)\,\psi_{t+y}(\mu,a)\qquad(t>1,\ y>0,\ E_0\le\min(a,0))
+\end{equation}
+with $t=\frac32+\frac d2$, $y=\gamma-\frac32$, together with
+\begin{equation}\label{eq:liftconst}
+\Lcl_{3/2,d}\,\frac{B(\frac{5+d}2,\gamma-\frac32)}{B(\frac52,\gamma-\frac32)}=\Lcl_{\gamma,d},
+\end{equation}
+gives $\mathcal E_{\gamma,d}(V;\mu)\le\Lcl_{\gamma,d}\,\mathcal I_{\gamma,d}(V;\mu)$.
+
+\paragraph{Dimensional step.}
+The case $d=1$, $\gamma=3/2$ is Theorem~\ref{thm:matrix} with $N=1$, $M_0=0$, since
+$L_{3/2,1}^{\mathrm{cl}}=3/16$ and $\psi_{3/2,1,\mu}(v)=(v-\mu)_-^2-\mu^2+2\mu v$. For $d\ge2$ write
+$x=(x_1,x')$ and work on $\R\times(-T/2,T/2)^{d-1}$ with Dirichlet conditions in $x'$. Projecting
+onto the first $K$ transverse modes (with $\lambda_{K+1}>\mu$) turns $H_T$ into a matrix
+Schr\"odinger operator in $x_1$ with $M_0=\mathrm{diag}(\lambda_1,\dots,\lambda_K)$, to which
+Theorem~\ref{thm:matrix} applies. Cauchy interlacing bounds the compressed right side by the full
+transverse trace, which is $\mathcal E_{2,d-1}(V(x_1,\cdot);\mu)$ in the limit. Letting
+$K\to\infty$ and $T\to\infty$ (Lemma~\ref{lem:duhamel}) and applying the case $(2,d-1)$,
+\[
+\mathcal E_{3/2,d}(V;\mu)\le\frac3{16}\Lcl_{2,d-1}\int_\R\mathcal I_{2,d-1}(V(x_1,\cdot);\mu)\,\dd x_1
+=\Lcl_{3/2,d}\,\mathcal I_{3/2,d}(V;\mu),
+\]
+because $2+\frac{d-1}2=\frac32+\frac d2$ and $\frac3{16}\Lcl_{2,d-1}=\Lcl_{3/2,d}$. Induction on $d$,
+alternating the two steps, proves the bound for all $d\ge1$, $\gamma\ge3/2$.
+
+\paragraph{Sharpness.}
+For $V_\lambda=V(\cdot/\lambda)$ with $\lambda\to\infty$, Weyl asymptotics give
+$\mathcal E_{\gamma,d}(V_\lambda;\mu)/\mathcal I_{\gamma,d}(V_\lambda;\mu)\to\Lcl_{\gamma,d}$.
+
+\section{Proof of Theorem~\ref{thm:B}}
+
+\paragraph{Part 1.} For $\gamma\ge3/2$ take $C_\gamma=\Lcl_{\gamma,1}$. Let $1<\gamma<3/2$; by
+scaling $\mu=1$. Put $p=\gamma+\frac12\in(\frac32,2)$ and $\psi(v)=(1-v)_+^p-1+pv$.
+\begin{enumerate}
+\item \emph{Truncation.} With $W_+=(V-1)_+$, min-max gives
+$\mathcal E_{\gamma,1}(V)\le\mathcal E_{\gamma,1}(\min(V,1))+\Lcl_{\gamma,1}p\int W_+$, and
+$\psi(v)=\psi(\min(v,1))+p(v-1)_+$. So assume $V\le1$.
+\item \emph{Splitting.} With $V_1=\max(V,-1)$ and $V_2=\min(V+1,0)$, convexity of
+$A\mapsto\Tr(A-1)_-^\gamma$ gives $\mathcal E_{\gamma,1}(V)\le\frac12\mathcal E_{\gamma,1}(2V_1)
++\frac12\mathcal E_{\gamma,1}(2V_2)$.
+\item \emph{Bounded part.} Integrating the $\gamma=1$ bound of \cite{FLLS} over $\nu$ against
+the weight $\gamma(\gamma-1)(1-\nu)^{\gamma-2}=(1-\nu)^{\gamma-2}/B(2,\gamma-1)$ gives
+$\mathcal E_{\gamma,1}(U)\le C_1\mathcal I_{\gamma,1}(U)+2\gamma(\gamma-1)L'(1)M_\gamma\int U^2$, where
+the semiclassical factor is $B(\frac52,\gamma-1)/B(2,\gamma-1)
+=\frac{3\sqrt\pi\,\Gamma(\gamma+1)}{4\Gamma(\gamma+3/2)}$ and
+$M_\gamma=\sup_{s>0}\int_0^1(1-t^2)^{\gamma-2}\frac{t+s}s\log\frac{2t+s}{|2t-s|}\dd t<\infty$ by a
+H\"older estimate. With $c_{\mathrm{sm}}=p(p-1)2^{p-2}/2$ one has $c_{\mathrm{sm}}V_1^2\le\psi(V)$
+and $\psi(2V_1)\le2pV_1^2$.
+\item \emph{Large negative part.} For $W=2V_2\le0$, split the Kre\u\i n integral at $\lambda=0$.
+For $\lambda\le0$ use $(1-\lambda)^{\gamma-1}\le1+(-\lambda)^{\gamma-1}$, the vacuum bounds at
+exponents $1$ and $\gamma$ and $|W|^{3/2}\le|W|+|W|^p$. For $0<\lambda\le1$ the Pr\"ufer average
+gives $-\xi_W(k^2)\le\frac1{\pi k}\int|W|$, and $\dd\lambda=2k\,\dd k$ cancels the $1/k$:
+\[
+\gamma\int_0^1(1-\lambda)^{\gamma-1}(-\xi_W(\lambda))\dd\lambda\le
+\frac{\Gamma(\gamma+1)}{\sqrt\pi\,\Gamma(\gamma+\frac12)}\int|W| .
+\]
+With $\delta_p=2^p-1-p$ and $\kappa_p=1-2^{1-p}$ one has
+$\psi(-1-t)\ge\delta_p+\kappa_pt^p$, hence $|W|^p+|W|\le K_p\psi(V)$ with
+$K_p=2/\delta_p+(2^p+2)/\kappa_p$.
+\end{enumerate}
+Collecting terms gives Part~1 with
+\[
+C_\gamma=\max\Bigl(\Lcl_{\gamma,1},\ \frac{pC_1+2A}{c_{\mathrm{sm}}}+\frac{C_2}2K_p\Bigr),
+\qquad A=2\gamma(\gamma-1)L'(1)M_\gamma .
+\]
+
+\paragraph{Part 2.} The second-order expansion of $\mathcal E_{\gamma,1}(tV;1)$ at $t=0$ is
+$\frac{t^2}2\int|\widehat V(k)|^2\chi_{\gamma,1}(k)\dd k$ with
+\[
+\chi_{\gamma,1}(k)=\frac1{2\pi}\int_\R\frac{f_\gamma'(p^2)-f_\gamma'((p+k)^2)}{p^2-(p+k)^2}\dd p,
+\qquad f_\gamma(\lambda)=(1-\lambda)_+^\gamma,
+\]
+while $\Lcl_{\gamma,1}\mathcal I_{\gamma,1}(tV;1)=\frac{t^2}2\chi_{\gamma,1}(0)\int|\widehat V|^2
++O(t^3)$ with $\chi_{\gamma,1}(0)=\Lcl_{\gamma,1}(\gamma+\frac12)(\gamma-\frac12)$. Testing with
+wave packets at momentum $k$ gives $L'_{\gamma,1}\ge\Lcl_{\gamma,1}\chi_{\gamma,1}(k)/
+\chi_{\gamma,1}(0)$. At $k=2$ the two pieces of the integrand have disjoint supports and are
+exchanged by $p\mapsto-p-2$, so
+\[
+\chi_{\gamma,1}(2)=\frac\gamma{4\pi}\int_{-1}^1(1-p)^{\gamma-1}(1+p)^{\gamma-2}\dd p
+=\frac{\gamma2^{2\gamma-2}}{4\pi}B(\gamma-1,\gamma).
+\]
+Since $B(\gamma-1,\gamma)=\frac12B(\gamma-1,\gamma-1)$ and
+$\chi_{\gamma,1}(0)=\frac{\gamma(\gamma-1)2^{2\gamma-3}}{2\pi}B(\gamma-1,\gamma-1)$,
+\[
+\frac{\chi_{\gamma,1}(2)}{\chi_{\gamma,1}(0)}=\frac1{2(\gamma-1)},
+\]
+which exceeds $1$ exactly when $\gamma<3/2$. At $\gamma=3/2$ the two values coincide
+($\chi_{3/2,1}(2)=\chi_{3/2,1}(0)=3/8$).
+
+\section{Verification}
+
+The Lean~4 file \texttt{FrankPositiveDensityLiebThirring.lean} (Mathlib) proves, using only the
+standard axioms: the real Beta integral and its scaled and positive-part forms; the closed form of
+$\Lcl_{\gamma,d}$ via the one-dimensional phase-space integral; the linear coefficient
+\eqref{eq:linear} in $d=1$; $\Lcl_{3/2,1}=3/16$, $\frac3{16}\Lcl_{2,d-1}=\Lcl_{3/2,d}$ and
+\eqref{eq:liftconst}; the pointwise lifting identity \eqref{eq:liftpoint}; the lifting step and
+the induction scheme over $d$ as abstract statements with the operator inputs as hypotheses; the
+Lindhard identities of Part~2 with $\chi_{\gamma,1}$ defined by its integral; the Beta factors of
+Part~1; all pointwise inequalities of Part~1; and the assembly of $C_\gamma$ from the operator
+bounds. Not formalized: trace-class and convergence statements
+(Lemmas~\ref{lem:adiabatic}--\ref{lem:duhamel}), the Laptev--Weidl inequality, the
+Buslaev--Faddeev and Kre\u\i n trace formulas, the Pr\"ufer spectral-shift bound, the bound of
+\cite{FLLS} at $\gamma=1$, the Weyl asymptotics, and the second-order expansion.
+
+The script \texttt{verify.py} (standard library) checks the trace identity on solitons and on
+non-reflectionless potentials, the decay of $R_L$, Theorem~\ref{thm:matrix} on $2\times2$
+examples with open and closed channels, two-dimensional instances of Theorem~\ref{thm:A} at
+$\gamma\in\{3/2,2\}$, the Pr\"ufer identity, the Lindhard ratio, an explicit violation of the
+semiclassical bound at $\gamma\in\{1.15,1.25\}$, the bound on $M_\gamma$, and the closed forms and
+pointwise inequalities proved in Lean.
+
+\begin{thebibliography}{9}
+\bibitem{BF} V.~S.~Buslaev, L.~D.~Faddeev, \emph{Formulas for traces for a singular
+Sturm--Liouville differential operator}, Soviet Math.\ Dokl.\ \textbf{1} (1960), 451--454.
+\bibitem{Fr} R.~L.~Frank, \emph{The Lieb--Thirring inequalities: recent results and open problems},
+in: Partial Differential Equations, Spectral Theory, and Mathematical Physics, EMS Series of
+Congress Reports, 2021, 121--159; \href{https://arxiv.org/abs/2007.09326}{arXiv:2007.09326}.
+\bibitem{FLLS} R.~L.~Frank, M.~Lewin, E.~H.~Lieb, R.~Seiringer, \emph{A positive density analogue
+of the Lieb--Thirring inequality}, Duke Math.\ J.\ \textbf{162} (2013), 435--495;
+\href{https://arxiv.org/abs/1108.4246}{arXiv:1108.4246}.
+\bibitem{LW} A.~Laptev, T.~Weidl, \emph{Sharp Lieb--Thirring inequalities in high dimensions},
+Acta Math.\ \textbf{184} (2000), 87--111.
+\end{thebibliography}
+
+\end{document}

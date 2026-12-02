@@ -225,6 +225,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **213.** [Exact realizable $(w_k, h_k)$ region and instanton spectrum on local surfaces $Z_k$ (Ballico–Gasparim–Rubilar 2022 Question 19 / `FORM-21832`)](results/ballico-gasparim-euler-range/) | Resolved negatively for all $k \ge 1, j \ge k+2$ (and unfixed $j$), characterized exact $\mathcal{R}(k,j)$ and $\mathcal{R}_{\mathrm{all}}(k)$, refuted Ballico–Gasparim 2003 Thm. 0.2 ($j \ge 3$) & Prop. 0.4 ($j \ge 2$), and proved zero $\chi$-gaps and exact instanton spectrum | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **214.** [Exact exponential algorithm for Bicriteria Minimum Spanning Tree breaking the $(27/8)^{|E|/2}$ enumeration barrier (Okamoto Dagstuhl 08431 / `FORM-20398`)](results/okamoto-bicriteria-mst/) | Proved deterministic $O^*(1.7765^{|E|})$ measure-and-conquer algorithm strictly below Majchrzak's $(27/8)^{|E|/2} \approx 1.83712^{|E|}$ spanning-tree barrier via Pareto-front preservation and kernel-checked branching certificates | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **215.** [Parameterized and classical complexity of Making Graphs Distance-Balanced (Cabello Dagstuhl 09511 / `FORM-20504`)](results/cabello-distance-balanced/) | Proved W[2]-hardness & ETH lower bound for DBEA on diameter-3 regular graphs, FPT bounded-search-tree characterization ($\le (2k^2+1)^k$) for Strong-DBEA & Strong-DBED, and NP-completeness of DBED & Strong-DBED on diameter-2 graphs | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **216.** [Disproof of Bracci–Ökten Conjecture 3.5 on Kobayashi horospheres without boundary analytic discs (Bracci–Ökten 2025 / `FORM-21841`)](results/bracci-okten-kobayashi-horosphere/) | Disproved Conjecture 3.5 both on $D \times \mathbb{D}$ and on an explicit bounded convex domain $\Omega_B$ with no nonconstant boundary analytic discs, plus compactified $(\mathrm{UC}_\infty)$ analysis for Conjecture 3.11 | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **217.** [Smooth topologically exact torus endomorphism with unique Bernoulli MME on a segment (García-Ramos Question 2.6 / `FORM-21805`)](results/garcia-ramos-torus-unique-mme/) | Constructed explicit $C^\infty(\mathbb{T}^2, \mathbb{T}^2)$ topologically exact endomorphism with invariant segment $[1/4, 3/4] \times \{0\}$ carrying the unique Bernoulli MME (diffeomorphism variant remains open) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **218.** [Positive-density Lieb–Thirring semiclassical constants and 1D log-free threshold (Frank `arXiv:2007.09326` Questions A & B / `ARXM-30154`)](results/frank-positive-density-lieb-thirring/) | Proved $L'_{\gamma,d} = L^{\mathrm{cl}}_{\gamma,d}$ for all $d \ge 1, \gamma \ge 3/2$ via positive-density Aizenman–Lieb lifting, removed the 1D logarithmic correction for all $\gamma > 1$, and established the exact Lindhard threshold $\gamma = 3/2$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **219.** [Weighted $p$-Hardy inequality threshold and spherical-shell modulus (Avkhadiev 2021 Problem 10 / `FORM-20196`)](results/avkhadiev-weighted-hardy-threshold/) | Affirmatively resolved Problem 10 for all $n \ge 2, p \in [1, \infty), s > n$: $M_0(\Omega) < \infty \iff c_p(n, \Omega) > 0 \iff c_p(s, \Omega) > ((s-n)/p)^p$ (including $p = 1$ via $BV$-rigidity) | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -446,6 +450,10 @@ python3 results/kourovka-14-3-central-units/verify.py
 python3 results/ballico-gasparim-euler-range/verify.py
 python3 results/okamoto-bicriteria-mst/verify.py
 python3 results/cabello-distance-balanced/verify.py
+python3 results/bracci-okten-kobayashi-horosphere/verify.py
+python3 results/garcia-ramos-torus-unique-mme/verify.py
+python3 results/frank-positive-density-lieb-thirring/verify.py
+python3 results/avkhadiev-weighted-hardy-threshold/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):
