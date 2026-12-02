@@ -221,6 +221,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **209.** [Exact regularity threshold for Lotka–Volterra / cyclic quadratic stochastic operators (Ganikhodjaev–Mukhamedov–Rozikov Problem 12 / `FORM-20023`)](results/ganikhodjaev-qso-regularity-threshold/) | Proved sharp regularity threshold $\alpha_m = (m + 1 - \sqrt{m^2 + 2m - 3})/4$ for all $m \ge 3$ via hybrid $\ell_1$–Thompson metric and Edelstein convergence, matching Shmalo's $2$-cycle for $\alpha < \alpha_m$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **210.** [Infinite family of $2$-type tori in even-dimensional spheres (B.-Y. Chen Problem 7 / `ARXM-30171`)](results/chen-two-type-even-sphere-tori/) | Constructed non-isometric $2$-type tori in $S^8(1) \subset \mathbb{E}^9$ via Lamé identities (plus $\mathbb{E}^{13}$ deformations), proving nowhere-pseudoumbilical, $\dim N_1 = 3$, and strict monotonicity of $K_{\min}(q)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **211.** [Exact exponential growth rate for shortest strings not accepted by a regular expression (Ellul–Krawetz–Shallit–Wang Open Problem 6 / `FORM-20050`)](results/ellul-shallit-lssns-exponent/) | Proved exact exponent $\lim (\log_2 h(n))/n = 1/2$ via binary counter regex construction and partitioned-NFA upper-bound counting (conditional lower-rate & NFA lemmas in Lean 4; singleton-complement & Glushkov/Landau in paper + Python) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **212.** [Unconditional disproof of Kourovka Notebook Problem 14.3 on central units of integral group rings (Aleev 1999 / `FORM-21554`)](results/kourovka-14-3-central-units/) | Constructed explicit finite group $G_c = (C_{257} \rtimes Q_{257}) *_{C_2} H$ of order $4{,}210{,}688$ with $Z(G_c) \cong C_2$ and explicit central units $u, v \in \mathbb{Z}[G_c]$ satisfying $uv = vu = 1$ and $u^* = z u \ne u$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **213.** [Exact realizable $(w_k, h_k)$ region and instanton spectrum on local surfaces $Z_k$ (Ballico–Gasparim–Rubilar 2022 Question 19 / `FORM-21832`)](results/ballico-gasparim-euler-range/) | Resolved negatively for all $k \ge 1, j \ge k+2$ (and unfixed $j$), characterized exact $\mathcal{R}(k,j)$ and $\mathcal{R}_{\mathrm{all}}(k)$, refuted Ballico–Gasparim 2003 Thm. 0.2 ($j \ge 3$) & Prop. 0.4 ($j \ge 2$), and proved zero $\chi$-gaps and exact instanton spectrum | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **214.** [Exact exponential algorithm for Bicriteria Minimum Spanning Tree breaking the $(27/8)^{|E|/2}$ enumeration barrier (Okamoto Dagstuhl 08431 / `FORM-20398`)](results/okamoto-bicriteria-mst/) | Proved deterministic $O^*(1.7765^{|E|})$ measure-and-conquer algorithm strictly below Majchrzak's $(27/8)^{|E|/2} \approx 1.83712^{|E|}$ spanning-tree barrier via Pareto-front preservation and kernel-checked branching certificates | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **215.** [Parameterized and classical complexity of Making Graphs Distance-Balanced (Cabello Dagstuhl 09511 / `FORM-20504`)](results/cabello-distance-balanced/) | Proved W[2]-hardness & ETH lower bound for DBEA on diameter-3 regular graphs, FPT bounded-search-tree characterization ($\le (2k^2+1)^k$) for Strong-DBEA & Strong-DBED, and NP-completeness of DBED & Strong-DBED on diameter-2 graphs | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -438,6 +442,10 @@ python3 results/teplitskaya-maximal-distance-minimizers/verify.py
 python3 results/ganikhodjaev-qso-regularity-threshold/verify.py
 python3 results/chen-two-type-even-sphere-tori/verify.py
 python3 results/ellul-shallit-lssns-exponent/verify.py
+python3 results/kourovka-14-3-central-units/verify.py
+python3 results/ballico-gasparim-euler-range/verify.py
+python3 results/okamoto-bicriteria-mst/verify.py
+python3 results/cabello-distance-balanced/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

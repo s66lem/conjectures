@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Aux}{\mathrm{Aux}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\need}{\mathrm{need}}
+\newcommand{\dfc}{\mathrm{def}}
+\newcommand{\exc}{\mathrm{ex}}
+
+\title{Making graphs distance-balanced:\\ parameterized and classical complexity}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A connected graph is distance-balanced if all its vertices have the same transmission
+$\sigma(v)=\sum_u d(u,v)$, and strongly distance-balanced if for every $r$ the number of vertices at
+distance $r$ from $v$ does not depend on $v$. Cabello asked (Dagstuhl Seminar 09511) whether adding
+the minimum number $k$ of edges to make a graph distance-balanced (DBEA) is W[1]-hard parameterized by
+$k$, and Cabello and Lukšič asked about the deletion versions. We show: (1) DBEA is W[2]-hard
+parameterized by $k$, even on regular graphs of diameter~$3$, and has no $f(k)n^{o(k)}$ algorithm
+unless the Exponential Time Hypothesis fails; (2) the strongly distance-balanced versions of
+addition and deletion (Strong-DBEA, Strong-DBED) are fixed-parameter tractable, with a search space of
+at most $(2k^2+1)^k$ edge sets; (3) deletion (DBED) and Strong-DBED are NP-complete on graphs of
+diameter~$2$, where addition is polynomial. The structural lemmas, Theorem~2 and the correctness of both
+reductions for every graph with the stated structure are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+All graphs are finite and simple. For a connected graph $G$ let $d_G(u,v)$ be the distance,
+$\sigma_G(v)=\sum_{u\in V(G)}d_G(u,v)$ the transmission of $v$, and
+$d_r(v)=|\{u: d_G(u,v)=r\}|$ the size of the $r$-th distance layer. $G$ is
+\emph{distance-balanced} if $\sigma_G$ is constant and \emph{strongly distance-balanced} if
+$d_r(v)$ depends only on $r$ for every $r\ge0$. These are the definitions used by
+Cabello~\cite{DHM} and Cabello and Lukšič~\cite{CL}. Since $\sigma(v)=\sum_r r\,d_r(v)$, strongly
+distance-balanced graphs are distance-balanced, and since $d_1(v)=\deg(v)$ they are regular.
+
+In the open-problem collection of Dagstuhl Seminar 09511~\cite{DHM}, p.~6, Cabello asks for the
+parameterized complexity of finding the minimum number of edges to add to a graph to make it
+distance-balanced: \emph{``Is it W[1]-hard when parameterized by the number of edges you add? Similar
+problems could also be considered for edge removal.''} Cabello and Lukšič~\cite{CL} proved that
+adding edges is NP-hard on graphs of diameter~$3$ (with budget $n+k$ in their reduction) and
+polynomial on graphs of diameter~$2$, and asked whether it is fixed-parameter tractable in the number
+of added edges and whether the deletion and editing versions are NP-hard.
+
+We consider four problems. Given a connected graph $G$ and $k\ge0$:
+\begin{itemize}
+\item DBEA: is there a set $F$ of at most $k$ non-edges with $G+F$ distance-balanced?
+\item Strong-DBEA: the same with $G+F$ strongly distance-balanced;
+\item DBED: is there a set $F\subseteq E(G)$ with $|F|\le k$ and $G-F$ connected and
+distance-balanced?
+\item Strong-DBED: the same with $G-F$ connected and strongly distance-balanced.
+\end{itemize}
+
+\begin{theorem}\label{thm:w2}
+DBEA parameterized by $k$ is W[2]-hard, even on regular graphs of diameter~$3$. Unless ETH fails,
+DBEA has no algorithm with running time $f(k)\,|V(G)|^{o(k)}$ for a computable $f$.
+\end{theorem}
+
+\begin{theorem}\label{thm:fpt}
+Strong-DBEA and Strong-DBED can be solved in time $O((2k^2+1)^k\,|V|(|V|+|E|))$.
+\end{theorem}
+
+\begin{theorem}\label{thm:del}
+DBED and Strong-DBED are NP-complete, even on graphs of diameter~$2$.
+\end{theorem}
+
+Theorems~\ref{thm:w2} and~\ref{thm:fpt} separate DBEA from Strong-DBEA under the parameterization by
+$k$; Theorem~\ref{thm:del} and~\cite{CL} separate addition from deletion on diameter-$2$ graphs. The
+editing version (minimum symmetric difference) remains open, as does the parameterized complexity of
+DBED. The trivial algorithm for DBEA and DBED tries all $O(n^{2k})$ edge sets, so
+Theorem~\ref{thm:w2} is tight up to the constant in the exponent.
+
+\section{Preliminaries}
+
+\begin{lemma}\label{lem:identity}
+For a connected graph $G$ on $N$ vertices and $v\in V(G)$,
+\[
+\sigma_G(v)+\deg_G(v)=2(N-1)+\exc_G(v),\qquad \exc_G(v)=\sum_{u}\max(d_G(u,v)-2,0).
+\]
+\end{lemma}
+
+\begin{proof}
+Compare term by term: $u=v$ contributes $0$ on both sides; a neighbour contributes $1+1=2+0$; any other
+vertex has $d\ge2$ and contributes $d=2+(d-2)$.
+\end{proof}
+
+If every distance is at most $3$, then $\exc_G(v)=n_3(v)$, the number of vertices at distance~$3$.
+
+\begin{lemma}[Cabello and Lukšič~\cite{CL}, Lemma~2.1]\label{lem:diam2}
+For a connected graph $G$ of diameter at most~$2$ the following are equivalent: $G$ is
+distance-balanced; $G$ is strongly distance-balanced; $G$ is regular.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:identity}, $\sigma(v)=2(N-1)-\deg(v)$, and $d_0=1$, $d_1=\deg$,
+$d_2=N-1-\deg$, $d_r=0$ for $r\ge3$.
+\end{proof}
+
+\begin{lemma}\label{lem:avoid}
+Let $F$ be a set of edges and let $a,b$ have more than $|F|$ common neighbours in $H$. Then $a$ and $b$
+have a common neighbour $c$ with $ac,cb\notin F$.
+\end{lemma}
+
+\begin{proof}
+Map a common neighbour $c$ with $ac\in F$ to $ac$, and otherwise (if $cb\in F$) to $cb$. The map is
+injective: $ac=c'b$ would force $c'=a$, impossible as $c'$ is adjacent to $a$. Hence at most $|F|$
+common neighbours are hit.
+\end{proof}
+
+We also use two degree-realization lemmas for the padding of the constructions.
+
+\begin{lemma}[almost-regular circulant completion]\label{lem:circ}
+Let $|P|=L$ with $4\mid L$ and let $\need:P\to\{r,r+1\}$ with $2\le r$, $r+1\le L/2-2$ and
+$\sum_P\need$ even. Then there is a simple graph on $P$ with degrees $\need$.
+\end{lemma}
+
+\begin{proof}
+The number $2t$ of vertices with $\need=r+1$ is even. Order $P$ as $q_0,\dots,q_{L-1}$ with these
+vertices at positions $0,\dots,t-1$ and $L/2,\dots,L/2+t-1$. Add the circulant steps
+$1,\dots,\lfloor r/2\rfloor$; if $r$ is odd add the perfect matching $q_{2j}q_{2j+L/2-1}$ (the step
+$L/2-1$ is odd as $4\mid L$, so it joins even to odd positions); finally add the antipodal edges
+$q_jq_{L/2+j}$ for $j<t$. The steps $\le\lfloor r/2\rfloor<L/2-1<L/2$ are distinct, so the graph is
+simple.
+\end{proof}
+
+\begin{lemma}[round-robin bipartite realization]\label{lem:rr}
+Let $V_0=(v_1,\dots,v_s)$ and $P=(p_0,\dots,p_{L-1})$ be disjoint and $\dfc:V_0\to\{0,\dots,L\}$.
+Joining each $v_j$ in turn to the next $\dfc(v_j)$ vertices of $P$ (cyclically) gives a simple
+bipartite graph in which, for every contiguous block $W\subseteq V_0$ with $\Sigma_W=\sum_W\dfc$, every
+$p\in P$ has $\lfloor\Sigma_W/L\rfloor$ or $\lceil\Sigma_W/L\rceil$ neighbours in $W$.
+\end{lemma}
+
+\section{Theorem 2: degree locking}\label{sec:fpt}
+
+\begin{lemma}\label{lem:lock}
+Let $|V(G)|>2k$, $|F|\le k$.
+\begin{enumerate}
+\item If $F$ consists of non-edges and $G+F$ is strongly distance-balanced, then
+$\deg_F(v)=\Delta(G)-\deg_G(v)$ for every $v$.
+\item If $F\subseteq E(G)$ and $G-F$ is strongly distance-balanced, then
+$\deg_F(v)=\deg_G(v)-\delta(G)$ for every $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $G+F$ is regular of some degree $D^*$. At most $2|F|\le2k<|V|$ vertices meet $F$, so some $v_0$ has
+$\deg_F(v_0)=0$ and $D^*=\deg_G(v_0)\le\Delta(G)$; a vertex of maximum degree gives $D^*\ge\Delta(G)$.
+(2) is symmetric with $\delta(G)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fpt}]
+For Strong-DBEA let $B=V(G)$ if $|V|\le2k$, and otherwise let $B$ be the set of vertices of degree
+less than $\Delta(G)$. By Lemma~\ref{lem:lock}, if $|V|>2k$ and a solution exists, every edge of $F$
+has both ends in $B$ and $|B|\le\sum_v(\Delta(G)-\deg_G(v))=2|F|\le2k$. Hence: if $|B|>2k$ the answer
+is NO; otherwise $G$ is a YES-instance iff $G+F$ is strongly distance-balanced for some set $F$ of at
+most $k$ non-edges inside $B$. There are at most $\binom{|B|}{2}\le\binom{2k}2\le2k^2$ such non-edges and
+at most $\sum_{j\le k}\binom{2k^2}{j}\le(2k^2+1)^k$ such sets; each is tested by breadth-first search
+from every vertex in $O(|V|(|V|+|E|+k))$ time. Strong-DBED is identical with $\delta(G)$, vertices of
+degree greater than $\delta(G)$, and edges inside $B$.
+\end{proof}
+
+Lemma~\ref{lem:lock} also shows that a regular graph which is not strongly distance-balanced is a
+NO-instance of Strong-DBEA for every $k<|V|/2$: all deficits vanish, so $F=\emptyset$.
+
+\section{Theorem 1: W[2]-hardness of DBEA}\label{sec:w2}
+
+We reduce from Dominating Set: given $G_0$ on $\{v_0,\dots,v_{m-1}\}$ ($m\ge1$) and $k\ge2$, is there
+a dominating set of size at most $k$? It is W[2]-complete~\cite{DF} and has no
+$f(k)m^{o(k)}$-time algorithm under ETH~\cite{CHKX}.
+
+\subsection{Construction}
+
+Let $n=m+8k+2$, $b=6$, $M_0$ the least multiple of $4$ with $M_0\ge6kn+3m+18k+32$, $c=4M_0$,
+$D=c+b$ and $L=5M_0$. The graph $H=H(G_0,k)$ has \emph{active} vertices: a hub $z$, shadow hubs
+$z'_0,\dots,z'_{k-1}$, selectors $S_i=\{s_{i,0},\dots,s_{i,n-1}\}$ and shadows
+$S'_i=\{s'_{i,0},\dots,s'_{i,n-1}\}$ for $i<k$, and universe vertices $U=\{t_0,\dots,t_{m-1}\}$; and
+\emph{auxiliary} vertices: bridges $B^*$ and $B_0,\dots,B_{k-1}$ of size~$6$, a set
+$C_0=C_{0,0}\cup C_{0,1}$ of size $c$ (halves of size $2M_0$), and a padding set $P$ of size~$L$. Write
+$S=\bigcup S_i$, $S'=\bigcup S'_i$. Its edges:
+\begin{enumerate}
+\item co-matchings $s_{i,a}s'_{i,a'}$ for $a\ne a'$;
+\item $s_{i,a}t_b$ whenever $a<m$ and $v_b\in N_{G_0}[v_a]$ (the selectors $s_{i,a}$ with $a\ge m$
+have no neighbour in $U$);
+\item $z$ to $B^*\cup C_0$, and $z'_i$ to $B_i\cup C_0$;
+\item $B^*$ to $S$, and $B_i$ to $S'\cup U\cup\bigcup_{j\ne i}S_j$;
+\item $C_{0,0}$ to $b^*_0,b^*_1,b^*_2$ and $b_{i,0},b_{i,1},b_{i,2}$ ($i<k$), and $C_{0,1}$ to the
+other three vertices of each bridge;
+\item round-robin edges (Lemma~\ref{lem:rr}) from
+$V_0=C_{0,0},C_{0,1},B^*,B_0,\dots,B_{k-1},S,S',U$ (in this order) to $P$, giving every
+$v\in V_0$ degree $D$;
+\item edges inside $P$ by Lemma~\ref{lem:circ}, giving every $p\in P$ degree $D$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:Hreg}
+Steps 6 and 7 are well defined and $H$ is $D$-regular.
+\end{lemma}
+
+\begin{proof}
+After steps 1--5 the degrees are $4k+4$ on $C_0$, $1+kn+2M_0$ on $B^*$, $1+(2k-1)n+m+2M_0$ on
+$B_i$, and less than $M_0$ on $S\cup S'\cup U$; as $3k\le M_0/32$, all deficits lie in $[0,L]$. By
+Lemma~\ref{lem:rr} every $p\in P$ has more than $3M_0$ neighbours in $C_0$ and fewer than
+$\frac{52}{15}M_0+3$ neighbours in $V_0$, so $\need(p)=D-\deg_{V_0}(p)$ lies in
+$[\frac8{15}M_0+3,\,M_0+6)$, takes two consecutive values, and is at most $L/2-2$. The sum of the
+needs is $ND-2|E_{1..6}|$, even since $D$ is even. Lemma~\ref{lem:circ} applies.
+\end{proof}
+
+\begin{lemma}\label{lem:Hdist}
+$H$ has diameter $3$, and the pairs at distance $3$ are exactly $\{z,u\}$ for $u\in S'\cup U$ and
+$\{z'_i,s\}$ for $s\in S_i$. In particular every auxiliary vertex has eccentricity at most~$2$.
+\end{lemma}
+
+\begin{proof}
+$N(z)=B^*\cup C_0$ is disjoint from $N(u)$ for $u\in S'\cup U$, and $z\,b^*_0\,s_{i,a'}\,s'_{i,a}$
+($a'\ne a$) and $z\,b^*_0\,s_{0,b}\,t_b$ are paths of length~$3$; similarly
+$N(z'_i)=B_i\cup C_0$ is disjoint from $N(s)$ for $s\in S_i$, and $z'_i\,b_{i,0}\,s'_{i,a'}\,s_{i,a}$
+has length~$3$. All other pairs have a common neighbour: $z$ reaches $S$ through $B^*$ and
+$z'_j,B_j,P$ through $C_0$; $z'_i$ reaches $S',U,S_j$ ($j\ne i$) through $B_i$; two vertices of $S$
+share $B^*$, two of $S'\cup U$ share $B_0$, and $s\in S_i$, $u\in S'\cup U$ share $B_j$ for $j\ne i$
+($k\ge2$); the bridges and $C_0$ are handled by $z$, $z'_i$, $S_j$ and $U$. By Lemma~\ref{lem:rr} each
+of the contiguous blocks $C_{0,0}$, $C_{0,1}$, $\{b^*_0,b^*_1,b^*_2\}$, $\{b^*_3,b^*_4,b^*_5\}$,
+$\{b_{0,0},b_{0,1},b_{0,2}\}$ has total deficit larger than $L$, so every $p\in P$ has a neighbour in
+each of them, which gives distance at most $2$ from $p$ to every bridge vertex, to $C_0$, to $S$ and to
+$S'\cup U$; two vertices of $P$ have more than $6M_0>|C_0|$ neighbours in $C_0$ together.
+\end{proof}
+
+\subsection{Correctness}
+
+\begin{lemma}\label{lem:w2eq}
+$G_0$ has a dominating set of size at most $k$ iff $H$ can be made distance-balanced by adding at
+most $2k$ edges.
+\end{lemma}
+
+\begin{proof}
+Let $N=|V(H)|$. Since $H$ is $D$-regular with distances at most $3$, Lemma~\ref{lem:identity} gives
+$\sigma_H(v)=2(N-1)-D+n_3(v)$.
+
+($\Rightarrow$) Let $\{v_{a_0},\dots,v_{a_{k-1}}\}$ dominate $G_0$ (repetitions allowed) and add
+$F=\{zs_{i,a_i},\,z'_is'_{i,a_i}:i<k\}$. In $H+F$ the pairs at distance $3$ are exactly
+$\{z,s'_{i,a_i}\}$ and $\{z'_i,s_{i,a_i}\}$: $z\,s_{i,a_i}\,s'_{i,a}$ ($a\ne a_i$),
+$z\,s_{i,a_i}\,t_b$ (where $v_{a_i}$ dominates $v_b$) and $z'_i\,s'_{i,a_i}\,s_{i,a}$ ($a\ne a_i$) are
+new paths of length $2$, while $s_{i,a_i}s'_{i,a_i}$ is not an edge, so the two listed pairs keep no
+common neighbour. Hence $n_3^{H+F}(v)=\deg_F(v)$ for every $v$ ($k$ at $z$, $1$ at $z'_i$,
+$s_{i,a_i}$, $s'_{i,a_i}$, and $0$ elsewhere), and by Lemma~\ref{lem:identity}
+$\sigma_{H+F}(v)=2(N-1)-D-\deg_F(v)+n_3^{H+F}(v)=2(N-1)-D$.
+
+($\Leftarrow$) Let $|F|\le2k$ and $H'=H+F$ distance-balanced. At most $4k<|\Aux|$ vertices meet $F$;
+take an auxiliary $x_0$ not meeting $F$. Its distances are at most~$2$, so
+$\sigma_{H'}(x_0)=2(N-1)-D$, and Lemma~\ref{lem:identity} applied to every $v$ gives
+\begin{equation}\label{eq:inv}
+\exc_{H'}(v)=\deg_F(v)\qquad\text{for all }v.
+\end{equation}
+Auxiliary vertices have $\exc_{H'}=0$, hence meet no edge of $F$. A vertex $u$ not meeting $F$ has
+$\exc_{H'}(u)=0$. If moreover $d_H(h,u)=3$ for $h\in\{z,z'_i\}$, then $d_{H'}(h,u)\le2$ forces a path
+$h\,y\,u$ with $hy\in F$ and $yu\in E(H)$, because the $H$-neighbours of $h$ are auxiliary.
+
+\emph{Every $S_i$ receives an edge from $z$.} Otherwise each $s'\in S'_i$ meets $F$: if not, a path
+$z\,y\,s'$ as above has $y$ active and adjacent to $s'$ in $H$, so $y\in S_i$. Then $n\le4k$,
+a contradiction.
+
+\emph{Every $z'_i$ has an edge to $S'_i$.} At most $4k<n-m$ vertices meet $F$, so some $s_{i,a}$ with
+$a\ge m$ does not. A path $z'_i\,y\,s_{i,a}$ has $y$ active and $H$-adjacent to $s_{i,a}$, so $y$ is a
+shadow vertex (it is not in $U$ as $a\ge m$), and by the co-matching $y\in S'_i$.
+
+So $F$ contains $k$ distinct edges $zs_{i,a_i}$ and $k$ distinct edges $z'_is'_{i,b_i}$; as
+$|F|\le2k$ these are all of $F$. Every $t_b$ therefore does not meet $F$, and a path $z\,y\,t_b$ with
+$zy\in F$ has $y=s_{i,a_i}$ adjacent to $t_b$, i.e.\ $a_i<m$ and $v_{a_i}$ dominates $v_b$. Thus
+$\{v_{a_i}:a_i<m\}$ is a dominating set of size at most $k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:w2}]
+The map sending $(G_0,k)$ to $(H(G_0,k),2k)$ is computable in polynomial time. The graph has
+$O(k(m+k))$ vertices, the new parameter is $2k$, and Lemma~\ref{lem:w2eq} gives correctness. This is
+a parameterized reduction, so DBEA is W[2]-hard on $D$-regular graphs of diameter $3$. An algorithm
+for DBEA with running time $f(k')\,|V(H)|^{o(k')}$ would solve Dominating Set in time
+\[
+f(2k)\,\bigl(O(k(m+k))\bigr)^{o(k)}=f'(k)\,m^{o(k)},
+\]
+contradicting ETH~\cite{CHKX}.
+\end{proof}
+
+By the remark after Theorem~\ref{thm:fpt}, every $H(G_0,k)$ is a NO-instance of Strong-DBEA with budget
+$2k$: $H$ is regular but not strongly distance-balanced ($n_3(z)>0=n_3(x)$ for $x\in\Aux$).
+
+\section{Theorem 3: NP-completeness of DBED and Strong-DBED}\label{sec:del}
+
+Membership in NP is clear. We reduce from Dominating Set on cubic graphs, which is
+NP-complete~\cite{GJ}. Let $G$ be cubic on $n$ vertices; we may assume $n\ge6$ (so $n$ is even) and
+$2\le k\le\lfloor3n/8\rfloor$, since every cubic graph has a dominating set of size at most
+$3n/8$~\cite{Reed}.
+
+\subsection{Construction}
+
+Let $a=8n$, $b=9n-2k$, $c\in\{12n,12n+1\}$ with $D=b+c+k$ even, and $L=14n$. The graph
+$H_{\rm del}$ has vertices $z$, $w_0$, a copy of $V=V(G)$, and auxiliary sets $A,B,C,P$ of sizes
+$a,b,c,L$, with edges:
+\begin{enumerate}
+\item the edges of $G$ on $V$;
+\item $z$ to $V\cup B\cup C$, and $w_0$ to $V\cup A\cup C$ (so $zw_0$ is not an edge);
+\item $A$ to $V\cup C$;
+\item round robin: every $x\in A$ to $2n$ vertices of $B$, every $y\in B$ to $9n$ vertices of $C$;
+\item round robin from $C,A,B,V$ to $P$ up to target degree $D+1$ on $V$ and $D$ on $C\cup A\cup B$;
+\item edges inside $P$ by Lemma~\ref{lem:circ}.
+\end{enumerate}
+
+\begin{lemma}\label{lem:Hdel}
+Steps 5 and 6 are well defined, and:
+(i) $\deg z=D+n-k$, $\deg w_0=D+k$, $\deg v=D+1$ on $V$, $\deg x=D$ on $\Aux=A\cup B\cup C\cup P$;
+(ii) every common neighbour of $z$ and a vertex of $V$ lies in $V$;
+(iii) every non-adjacent pair, and every pair $\{w_0,v\}$ with $v\in V$, has at least $n+1$ common
+neighbours. In particular $\diam(H_{\rm del})=2$.
+\end{lemma}
+
+\begin{proof}
+With $2\le k\le3n/8$: $20.625n\le D\le21n-1$. The base deficits after step 4 are
+$D+1-(8n+5)\in[12.625n-4,13n-5]$ on $V$, at least $5.625n-2$ and at most $6n-2$ on $A$, between
+$9.68n-2$ and $10.23n$ on $B$, and between $5.875n-3$ and $6.82n$ on $C$. By Lemma~\ref{lem:rr},
+every $p\in P$ has at least $5n-3$ neighbours in $C$, $3n-1$ in $A$ and $5.5n-2$ in $B$, and
+$\need(p)\in[3.825n-1,\,6.15n+5]$, which is within $[2,L/2-2]$ for $n\ge9$; for $n\in\{6,8\}$ the
+bound $\need(p)\le L/2-2$ is checked exactly by \texttt{verify.py}. The target degree sum
+$ND+2n$ is even. (i) follows. For (ii), $N(z)\setminus V=B\cup C$ and no vertex of $B\cup C$ is adjacent
+to $V$. For (iii), each pair type has a common neighbourhood containing one of $A$ ($8n$), $C$
+($\ge12n$), $N_C(p)$ ($\ge5n-3$), $N_A(p)$ ($\ge3n-1$), $N_A(y)$ for $y\in B$ ($\ge\lfloor16n/9\rfloor$),
+or is bounded by pigeonhole in $B$ or $C$ ($\ge2n-4$); all are at least $n+1$ for $n\ge6$.
+\end{proof}
+
+\begin{lemma}\label{lem:deleq}
+The following are equivalent: (1) $G$ has a dominating set of size at most $k$; (2) $H_{\rm del}$
+can be made strongly distance-balanced by deleting at most $n$ edges; (3) $H_{\rm del}$ can be made
+connected and distance-balanced by deleting at most $n$ edges.
+\end{lemma}
+
+\begin{proof}
+(1)$\Rightarrow$(2). Enlarge the dominating set to $U$ with $|U|=k$ and delete
+$F=\{w_0u:u\in U\}\cup\{zx:x\in V\setminus U\}$, $|F|=n$. Every vertex now has degree $D$. Pairs that
+were non-adjacent, and pairs $\{w_0,u\}$, keep a common neighbour by Lemma~\ref{lem:avoid} and
+Lemma~\ref{lem:Hdel}(iii); for $x\in V\setminus U$ a neighbour $u\in U$ of $x$ in $G$ gives the path
+$z\,u\,x$. So $H_{\rm del}-F$ is connected, $D$-regular, of diameter $2$, and strongly
+distance-balanced by Lemma~\ref{lem:diam2}.
+
+(2)$\Rightarrow$(3) is immediate.
+
+(3)$\Rightarrow$(1). Let $|F|\le n$ and $H'=H_{\rm del}-F$ connected and distance-balanced. At most
+$2n<|\Aux|$ vertices meet $F$; an auxiliary $x_0$ not meeting $F$ keeps its neighbours and, by
+Lemmas~\ref{lem:avoid} and~\ref{lem:Hdel}(iii), a common neighbour with every non-neighbour, so
+$\sigma_{H'}(x_0)=2(N-1)-D$. Lemma~\ref{lem:identity} at every $v$ gives
+\begin{equation}\label{eq:delinv}
+\deg_{H_{\rm del}}(v)=D+\exc_{H'}(v)+\deg_F(v).
+\end{equation}
+Hence auxiliary vertices meet no edge of $F$, every vertex not meeting $F$ has $\exc_{H'}=0$, and
+$zw_0\notin F$. The $F$-neighbours of $w_0$ lie in $V$ and have $n+1$ common neighbours with $w_0$, so
+$\exc_{H'}(w_0)=0$ and $\deg_F(w_0)=k$. If $zx\in F$ for $x\in V$, then by \eqref{eq:delinv}
+$\exc_{H'}(x)=0$, so $d_{H'}(x,z)=2$ and a common neighbour of $x$ and $z$ in $H'$ is, by
+Lemma~\ref{lem:Hdel}(ii), a vertex $u\in V$ with $ux\in E(G)$ and $zu\notin F$. It follows that
+$\exc_{H'}(z)=0$ and $\deg_F(z)=n-k$. The $n$ edges of $F$ at $z$ and $w_0$ are distinct and $|F|\le n$,
+so every edge of $F$ contains $z$ or $w_0$. A vertex $v\in V$ with $\deg_F(v)=0$ would have
+$\exc_{H'}(v)=0$, contradicting \eqref{eq:delinv}; so every $v\in V$ is joined in $F$ to $z$ or to
+$w_0$. Let $U=\{v:w_0v\in F\}$, of size at most $\deg_F(w_0)=k$. For $x\notin U$ we have $zx\in F$, and
+the vertex $u$ found above satisfies $zu\notin F$, hence $u\in U$ and $ux\in E(G)$. So $U$ dominates $G$.
+\end{proof}
+
+Lemmas~\ref{lem:Hdel} and~\ref{lem:deleq} prove Theorem~\ref{thm:del}.
+
+\section{Formal and computational verification}
+
+The Lean~4 file \texttt{lean/Conjectures/CabelloDistanceBalanced.lean} (Mathlib; every public theorem
+depends only on \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) defines transmission,
+distance layers, distance-balanced and strongly distance-balanced graphs, the four problems and
+Dominating Set, and proves: Lemma~\ref{lem:identity}; that strongly distance-balanced graphs are
+distance-balanced and regular; Lemma~\ref{lem:diam2}; Lemma~\ref{lem:avoid}; Lemma~\ref{lem:lock} with
+the deficit sums; the exact equivalence of Strong-DBEA and Strong-DBED with a search over the candidate
+families of the proof of Theorem~\ref{thm:fpt}, and the bound $(2k^2+1)^k$ on their size; and
+Lemmas~\ref{lem:w2eq} and~\ref{lem:deleq} for every graph having the properties listed in
+Lemmas~\ref{lem:Hdist} and~\ref{lem:Hdel} (structures \texttt{AddFrame} and \texttt{DelFrame}),
+together with the fact that the former are NO-instances of Strong-DBEA. Lemmas~\ref{lem:circ},
+\ref{lem:rr}, \ref{lem:Hreg}, \ref{lem:Hdist} and~\ref{lem:Hdel} (existence of the constructions),
+the running-time analysis, and the transfer of W[2]-hardness, the ETH bound and NP-hardness along the
+reductions are not formalized.
+
+The script \texttt{verify.py} builds $H(G_0,k)$ for four Dominating Set instances and $H_{\rm del}(G,k)$
+for $K_{3,3}$, the prism, the cube ($k=2,3$) and the Petersen graph, checks every field of
+\texttt{AddFrame} and \texttt{DelFrame} on them, the solution sets of both directions and the rejection
+of non-dominating and mismatched sets; it compares both FPT procedures and the Lean candidate families
+with exhaustive search on 240 instances, and checks Lemma~\ref{lem:identity} and
+Lemma~\ref{lem:diam2} on random graphs.
+
+\begin{thebibliography}{9}
+\bibitem{CL} S.~Cabello and P.~Lukšič, The complexity of obtaining a distance-balanced graph,
+\emph{Electron. J. Combin.} 18(1) (2011), \#P49.
+\bibitem{CHKX} J.~Chen, X.~Huang, I.~A.~Kanj and G.~Xia, Strong computational lower bounds via
+parameterized complexity, \emph{J. Comput. System Sci.} 72 (2006), 1346--1367.
+\bibitem{DHM} E.~D.~Demaine, M.~T.~Hajiaghayi and D.~Marx, 09511 Open Problems -- Parameterized
+complexity and approximation algorithms, in \emph{Parameterized complexity and approximation
+algorithms}, Dagstuhl Seminar Proceedings 09511 (2010), doi:10.4230/DagSemProc.09511.3.
+\bibitem{DF} R.~G.~Downey and M.~R.~Fellows, Fixed-parameter tractability and completeness~I: basic
+results, \emph{SIAM J. Comput.} 24 (1995), 873--921.
+\bibitem{GJ} M.~R.~Garey and D.~S.~Johnson, \emph{Computers and Intractability}, W.~H.~Freeman, 1979.
+\bibitem{Reed} B.~Reed, Paths, stars and the number three, \emph{Combin. Probab. Comput.} 5 (1996),
+277--295.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\PP}{\mathbb{P}}
+
+\title{Width and height of rank-2 bundles on $Z_k$:\\ a negative answer to Question~19 of Ballico--Gasparim--Rubilar}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $Z_k=\mathrm{Tot}(\cO_{\PP^1}(-k))$. For a rank-2 bundle $E$ on $Z_k$ with $c_1(E)=0$ and
+splitting type $(j,-j)$, Ballico, Gasparim and K\"oppe defined the local width $w_k(E)$ and
+height $h_k(E)$ and proved sharp individual bounds for them. Question~19 of Ballico, Gasparim
+and Rubilar asks whether every pair within these bounds is realized by a bundle. We determine
+the exact set $\cR(k,j)$ of realized pairs for all $k,j\ge1$. The answer to Question~19 is
+negative for every $k\ge1$ and every $j\ge k+2$, and also when the splitting type is not fixed.
+For $k=1$ this contradicts Theorem~0.2 and Proposition~0.4\,(iii)$\Rightarrow$(i) of Ballico and
+Gasparim (2003). In contrast, every value of the local Euler characteristic $w+h$ between its
+sharp bounds is attained, which gives the exact set of instanton charges on $Z_k$ for $k\ge2$.
+The combinatorial part of the argument is formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\pi\colon Z_k=\mathrm{Tot}(\cO_{\PP^1}(-k))\to X_k$ be the contraction of the zero section
+$\ell\cong\PP^1$, $\ell^2=-k$, to a point $0$ of a normal affine surface ($X_1=\mathbb{C}^2$,
+$X_k=\mathbb{C}^2/\Z_k$ for $k\ge2$). For a rank-2 bundle $E$ on $Z_k$,
+\[
+  w_k(E)=h^0\bigl(X_k,(\pi_*E)^{\vee\vee}/\pi_*E\bigr),\qquad h_k(E)=h^0(X_k,R^1\pi_*E)
+\]
+are the width and height of $E$; their sum is the local holomorphic Euler characteristic
+$\chi(\ell,E)$. Throughout, $c_1(E)=0$ and $E|_\ell\cong\cO_\ell(j)\oplus\cO_\ell(-j)$ with
+$j\ge1$. Write $f_k(d)=w_k(\cO(d))$ and $h_k(\cO(t))$ for the invariants of line bundles:
+\[
+  f_k(d)=\sum_{u=1}^{d}\Bigl\lfloor\frac uk\Bigr\rfloor,\qquad
+  h_k(\cO(t))=\sum_{r\ge0}\max(-t-1-rk,0).
+\]
+Ballico, Gasparim and K\"oppe~\cite{bgk2009} proved the sharp bounds
+\[
+  w_{\min}(k)\le w_k(E)\le f_k(j),\qquad j-1\le h_k(E)\le h_k(\cO(-j)),
+\]
+with $w_{\min}(1)=1$ and $w_{\min}(k)=0$ for $k\ge2$, and the corresponding bounds for $\chi$
+(\cite[Cor.~2.18]{bgk2009}).
+
+\medskip\noindent\textbf{Question~19} (\cite[Section~5]{bgr2022}). \emph{Let $(w,h)$ be admissible
+values of local invariants on $Z_k$, that is, they satisfy the bounds of
+\cite[Cor.~2.18]{bgk2009}. Does there exist a vector bundle $E$ on $Z_k$ with
+$(w_k(E),h_k(E))=(w,h)$?}
+
+\medskip
+The question states that the case $k=1$ was settled; this refers to \cite{bg2003}. Let
+$\cR(k,j)$ be the set of pairs $(w_k(E),h_k(E))$ over all $E$ as above. Set
+$g_k(S)=f_k(\lceil S/2\rceil)+f_k(\lfloor S/2\rfloor)$ and
+$H(k,j;m)=\sum_{i=0}^{m-1}(j-1-ik)$.
+
+\begin{theorem}\label{thm:main}
+Let $k,j\ge1$. Then $(w,h)\in\cR(k,j)$ if and only if
+\begin{enumerate}
+\item[(i)] $g_k(mk)\le w$ for some $m\ge1$ with $h\le H(k,j;m)$, and
+\item[(ii)] $w\le f_k(d)$ for some $0\le d\le j$ with $h_k(\cO(k-d))\le h-(j-1)$.
+\end{enumerate}
+These conditions imply $j-1\le h\le h_k(\cO(-j))$. Equivalently, for each such $h$ the
+$h$-slice of $\cR(k,j)$ is the integer interval $[g_k(m_0k),f_k(d_0)]$, where $m_0$ is the
+least $m\ge1$ with $h\le H(k,j;m)$ and $d_0$ is the largest $d\le j$ with
+$h_k(\cO(k-d))\le h-(j-1)$.
+\end{theorem}
+
+\begin{theorem}\label{thm:neg}
+Let $k\ge1$ and $j\ge1$. The rectangle $[w_{\min}(k),f_k(j)]\times[j-1,h_k(\cO(-j))]$ is
+contained in $\cR(k,j)$ if and only if $j\le k+1$. For $j\ge k+2$ the rectangle has at least two
+rows, $(f_k(j),j-1)\notin\cR(k,j)$, and $(w_{\min}(k),h)\notin\cR(k,j)$ for every $h\ge j$. In
+particular the answer to Question~19 is negative for every $k\ge1$.
+\end{theorem}
+
+Since the excluded pairs lie in the rectangle, they also satisfy the bounds on $\chi$ of
+\cite[Cor.~2.18]{bgk2009}, so the answer is negative under either reading of ``admissible''.
+
+\begin{theorem}\label{thm:bg}
+On $Z_1$, $f_1(j)=j(j+1)/2$ and $h_1(\cO(-j))=j(j-1)/2$.
+\begin{enumerate}
+\item For every $j\ge3$ some pair with $1\le w\le j(j+1)/2$ and $j-1\le h\le j(j-1)/2$ is not
+realized; this contradicts \cite[Thm.~0.2]{bg2003}. Explicitly,
+\[\cR(1,3)=\{(1,2),(2,2),(3,2),(2,3),(3,3),(4,3),(5,3),(6,3)\},\]
+missing $(1,3),(4,2),(5,2),(6,2)$.
+\item For every $j\ge2$ the height $j(j-1)/2$ is attained with a width $w<j(j+1)/2$, so by a
+non-split bundle; this contradicts \cite[Prop.~0.4\,(iii)$\Rightarrow$(i)]{bg2003}. For $j=3$
+the bundle $E(3,zu^2)$ has balancing sequence $(3,-3),(3,-2),(1,1)$ and
+$(w_1,h_1)=(2,3)$.
+\end{enumerate}
+\end{theorem}
+
+The pairs at $j=3$ on $Z_1$ already appear in Table~I of \cite{bg2002}; the conflict with
+\cite[Thm.~0.2]{bg2003} was not noted there. Similarly
+$\cR(2,4)=\{(0,3),(1,3),(2,3),(2,4),(3,4),(4,4)\}$ and
+$\cR(3,6)=\{(0,5),(1,5),(2,5),(2,6),(3,6),(2,7),(3,7),(4,7),(5,7)\}$.
+
+\begin{theorem}\label{thm:all}
+Let $\cR_{\mathrm{all}}(k)=\bigcup_{j\ge0}\cR(k,j)$, with $\cR(k,0)=\{(0,0)\}$. Then
+$(w,0)\in\cR_{\mathrm{all}}(k)$ iff $0\le w\le f_k(1)$, and for $h\ge1$,
+$(w,h)\in\cR_{\mathrm{all}}(k)$ iff $w_{\min}(k)\le w\le f_k(d)$ for some $d\ge0$ with
+$h_k(\cO(-d))\le h$. In particular $(f_k(k+2),k+1)\notin\cR_{\mathrm{all}}(k)$, although it is
+admissible for $j=k+2$.
+\end{theorem}
+
+\begin{theorem}\label{thm:chi}
+Let $k,j\ge1$. Every integer $\chi$ with
+$w_{\min}(k)+j-1\le\chi\le f_k(j)+h_k(\cO(-j))$ equals $w+h$ for some $(w,h)\in\cR(k,j)$. For
+$k\ge2$ the set of $\chi(\ell,E)$ over bundles of splitting type $j=nk$, $n\ge0$, is
+\[\{0\}\cup\{k-1,k\}\cup\bigl([2k-1,\infty)\cap\Z\bigr),\]
+so $[1,k-2]$ and $[k+1,2k-2]$ are the only gaps.
+\end{theorem}
+
+The existence of intermediate values of $\chi$ for $k>2$ is listed as open in the survey
+\cite{ballico2025}; Theorem~\ref{thm:chi} settles it for $c_1=0$.
+
+\section{Reduction to balancing sequences}
+
+\begin{definition}
+Fix $k\ge1$. A sequence $(a_1,b_1),\dots,(a_t,b_t)$ of integer pairs is \emph{$k$-admissible} if
+$a_i-b_i\ge k$ for $i<t$, $0\le a_t-b_t\le k-1$, and for $i<t$:
+$a_{i+1}+b_{i+1}=a_i+b_i+k$ and $b_i+k\le b_{i+1}\le a_{i+1}\le a_i$.
+\end{definition}
+
+\begin{theorem}[Theorem~1]\label{thm:bal}
+Every rank-2 bundle $E$ with $E|_\ell\cong\cO_\ell(a_1)\oplus\cO_\ell(b_1)$ determines, through
+iterated negative elementary transformations along $\ell$, a $k$-admissible sequence starting at
+$(a_1,b_1)$, and
+\begin{align*}
+h_k(E)&=h_k(\cO(a_t))+h_k(\cO(b_t))+\textstyle\sum_{i<t}\max(-b_i-1,0),\\
+w_k(E)&=f_k(a_t)+f_k(b_t)-\textstyle\sum_{i<t}\max(b_i+1,0).
+\end{align*}
+Conversely every $k$-admissible sequence arises from a bundle.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Since $X_k$ is affine, $h_k(E)=h^1(Z_k,E)$ and, as $X_k$ is normal of dimension two,
+$w_k(E)=\dim H^0(Z_k\setminus\ell,E)/H^0(Z_k,E)$. For $a_i-b_i\ge k$ let $E_{i+1}$ be the kernel of
+the unique surjection $E_i\to\cO_\ell(b_i)$. Restricting to $\ell$ gives
+$0\to\cO_\ell(b_i+k)\to E_{i+1}|_\ell\to\cO_\ell(a_i)\to0$, which forces the admissibility
+conditions. When $a_t-b_t\le k-1$ the extension class vanishes and $E_t$ splits. The long exact
+sequence of $0\to E_{i+1}\to E_i\to\cO_\ell(b_i)\to0$ changes $h$ by $\max(-b_i-1,0)$ and $w$ by
+$-\max(b_i+1,0)$, since $H^0(Z_k\setminus\ell,E_{i+1})=H^0(Z_k\setminus\ell,E_i)$ and
+$H^1(Z_k,\cO(d))=0$ for $d\ge-1$. Conversely, given the sequence, one builds $E_i$ from
+$E_{i+1}$ as the kernel of a surjection $E_{i+1}(\ell)\to\cO_\ell(a_i-k)$ defined by
+$(x_0^{a_i-a_{i+1}},x_1^{a_i-b_{i+1}})$.
+\end{proof}
+
+Theorem~\ref{thm:bal} and the identification of $w_k,h_k$ with the cohomological quantities are
+the only geometric inputs; the rest of the paper is about the sets of pairs given by the
+formulas of Theorem~\ref{thm:bal}.
+
+\section{Line-bundle identities}
+
+\begin{lemma}\label{lem:line}
+Let $k\ge1$ and $g_k$ as above.
+\begin{enumerate}
+\item $f_k(d)=0$ for $d<k$, $f_k(d)-f_k(d-1)=\lfloor\max(d,0)/k\rfloor$, and
+$f_k(d+k)=f_k(d)+\max(d+1,0)$ for all $d$; for $d\ge0$,
+$f_k(d)=(d+1)q-kq(q+1)/2$ with $q=\lfloor d/k\rfloor$.
+\item $f_k$ is discretely convex: if $x_1\le y_1,y_2\le x_2$ and $y_1+y_2=x_1+x_2$ then
+$f_k(y_1)+f_k(y_2)\le f_k(x_1)+f_k(x_2)$. Hence $g_k(x+y)\le f_k(x)+f_k(y)$ and $g_k$ is
+non-decreasing.
+\item $h_k(\cO(t))=\max(-t-1,0)+h_k(\cO(t+k))$ and $h_k(\cO(t))=f_k(k-2-t)$; in particular
+$h_k(\cO(-d))=(d-1)+h_k(\cO(k-d))$ for $d\ge1$.
+\item For $S\ge k$, $g_k(S+k)-g_k(S)\ge\lfloor(S-k)/2\rfloor+1$.
+\item $g_k(x+k)\le f_k(x)+1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The difference formula is immediate from the sum; the step-$k$ identity follows by induction
+on $d$, since $\lfloor(d+1+k)/k\rfloor=\lfloor(d+1)/k\rfloor+1$. (2) The differences of $f_k$
+are non-decreasing; move $x_1,x_2$ inward one step at a time. (3) Splitting off the $r=0$ term
+gives the recursion, and both sides of $h_k(\cO(t))=f_k(k-2-t)$ satisfy it. (4) With
+$r=\lfloor(S-k)/2\rfloor$ and $s=\lceil(S-k)/2\rceil$, (1) gives $g_k(S+k)=f_k(s)+f_k(r)+r+s+2$,
+while (2) gives $g_k(S)\le f_k(r)+f_k(s+k)=f_k(r)+f_k(s)+s+1$. (5) is (2) with $f_k(k)=1$.
+\end{proof}
+
+\section{Positive tails}
+
+Write $\mathrm{Bal}(a,b)$ for the set of pairs $(w,h)$ given by Theorem~\ref{thm:bal} over
+$k$-admissible sequences starting at $(a,b)$. A step from $(a,b)$ goes to $(a',b')$ with
+$a'+b'=a+b+k$ and $b+k\le b'\le\lfloor(a+b+k)/2\rfloor$. For $b\ge-1$ let
+\[
+L(a,b)=\begin{cases}f_k(a)+f_k(b),&a-b<k,\\ g_k(a+b+k)-\max(b+1,0),&a-b\ge k.\end{cases}
+\]
+
+\begin{lemma}[Lemma~6.1]\label{lem:tail}
+Let $-1\le b\le a$ and $a+b\ge0$. Then $(w,h)\in\mathrm{Bal}(a,b)$ iff $h=0$ and
+$L(a,b)\le w\le f_k(a)+f_k(b)$. Moreover $g_k(a+b)\le L(a,b)$.
+\end{lemma}
+
+\begin{proof}
+All later $b'$ are $\ge k-1\ge0$, so heights vanish. The bound $g_k(a+b)\le L(a,b)$ follows from
+Lemma~\ref{lem:line}(2) if $a-b<k$, from monotonicity of $g_k$ if $b=-1$, and from
+Lemma~\ref{lem:line}(4) with $b\le\lfloor(a+b-k)/2\rfloor$ otherwise. For necessity, induct on the
+sequence: the child satisfies $w'\ge L(a',b')\ge g_k(a+b+k)$, and
+$w'\le f_k(a')+f_k(b')\le f_k(a)+f_k(b+k)=f_k(a)+f_k(b)+b+1$ by convexity and
+Lemma~\ref{lem:line}(1). For sufficiency, induct on $a-b$. With $S=a+b$, the children
+$b'\in[b+k,\lfloor(S+k)/2\rfloor]$ realize the intervals $I(b')=[L(S+k-b',b'),U(b')]$ with
+$U(b')=f_k(S+k-b')+f_k(b')$. At the balanced child $L=U=g_k(S+k)$ (for $k=1$ use
+$f_1(x+1)=f_1(x)+x+1$), at $b'=b+k$ the top is $f_k(a)+f_k(b)+b+1$, and consecutive intervals
+overlap: $L(S+k-b',b')\le U(b'+1)+1$, by $\lfloor x/k\rfloor\le\lfloor y/k\rfloor+1$ for
+$0\le x-y<k$ when $a'-b'<k$, and by $g_k(S+2k)\le f_k(a'-1)+f_k(b'+1+k)$ otherwise. Hence the
+union is $[g_k(S+k),f_k(a)+f_k(b)+b+1]$, and subtracting $b+1$ gives the claim.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+We prove a statement for every state $(a,b)=(S+c+1,-c-1)$ with $S,c\ge0$; Theorem~\ref{thm:main}
+is the case $S=0$, $c=j-1$. Let $H_c(m)=\sum_{i<m}(c-ik)$.
+
+\begin{theorem}\label{thm:state}
+$(w,h)\in\mathrm{Bal}(S+c+1,-c-1)$ iff
+\begin{enumerate}
+\item[(i)] $h\le H_c(m)$ and $g_k(S+mk)\le w$ for some $m\ge1$, and
+\item[(ii)] $c+h_k(\cO(S+k-d))\le h$ and $w\le f_k(d)$ for some $0\le d\le S+c+1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Necessity]
+Induct on the sequence. If it stops at once, then $a-b=S+2c+2\le k-1$, so $a<k$; hence $w=0$,
+$h=h_k(\cO(-c-1))=c$, (i) holds with $m=1$ since $g_k(S+k)=0$, and (ii) holds with $d=a$. Otherwise the first step goes
+to $(a',b')$, adds $c$ to the height and nothing to the width. If $b'\le-1$, the induction
+hypothesis for $(a',b')$ with $c'=-b'-1\le c-k$ gives (i) with $m+1$, since
+$H_c(m+1)=c+H_{c-k}(m)\ge c+H_{c'}(m)$, and (ii) with the same $d$, since
+$h_k(\cO(t))=\max(-t-1,0)+h_k(\cO(t+k))$ and $d\le a'$. If $b'\ge0$, Lemma~\ref{lem:tail} gives
+$h=c$ and $w\ge g_k(S+k)$, so (i) holds with $m=1$; for (ii) take $d=a'$ if $b'\le k-1$, and
+$d=S+1$ if $b'\ge k$, using $f_k(a')+f_k(b')\le f_k(k-1)+f_k(S+1)$.
+\end{proof}
+
+\begin{proof}[Sufficiency]
+Induct on $c$. From (i), $g_k(S+k)\le w$.
+
+\emph{Case $h=c$.} Then $h_k(\cO(S+k-d))=0$, so $d\le S+k+1$. If $S+2c+2<k$ the sequence stops
+and $w=0$, $h=c$. Otherwise take one step to $b'\ge B_0=\max(-1,k-c-1)$; by
+Lemma~\ref{lem:tail} and the overlap argument of its proof, the tails realize every width in
+$[g_k(S+k),f_k(S+k-B_0)+f_k(B_0)]$, and $f_k(d)$ is at most this upper end.
+
+\emph{Case $h>c$.} Then $m\ge2$, $h-c\le H_{c-k}(m-1)$, which forces $c-k\ge1$. Let $e\le d$ be
+least with $w\le f_k(e)$; so $e=0$ or $f_k(e-1)<w$. Put
+\[c^*=\min\bigl(c-k,\;h-c-h_k(\cO(S+2k-e))\bigr).\]
+From $h_k(\cO(S+k-e))=\max(e-S-k-1,0)+h_k(\cO(S+2k-e))\le h-c$ one gets $c^*\ge0$ and
+$e\le S+k+c^*+1$, so (ii) holds for the state $(S+k,c^*)$ and height $h-c$, with $d=e$. For (i):
+if $c^*=c-k$ use $m-1$. Otherwise write $h_k(\cO(S+2k-e))=H_y(p)$ with $y=e-S-2k-1$, where $p$ is
+the number of positive terms, so $p=0$ or $pk\le y+k-1$. Since $y\le c^*-k$,
+$H_{c^*}(p+1)=c^*+H_{c^*-k}(p)\ge c^*+H_y(p)=h-c$. If $p+1\le m-1$ then
+$g_k(S+k+(p+1)k)\le g_k(S+mk)\le w$. If $p+1>m-1\ge1$ then $y\ge1$, so $e\ge1$ and
+$f_k(e-1)<w$; as $S+(p+1)k\le e-2$, Lemma~\ref{lem:line}(5) gives
+$g_k(S+k+(p+1)k)\le f_k(S+(p+1)k)+1\le f_k(e-1)+1\le w$. The induction hypothesis realizes
+$(w,h-c)$ from $(S+k+c^*+1,-c^*-1)$, and one step from $(S+c+1,-c-1)$ to that state gives
+$(w,h)$.
+\end{proof}
+
+The bound $h\le h_k(\cO(-j))$ follows from $H_c(m)\le h_k(\cO(-c-1))$, and $h\ge j-1$ from (ii).
+The envelope form follows because $g_k$ and $f_k$ are monotone.
+
+\section{Proofs of Theorems~\ref{thm:neg}--\ref{thm:chi}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:neg}]
+If $j\le k+1$ then $h_k(\cO(-j))=j-1$, and $m=1$, $d=j$ in Theorem~\ref{thm:main} give the whole
+row. If $j\ge k+2$, then $h_k(\cO(-j))=j-1+h_k(\cO(k-j))>j-1$. At $h=j-1$, condition (ii)
+forces $h_k(\cO(k-d))=0$, so $d\le k+1$ and $w\le f_k(k+1)<f_k(k+2)\le f_k(j)$. For $h\ge j$,
+(i) needs $m\ge2$, so $w\ge g_k(2k)=2>w_{\min}(k)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bg}]
+The closed forms follow from Lemma~\ref{lem:line}(1),(3). Part~1 is Theorem~\ref{thm:neg} for
+$k=1$, and $\cR(1,3)$ follows from the envelope form: the $h=2$ slice is
+$[g_1(1),f_1(2)]=[1,3]$ and the $h=3$ slice is $[g_1(2),f_1(3)]=[2,6]$. For part~2, for
+$j\ge k+1$ let $p$ be the number of positive terms of $H_{j-1}$, so $H_{j-1}(p)=h_k(\cO(-j))$
+and $pk\le j+k-2$. Then every $w\in[g_k(pk),f_k(j)]$ is realized at height $h_k(\cO(-j))$, and
+$g_k(pk)<f_k(j)$: for $p=1$ because $f_k(j)\ge2$, and for $p\ge2$ because
+$g_k(pk)\le f_k((p-1)k)+1\le f_k(j-2)+1<f_k(j)$. The width of
+$\cO(j)\oplus\cO(-j)$ is $f_k(j)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+If $(w,h)\in\cR(k,j)$ with $h\ge1$, then $j\ge1$, $w\ge g_k(k)=w_{\min}(k)$ and the $d$ of (ii)
+has $h_k(\cO(-d))=d-1+h_k(\cO(k-d))\le h$. Conversely let $e$ be least with $w\le f_k(e)$ and
+$j=h+1-h_k(\cO(k-e))$; then $j\ge\max(e,1)$, (ii) holds with $d=e$, and (i) holds with $m=p+1$,
+where $h_k(\cO(k-e))=H_{e-k-1}(p)$, by the same estimate as in the sufficiency proof. The case
+$h=0$ comes from $j\in\{0,1\}$. For the corner, $h_k(\cO(-(k+2)))=k+2>k+1$ forces $d\le k+1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chi}]
+For $j-1\le h<h_k(\cO(-j))$ the slices at $h$ and $h+1$ share a width: let $m=n+2$ be least with
+$h+1\le H(k,j;m)$; then $d=(n+1)k+1\le j-1$ satisfies (ii) at height $h$, because
+$h_k(\cO(k-d))=H_{nk}(n)\le H_{j-1-k}(n)$, and $g_k((n+2)k)\le f_k((n+1)k)+1\le f_k(d)$. Walking
+up from $(w_{\min}(k),j-1)$ to $(f_k(j),h_k(\cO(-j)))$ and using that each slice is an interval
+covers every $\chi$. For $j=nk$, $f_k(nk)+h_k(\cO(-nk))=n^2k$, so the charges are $\{0\}$,
+$\{k-1,k\}$ and $[nk-1,n^2k]$ for $n\ge2$, whose union is $[2k-1,\infty)$ since
+$(n+1)k-1\le n^2k$.
+\end{proof}
+
+\section{\v{C}ech block-matrix formula and explicit witnesses}
+
+To verify $(w_k,h_k)$ directly from holomorphic transition matrices without invoking balancing
+sequences, let $E=E(j,p)$ denote the rank-$2$ holomorphic vector bundle on $Z_k$ with canonical
+transition matrix $T=\bigl(\begin{smallmatrix}z^j&p(z,u)\\0&z^{-j}\end{smallmatrix}\bigr)$
+($f_V=Tf_U$), where
+\[
+p(z,u)=\sum_{r=1}^{\lfloor(2j-2)/k\rfloor}\sum_{s=kr-j+1}^{j-1}p_{rs}z^s u^r.
+\]
+Set $n_1=\lfloor(j-2)/k\rfloor$ ($n_1=-1$ if $j=1$) and $n_2=\lfloor j/k\rfloor$, and define the
+finite-dimensional $\mathbb{C}$-vector spaces
+\begin{align*}
+V_- &= \mathrm{span}\{z^s u^r : -n_2\le r\le -1,\; 0\le s\le kr+j\}, \\
+V_+^{<n_1} &= \mathrm{span}\{z^s u^r : 0\le r\le n_1-1,\; 0\le s\le kr+j\}, \\
+H_+ &= \mathrm{span}\{z^s u^r : 0\le r\le n_1,\; kr-j+1\le s\le -1\}, \\
+H_- &= \mathrm{span}\{z^s u^r : 1-n_2\le r\le -1,\; kr-j+1\le s\le -1\}.
+\end{align*}
+Let $A_p\colon V_-\to H_-$, $B_p\colon V_-\to H_+$, and $C_p\colon V_+^{<n_1}\to H_+$ be
+multiplication by $z^{-j}p(z,u)$ followed by coordinate projection onto the respective monomial
+bases, and set $M_p=\bigl(\begin{smallmatrix}A_p&0\\B_p&C_p\end{smallmatrix}\bigr)$.
+
+\begin{theorem}\label{thm:cech}
+For every $k,j\ge1$ and canonical extension polynomial $p(z,u)$,
+\[
+h_k(E(j,p))=\dim H_+ - \mathrm{rank}(C_p), \qquad
+w_k(E(j,p))=\dim V_- + \mathrm{rank}(C_p) - \mathrm{rank}(M_p).
+\]
+\end{theorem}
+
+\begin{proof}
+The extension $0\to\cO(-j)\to E\to\cO(j)\to0$ induces exact rows on $Z_k$ and $Z_k\setminus\ell$
+with connecting maps $\delta_p\colon H^0(Z_k,\cO(j))\to H^1(Z_k,\cO(-j))$ and
+$\widetilde{\delta}_p\colon H^0(Z_k\setminus\ell,\cO(j))\to H^1(Z_k\setminus\ell,\cO(-j))$.
+Since $w_k(\cO(-j))=0$ and $H^1(Z_k,\cO(j))=0$, we have
+$h_k(E)=\dim H^1(Z_k,\cO(-j))-\mathrm{rank}(\delta_p)$. Every
+$b\in H^0(Z_k\setminus\ell,\cO(j))$ decomposes uniquely as $b=b_-+b_+$ with $b_-\in V_-$ and
+$b_+\in H^0(Z_k,\cO(j))$. Because $a_V=z^j a_U+p b_U$ is equivalent to
+$z^{-j}a_V-a_U=z^{-j}p b_U$, the map $\widetilde{\delta}_p$ is multiplication by $z^{-j}p$
+followed by projection onto the forbidden exponents $kr-j+1\le s\le -1$. Since $u\mid p$:
+(1) $z^{-j}p b_+$ has only $r\ge1$ terms, so the top-right block of $\widetilde{\delta}_p$
+vanishes and $\ker(\delta_p)=\ker(\widetilde{\delta}_p)\cap H^0(Z_k,\cO(j))$;
+(2) terms of $b_+$ with $r\ge n_1$ map into $r'\ge n_1+1$ where $kr'-j+1\ge0$, so $\delta_p$
+factors through $V_+^{<n_1}$ as $C_p$, giving $h_k(E)=\dim H_+-\mathrm{rank}(C_p)$;
+(3) by the snake lemma,
+$w_k(E)=\dim(\ker(\widetilde{\delta}_p)/\ker(\delta_p))
+=\dim\{b_-\in V_- : A_p b_-=0\text{ and }B_p b_-\in\mathrm{im}(C_p)\}
+=\dim\ker(M_p)-\dim\ker(C_p)=\dim V_-+\mathrm{rank}(C_p)-\mathrm{rank}(M_p)$.
+\end{proof}
+
+Applying Theorem~\ref{thm:cech} at $k=1,j=3$ (where $n_1=1$, $n_2=3$, $\dim V_-=6$,
+$\dim V_+^{<1}=4$, $\dim H_+=3$, $\dim H_-=7$) to $p(z,u)=zu^2$: every $z^s\in V_+^{<1}$
+($0\le s\le 3$) is sent by $z^{-3}p=z^{-2}u^2$ to $r'=2>n_1$, so $C_p=0$ and $h_1(E(3,zu^2))=3$;
+meanwhile $z^{-2}u^2$ sends $V_-$ onto a $4$-dimensional subspace of $H_-\oplus H_+$, so
+$\mathrm{rank}(M_p)=4$ and $w_1(E(3,zu^2))=6+0-4=2$, matching the balancing sequence
+$(3,-3)\to(3,-2)\to(1,1)$ in Theorem~\ref{thm:bg}.
+
+The same exact computation over $\mathbb{Q}$ (verified in \texttt{verify.py}) produces explicit
+polynomial transition-matrix witnesses realizing every point of $\cR(1,3)$, $\cR(2,4)$, and
+$\cR(3,6)$:
+\begin{itemize}
+\item $Z_1, j=3$ ($\cR(1,3)$, $8$ realizable pairs, $4$ forbidden):
+$(1,2)\colon u$;\; $(2,2)\colon z^{-1}u+z^2 u^2$;\; $(3,2)\colon z^{-1}u$;\;
+$(2,3)\colon zu^2$;\; $(3,3)\colon u^2$;\; $(4,3)\colon zu^3$;\;
+$(5,3)\colon z^2 u^4$;\; $(6,3)\colon 0$.
+\item $Z_2, j=4$ ($\cR(2,4)$, $6$ realizable pairs, $4$ forbidden):
+$(0,3)\colon zu$;\; $(1,3)\colon u$;\; $(2,3)\colon z^{-1}u$;\;
+$(2,4)\colon zu^2$;\; $(3,4)\colon z^3 u^3$;\; $(4,4)\colon 0$.
+\item $Z_3, j=6$ ($\cR(3,6)$, $9$ realizable pairs, $9$ forbidden):
+$(0,5)\colon zu$;\; $(1,5)\colon u$;\; $(2,5)\colon z^{-1}u$;\;
+$(2,6)\colon z^{-2}u+z^3 u^2$;\; $(3,6)\colon z^{-2}u$;\;
+$(2,7)\colon z^2 u^2$;\; $(3,7)\colon zu^2$;\; $(4,7)\colon z^4 u^3$;\; $(5,7)\colon 0$.
+\end{itemize}
+
+\section{Verification}
+
+The definitions of $f_k$, $h_k$, $g_k$, $H$, $k$-admissible sequences and the formulas of
+Theorem~\ref{thm:bal}, together with Lemma~\ref{lem:line}, Lemma~\ref{lem:tail},
+Theorem~\ref{thm:state} and Theorems~\ref{thm:main}--\ref{thm:chi} stated for the sets defined
+by these formulas, are formalized in Lean~4 with Mathlib (file
+\texttt{BallicoGasparimEulerRange.lean}); every theorem depends only on the standard axioms.
+The cohomological expressions for $w_k$ and $h_k$, Theorem~\ref{thm:bal} and the
+\v{C}ech computation of $(w_k,h_k)$ from transition matrices are proved here only. A Python script
+compares Theorem~\ref{thm:main} with a direct enumeration of balancing sequences for
+$1\le k\le8$, $1\le j\le22$, checks Theorem~\ref{thm:state} for small states, and evaluates
+$(w_k,h_k)$ of explicit transition matrices
+$\bigl(\begin{smallmatrix}z^j&p\\0&z^{-j}\end{smallmatrix}\bigr)$ by exact rank computations over
+$\mathbb{Q}$, including polynomial witnesses for every point of $\cR(1,3)$, $\cR(2,4)$ and
+$\cR(3,6)$.
+
+\begin{thebibliography}{9}
+\bibitem{ballico2025} E.~Ballico, arXiv:2503.16657, 2025.
+\bibitem{bg2002} E.~Ballico and E.~Gasparim, Numerical invariants for bundles on blow-ups,
+\emph{Proc. Amer. Math. Soc.} \textbf{130} (2002), 23--32.
+\bibitem{bg2003} E.~Ballico and E.~Gasparim, Vector bundles on a neighborhood of an exceptional
+curve and elementary transformations, \emph{Forum Math.} \textbf{15} (2003), 115--122.
+\bibitem{bgk2009} E.~Ballico, E.~Gasparim and T.~K\"oppe, Vector bundles near negative curves:
+moduli and local Euler characteristic, \emph{Comm. Algebra} \textbf{37} (2009), 2688--2713.
+\bibitem{bgr2022} E.~Ballico, E.~Gasparim and F.~Rubilar, 25 open questions about vector bundles
+and their moduli, \emph{Proyecciones} \textbf{41} (2022), 405--437; arXiv:2106.06434.
+\end{thebibliography}
+
+\end{document}
