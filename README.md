@@ -217,6 +217,10 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **205.** [Bombieri–Weyl Euclidean distance degree of secant varieties of rational normal curves (AGATES Part 2, Problem 14 / `ARXP-30028`)](results/agates-bombieri-weyl-ed-degree/) | Proved exact closed form $\mathrm{EDdeg}_{\mathrm{BW}}(\sigma_2(v_d(\mathbb{P}^1))) = (3d^2 - 9d + 2)/2$ for all $d \ge 4$ via Porteous degeneracy, Hilbert–Burch flat degeneration, Schur elimination, and isotropic base-locus colengths | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **206.** [Decreasing $T$-sets and comb-domain obstruction (Alpan–Goncharov Problem 9 / `FORM-21137`)](results/alpan-goncharov-comb-domain/) | Resolved negatively via component-accumulation obstruction (forcing $\deg P = 2$ and reflection symmetry) and explicit asymmetric Parreau–Widom comb domains with arbitrarily slow slit decay | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **207.** [Hausdorff dimensions of computable closed subgroups of profinite groups (Nies Problem 16 / `ARXM-30160`)](results/nies-profinite-hausdorff-dimension/) | Complete characterization: the attainable Hausdorff dimensions in topologically finitely generated computable profinite groups are precisely the left-$\Sigma_2^0$ reals in $[0, 1]$, realized inside both $C_p \wr \mathbb{Z}_p$ and $\prod_{k \ge 1} \mathrm{Alt}(2k+3)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **208.** [Maximal distance minimizers for equilateral triangles across all radii (Teplitskaya / `ARXM-30148`)](results/teplitskaya-maximal-distance-minimizers/) | Proved exact all-radii tripod minimizer geometry and non-uniqueness / regularity properties for equilateral triangle maximal distance minimizers | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **209.** [Exact regularity threshold for Lotka–Volterra / cyclic quadratic stochastic operators (Ganikhodjaev–Mukhamedov–Rozikov Problem 12 / `FORM-20023`)](results/ganikhodjaev-qso-regularity-threshold/) | Proved sharp regularity threshold $\alpha_m = (m + 1 - \sqrt{m^2 + 2m - 3})/4$ for all $m \ge 3$ via hybrid $\ell_1$–Thompson metric and Edelstein convergence, matching Shmalo's $2$-cycle for $\alpha < \alpha_m$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **210.** [Infinite family of $2$-type tori in even-dimensional spheres (B.-Y. Chen Problem 7 / `ARXM-30171`)](results/chen-two-type-even-sphere-tori/) | Constructed non-isometric $2$-type tori in $S^8(1) \subset \mathbb{E}^9$ via Lamé identities (plus $\mathbb{E}^{13}$ deformations), proving nowhere-pseudoumbilical, $\dim N_1 = 3$, and strict monotonicity of $K_{\min}(q)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **211.** [Exact exponential growth rate for shortest strings not accepted by a regular expression (Ellul–Krawetz–Shallit–Wang Open Problem 6 / `FORM-20050`)](results/ellul-shallit-lssns-exponent/) | Proved exact exponent $\lim (\log_2 h(n))/n = 1/2$ via binary counter regex construction and partitioned-NFA upper-bound counting (conditional lower-rate & NFA lemmas in Lean 4; singleton-complement & Glushkov/Landau in paper + Python) | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -430,6 +434,10 @@ python3 results/lauret-linowitz-isospectral/verify.py
 python3 results/agates-bombieri-weyl-ed-degree/verify.py
 python3 results/alpan-goncharov-comb-domain/verify.py
 python3 results/nies-profinite-hausdorff-dimension/verify.py
+python3 results/teplitskaya-maximal-distance-minimizers/verify.py
+python3 results/ganikhodjaev-qso-regularity-threshold/verify.py
+python3 results/chen-two-type-even-sphere-tori/verify.py
+python3 results/ellul-shallit-lssns-exponent/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):

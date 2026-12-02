@@ -205,3 +205,7 @@ import Conjectures.LauretLinowitzIsospectral
 import Conjectures.AgatesBombieriWeylEDDegree
 import Conjectures.AlpanGoncharovCombDomain
 import Conjectures.NiesProfiniteHausdorffDimension
+import Conjectures.TeplitskayaMaximalDistanceMinimizers
+import Conjectures.GanikhodjaevQsoRegularityThreshold
+import Conjectures.ChenTwoTypeEvenSphereTori
+import Conjectures.EllulShallitLssnsExponent
