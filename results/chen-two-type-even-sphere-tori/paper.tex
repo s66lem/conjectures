@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\sn}{\mathrm{sn}}
+\newcommand{\cn}{\mathrm{cn}}
+\newcommand{\dn}{\mathrm{dn}}
+
+\title{Mass-symmetric 2-type tori lying fully in $S^8(1)$}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+B.-Y.~Chen asked whether there are 2-type surfaces, in particular mass-symmetric ones, lying fully in
+an even-dimensional hypersphere of a Euclidean space. For every integer $q\ge2$ we give an explicit
+real-analytic embedding of a torus into $S^8(1)\subset\E^9$ that is mass-symmetric, orthogonal and of
+2-type with eigenvalues $4/3$ and $4$, built from Jacobi elliptic functions of modulus
+$k^2=(q^2-1)/(q(q+2))$. The tori are pairwise non-isometric and nowhere pseudoumbilical. Deforming the
+construction gives families lying fully in $S^{10}(1)$ and $S^{12}(1)$. Together with known
+non-existence results in $S^4(1)$ and $S^6(1)$, $S^8(1)$ is the smallest even-dimensional hypersphere
+containing a mass-symmetric 2-type surface fully. The local identities are formalized in Lean~4.
+\end{abstract}
+
+\section{The problem}
+
+Let $x:M\to\E^N$ be an isometric immersion of a connected surface with Laplace--Beltrami operator
+$\Delta$ (positive spectrum), so that $\Delta x=-2H$. The immersion is of \emph{2-type} if
+$x=x_0+x_p+x_q$ with $x_0$ constant, $x_p,x_q$ nonconstant, $\Delta x_p=\lambda_px_p$,
+$\Delta x_q=\lambda_qx_q$ and $\lambda_p\ne\lambda_q$. If $x(M)\subset S^{N-1}(1)$ and $x_0=0$ it is
+\emph{mass-symmetric}; it lies \emph{fully} in $S^{N-1}(1)$ if $1,x^1,\dots,x^N$ are linearly
+independent. In \cite[Section 3.3, Problem 7]{Chen13}, Chen asks:
+
+\begin{quote}
+Do there exist 2-type surfaces which lie fully in an even-dimensional hypersphere of a Euclidean space?
+In particular, do there exist mass-symmetric 2-type surfaces which lie fully in an even-dimensional
+hypersphere?
+\end{quote}
+
+The question goes back to \cite{Chen91} and is restated as open in \cite{Chen96,Chen14}. Known results:
+no mass-symmetric 2-type surface lies fully in $S^4(1)$ and compact stationary ones are flat in $S^5$ or
+$S^7$ \cite{BC87}; there are none of constant Gauss curvature in any $S^{2m}(1)$ \cite{Mi88}; no flat
+Chen surface is an example \cite{Ga88}; no 2-type topological sphere is an example \cite{Ko90}; and none
+lies fully in $S^6(1)$ \cite[Theorem 4.1]{HV96K}.
+
+\section{The construction}
+
+Fix $q>1$ (later $q\in\mathbb Z_{\ge2}$) and put
+\[
+k^2=\frac{q^2-1}{q(q+2)}\in(0,1),\qquad A=q(q+2),\qquad c_0=\frac{q+2}{3(q+1)} .
+\]
+Let $s,c,d$ be $\sn,\cn,\dn$ of modulus $k$, so $s'=cd$, $c'=-sd$, $d'=-k^2sc$, $s^2+c^2=1$,
+$d^2+k^2s^2=1$. With
+\[
+A_p=\tfrac{\sqrt3}{2},\quad B_0=\frac{3(q^2-1)}{2(q+2)(2q+1)},\quad
+B_1=\frac{\sqrt{3q(q+2)}}{2(2q+1)},\quad B_2=\tfrac12\sqrt{\tfrac{3q}{q+2}}
+\]
+define $x=x_p+x_q:\R^2\to\E^9=\E^4\oplus\E^5$ by
+\begin{align*}
+x_p&=A_p\bigl(s\cos\theta,\ s\sin\theta,\ c\cos q\theta,\ c\sin q\theta\bigr),\\
+x_q&=\bigl(B_0(s^2-c_0),\ B_1cd\cos(2q+1)\theta,\ B_1cd\sin(2q+1)\theta,\
+B_2sd\cos(q+2)\theta,\ B_2sd\sin(q+2)\theta\bigr).
+\end{align*}
+
+\begin{theorem}\label{thm:main}
+For every integer $q\ge2$:
+\begin{enumerate}
+\item $|x_p|^2=3/4$, $|x_q|^2=1/4$, $x_p\perp x_q$, so $|x|^2=1$.
+\item The induced metric is $g_q=y_q(t)\,(dt^2+A\,d\theta^2)$ with
+$y_q=\frac{3(q+1)}{2q(q+2)}\bigl(q-(q-1)\sn^2\bigr)>0$.
+\item $\Delta x_p=\frac43x_p$ and $\Delta x_q=4x_q$; $x$ is mass-symmetric, orthogonal and strictly of 2-type.
+\item For even $q$, $x$ is an embedding of $(\R/4K\mathbb Z)\times(\R/2\pi\mathbb Z)$; for odd $q$ it is
+an embedding of the quotient of this torus by $(t,\theta)\mapsto(t+2K,\theta+\pi)$. The image lies
+fully in $S^8(1)$.
+\item The Gauss curvature is $K_q=\frac23-\frac{4q^2}{3(q+1)(q-(q-1)\sn^2)^3}$, strictly decreasing in
+$\sn^2$ from $K_q(0)=\frac{2(q-1)(q+2)}{3q(q+1)}>0$ to $K_q(K)=-\frac{2(q-1)(2q+1)}{3(q+1)}<0$. Since
+$\min K_q$ is strictly decreasing in $q$, distinct $q$ give non-isometric tori.
+\item $x$ is nowhere pseudoumbilical: $A_{H'}-|H'|^2I=\mathrm{diag}\bigl(-\frac1{(q+2)y_q},\frac1{(q+2)y_q}\bigr)$
+in an orthonormal frame, where $H'=\frac13x_p-x_q$ is the mean curvature vector in $S^8(1)$.
+Moreover $\nabla^\perp H'\ne0$ everywhere, and at points with $\sn=0$ the first normal space has
+dimension $3$ and $R^\perp\ne0$.
+\end{enumerate}
+\end{theorem}
+
+For $q=2$: $k^2=3/8$, $g_2=\frac9{16}(2-\sn^2)(dt^2+8\,d\theta^2)$ and $K_2\in[-\frac{10}9,\frac49]$.
+
+\subsection*{Proof of (1)--(3)}
+
+Differentiating twice and using the two algebraic identities gives the Lam\'e identities
+\begin{align*}
+-s''+2k^2s^2s&=(1+k^2)s, & -c''+2k^2s^2c&=c, & -d''+2k^2s^2d&=k^2d,\\
+-\phi''+6k^2s^2\phi&=\tfrac{6(q+1)}{q+2}\phi, & -(cd)''+6k^2s^2cd&=(1+k^2)cd, &
+-(sd)''+6k^2s^2sd&=(1+4k^2)sd,
+\end{align*}
+with $\phi=s^2-c_0$, and also $-(sc)''+6k^2s^2sc=(4+k^2)sc$. For the metric
+$y(dt^2+A\,d\theta^2)$ one has $\Delta f=-y^{-1}(f_{tt}+A^{-1}f_{\theta\theta})$, so
+$\Delta\bigl(f(t)\cos m\theta\bigr)=\lambda f\cos m\theta$ is equivalent to $-f''+\frac{m^2}{A}f=\lambda yf$.
+Since $\frac43y_q=\frac{2(q+1)}{q+2}-2k^2s^2$ and $4y_q=\frac{6(q+1)}{q+2}-6k^2s^2$, the identities above
+with frequencies $1,q$ (for $\lambda=\frac43$) and $0,2q+1,q+2$ (for $\lambda=4$) are exactly the
+eigenvalue equations, using $1+k^2+\frac1A=\frac{2(q+1)}{q+2}$, $1+\frac{q}{q+2}=\frac{2(q+1)}{q+2}$,
+$1+k^2+\frac{(2q+1)^2}{A}=\frac{6(q+1)}{q+2}$ and $1+4k^2+\frac{q+2}q=\frac{6(q+1)}{q+2}$.
+
+With $\sigma=s^2$, $|x_p|^2=A_p^2(s^2+c^2)=\frac34$ and
+$4|x_q|^2=b_0(\sigma-c_0)^2+b_1(1-\sigma)(1-k^2\sigma)+b_2\sigma(1-k^2\sigma)$ with $b_j=4B_j^2$; the
+coefficients of $\sigma^2,\sigma,1$ are $0,0,1$. Each angular pair $f(t)(\cos m\theta,\sin m\theta)$ has
+$x_t\perp x_\theta$, so $g_{t\theta}=0$. Using $b_1(2q+1)^2=b_2(q+2)^2=3q(q+2)$ one gets
+$|x_\theta|^2=\frac32(q+1)(q-(q-1)\sigma)=Ay_q$, and the Neumann first integrals of the two Lam\'e
+systems give $|x_t|^2=y_q$: the energies $|(x_p)_t|^2-A^{-1}|(x_p)_\theta|^2=\frac3{2(q+2)}$ and
+$|(x_q)_t|^2-A^{-1}|(x_q)_\theta|^2=-\frac3{2(q+2)}$ cancel. Hence $x$ is an immersion with metric $g_q$,
+$x_0=0$, and $\Delta x=\frac43x_p+4x_q$. On the compact torus, $\int x\,dA=\int(\frac34\Delta x_p+\frac14\Delta x_q)\,dA=0$.
+
+\subsection*{Proof of (4)}
+
+The frequencies $0<1<q<q+2<2q+1$ are distinct. If $\alpha_0+\sum\alpha_jx^j\equiv0$, evaluating at
+$t=0$ ($s=0$, $c=d=1$) leaves the constant and the modes $q$, $2q+1$; at $t=K$ ($s=1$, $c=0$,
+$d=k'$) it leaves the constant and the modes $1$, $q+2$. Linear independence of
+$1,\cos m\theta,\sin m\theta,\cos n\theta,\sin n\theta$ for $0<m<n$ kills all coefficients, and the two
+constant equations give $\alpha_5B_0=0$, then $\alpha_0=0$.
+
+For embeddedness, suppose $x(t_1,\theta_1)=x(t_2,\theta_2)$. The moduli of the coordinate pairs give
+$s(t_1)^2=s(t_2)^2$ and $d(t_1)=d(t_2)$; write $s(t_1)=\varepsilon_1s(t_2)$, $c(t_1)=\varepsilon_2c(t_2)$
+and $\delta=\theta_2-\theta_1$. Matching the modes $1,q,2q+1$ (or $q,2q+1$ when $s=0$, or $1,q+2$ when
+$c=0$) gives $e^{i\delta}=\varepsilon_1$ and $\varepsilon_1^q=\varepsilon_2=\varepsilon_1$. For even $q$
+this forces $\varepsilon_1=\varepsilon_2=1$ and $\delta\equiv0$; since $t\mapsto(s,c)$ is a
+diffeomorphism $\R/4K\mathbb Z\to S^1$, the points coincide. For odd $q$ the only other solution is
+$(t_2,\theta_2)=(t_1+2K,\theta_1+\pi)$, which is a free isometric involution fixing $x$ because $s,c$
+change sign under $t\mapsto t+2K$ and all frequencies are odd.
+
+\subsection*{Proof of (5)}
+
+In isothermal coordinates $(t,\sqrt A\theta)$, $K=-\frac1{2y}(\log y)''=\frac{(y')^2-yy''}{2y^3}$. With
+$y=\gamma h$, $\gamma=\frac{3(q+1)}{2q(q+2)}$, $h=q-(q-1)\sigma$, $(\sigma')^2=4\sigma(1-\sigma)(1-k^2\sigma)$
+and $\sigma''=2-4(1+k^2)\sigma+6k^2\sigma^2$, one finds
+$(y')^2-yy''=\frac43y^3-\frac{8q^2\gamma^3}{3(q+1)}$, which is the stated formula. It is strictly
+decreasing in $\sigma$ because $h$ is, and $-\min K_q=\frac23\frac{2q^2-q-1}{q+1}$ has derivative
+$\frac23\frac{2q^2+4q}{(q+1)^2}>0$.
+
+\subsection*{Proof of (6)}
+
+From $\Delta x=\frac43x_p+4x_q$, $H=-\frac23x_p-2x_q$, $|H|^2=\frac43$, $H'=H+x=\frac13x_p-x_q$ and
+$|H'|^2=\frac13$. Using the Lam\'e identities one computes
+\[
+\langle x_{tt},H'\rangle=\frac{y_q}3-\frac1{q+2},\qquad \langle x_{t\theta},H'\rangle=0,\qquad
+\langle x_{\theta\theta},H'\rangle=\frac{Ay_q}3+q .
+\]
+Dividing by $g_{tt}=y_q$, $g_{\theta\theta}=Ay_q$ and subtracting $|H'|^2$ gives the traceless part.
+The normal projection of $\partial_tH'$ (for $M\subset S^8(1)$) is
+$N=\partial_tH'-\frac{\langle\partial_tH',x_t\rangle}{|x_t|^2}x_t$; it is orthogonal to $x_t,x_\theta,x$ and
+\[
+|N|^2=\frac{(q^2-(q^2-1)\sigma)(q(q+2)-(q^2-1)\sigma)}{q^2(q+2)^2\,y_q}>0 .
+\]
+At $\sn=0$ the vectors $x_{tt}+|x_t|^2x$, $x_{t\theta}$, $x_{\theta\theta}+|x_\theta|^2x$ are normal to $M$
+in $S^8(1)$, $x_{t\theta}$ is orthogonal to the other two, and their Gram determinant is
+$\frac{27q(q-1)^2(q+1)^4}{16(q+2)}>0$, so $\dim N_1=3$. Finally $A_{H'}$ is diagonal with distinct
+eigenvalues while $A_\eta$, $\eta=x_{t\theta}$, has off-diagonal entry
+$\langle x_{t\theta},\eta\rangle=\frac34(q+1)^2\ne0$ at $\sn=0$; so $[A_{H'},A_\eta]\ne0$ and, by the
+Ricci equation, $R^\perp\ne0$. \qed
+
+\section{Deformations}
+
+\begin{theorem}\label{thm:deform}
+Let $q\ge2$ and $0\le u<\frac q{2q+1}$, $0\le w<\frac{3(q+1)^2}{(2q+1)(q+2)}$. Put
+$a_{\sn}=1-u+k^2u$, $a_{\cn}=1-u$, $a_{\dn}=u$,
+\begin{gather*}
+b_0=\frac{9((q^2-1)^2+q(2q+1)(q+2)w)}{(q+2)^2(2q+1)^2},\qquad
+b_1=\frac{q(q+2)(3(q+1)^2-(2q+1)w)}{(q+1)^2(2q+1)^2},\\
+b_2=\frac{q(3(q+1)^2-q(q+2)w)}{(q+1)^2(q+2)},\qquad b_3=w,
+\end{gather*}
+$E_p=\frac{q-(2q+1)u}{q(q+2)}>0$, $E_q=\frac{(2q+1)(q+2)w-3(q+1)^2}{(q+1)^2(q+2)}<0$, $\rho=-E_q/E_p$,
+$c_p^2=\frac\rho{\rho+1}$, $c_q^2=\frac1{\rho+1}$, $\lambda_p=\frac{2(\rho+1)}{\rho+3}\in(\frac23,2)$,
+$\lambda_q=3\lambda_p$. The map with coordinates
+\begin{align*}
+&c_p\bigl(\sqrt{a_{\sn}}\,s\,e^{i\theta},\ \sqrt{a_{\cn}}\,c\,e^{iq\theta},\ \sqrt{a_{\dn}}\,d\,e^{i(q+1)\theta}\bigr),\\
+&c_q\bigl(\sqrt{b_0}(s^2-c_0),\ \sqrt{b_1}\,cd\,e^{i(2q+1)\theta},\ \sqrt{b_2}\,sd\,e^{i(q+2)\theta},\
+\sqrt{b_3}\,sc\,e^{i(q-1)\theta}\bigr)
+\end{align*}
+(each $e^{im\theta}$ standing for a $\cos,\sin$ pair) is a mass-symmetric orthogonal 2-type embedding of
+the torus of Theorem~\ref{thm:main} into $S^{12}(1)$ with eigenvalues $\lambda_p,\lambda_q$ and metric
+$\frac4{\lambda_q}y_q(dt^2+A\,d\theta^2)$. It lies fully in $S^{10}(1)$ if exactly one of $u,w$ is
+positive and fully in $S^{12}(1)$ if both are.
+\end{theorem}
+
+\begin{proof}
+The weights satisfy $a_{\sn}\sigma+a_{\cn}(1-\sigma)+a_{\dn}(1-k^2\sigma)=1$ and
+$b_0(\sigma-c_0)^2+b_1(1-\sigma)(1-k^2\sigma)+b_2\sigma(1-k^2\sigma)+b_3\sigma(1-\sigma)=1$, so
+$|x|^2=c_p^2+c_q^2=1$. The added modes satisfy $-d''+\frac{(q+1)^2}Ad=\lambda_py\,d$ and
+$-(sc)''+\frac{(q-1)^2}Asc=\lambda_qy\,sc$. The Neumann first integrals give
+$|(x_p)_t|^2=c_p^2(\frac12\lambda_py+E_p)$, $A^{-1}|(x_p)_\theta|^2=c_p^2(\frac12\lambda_py-E_p)$ and the
+same with $q$; since $c_p^2E_p+c_q^2E_q=0$ and $\lambda_pc_p^2+\lambda_qc_q^2=2$, the metric is as
+stated. Fullness follows from the distinct frequencies $0<1<q-1<q<q+1<q+2<2q+1$ for $q\ge3$; for $q=2$ the
+modes $s\,e^{i\theta}$ and $sc\,e^{i\theta}$ are independent because $s$ and $sc$ are. Adding coordinates
+preserves injectivity, and the new coordinates are invariant under the involution for odd $q$.
+\end{proof}
+
+\begin{corollary}
+$S^8(1)$ is the smallest even-dimensional hypersphere containing a mass-symmetric 2-type surface
+fully: there is none in $S^2(1)$ (only $1$-type), $S^4(1)$ \cite{BC87} or $S^6(1)$ \cite[Theorem 4.1]{HV96K}.
+\end{corollary}
+
+\begin{remark}[On {\cite{HV96A}}]
+The zbMATH review of Hasanis--Vlachos, \emph{Arch.\ Math.} 67 (1996), 430--440 (Zbl 0862.53042) states:
+``We prove that there exist no mass-symmetric, 2-type and non-pseudoumbilical surfaces which lie fully in
+an even-dimensional hypersphere.'' The tori of Theorem~\ref{thm:main} are mass-symmetric, of 2-type,
+nowhere pseudoumbilical and lie fully in $S^8(1)$, with $\dim N_1=3$ at some points,
+$\nabla^\perp H'\ne0$ and $R^\perp\ne0$. We could not consult the full text of \cite{HV96A}. Either its
+main theorem is contradicted by Theorem~\ref{thm:main}, or its proof uses a hypothesis not stated in the
+review (for example $\dim N_1\le2$, parallel $H'$, or flat normal bundle). Chen restated Problem~7 as
+open in 2013 and 2014 \cite{Chen13,Chen14}.
+\end{remark}
+
+\section{Verification}
+
+The Lean~4 file \texttt{ChenTwoTypeEvenSphereTori.lean} (Mathlib) proves, depending only on the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, the following for an arbitrary
+triple of real functions $(s,c,d)$ satisfying the Jacobi system above, with derivatives taken by
+Mathlib's \texttt{deriv}: the Lam\'e identities; items (1)--(3) of Theorem~\ref{thm:main} as identities
+of vectors and of the operator $-y^{-1}(\partial_t^2+A^{-1}\partial_\theta^2)$; the second fundamental
+form along $H'$ and the traceless part of $A_{H'}$; the vector $N$, its orthogonality and $|N|^2>0$; the
+normality and Gram determinant at $\sn=0$ and the nonzero commutator entry; the curvature formula via
+$-\frac1{2y}(\log y)''$, its range and the monotonicity of $\min K_q$; fullness given points with
+$\sn=0$ and $\sn=1$; and for Theorem~\ref{thm:deform} the sphere condition, the metric, the eigenvalue
+equations and the parameter ranges. Not formalized are the existence and periodicity of
+$\sn,\cn,\dn$, the embeddedness argument, the integral form of mass-symmetry, the Ricci equation,
+the fullness of the deformations and the cited non-existence results.
+
+The script \texttt{verify.py} (Python standard library only) checks all polynomial identities exactly
+over $\mathbb Q$ for many rational $q$ and $(u,w)$, evaluates the embeddings with 15-digit Jacobi
+functions, and checks metric, Laplacian, centre of mass, Gauss--Bonnet, fullness and injectivity on
+grids for $q=2,3,4,5$ and four deformations.
+
+\begin{thebibliography}{99}
+\bibitem{BC87} M.~Barros, B.-Y.~Chen, J.\ Math.\ Soc.\ Japan 39 (1987), 627--648.
+\bibitem{Chen91} B.-Y.~Chen, \emph{Some open problems and conjectures on submanifolds of finite type},
+Soochow J.\ Math.\ 17 (1991), 169--188.
+\bibitem{Chen96} B.-Y.~Chen, \emph{A report on submanifolds of finite type}, Soochow J.\ Math.\ 22
+(1996), 117--337.
+\bibitem{Chen13} B.-Y.~Chen, \emph{Some open problems and conjectures on submanifolds of finite type:
+revisited}, arXiv:1307.6582 (2013).
+\bibitem{Chen14} B.-Y.~Chen, \emph{Some open problems and conjectures on submanifolds of finite type:
+recent development}, Tamkang J.\ Math.\ 45 (2014), 87--108, arXiv:1401.3793.
+\bibitem{Ga88} O.~J.~Garay (1988), as cited in \cite{Chen13}.
+\bibitem{HV96K} T.~Hasanis, T.~Vlachos, Kodai Math.\ J.\ 19 (1996), 26--38.
+\bibitem{HV96A} T.~Hasanis, T.~Vlachos, Arch.\ Math.\ 67 (1996), 430--440, doi:10.1007/BF01189103,
+Zbl 0862.53042.
+\bibitem{Ko90} M.~Kotani (1990), as cited in \cite{Chen13}.
+\bibitem{Mi88} Y.~Miyata (1988), as cited in \cite{Chen13}.
+\end{thebibliography}
+
+\end{document}

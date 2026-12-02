@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{The exact regularity threshold for uniformly positive\\ quadratic stochastic operators}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A quadratic stochastic operator $V(x)_k=\sum_{i,j}P_{ij,k}x_ix_j$ on the simplex $S^{m-1}$ is
+regular if every trajectory converges. Ganikhodzhaev and Sarymsakov showed that
+$P_{ij,k}>1/(2m)$ implies regularity, and Ganikhodzhaev, Mukhamedov and Rozikov asked for the
+least such threshold $\alpha_m$ for $m\ge3$. We prove
+$\alpha_m=\frac{1}{2m}\bigl(1-\frac{1}{\sqrt{m+1}}\bigr)$ for every $m\ge3$. Above the threshold the
+operator is a uniform contraction for a hybrid of the $\ell^1$ norm and the Thompson metric; at
+the threshold its square is strictly contractive, so the threshold value itself still gives
+regularity. Sharpness comes from the period-$2$ family of Shmalo. For $m=2$ the same method shows
+that the value $\frac12(3-\sqrt7)$ stated in the survey is not the least threshold; the least
+threshold is $\frac14(3-\sqrt7)$, as found by Shmalo. The sufficiency and necessity statements
+for $m\ge3$ are formalized in Lean~4.
+\end{abstract}
+
+\section{The problem}
+
+Let $S^{m-1}=\{x\in\R^m:x_i\ge0,\ \sum_ix_i=1\}$. A \emph{quadratic stochastic operator} (QSO)
+is $V\colon S^{m-1}\to S^{m-1}$, $V(x)_k=\sum_{i,j=1}^mP_{ij,k}x_ix_j$, with heredity coefficients
+\[P_{ij,k}\ge0,\qquad P_{ij,k}=P_{ji,k},\qquad \sum_{k}P_{ij,k}=1 .\]
+$V$ is \emph{regular} if $\lim_nV^n(x)$ exists for every $x\in S^{m-1}$. The survey
+\cite{GR,GMR} states, citing \cite{GS}:
+
+\begin{quote}
+\textbf{Theorem 7.} 1) If $P_{ij,k}>\frac{1}{2m}$ then $V$ is regular. 2) $\alpha_2=\frac12(3-\sqrt7)$.
+
+\textbf{Problem 12.} Find exact values of $\alpha_m$ for any $m\ge3$.
+\end{quote}
+Here $\alpha_m$ is the smallest number such that $P_{ij,k}>\alpha_m$ for all $i,j,k$ implies
+regularity of $V$.
+
+\begin{theorem}\label{thm:main}
+For every $m\ge3$,
+\[\alpha_m=\frac{1}{2m}\Bigl(1-\frac{1}{\sqrt{m+1}}\Bigr)=\frac{1}{2\sqrt{m+1}\,(\sqrt{m+1}+1)}.\]
+More precisely, with $\lambda^*_m=1-m\alpha_m=\frac12(1+\frac{1}{\sqrt{m+1}})$ and
+$s_m=\frac{1}{\sqrt{m+1}+1}$:
+\begin{enumerate}
+\item If $\alpha_m<\alpha\le\frac1m$ and $P_{ij,k}\ge\alpha$, then $V$ maps $S^{m-1}$ into
+$S_\alpha=\{x\in S^{m-1}:x_k\ge\alpha\}$ and is a contraction of $S_\alpha$ for the metric
+$\Phi_{s_m}$ of Section~\ref{sec:metric}, with a factor $q(m,\alpha)<1$ independent of $P$.
+\item If $P_{ij,k}\ge\alpha_m$, then $V$ is $\Phi_{s_m}$-nonexpansive on $S_{\alpha_m}$ and $V^2$
+is strictly contractive. In both cases $V$ has a unique fixed point in $S^{m-1}$ and it attracts
+every trajectory.
+\item For every $0<\alpha<\alpha_m$ there is a QSO with $\min P_{ij,k}=\alpha$ and a period-$2$
+orbit $u\ne v$ in $S_\alpha$; it is not regular.
+\end{enumerate}
+\end{theorem}
+
+The lower bound in (3) and the family realizing it are due to Shmalo \cite{Sh}, who also proved
+$\alpha_2=\frac14(3-\sqrt7)$ and the upper bound $\alpha_m\le 2/(3m+2+\sqrt{m^2+12m+4})$, leaving
+the exact value open for $m\ge3$. The new content here is the matching upper bound, including the
+closed case $P_{ij,k}\ge\alpha_m$. For $m=3$, $\alpha_3=\frac1{12}$.
+
+\section{Reduction}
+
+Fix $m\ge2$ and $0<\alpha\le\frac1m$, put $\lambda=1-m\alpha\ge0$ and $Q_{ij,k}=P_{ij,k}-\alpha\ge0$,
+so $\sum_kQ_{ij,k}=\lambda$. For $x\in S^{m-1}$, $\sum_{i,j}x_ix_j=1$, hence
+\[V(x)_k=\alpha+\sum_{i,j}Q_{ij,k}x_ix_j\ge\alpha .\]
+So $V(S^{m-1})\subset S_\alpha$, and every coordinate of a point of $S_\alpha$ lies in
+$[\alpha,\,1-(m-1)\alpha]=[\alpha,\lambda+\alpha]$. Summing $\sum_kP_{ij,k}=1\ge m\alpha$ shows that
+no QSO has $\min P>\frac1m$.
+
+\section{The metric}\label{sec:metric}
+
+For $u,v$ with positive coordinates set
+\[\ell(u,v)=\sum_k|u_k-v_k|,\qquad \tau(u,v)=\max_k\frac{|u_k-v_k|}{u_k+v_k},\qquad
+\Phi_s(u,v)=\max\bigl(\ell(u,v),\,4s\,\tau(u,v)\bigr).\]
+
+\begin{lemma}\label{lem:metric}
+For $s\ge0$, $\Phi_s$ is a metric on the positive orthant. On $S_\alpha$,
+$\ell\le\Phi_s\le(1+2s/\alpha)\,\ell$, and $\Phi_s$ is continuous on $S_\alpha\times S_\alpha$.
+\end{lemma}
+
+\begin{proof}
+For $a,b,c>0$, clearing denominators in
+$\frac{|a-c|}{a+c}\le\frac{|a-b|}{a+b}+\frac{|b-c|}{b+c}$ gives a polynomial inequality; for
+$a\ge b\ge c$ the difference of the two sides is $(a-b)(a-c)(b-c)\ge0$, and in each of the other
+orderings it is the product of a nonnegative difference and a positive quadratic form. Taking
+maxima gives the triangle inequality for $\tau$, hence for $\Phi_s$. The comparison uses
+$u_k+v_k\ge2\alpha$, so $4s\tau\le\frac{2s}{\alpha}\ell$.
+\end{proof}
+
+\section{The one-step estimates}
+
+Fix $u\ne v$ in $S_\alpha$, $s\in(0,\frac12]$, and put $\beta=\Phi_s(u,v)/(4s)>0$, $d=u-v$,
+$\ell=\ell(u,v)$. By definition of $\Phi_s$,
+\begin{equation}\label{eq:ball}
+|d_i|\le\beta(u_i+v_i)\quad(1\le i\le m),\qquad \ell\le4s\beta .
+\end{equation}
+Write $x^+=\max(x,0)$, $x^-=\max(-x,0)$. Since $\sum_id_i=0$, $\sum_id_i^+=\sum_id_i^-=\ell/2$.
+
+\begin{lemma}[pair inequalities]\label{lem:pair}
+Let $p,p',r,r'\ge0$, $\beta>0$, $|p-p'|\le\beta(p+p')$, $|r-r'|\le\beta(r+r')$, and
+$A=p-p'$, $B=r-r'$. Then
+\begin{equation}\label{eq:pairl1}
+\beta|pr-p'r'|\le\beta\Bigl(|A|\tfrac{r+r'}2+\tfrac{p+p'}2|B|\Bigr)-(A^+B^-+A^-B^+),
+\end{equation}
+with strict inequality if $A>0>B$ and both hypotheses are strict. If moreover $\beta\le1$,
+\begin{equation}\label{eq:fq}
+2\beta\bigl((pr-p'r')-\beta(pr+p'r')\bigr)\le(1-\beta^2)A^+B^+ .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+With $z_i=\frac{p+p'}2$, $a=A/(2\beta z_i)\in[-1,1]$ and similarly $b$, \eqref{eq:pairl1} is
+$|a+b|\le|a|+|b|-2(a^+b^-+a^-b^+)$, which holds because $\min(|a|,|b|)\ge|a||b|$, and
+\eqref{eq:fq} is $a+b-1-\beta^2ab\le(1-\beta^2)a^+b^+$. In the original variables each sign case
+is a linear identity in nonnegative products. For \eqref{eq:fq}: if $A,B\ge0$ the difference of the
+sides is $-(\beta(p+p')-A)(\beta(r+r')-B)$; if $A\ge0\ge B$ it is
+$-(\beta(p+p')-A)\beta(r+r')-(-B)\bigl(\beta(p+p')-\beta^2A\bigr)$ with
+$\beta(p+p')-\beta^2A=2\beta p'+\beta(1-\beta)A\ge0$; if $A,B\le0$ it is
+$-\beta(r+r')(-A)-\beta(p+p')(-B)-\beta^2(p+p')(r+r')-\beta^2AB$.
+\end{proof}
+
+\begin{lemma}[$\ell^1$ estimate]\label{lem:l1}
+$\ell(Vu,Vv)\le2\lambda(1-s)\,\Phi_s(u,v)$. If in addition $4s\,\tau(u,v)<\Phi_s(u,v)$ and
+$2\lambda(1-s)\le1$, then $\ell(Vu,Vv)<\Phi_s(u,v)$.
+\end{lemma}
+
+\begin{proof}
+Since $\sum_{i,j}\alpha(u_iu_j-v_iv_j)=0$,
+$V(u)_k-V(v)_k=\sum_{i,j}Q_{ij,k}(u_iu_j-v_iv_j)$, so
+$\ell(Vu,Vv)\le\lambda X$ with $X=\sum_{i,j}|u_iu_j-v_iv_j|$. Summing \eqref{eq:pairl1} over
+$(i,j)$ with $p=u_i$, $p'=v_i$, $r=u_j$, $r'=v_j$ and using $\sum_i\frac{u_i+v_i}2=1$,
+$\sum d^\pm=\ell/2$,
+\[\beta X\le2\beta\ell-\tfrac12\ell^2\le 8s(1-s)\beta^2,\]
+the last step being $\frac12(4s\beta-\ell)(4\beta-4s\beta-\ell)\ge0$ (by \eqref{eq:ball} and
+$s\le\frac12$). Hence $\ell(Vu,Vv)\le8\lambda s(1-s)\beta=2\lambda(1-s)\Phi_s(u,v)$.
+If $4s\tau<\Phi_s$, all inequalities in \eqref{eq:ball} are strict; since $d\ne0$ and
+$\sum d_i=0$ there are $i_0,j_0$ with $d_{i_0}>0>d_{j_0}$, and the strict case of
+\eqref{eq:pairl1} at $(i_0,j_0)$ makes $\beta X<2\beta\ell-\frac12\ell^2$. If $\lambda>0$ this gives
+$\ell(Vu,Vv)<2\lambda(1-s)\Phi_s\le\Phi_s$; if $\lambda=0$, $\ell(Vu,Vv)=0<\Phi_s$.
+\end{proof}
+
+\begin{lemma}[Thompson estimate]\label{lem:tau}
+Assume $\lambda s^2\le\alpha$ and set $U=1-(m-1)\alpha$, $\delta=\alpha-\lambda s^2\ge0$. Then
+\[4s\,\tau(Vu,Vv)\le q_\tau\,\Phi_s(u,v),\qquad
+q_\tau=\max\Bigl(1-\frac{\delta}{U},\ \frac{\lambda}{\lambda+2\alpha}\Bigr),\]
+and $4s\,\tau(Vu,Vv)<\Phi_s(u,v)$.
+\end{lemma}
+
+\begin{proof}
+Fix $k$ and write $x=V(u)_k-V(v)_k$, $S=V(u)_k+V(v)_k=2\alpha+\sum_{i,j}Q_{ij,k}(u_iu_j+v_iv_j)$.
+
+\emph{Case $\beta\ge1$.} Both coordinates lie in $[\alpha,U]$, so
+$|x|/S\le\frac{U-\alpha}{U+\alpha}=\frac{\lambda}{\lambda+2\alpha}<1\le\beta$, and
+$4s|x|/S\le\frac{\lambda}{\lambda+2\alpha}\cdot4s\beta$.
+
+\emph{Case $\beta<1$.} Multiply \eqref{eq:fq} by $Q_{ij,k}\ge0$, use $Q_{ij,k}\le\lambda$ and sum:
+\[2\beta(x-\beta S)\le-4\beta^2\alpha+(1-\beta^2)\lambda\bigl(\textstyle\sum_id_i^+\bigr)^2
+\le-4\beta^2\alpha+4(1-\beta^2)\lambda s^2\beta^2,\]
+using $\sum d_i^+=\ell/2\le2s\beta$. Exchanging $u$ and $v$ bounds $-x$ the same way. The right
+side is at most $-4\beta^2\delta$ and, using $\lambda s^2\le\alpha$, at most $-4\beta^4\alpha<0$.
+Thus $|x|<\beta S$ and $|x|\le\beta S-2\beta\delta\le\beta(1-\delta/U)S$ because $S\le2U$.
+Taking the maximum over $k$ gives both claims.
+\end{proof}
+
+Combining, with $q(m,\alpha,s)=\max(2\lambda(1-s),q_\tau)$,
+\begin{equation}\label{eq:contr}
+\Phi_s(Vu,Vv)\le q(m,\alpha,s)\,\Phi_s(u,v)\qquad(u,v\in S_\alpha,\ s\le\tfrac12,\ \lambda s^2\le\alpha).
+\end{equation}
+
+\section{Sufficiency}
+
+Let $r=\sqrt{m+1}$. Then $\alpha_m=\frac1{2r(r+1)}$, $\lambda^*_m=\frac{r+1}{2r}$, $s_m=\frac1{r+1}$,
+and
+\[\lambda^*_ms_m^2=\alpha_m,\qquad 2\lambda^*_m(1-s_m)=1,\qquad s_m\le\tfrac12 .\]
+If $\alpha\ge\alpha_m$ then $\lambda\le\lambda_m^*$, so with $s=s_m$
+\begin{equation}\label{eq:params}
+\lambda s^2\le\alpha,\qquad 2\lambda(1-s)\le1,
+\end{equation}
+and both are strict when $\alpha>\alpha_m$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+For $\alpha>\alpha_m$, \eqref{eq:params} is strict, so $2\lambda(1-s_m)<1$, $1-\delta/U<1$ and
+$\lambda/(\lambda+2\alpha)<1$; hence $q(m,\alpha,s_m)<1$ in \eqref{eq:contr}. Then
+$\Phi_{s_m}(V^nx,x^*)\le q^n\Phi_{s_m}(x,x^*)$ for the fixed point $x^*$ obtained below.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+By \eqref{eq:params}, $q\le1$ in \eqref{eq:contr}: $V$ is nonexpansive. Let $u\ne v$ in $S_\alpha$,
+$u_1=Vu$, $v_1=Vv$. If $u_1=v_1$ we are done. If $\Phi_s(u_1,v_1)<\Phi_s(u,v)$, nonexpansiveness
+gives $\Phi_s(Vu_1,Vv_1)<\Phi_s(u,v)$. Otherwise $\Phi_s(u_1,v_1)=\Phi_s(u,v)$, and
+Lemma~\ref{lem:tau} gives $4s\tau(u_1,v_1)<\Phi_s(u,v)=\Phi_s(u_1,v_1)$; then
+Lemma~\ref{lem:l1} (strict case) and Lemma~\ref{lem:tau} applied to $(u_1,v_1)$ give
+$\Phi_s(Vu_1,Vv_1)<\Phi_s(u_1,v_1)$. So $V^2$ is strictly contractive.
+
+Now apply Proposition~\ref{prop:edel} to $K=S_\alpha$ (compact and nonempty), $d=\Phi_{s_m}$ (continuous,
+$\|\cdot\|_\infty\le\ell\le d$, $d(x,x)=0$). It gives $p\in S_\alpha$ with $Vp=p$ and $V^ny\to p$ for
+$y\in S_\alpha$. For $x\in S^{m-1}$, $Vx\in S_\alpha$, so $V^nx\to p$. A fixed point $y\in S^{m-1}$
+has a constant trajectory, so $y=p$.
+\end{proof}
+
+\begin{proposition}\label{prop:edel}
+Let $K$ be a nonempty compact subset of a metric space, $V\colon K\to K$ continuous, and
+$d\colon K\times K\to[0,\infty)$ continuous with $d(x,x)=0$, $\mathrm{dist}\le d$,
+$d(Vx,Vy)\le d(x,y)$, and $d(V^2x,V^2y)<d(x,y)$ for $x\ne y$. Then $V$ has a fixed point $p$
+and $V^ny\to p$ for all $y\in K$.
+\end{proposition}
+
+\begin{proof}
+Let $p$ minimize $x\mapsto d(x,V^2x)$ on $K$. If $V^2p\ne p$ then $d(V^2p,V^4p)<d(p,V^2p)$, a
+contradiction; so $V^2p=p$, and $Vp=p$ since otherwise $d(Vp,p)=d(V^2(Vp),V^2p)<d(Vp,p)$. For
+$y\in K$, $b_n=d(V^ny,p)$ is nonincreasing, with limit $L$. Choose $V^{n_k}y\to z$. By continuity
+$d(z,p)=L=d(V^2z,p)=d(V^2z,V^2p)$, so $z=p$ and $L=0$; thus $\mathrm{dist}(V^ny,p)\le b_n\to0$.
+\end{proof}
+
+\section{Necessity}
+
+The following family is from \cite{Sh}. Let $m\ge3$, $0<\alpha<\alpha_m$, $\lambda=1-m\alpha$, and
+split the indices into $\{1\},\{2\}$ and $A=\{3,\dots,m\}$. Put $P_{ij,k}=\alpha+\lambda[k=t(i,j)]$,
+where $t(i,j)=1$ for $(i,j)\in\{(2,2)\}\cup(\{2\}\times A)\cup(A\times\{2\})$, $t(i,j)=2$ for
+$(i,j)\in\{(1,1)\}\cup(\{1\}\times A)\cup(A\times\{1\})$, and $t(i,j)=3$ otherwise. This is a
+QSO with $\min P_{ij,k}=\alpha$, and for $x\in S^{m-1}$ with $\sigma=\sum_{i\in A}x_i$,
+\[V(x)_1=\alpha+\lambda(x_2^2+2x_2\sigma),\quad V(x)_2=\alpha+\lambda(x_1^2+2x_1\sigma),\quad
+V(x)_k=\alpha\ (k\ge4).\]
+
+\begin{proposition}\label{prop:cycle}
+Let $L=2\lambda-1$ and $D=L^2-4\lambda\alpha$. Then $D>0$, and with
+$y_{1,2}=\frac{L\mp\sqrt D}{2\lambda}$, $c=1-y_1-y_2-(m-3)\alpha$, the points
+$u=(y_1,y_2,c,\alpha,\dots,\alpha)$ and $v=(y_2,y_1,c,\alpha,\dots,\alpha)$ lie in $S_\alpha$,
+$u\ne v$, $Vu=v$ and $Vv=u$.
+\end{proposition}
+
+\begin{proof}
+From $\alpha<\alpha_m$, $2\lambda-1>2\lambda^*_m-1=1/r$, so $(m+1)(2\lambda-1)^2>1$. The identity
+$mD=(m+1)(2\lambda-1)^2-1$ (using $m\alpha=1-\lambda$) gives $D>0$. Since $D<L^2$ and $L>0$,
+$0<y_1<y_2$; also $\lambda(y_1+y_2)=2\lambda-1$, $\lambda y_1y_2=\alpha$, and
+$c\lambda=\alpha\bigl((m-3)(1-\lambda)+3\bigr)>0$. With $\sigma=c+(m-3)\alpha=1-y_1-y_2$,
+\[V(u)_1-y_2=\alpha+\lambda\bigl(y_2^2+2y_2(1-y_1-y_2)\bigr)-y_2
+=-y_2\bigl(\lambda(y_1+y_2)-2\lambda+1\bigr)-(\lambda y_1y_2-\alpha)=0,\]
+and symmetrically $V(u)_2=y_1$; $V(u)_k=\alpha$ for $k\ge4$, and $V(u)_3=c$ because both vectors
+sum to $1$. Exchanging $y_1,y_2$ gives $Vv=u$. Finally $u=Vv\in S_\alpha$.
+\end{proof}
+
+A period-$2$ orbit $u\ne v$ prevents convergence of $V^nu$, which proves
+Theorem~\ref{thm:main}(3). For $a<\alpha_m$, applying Proposition~\ref{prop:cycle} with
+$\alpha=\frac12(\max(a,0)+\alpha_m)$ gives a non-regular QSO with all $P_{ij,k}>a$; with
+Theorem~\ref{thm:main}(2) this shows that $\alpha_m$ is the least threshold.
+
+\section{The case \texorpdfstring{$m=2$}{m=2}}
+
+For $m=2$ the contraction argument applies verbatim and gives regularity whenever
+$P_{ij,k}\ge\frac14(1-\frac1{\sqrt3})\approx0.1057$. Since $\frac14(1-\frac1{\sqrt3})<\frac12(3-\sqrt7)
+\approx0.1771$, the value in Theorem~7(2) is not the least threshold under the definitions above.
+Shmalo \cite{Sh} showed that the least threshold is $\alpha_2=\frac14(3-\sqrt7)\approx0.0886$, the
+root of $8\alpha^2-12\alpha+1$ in $(0,\frac12)$; the stated value equals $2\alpha_2$, the
+corresponding threshold for the mixing weight $\gamma=m\alpha$. For instance at $\alpha=\frac2{23}<\alpha_2$
+the QSO $V(t,1-t)_1=\alpha+(1-2\alpha)(1-t)^2$ has the $2$-cycle $\frac6{19}\leftrightarrow\frac9{19}$.
+The bound for $m=2$ from $\Phi_s$ is not sharp because the class $A$ above is empty.
+
+\section{Verification}
+
+The Lean~4 file \texttt{GanikhodjaevQsoRegularityThreshold.lean} (Mathlib) proves, using only
+the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}: the reduction of
+Section~2; Lemma~\ref{lem:metric} (metric axioms, comparison with $\ell^1$, continuity);
+Lemmas~\ref{lem:pair}--\ref{lem:tau} and \eqref{eq:contr}; the identities for $\alpha_m$,
+$\lambda^*_m$, $s_m$; Theorem~\ref{thm:main}(1) with the explicit factor and geometric rate;
+Proposition~\ref{prop:edel} and Theorem~\ref{thm:main}(2) for every $m\ge1$;
+Proposition~\ref{prop:cycle} and Theorem~\ref{thm:main}(3) for every $m\ge3$; the statement that
+$\alpha_m$ is the least threshold; and, for $m=2$, the identity $8\alpha_2^2-12\alpha_2+1=0$ and
+the regularity bound showing that $\frac12(3-\sqrt7)$ is not least. The proof that
+$\frac14(3-\sqrt7)$ is the exact value for $m=2$ \cite{Sh} is not formalized.
+
+The script \texttt{verify.py} (standard library) checks the identities to 60 digits for
+$m\le30$, the pair and triangle inequalities on grids, exact rational period-$2$ orbits within
+$10^{-4}$ of $\alpha_m$ for $3\le m\le15$, the contraction bounds on all $729$ extreme QSOs for
+$m=3$ at $\alpha=\frac1{12}$ and $\frac1{12}+0.005$, random QSOs for $m\le12$, and the $m=2$
+example above in exact arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{GMR} R.~Ganikhodzhaev, F.~Mukhamedov, U.~Rozikov, \emph{Quadratic stochastic operators
+and processes: results and open problems}, Infin. Dimens. Anal. Quantum Probab. Relat. Top. 14
+(2011), no.~2, 279--335, doi:10.1142/S0219025711004365.
+\bibitem{GR} R.~N.~Ganikhodzhaev, U.~A.~Rozikov, \emph{Quadratic stochastic operators: results and
+open problems}, arXiv:0902.4207v2.
+\bibitem{GS} R.~N.~Ganikhodzhaev, A.~T.~Sarymsakov, \emph{A simple criterion for regularity of
+quadratic stochastic operators}, Dokl. Akad. Nauk UzSSR (1988), no.~11, 5--6 (Russian).
+\bibitem{Sh} Y.~Shmalo, \emph{On the regularity threshold of uniformly positive quadratic
+stochastic operators}, Zenodo (2026), doi:10.5281/zenodo.24237325.
+\end{thebibliography}
+
+\end{document}

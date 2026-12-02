@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hm}{\mathcal{H}^1}
+\newcommand{\St}{\mathcal{S}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\cB}{\overline{B}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dist}{\mathrm{dist}}
+
+\title{Maximal distance minimizers with the same energetic points,\\ and Steiner trees as maximal distance minimizers}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a compact set $M\subset\R^d$ and $r>0$, a maximal distance minimizer is a shortest
+continuum $\Sigma$ with $M\subset\cB_r(\Sigma)$. Teplitskaya asked whether the set of
+energetic points of a minimizer determines it (Question~1.6 of her survey of open problems),
+and whether a Steiner tree of a compact totally disconnected set with at least two Steiner
+trees can be a maximal distance minimizer (Question~2.8). For the unit square and its two
+Steiner trees we give an explicit eight-point set $M$ such that, for every
+$0<r<(2-\sqrt3)/24$ and every $d\ge2$, the $r$-minimizers for $M$ in $\R^d$ are exactly the two
+Steiner trees, and both have the four corners as their energetic points. This answers
+Question~1.6 negatively and Question~2.8 positively already for a finite planar set whose
+Steiner trees are full; four energetic points and eight points of $M$ are the least possible for
+this construction. We further show that for every finite $\A\subset\R^d$ there are finite sets
+$M$ whose $r$-minimizers, for small $r$, are exactly the Steiner trees of $\A$, and we give an
+infinite compact totally disconnected planar example. The metric and algebraic steps of the
+square construction are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let $M\subset\R^d$ be compact and $r>0$. A connected compact set $\Sigma$ is \emph{admissible}
+if $M\subset\cB_r(\Sigma)$, the closed $r$-neighbourhood of $\Sigma$, and an \emph{$r$-minimizer}
+(maximal distance minimizer) if it has minimal length $\Hm(\Sigma)$ among admissible sets.
+Minimizers exist and contain no loops \cite{paolini2004}; see \cite{cherkashin2022overview} for
+a survey. Following \cite{teplitskaya2025}, a point $x\in\Sigma$ is \emph{energetic} if there is
+$y\in M$ with $|xy|=r$ and $B_r(y)\cap\Sigma=\emptyset$; the set of such points is
+$G^{\mathrm{ball}}_\Sigma$. In \cite{basok2022inverse} a point $x$ is called energetic if
+$F_M(\Sigma\setminus B_\varepsilon(x))>F_M(\Sigma)$ for every $\varepsilon>0$, where
+$F_M(\Sigma)=\sup_{y\in M}\dist(y,\Sigma)$; we write $G^{\mathrm{loc}}_\Sigma$ for this set.
+For a compact $\A\subset\R^d$, a \emph{Steiner set} is a closed set $\St$ of minimal length
+such that $\St\cup\A$ is connected; it is a Steiner tree if it is connected, and full if every
+terminal has degree one.
+
+Teplitskaya \cite[Question~1.6]{teplitskaya2025} asks: \emph{fix $M\subset\R^d$ and $r>0$; does
+the set $G_\Sigma$ of energetic points determine a minimizer $\Sigma$?} and
+\cite[Question~2.8]{teplitskaya2025}: \emph{let $\A\subset\R^d$ be a compact totally disconnected
+set with at least two Steiner trees $S$ and $T$; can $S$ be a solution to the maximal distance
+minimizers problem?} The remark after Question~2.8 states that for $d=2$ the answer is negative
+if $S$ or $T$ is full, a finite $\A$ being covered by \cite{basok2022inverse}. The result proved
+in \cite[Corollary~2.16]{basok2022inverse} (arXiv:2212.01903v2; Corollary~2.13 in v1) is that a non-unique full planar Steiner tree on $n$
+terminals is not a minimizer for any $n$-point set $M$. Theorem~\ref{thm:main} below shows that
+the restriction to $n$-point sets cannot be dropped.
+
+Let $p_1=(0,0)$, $p_2=(1,0)$, $p_3=(1,1)$, $p_4=(0,1)$, viewed in $\R^2\times\{0\}\subset\R^d$,
+and $L_0=1+\sqrt3$. The square has two Steiner trees, both full, of length $L_0$:
+$\St_1$ with Steiner points $s_L=(\tfrac{\sqrt3}{6},\tfrac12)$, $s_R=(1-\tfrac{\sqrt3}{6},\tfrac12)$
+and edges $p_1s_L,p_4s_L,s_Ls_R,s_Rp_2,s_Rp_3$, and $\St_2$, its reflection in the diagonal
+$x_1=x_2$, with Steiner points $s_B=(\tfrac12,\tfrac{\sqrt3}{6})$, $s_T=(\tfrac12,1-\tfrac{\sqrt3}{6})$.
+The outgoing unit directions at the corners are
+\[
+u_1=(\tfrac12,\tfrac{\sqrt3}2),\ u_2=(-\tfrac12,\tfrac{\sqrt3}2),\ u_3=(-\tfrac12,-\tfrac{\sqrt3}2),\
+u_4=(\tfrac12,-\tfrac{\sqrt3}2)
+\]
+for $\St_1$ and $v_1=(\tfrac{\sqrt3}2,\tfrac12)$, $v_2=(-\tfrac{\sqrt3}2,\tfrac12)$,
+$v_3=(-\tfrac{\sqrt3}2,-\tfrac12)$, $v_4=(\tfrac{\sqrt3}2,-\tfrac12)$ for $\St_2$. Put
+\[
+M_8(r)=\{\,y_i=p_i-ru_i,\ y_i'=p_i-rv_i : i=1,\dots,4\,\}.
+\]
+
+\begin{theorem}\label{thm:main}
+Let $d\ge2$ and $0<r<(2-\sqrt3)/24$. The $r$-minimizers for $M_8(r)$ in $\R^d$ are exactly
+$\St_1$ and $\St_2$, and
+$G^{\mathrm{ball}}_{\St_k}=G^{\mathrm{loc}}_{\St_k}=\{p_1,p_2,p_3,p_4\}$ for $k=1,2$.
+Consequently the answer to Question~1.6 is negative in every dimension $d\ge2$, and the answer
+to Question~2.8 is positive for the finite planar set $\{p_1,p_2,p_3,p_4\}$, whose two Steiner
+trees are full.
+\end{theorem}
+
+\begin{theorem}\label{thm:sharp}
+Let $d\ge2$.
+\begin{enumerate}
+\item If $\Sigma_1,\Sigma_2$ are $r$-minimizers of positive length for a compact $M$ with
+$G_{\Sigma_1}=G_{\Sigma_2}=G$ (for either definition) and $|G|\le3$, then $\Sigma_1=\Sigma_2$.
+\item If $\St_1$ and $\St_2$ are both $r$-minimizers for a finite set $M$, then $|M|\ge8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:inverse}
+Let $\A=\{p_1,\dots,p_n\}\subset\R^d$ be finite, $n\ge2$, and let $\St(\A)$ be its set of Steiner
+trees. For $S\in\St(\A)$ let $w_i(S)$ be the sum of the outgoing unit edge vectors of $S$ at $p_i$
+and $V_+(S)=\{i:w_i(S)\ne0\}$. Let $M_{\mathrm{fin}}(\A,r)$ consist of the points
+$p_i-r\,w_i(S)/|w_i(S)|$ for $S\in\St(\A)$, $i\in V_+(S)$, together with $p_i+re_1$ for every $i$
+lying in no $V_+(S)$. There is $r_0(\A)>0$ such that for $0<r<r_0(\A)$ and every compact $M$ with
+$M_{\mathrm{fin}}(\A,r)\subseteq M\subseteq\bigcup_i\partial B_r(p_i)$, the $r$-minimizers for
+$M$ are exactly the elements of $\St(\A)$.
+\end{theorem}
+
+In particular every Steiner tree of every finite set is a maximal distance minimizer for a
+finite set, which answers Question~2.8 for all finite $\A$. For $\A=\{p_1,\dots,p_4\}$ one has
+$M_{\mathrm{fin}}(\A,r)=M_8(r)$, and Theorem~\ref{thm:main} makes $r_0$ explicit.
+
+\begin{theorem}\label{thm:infinite}
+Let $q_0=(-\frac1{100},-\frac1{100})$, let $K\subset[q_0,p_1]$ be an infinite compact totally
+disconnected set containing $q_0$ and $p_1$, and let $\A_\infty=\{p_1,p_2,p_3,p_4\}\cup K$. Then
+$\A_\infty$ has exactly the two Steiner trees $\St_k\cup[q_0,p_1]$ $(k=1,2)$, of length
+$L_5=1+\sqrt3+\sqrt2/100$, and for all small $r>0$ both are $r$-minimizers for the nine-point
+set $M_{\mathrm{fin}}(\A_5,r)$, $\A_5=\{q_0,p_1,p_2,p_3,p_4\}$.
+\end{theorem}
+
+Both trees in Theorem~\ref{thm:infinite} have a terminal of degree two at $p_1$, with angle
+$165^\circ$. By the remark after Question~2.8, for an infinite planar $\A$ a full Steiner tree
+has infinitely many endpoints and is not a minimizer by the finite decomposition of planar
+minimizers \cite{gordeev2022regularity}; Theorem~\ref{thm:infinite} shows that the infinite case
+is not negative in general.
+
+\section{Lemmas}
+
+\begin{lemma}\label{lem:ball}
+Let $p,w\in\R^d$, $|w|=1$, $r>0$ and $z\in\cB_r(p-rw)$. Then
+$-\ip{w}{z-p}\ge|z-p|^2/(2r)$, with $\ip{w}{z-p}=0$ only for $z=p$, and
+$\ip{e}{z-p}\le r(1-\ip{e}{w})$ for every $|e|\le1$.
+\end{lemma}
+
+\begin{proof}
+$r^2\ge|z-p+rw|^2=|z-p|^2+2r\ip{w}{z-p}+r^2$. For the second claim write
+$z-p=(z-(p-rw))-rw$ and use $\ip{e}{z-(p-rw)}\le r$.
+\end{proof}
+
+\begin{lemma}\label{lem:equal}
+Let $T\subseteq\Sigma$ be compact, $T\ne\emptyset$, $\Sigma$ connected and
+$\Hm(\Sigma)\le\Hm(T)<\infty$. Then $\Sigma=T$.
+\end{lemma}
+
+\begin{proof}
+If $q\in\Sigma\setminus T$, choose $\rho>0$ with $B_\rho(q)\cap T=\emptyset$. The image of
+$\Sigma$ under the $1$-Lipschitz map $x\mapsto|x-q|$ is connected, contains $0$ and a value
+$\ge\rho$, so the image of $\Sigma\cap B_\rho(q)$ contains $[0,\rho)$ and
+$\Hm(\Sigma\cap B_\rho(q))\ge\rho$. Hence $\Hm(\Sigma)\ge\Hm(T)+\rho>\Hm(T)$.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+Let $T$ be a finite tree embedded in $\R^d$ and $a_1,\dots,a_4\in T$. The minimal subtree $T_a$
+spanning them is, for one of the three pairings, say $\{a_1,a_4\}|\{a_2,a_3\}$, the union of
+five paths $[a_1,s]$, $[a_4,s]$, $[s,t]$, $[t,a_2]$, $[t,a_3]$ with pairwise disjoint interiors
+($s=t$ allowed). If $s=t$, all three pairings occur; otherwise the pairing is unique.
+\end{lemma}
+
+\begin{proof}
+Let $m_j$ be the median of $a_1,a_2,a_j$ in $T_a$ ($j=3,4$); both lie on the path $[a_1,a_2]$.
+If $m_3=m_4$, take $s=m_3$ and $t$ the median of $m_3,a_3,a_4$ (pairing $12|34$); if $m_4$ lies
+between $a_1$ and $m_3$, take $s=m_4$, $t=m_3$ (pairing $14|23$); otherwise $13|24$.
+Uniqueness for $s\ne t$ holds because an interior point of $[s,t]$ separates the pairs.
+\end{proof}
+
+We also use the classical facts that for a finite set $Q$ the infimum of $\Hm$ over continua
+containing $Q$ is attained by a finite embedded tree (a Steiner tree of $Q$), whose edges meet at
+angles $\ge2\pi/3$ \cite{gilbertpollak1968,hwang1992}, and that every continuum of finite length
+containing the square's corners has length $\ge L_0$ with equality only for $\St_1,\St_2$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+The identities
+\begin{gather*}
+u_1+u_4=(1,0)=-(u_2+u_3),\qquad v_1+v_2=(0,1)=-(v_3+v_4),\\
+\ip{u_i}{v_i}=\tfrac{\sqrt3}2,\qquad -\textstyle\sum_i\ip{u_i}{p_i}=-\sum_i\ip{v_i}{p_i}=L_0
+\end{gather*}
+are checked directly.
+
+\emph{Admissibility and energetic points.} Both trees lie in $Q=[0,1]^2\times\{0\}$ and contain
+the corners. For $z\in Q$ we have $\ip{u_1}{z-p_1}\ge0$, and similarly for every pair
+$(p_i,u_i)$, $(p_i,v_i)$. By Lemma~\ref{lem:ball} applied to $y=p_i-ru_i$,
+$|z-y|^2=|z-p_i|^2+2r\ip{u_i}{z-p_i}+r^2\ge r^2$ with equality only at $z=p_i$. Hence for
+$y\in M_8(r)$ attached to $p_i$, $\cB_r(y)\cap\St_k=\{p_i\}$ and $B_r(y)\cap\St_k=\emptyset$.
+This gives $M_8(r)\subset\cB_r(\St_k)$ and $G^{\mathrm{ball}}_{\St_k}=\{p_1,\dots,p_4\}$. Removing
+$B_\varepsilon(p_i)$ leaves a compact set at distance $>r$ from $y_i$, so $p_i\in
+G^{\mathrm{loc}}_{\St_k}$; for $x\ne p_i$ and $\varepsilon<\min_i|x-p_i|$ all corners remain and
+$F_{M_8(r)}$ stays equal to $r$. So $G^{\mathrm{loc}}_{\St_k}=\{p_1,\dots,p_4\}$. The point $s_B$
+lies on $\St_2$ but not on $\St_1$, so $\St_1\ne\St_2$.
+
+\emph{Minimality.} Let $\Sigma$ be admissible with $\Hm(\Sigma)\le L_0$. Choose
+$z_i\in\Sigma\cap\cB_r(y_i)$ and $w_i\in\Sigma\cap\cB_r(y_i')$; then $|z_i-p_i|,|w_i-p_i|\le2r$.
+Let $T$ be a Steiner tree of $\{z_i,w_i\}$, so $\Hm(T)\le\Hm(\Sigma)\le L_0$, and let $T_z,T_w\subseteq T$
+be the subtrees spanning the $z_i$ and the $w_i$. Path lengths are bounded below by the distances
+of their endpoints, and $|b-a|\ge\ip{e}{b-a}$ for $|e|\le1$.
+
+\emph{Case 1: $T_z$ has pairing $14|23$.} With hubs $s,t$ and the directions
+$u_1,u_4,u_1+u_4,u_2,u_3$ on the five paths, the hub terms cancel and Lemma~\ref{lem:ball} gives
+\[
+L_0\ge\Hm(T_z)\ge-\sum_i\ip{u_i}{z_i}=L_0-\sum_i\ip{u_i}{z_i-p_i}\ge L_0+\frac1{2r}\sum_i|z_i-p_i|^2 .
+\]
+Hence $z_i=p_i$ for all $i$ and $\Hm(\Sigma)=L_0$, so $\Sigma$ is a shortest continuum through the
+corners, that is, $\Sigma\in\{\St_1,\St_2\}$.
+
+\emph{Case 2: $T_w$ has pairing $12|34$.} The same argument with the $v_i$, $v_1+v_2=(0,1)$ and
+$v_3+v_4=(0,-1)$.
+
+\emph{Case 3: $T_z$ or $T_w$ has pairing $13|24$.} Then
+$\Hm(T)\ge|z_1-z_3|+|z_2-z_4|\ge2\sqrt2-8r>L_0$, since $8r<(2-\sqrt3)/3<2\sqrt2-L_0$.
+
+\emph{Case 4: otherwise.} By Lemma~\ref{lem:split}, $T_z$ has pairing $12|34$ with hubs
+$s_B\ne s_T$ and $T_w$ has pairing $14|23$ with distinct hubs. Pick $x$ in the open path
+$(s_B,s_T)$ of $T_z$ which is not a vertex of $T$; then $T\setminus\{x\}$ has two components,
+$U_B\ni z_1,z_2$ and $U_T\ni z_3,z_4$. If $w_1,w_2\in U_B$ and $w_3,w_4\in U_T$ then $x$ separates
+$\{w_1,w_2\}$ from $\{w_3,w_4\}$, contradicting the pairing of $T_w$. The reflections of the square
+in the lines $x_1=\frac12$ and $x_2=\frac12$ preserve $M_8(r)$, the pairings and the partition
+$\{1,2\}|\{3,4\}$, and act transitively on the corners, so we may assume $w_1\in U_T$. Let $q$ be
+the point of $T_z$ nearest to $w_1$ along $T$; the path $[q,w_1]$ meets $T_z$ only in $q$, and
+$q\in T_z\cap\overline{U_T}$.
+
+\emph{4a: $|q-w_1|\ge r$.} Calibrating $T_z$ with the $v_i$ and using
+Lemma~\ref{lem:ball} with $e=v_i$, $w=u_i$,
+\[
+\Hm(T)\ge\Hm(T_z)+|q-w_1|\ge L_0-\sum_i\ip{v_i}{z_i-p_i}+r\ge L_0-4r\Big(1-\frac{\sqrt3}2\Big)+r
+=L_0+(2\sqrt3-3)r>L_0 .
+\]
+
+\emph{4b: $|q-w_1|<r$.} Then $|q-p_1|<3r$. If $q$ lies on $[s_T,z_3]$ or $[s_T,z_4]$, the
+paths $z_1\to z_2$, $q\to z_3$, $q\to z_4$ in $T_z$ have disjoint interiors and
+\[
+\Hm(T_z)\ge|z_1-z_2|+|q-z_3|+|q-z_4|>(1-4r)+(\sqrt2-5r)+(1-5r)=2+\sqrt2-14r>L_0 .
+\]
+If $q$ lies on $[x,s_T]$, the paths $z_2\to q$ and the tripod $q,z_3,z_4$ around $s_T$ have
+disjoint interiors. Calibrating the tripod with $e_q=(0,1)$, $e_3=v_3$, $e_4=v_4$ (which sum to
+zero, with $-\ip{e_q}{p_1}-\ip{e_3}{p_3}-\ip{e_4}{p_4}=1+\frac{\sqrt3}2$),
+\[
+\Hm(T_z)>(1-5r)+\Big(1+\frac{\sqrt3}2-7r\Big)=2+\frac{\sqrt3}2-12r\ge L_0 ,
+\]
+because $12r<1-\frac{\sqrt3}2$ is equivalent to $r<(2-\sqrt3)/24$.
+
+All cases with $\Sigma\notin\{\St_1,\St_2\}$ are contradictory, so every admissible $\Sigma$ has
+length $\ge L_0$, with equality exactly for $\St_1,\St_2$. \qed
+
+\section{Proof of Theorem~\ref{thm:sharp}}
+
+\emph{(1).} Let $\Sigma$ be an $r$-minimizer of positive length. Then $G^{\mathrm{loc}}_\Sigma
+\subseteq G^{\mathrm{ball}}_\Sigma$ (take a limit of points $y_\varepsilon\in M$ witnessing the
+removal condition). Points of $\Sigma\setminus G^{\mathrm{loc}}_\Sigma$ have a neighbourhood in
+$\Sigma$ that is a segment or a regular tripod \cite{paolini2004}, and the angle between tangent
+rays at any point is at least $2\pi/3$ \cite{gordeev2022regularity}. A loop-free continuum of
+finite length is a dendrite; its endpoints lie in $G^{\mathrm{loc}}_\Sigma$, so for
+$|G^{\mathrm{loc}}_\Sigma|\le3$ it is a finite tree with at most three leaves, straight away from
+$G^{\mathrm{loc}}_\Sigma$ and its branch point. If $|G^{\mathrm{loc}}_\Sigma|=2$, $\Sigma$ is the
+segment joining the two points. If $G^{\mathrm{loc}}_\Sigma=\{a,b,c\}$: when the triangle $abc$
+has an angle $\ge2\pi/3$, say at $b$, no bend at $a$ or $c$ and no interior $120^\circ$ branch
+point is possible, so $\Sigma=[a,b]\cup[b,c]$; otherwise no bend is possible and $\Sigma$ is the
+tripod at the Fermat point. In each case $\Sigma$ is determined by $G^{\mathrm{loc}}_\Sigma$.
+For the ball definition, if $G^{\mathrm{loc}}_{\Sigma_1}\subsetneq G$ then $|G|=3$, $\Sigma_1=[a,b]$
+and the third point $c\in(a,b)$; then $G^{\mathrm{loc}}_{\Sigma_2}\subseteq\{a,b,c\}$ and
+$\{a,b\}\subseteq G\subseteq\Sigma_2$ force $\Sigma_2=[a,b]$.
+
+\emph{(2).} For $k=1,2$ and a corner $p_i$ let $K_i^{(k)}=\{y\in M:\cB_r(y)\cap\St_k=\{p_i\}\}$
+and $K_i=K_i^{(1)}\cup K_i^{(2)}$. Since all corners lie on both trees, $y\in K_i$ implies
+$|y-p_i|=r$ and $|y-p_j|>r$ for $j\ne i$; so $K_1,\dots,K_4$ are pairwise disjoint. Write
+$y=p_i-r\nu_y$ for $y\in K_i^{(1)}$. Suppose $w$ satisfies $\ip{w}{u_i}>0$ and $\ip{w}{\nu_y}<0$
+for all $y\in K_i^{(1)}$. Each $y\in M\setminus K_i^{(1)}$ has a point $x_y\ne p_i$ of
+$\St_1\cap\cB_r(y)$; as $M$ is finite we may choose $\delta>0$ smaller than all $|x_y-p_i|$ and
+than the edge at $p_i$. Replace the piece $[p_i,p_i+\delta u_i]$ of $\St_1$ by
+$[p_i+\varepsilon w,p_i+\delta u_i]$. For small $\varepsilon>0$ this is shorter, since
+$|\delta u_i-\varepsilon w|^2=\delta^2-2\delta\varepsilon\ip{w}{u_i}+\varepsilon^2|w|^2$, still
+covers every $y\in K_i^{(1)}$, since $|p_i+\varepsilon w-y|^2=r^2+2r\varepsilon\ip{w}{\nu_y}+
+\varepsilon^2|w|^2$, and still contains every $x_y$. This contradicts minimality. With $w=u_i$
+this shows $K_i^{(1)}\ne\emptyset$. If $K_i=\{y\}$, then $K_i^{(1)}=\{y\}$, and $\nu_y\ne u_i$ would
+allow $w=u_i-\nu_y$, for which $\ip{w}{u_i}=1-\ip{\nu_y}{u_i}>0$ and
+$\ip{w}{\nu_y}=\ip{u_i}{\nu_y}-1<0$; hence $\nu_y=u_i$, and likewise $\nu_y=v_i$, which is false.
+So $|K_i|\ge2$ and $|M|\ge8$. \qed
+
+\section{Proof of Theorem~\ref{thm:inverse}}
+
+$\St(\A)$ is finite \cite{gilbertpollak1968,hwang1992}, every $S\in\St(\A)$ contains $\A$, and so
+$M\subseteq\bigcup_i\partial B_r(p_i)\subseteq\cB_r(S)$: every $r$-minimizer has length at most
+$L=L_{\min}(\A)$. If the theorem fails, there are $r_k\to0$, sets $M_k$ as in the statement and
+$r_k$-minimizers $\Sigma_k\notin\St(\A)$ (if some $S\in\St(\A)$ were not a minimizer, a minimizer
+would be shorter than $L$).
+
+\emph{Step 1.} Each $M_k$ meets every sphere $\partial B_{r_k}(p_i)$, so
+$\dist(p_i,\Sigma_k)\le2r_k$. By Blaschke's theorem a subsequence converges in the Hausdorff
+metric to a continuum $\Sigma_0\supseteq\A$, and by Go\l\k{a}b's theorem
+\cite{ambrosiotilli2004} $\Hm(\Sigma_0)\le L$. So $S:=\Sigma_0\in\St(\A)$ and
+$\varepsilon_k:=d_H(\Sigma_k,S)\to0$.
+
+\emph{Step 2.} Regard $S$ as a finite tree whose vertices are the terminals and the Steiner
+points, with edges of length $\ge\ell>0$. For an edge $e=[a,b]$ let $\pi_e(x)=\ip{x-a}{u_e}$,
+$u_e=(b-a)/|b-a|$, $\delta=\ell/4$, and let $K_e$ be the set of points within $\varepsilon_0$ of
+$e$ with $\delta<\pi_e<|e|-\delta$; since edges meet at angles $\ge2\pi/3$, for small
+$\varepsilon_0$ these cylinders have disjoint closures and stay away from $S\setminus e$ and from
+the balls $\cB_{\delta/2}(p_i)$. For large $k$, $\Sigma_k$ avoids the lateral boundary of $K_e$,
+and every point of $\Sigma_k$ within $r_k$ of $M_k$ lies within $2r_k<\delta/2$ of $\A$. Each slice
+$H_{e,t}=K_e\cap\pi_e^{-1}(t)$ separates $\A$ inside the $\varepsilon_0$-neighbourhood of $S$, so
+it meets $\Sigma_k$. We claim some slice meets $\Sigma_k$ in exactly one point. Otherwise every
+slice meets it at least twice. By the Eilenberg inequality \cite[2.10.25]{federer1969},
+$\int\#(H_{e,t}\cap\Sigma_k)\,dt\le\Hm(\Sigma_k)\le L$, so there are $t_1<t_2$ in the first and last
+thirds of $(\delta,|e|-\delta)$ with at most $N=\lfloor6L/\ell\rfloor+1$ points on each slice, and
+$t_2-t_1\ge\ell/6$. Remove $\Sigma_k\cap\pi_e^{-1}(t_1,t_2)\cap K_e$, which has length
+$\ge2(t_2-t_1)$, and add segments joining the points on each of the two slices (at most $2N-2$
+segments of length $\le2\varepsilon_k$) and one segment between the slices (length
+$\le t_2-t_1+2\varepsilon_k$). By the boundary bumping theorem every component of the remainder
+meets the two slices, so the new set is connected; it still covers $M_k$ and is shorter by at
+least $\ell/6-(4N-2)\varepsilon_k>0$, contradicting minimality.
+
+\emph{Step 3.} Fix $k$ large and the single crossing points $x_e$. For $i\in V_+(S)$ choose
+$z_i\in\Sigma_k\cap\cB_{r_k}(p_i-r_kw_i/|w_i|)$ and let $T_k\subseteq\Sigma_k$ be a shortest
+continuum containing these points (it exists by Blaschke and Go\l\k{a}b and is a finite tree).
+Every leaf of $S$ is in $V_+(S)$, so every slice $H_{e,t_e}$ separates these points and $T_k$
+passes through $x_e$. The slices cut the neighbourhood of $S$ into regions $C_v$, $v\in V(S)$, and
+$T_k\cap\overline{C_v}$ is a subtree containing the $x_e$ with $e\ni v$ (a path of $T_k$ leaving
+$\overline{C_v}$ and returning would cross some slice twice). Choose hubs $s_v$: $s_v=z_i$ at a
+leaf $p_i$; $s_v=x_{e_1}$ at a straight terminal of degree two; the median of
+$z_i,x_{e_1},x_{e_2}$ at a bent terminal of degree two; the median of the three crossing points
+at a vertex of degree three. This yields paths $P_e$ from $s_a$ to $s_b$ for $e=[a,b]$, and stubs
+$P_i$ from $z_i$ to $s_{p_i}$ at bent terminals, with disjoint interiors. At a bent terminal the
+angle $\theta\ge2\pi/3$ gives $|w_i|=2\cos(\theta/2)\le1$. Hence
+\[
+L\ge\Hm(T_k)\ge\sum_e\ip{u_e}{s_b-s_a}+\sum_{\text{bent }i}\ip{w_i}{s_{p_i}-z_i}
+=-\sum_{i\in V_+(S)}\ip{w_i}{z_i}=L-\sum_{i\in V_+(S)}\ip{w_i}{z_i-p_i},
+\]
+because the coefficient of each hub vanishes (the outgoing vectors at a Steiner point or a
+terminal of degree three sum to zero) and $L=-\sum_{i\in V_+(S)}\ip{w_i}{p_i}$. By
+Lemma~\ref{lem:ball} the last sum is $\le0$, so equality holds throughout.
+
+\emph{Step 4.} Equality gives $z_i=p_i$, $s_b-s_a\in\R_{\ge0}u_e$ for every edge, and at a bent
+terminal $s_{p_i}-p_i\in\R_{\ge0}w_i$, with $s_{p_i}=p_i$ if $|w_i|<1$. Suppress straight
+terminals and set $\Delta(v)=s_v-v$. The set $U=\{v:\Delta(v)\ne0\}$ consists of vertices of
+degree three and bent terminals with angle $2\pi/3$. If $U\ne\emptyset$, the forest spanned by
+$U$ has a vertex $v$ with at most one neighbour in $U$. If $\deg v=3$, then $\Delta(v)$ is parallel
+to two edge directions meeting at $2\pi/3$; if $v$ is a bent terminal, $\Delta(v)$ is parallel to
+an edge direction and to $w_i$, which meet at angle $\pi/3$ or $2\pi/3$. Two unit vectors with
+$|\ip{a}{b}|<1$ are linearly independent, so $\Delta(v)=0$, a contradiction. Thus $s_v=v$ for
+all unsuppressed vertices $v$; along every compressed edge (including any suppressed straight
+terminals), the concatenated path in $T_k$ joins its endpoints $a$ and $b$ with calibrated length
+$|b-a|$ and hence equals the straight segment $[a,b]$. Therefore $S\subseteq T_k\subseteq\Sigma_k$,
+and Lemma~\ref{lem:equal} gives $\Sigma_k=S$, a contradiction. \qed
+
+\section{Proof of Theorem~\ref{thm:infinite}}
+
+Let $d_1=(\frac{\sqrt2}2,\frac{\sqrt2}2)$ and $\lambda=|q_0p_1|=\sqrt2/100$. First,
+$\St(\A_5)=\{\St_k\cup[q_0,p_1]\}$. Let $T$ be a Steiner tree of $\A_5$, so $\Hm(T)\le L_5$, let
+$T_0\subseteq T$ span the corners and let $x$ be the point of $T_0$ nearest to $q_0$ along $T$.
+If $|q_0-x|\ge\lambda$, then $\Hm(T)\ge L_0+\lambda=L_5$ with equality only if $T_0\in\{\St_1,\St_2\}$
+and $[q_0,x]$ is a segment of length $\lambda$; the only point of the square at distance
+$\le\lambda$ from $q_0$ is $p_1$. If $|q_0-x|<\lambda$, then $|x-p_1|<2\lambda$, and by
+Lemma~\ref{lem:split}:
+\begin{itemize}
+\item pairing $13|24$: $\Hm(T)\ge2\sqrt2>L_5$;
+\item pairing $14|23$ with $x$ on $[p_1,s]$: calibrate $[q_0,x]$, $[p_1,x]$, $[x,s]$ and the
+remaining four paths by $d_1$, $u_1-d_1$, $u_1,u_4,u_1+u_4,u_2,u_3$; the hub terms cancel and the
+constant is $\lambda+L_0=L_5$; since $|u_1-d_1|=2\sin(7.5^\circ)<1$ and $x\ne p_1$, the inequality is
+strict;
+\item pairing $14|23$ with $x$ on $[p_4,s]\cup[s,t]$: $\Hm(T_0)\ge|p_4-x|+(1+\frac{\sqrt3}2-|x-p_1|)
+>2+\frac{\sqrt3}2-4\lambda>L_5$, calibrating the tripod $x,p_2,p_3$ by $(1,0),u_2,u_3$;
+\item pairing $14|23$ with $x$ on $[t,p_2]$ or $[t,p_3]$: $\Hm(T_0)>1+(\sqrt2-2\lambda)+(1-2\lambda)>L_5$;
+\item pairing $12|34$: reflect in the diagonal $x_1=x_2$, which fixes $q_0,p_1,p_3$.
+\end{itemize}
+Next, a Steiner set $\St$ of a compact totally disconnected $\A$ contains $\A$: if $k\in\A\setminus\St$
+and $B_\rho(k)\cap\St=\emptyset$, the component of $k$ in $(\St\cup\A)\cap\cB_{\rho/2}(k)$ meets
+$\partial B_{\rho/2}(k)$ by boundary bumping, and it lies in $\A$, contradicting total
+disconnectedness. So a Steiner set of $\A_\infty$ is a continuum containing $\A_5$, of length
+$\ge L_5$, with equality only for $\St_k\cup[q_0,p_1]$, which contain $\A_\infty$. Finally
+Theorem~\ref{thm:inverse} applies to $\A_5$: $M_{\mathrm{fin}}(\A_5,r)$ consists of
+$q_0-rd_1$, the two points $p_1-r\,w/|w|$ for $w=u_1-d_1$ and $w=v_1-d_1$, and $p_i-ru_i$,
+$p_i-rv_i$ for $i=2,3,4$; nine points. Since $\A_5\subseteq\A_\infty$ and both trees contain
+$\A_\infty$, they are Steiner trees of $\A_\infty$ and $r$-minimizers for $M_{\mathrm{fin}}(\A_5,r)$. \qed
+
+\section{Verification}
+
+The metric and algebraic parts of Theorem~\ref{thm:main} are formalized in Lean~4 with Mathlib
+in a real inner product space containing an orthonormal pair (in particular in every $\R^d$,
+$d\ge2$): Lemma~\ref{lem:ball}; Lemma~\ref{lem:equal} for $\Hm$ in a metric space; admissibility,
+$\St_1\ne\St_2$, the polygonal lengths and both energetic sets; the calibration inequalities of
+Cases~1--4; the shortening, covering, disjointness and counting steps of
+Theorem~\ref{thm:sharp}(2); the linear independence used in Step~4 of
+Theorem~\ref{thm:inverse}; and the calibration and margins of Theorem~\ref{thm:infinite} for
+the pairing $14|23$. Existence and structure of Steiner trees, Lemma~\ref{lem:split}, the
+reduction of an arbitrary continuum to a finite tree, Theorem~\ref{thm:sharp}(1) and the
+compactness arguments of Theorem~\ref{thm:inverse} are not formalized. A Python script checks the
+identities in exact arithmetic over $\mathbb{Q}(\sqrt3)$, the case margins at the threshold, the
+calibration bounds on random configurations in $\R^3$, and the fifteen full topologies of $\A_5$.
+
+\begin{thebibliography}{9}
+\bibitem{ambrosiotilli2004} L.~Ambrosio and P.~Tilli, \emph{Topics on Analysis in Metric Spaces},
+Oxford University Press, 2004.
+\bibitem{basok2022inverse} M.~Basok, D.~Cherkashin and Y.~Teplitskaya, Inverse maximal and
+average distance minimizer problems, arXiv:2212.01903.
+\bibitem{cherkashin2022overview} D.~Cherkashin and Y.~Teplitskaya, An overview of maximal
+distance minimizers problem, \emph{Serdica J. Comput.} 18 (2024), 125--155.
+\bibitem{federer1969} H.~Federer, \emph{Geometric Measure Theory}, Springer, 1969.
+\bibitem{gilbertpollak1968} E.~N.~Gilbert and H.~O.~Pollak, Steiner minimal trees,
+\emph{SIAM J. Appl. Math.} 16 (1968), 1--29.
+\bibitem{gordeev2022regularity} A.~Gordeev and Y.~Teplitskaya, On regularity of maximal distance
+minimizers in $\R^n$, \emph{Ann. Sc. Norm. Super. Pisa Cl. Sci.} 26 (2025), 1639--1663.
+\bibitem{hwang1992} F.~K.~Hwang, D.~S.~Richards and P.~Winter, \emph{The Steiner Tree Problem},
+North-Holland, 1992.
+\bibitem{paolini2004} E.~Paolini and E.~Stepanov, Qualitative properties of maximum distance
+minimizers and average distance minimizers in $\R^n$, \emph{J. Math. Sci.} 122 (2004), 3290--3309.
+\bibitem{teplitskaya2025} Y.~Teplitskaya, Open problems on Steiner trees and maximal distance
+minimizers, arXiv:2511.18217, 2025.
+\end{thebibliography}
+
+\end{document}

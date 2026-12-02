@@ -1,0 +1,385 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\alphw}{\mathrm{alph}}
+\newcommand{\lssns}{\mathrm{lssns}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\nxt}{\mathrm{next}}
+\newcommand{\Sig}{\Sigma}
+
+\title{The longest shortest string outside a binary regular language:\\ the exponent is one half}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a regular expression $E$ over $\{0,1\}$ let $\lssns(E)$ be the length of a shortest word not in
+$L(E)$ (and $0$ if $L(E)=\{0,1\}^*$), and let $h(n)$ be the maximum of $\lssns(E)$ over expressions of
+alphabetic width $n$. Ellul, Krawetz, Shallit and Wang (2005, Open Problem~6) showed
+$2^{n/75}<h(n)\le 2^n$ and asked for better bounds. We prove
+\[
+2^{\frac n2-(\frac14+o(1))\frac{n\log_2\log_2 n}{\log_2 n}}\;\le\; h_1(n)\;\le\; h(n)\;\le\;
+2^{\frac n2+(\frac{\log_2 e}{2\sqrt2}+o(1))\sqrt{n\ln n}},
+\]
+where $h_1(n)$ is the largest $|W|$ such that $\{0,1\}^*\setminus L(E)=\{W\}$ for some $E$ of width $n$.
+Hence $\log_2 h(n)/n\to\frac12$ and $\log_2 h_1(n)/n\to\frac12$. The upper bound follows the method of
+Martynova and Okhotin (2025); the lower bound is an explicit expression whose complement is a single
+counter word, in which every long-distance check shares one copy of $\Sig^{k+2}$. The definitions,
+the width bound of the construction, the counter and weight lemmas, the reachable-subset counting of
+the upper bound and the rate computation are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Sig=\{0,1\}$. For a regular expression $E$ (built from $\emptyset$, $\varepsilon$, $0$, $1$
+with $+$, concatenation and ${}^*$), the \emph{alphabetic width} $|\alphw(E)|$ is the number of
+occurrences of the symbols $0$ and $1$ in $E$, counted with multiplicity. Ellul, Krawetz, Shallit and
+Wang~\cite{EKSW} define
+\[
+\lssns(E)=\begin{cases}\min\{|x|:x\in\Sig^*\setminus L(E)\}, & L(E)\ne\Sig^*,\\ 0, & L(E)=\Sig^*,\end{cases}
+\qquad h(n)=\max_{|\alphw(E)|=n}\lssns(E),
+\]
+and ask in Open Problem~6 for a closed form for $h(n)$ or better upper and lower bounds than
+$2^{n/75}<h(n)\le 2^n$ (their Theorem~33 and the subset construction). We also consider
+\[
+h_1(n)=\max\bigl\{|W|:\ \exists E,\ |\alphw(E)|=n,\ \Sig^*\setminus L(E)=\{W\}\bigr\},
+\]
+so $h_1(n)\le h(n)$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+As $n\to\infty$,
+\[
+\frac n2-\Bigl(\frac14+o(1)\Bigr)\frac{n\log_2\log_2 n}{\log_2 n}\;\le\;\log_2 h_1(n)\;\le\;
+\log_2 h(n)\;\le\;\frac n2+\Bigl(\frac{\log_2 e}{2\sqrt2}+o(1)\Bigr)\sqrt{n\ln n}.
+\]
+In particular $\lim_{n\to\infty}\log_2 h(n)/n=\lim_{n\to\infty}\log_2 h_1(n)/n=\frac12$.
+\end{theorem}
+
+The upper bound is the bound of Martynova and Okhotin~\cite{MO} on the number of states of a DFA
+equivalent to an expression of alphabetic width $n$; since a shortest rejected word visits each
+state of the DFA at most once, it bounds $h(n)$ as well. We give a self-contained account of their
+argument for the binary alphabet in Section~\ref{sec:upper}. Martynova and Okhotin do not consider
+$\lssns$, and their lower-bound expressions reject the word $1$; the lower bound for $h$ and $h_1$
+is new and is proved in Section~\ref{sec:lower}.
+
+\begin{corollary}\label{cor:alphabet}
+For every fixed finite alphabet $\Sig'$ with $|\Sig'|\ge 2$, the analogous function $h_{\Sig'}$
+satisfies $\log_2 h_{\Sig'}(n)/n\to\frac12$.
+\end{corollary}
+
+\begin{proof}
+The upper bound is~\cite[Theorem~1]{MO}, which holds for every alphabet. For the lower bound, add
+$\Sig'^*(\Sig'\setminus\{0,1\})\Sig'^*$ to the expression of Theorem~\ref{thm:lower}; this costs
+$O(|\Sig'|)$ symbols and does not change the complement.
+\end{proof}
+
+\section{The upper bound}\label{sec:upper}
+
+Fix $E$ over $\{0,1\}$ with $n_a$ occurrences of the letter $a$, $n_0+n_1=n$.
+
+\begin{lemma}[Glushkov~\cite{Glushkov}]\label{lem:glushkov}
+$L(E)$ is accepted by an $\varepsilon$-free NFA with states $\{q_0\}\sqcup Q_0\sqcup Q_1$,
+$|Q_a|=n_a$, in which every $a$-transition ends in $Q_a$.
+\end{lemma}
+
+\begin{proof}
+Take the position automaton: the states other than $q_0$ are the symbol occurrences of $E$, and a
+transition reading $a$ enters an occurrence of $a$.
+\end{proof}
+
+Write $\Delta(S,w)$ for the set of states reached from $S$ by $w$.
+
+\begin{lemma}\label{lem:pigeon}
+If some word is rejected and every set $\Delta(\{q_0\},w)$ lies in a family $\mathcal R$, then some
+rejected word has length less than $|\mathcal R|$.
+\end{lemma}
+
+\begin{proof}
+If a rejected $w$ has $|w|\ge|\mathcal R|$, two of its $|w|+1$ prefixes $w_{<i}$, $w_{<j}$ ($i<j$)
+reach the same set; deleting $w_i\cdots w_{j-1}$ gives a shorter rejected word.
+\end{proof}
+
+\begin{lemma}[Schur]\label{lem:schur}
+Let $S\subseteq\mathbb Z_{\ge1}$ be closed under addition with $\gcd S=d$, and suppose
+$B\subseteq S\cap[1,M]$ has $\gcd B=d$. Then every multiple of $d$ that is at least $M^2$ lies in $S$.
+\end{lemma}
+
+\begin{proof}
+Divide by $d$. Let $b_1\in B$ and let $A_r$ be the residues modulo $b_1$ of sums of at most $r$
+elements of $B$. If $A_{r+1}=A_r$ then $A_r$ is closed under adding $B$, hence equals
+$\mathbb Z/b_1$. So every residue is represented by a sum of at most $b_1-1$ elements, of size below
+$(M/d)^2$; adding multiples of $b_1$ gives every larger integer.
+\end{proof}
+
+\begin{lemma}\label{lem:unary}
+Let $G$ be a digraph on $m$ vertices, $T\subseteq V(G)$, and $R_k$ the set of endpoints of walks of
+length $k$ from $T$. Let $g(m)$ be Landau's function, the largest $\mathrm{lcm}$ of a partition of
+$m$. Then there is $P\le g(m)$ with $R_k\subseteq R_{k+P}$ for all $k\ge 10m^3$, and consequently
+$|\{R_k:k\ge0\}|\le 10m^3+(m+1)g(m)$.
+\end{lemma}
+
+\begin{proof}
+Let $C_1,\dots,C_r$ be the strongly connected components, of sizes $c_i$, and for each component
+containing an edge let $d_i$ be the $\gcd$ of its cycle lengths, so $d_i\le c_i$ and
+$P=\mathrm{lcm}\{d_i\}\le g(m)$. For $x\in C_i$, the closed-walk lengths at $x$ form a semigroup whose
+elements in $[1,3c_i]$ already have $\gcd$ $d_i$ (go from $x$ to a simple cycle and back, with and
+without the cycle), so by Lemma~\ref{lem:schur} it contains all multiples of $d_i$ that are at least
+$9c_i^2$. Any two walks in $C_i$ between the same endpoints have lengths congruent modulo $d_i$, so a
+walk of length $\ell\ge 9c_i^2+c_i$ inside $C_i$ can be replaced by one of length $\ell+P$. A walk of
+length $k\ge 10m^3$ visits each component in one contiguous piece and crosses at most $m-1$ edges
+between components, so some piece has length at least $10m^2$; lengthening it by $P$ shows
+$R_k\subseteq R_{k+P}$. For each residue class modulo $P$ the sets $R_{10m^3+r+jP}$ form an
+increasing chain, which has at most $m+1$ distinct members.
+\end{proof}
+
+The counting step at the end of this proof (an eventually monotone chain with period $P$ takes at
+most $K+P(m+1)$ values) is formalized in Lean; the existence of $P\le g(m)$ is not.
+
+\begin{theorem}\label{thm:upper}
+$h(n)\le 2^{\frac n2+(\frac{\log_2 e}{2\sqrt2}+o(1))\sqrt{n\ln n}}$.
+\end{theorem}
+
+\begin{proof}
+By symmetry let $n_0\le n_1$; if $n_0=0$ the word $0$ is rejected. Take the automaton of
+Lemma~\ref{lem:glushkov}. A reachable set is $\{q_0\}$, a subset of $Q_0$ (after a word ending in
+$0$) or a subset of $Q_1$, so there are at most
+\begin{equation}\label{eq:A}
+A=1+2^{n_0}+2^{n_1}
+\end{equation}
+of them. Alternatively, write a word as $u1^t$ with $u$ empty or ending in $0$: then
+$\Delta(\{q_0\},u)\in\{\{q_0\}\}\cup 2^{Q_0}$, and $\Delta(\{q_0\},u1^t)$ runs along a unary
+trajectory of the $1$-transitions, which after one step stays in $Q_1$. By Lemma~\ref{lem:unary}
+there are at most
+\begin{equation}\label{eq:B}
+B=(1+2^{n_0})\bigl(1+10n_1^3+(n_1+1)g(n_1)\bigr)
+\end{equation}
+reachable sets. If $U:=1+10n_1^3+(n_1+1)g(n_1)\le 4^d$ then
+\begin{equation}\label{eq:bal}
+\min(A,B)^2\le 9\cdot 2^{n+2d}:
+\end{equation}
+if $n_1\le n_0+2d$ use $A\le 3\cdot 2^{n_1}$, otherwise use $B\le 2\cdot 2^{n_0}4^d$ and
+$2n_0+4d<n+2d$. By Landau's theorem $\ln g(m)=(1+o(1))\sqrt{m\ln m}$~\cite{Landau}, so
+$d=(\frac{\log_2 e}{2}+o(1))\sqrt{n_1\ln n_1}$ suffices. Balancing more carefully as
+in~\cite[Section~4]{MO}: when $n_1\le x(n)=\frac n2+\frac{\log_2 e}{2\sqrt2}\sqrt{n\ln n}$ use
+$A\le 2^{n_1+1}$; otherwise $n_0<\frac n2-\frac{\log_2 e}{2\sqrt2}\sqrt{n\ln n}$ and
+$\log_2 B\le n-t+(\log_2e+o(1))\sqrt{t\ln t}$ with $t=n_1$, which is decreasing in $t$ on $[x(n),n]$
+and equals $\frac n2+(\frac{\log_2 e}{2\sqrt2}+o(1))\sqrt{n\ln n}$ at $t=x(n)$. Lemma~\ref{lem:pigeon}
+finishes the proof.
+\end{proof}
+
+Inequality~\eqref{eq:bal} alone already gives $\log_2 h(n)\le\frac n2+O(\sqrt{n\log n})$.
+
+\section{The lower bound}\label{sec:lower}
+
+\subsection{Sub-blocks and the counter}
+
+Fix an even $b\ge4$, let $S=S_{b,b/2}$ be the set of words of length $b$ and weight $b/2$, $M=|S|=
+\binom{b}{b/2}$, and fix an enumeration $g_0,\dots,g_{M-1}$ of $S$ with cyclic successor
+$\nxt(g_i)=g_{(i+1)\bmod M}$. The revolving-door order~\cite{NW} is a Hamiltonian cycle of the
+Johnson graph $J(b,b/2)$, so there each $\nxt(u)$ differs from $u$ by one swap; this is not needed
+below, and the Lean formalization uses the lexicographic order.
+
+\begin{lemma}\label{lem:weight}
+Let $v,w\in\{0,1\}^b$ have equal weight. If $v_r=0$ whenever $w_r=0$, then $v=w$.
+\end{lemma}
+
+\begin{proof}
+$v\le w$ coordinatewise and $\sum v_r=\sum w_r$.
+\end{proof}
+
+For $0\le t<M^s$ let $d_j(t)=\lfloor t/M^j\rfloor\bmod M$ and
+$B_t=g_{d_0(t)}g_{d_1(t)}\cdots g_{d_{s-1}(t)}$ (least significant digit first).
+
+\begin{lemma}\label{lem:carry}
+$d_j(t+1)=(d_j(t)+1)\bmod M$ if $d_i(t)=M-1$ for all $i<j$, and $d_j(t+1)=d_j(t)$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Induction on $j$, using $\lfloor (t+1)/M\rfloor=\lfloor t/M\rfloor+[t\equiv -1\pmod M]$.
+\end{proof}
+
+Whether sub-block $j$ of $B_t$ advances thus depends only on the sub-blocks before it. Let
+$\#=0^{b+1}$, $k=sb$, $L=k+b+3$ and
+\[
+W_{b,s}=\#\,1B_01\,\#\,1B_11\,\#\cdots\#\,1B_{M^s-1}1\,\#,\qquad |W_{b,s}|=M^sL+b+1.
+\]
+Since words of $S$ contain at most $b/2$ consecutive zeros at either end, the occurrences of $\#$ in
+$W_{b,s}$ are exactly at positions $0,L,2L,\dots,M^sL$.
+
+\subsection{The expression}
+
+Let $m_1,\dots,m_\ell\ge2$ be moduli with $\mathrm{lcm}(m_1,\dots,m_\ell)>s$ (in the paper's
+asymptotics, the primes up to $\max(11,\lceil2\ln(n+1)\rceil)$; in the Lean version, $q$ and $q+1$
+with $q=\lfloor\sqrt n\rfloor+2$). Write $\Sig^?=\Sig+\varepsilon$, $S$ also for the union of its
+words, $S_{\ne0}=\sum_{i\ge1}g_i$, $S_{\ne\mathrm{last}}=\sum_{i<M-1}g_i$, and $\bar S'$ for the union of
+the words of length $b$ outside $S\cup\{10^{b-1}\}$. Define $E(b,s,(m_i))$ as the union of:
+\begin{enumerate}
+\item $E_{1a}$: words that do not start with $\pi=\#1$, namely
+  $\sum_{j\le b+1}\pi_{<j}+\sum_{j\le b+1}\pi_{<j}\overline{\pi_j}\Sig^*$; $E_{1b}$: symmetrically, words
+  that do not end with $1\#$.
+\item $E_{1c}=\Sig^*0^{b+2}\Sig^*$ and $E_{1d}=\Sig^*\#11\#\Sig^*$.
+\item $E_{1e}=\Sig^*\#1S^*\bigl(\bar S'\Sig^*+10^{b-1}(1+01)\Sig^*+10^{b-1}0^?+(\Sig^?)^{b-1}\bigr)$.
+\item For each modulus $p$ with $r=s\bmod p$: $E_{\mathrm{len},p}=\Sig^*\#1(S^p)^*R_{p,r}1\#\Sig^*$,
+  where $R_{p,r}$ is the union of $(S^?)^{r-1}$ (if $r>0$) and $S^{r+1}(S^?)^{p-2-r}$ (if $r<p-1$),
+  which matches exactly the $S^j$ with $j<p$, $j\ne r$.
+\item $E_{\mathrm{start}}=\#1g_0^*S_{\ne0}\Sig^*$,
+  $E_{\mathrm{end}1}=\Sig^*\#1S^*S_{\ne\mathrm{last}}g_{M-1}^*1\#$,
+  $E_{\mathrm{end}2}=\Sig^*\#1g_{M-1}g_{M-1}^*1\#\Sig\Sig^*$.
+\item The transition checker
+  \[
+  E_{\mathrm{step}}=\Sig^*\bigl(A_{\mathrm{delim}}+A_{\mathrm{carry0}}+A_{\mathrm{carry1}}\bigr)\Sig^{k+2}1\Sig^*,
+  \]
+  with
+  \begin{align*}
+  A_{\mathrm{delim}}&=\#(\Sig^?)^b,\qquad
+  A_{\mathrm{carry0}}=\#1g_{M-1}^*S_{\ne\mathrm{last}}S^*(\Sig^?)^{b-1}0\Sig^b,\\
+  A_{\mathrm{carry1}}&=\#1g_{M-1}^*\sum_{u\in S}u\sum_{r\in F(u)}\Sig^r,
+  \end{align*}
+  where $F(u)=\{r\in[1,b]:\nxt(u)_r=0\}$ has $b/2$ elements.
+\end{enumerate}
+The word $\Sig^{k+2}$ occurs once in $E$. A match of $A\,\Sig^{k+2}1$ starting at position $i$ with
+$|A\text{-part}|=a$ places a $1$ at position $i+a+k+2$; for the three branches this is the position
+$L$ to the right of a delimiter symbol, of a $0$ in a sub-block without carry, or of a $0$ of
+$\nxt(u)$ in a sub-block with carry.
+
+\begin{theorem}[Singleton complement]\label{thm:singleton}
+For even $b\ge4$, $s\ge1$ and moduli $m_i\ge2$ with $\mathrm{lcm}(m_i)>s$,
+\[
+\Sig^*\setminus L\bigl(E(b,s,(m_i))\bigr)=\{W_{b,s}\},\qquad
+\lssns\bigl(E(b,s,(m_i))\bigr)=M^s(sb+b+3)+b+1.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{$W=W_{b,s}$ is rejected.} It starts with $\#1$, ends with $1\#$, has no $0^{b+2}$ and no empty
+block. Every match of $\#1S^*$ starts at a delimiter $tL$ and consumes $j\le s$ whole sub-blocks of
+$B_t$, because $10^{b-1}\notin S$; what follows is a word of $S$ or $1\#$, which none of the four
+alternatives of $E_{1e}$ matches. A match of $\#1S^*1\#$ spans one block, which has exactly $s$
+sub-blocks, so $E_{\mathrm{len}}$ fails. $B_0=g_0^s$, $B_{M^s-1}=g_{M-1}^s$ and no earlier block equals
+$g_{M-1}^s$, so $E_{\mathrm{start}}$ and $E_{\mathrm{end}}$ fail. In $E_{\mathrm{step}}$, Branch A checks
+positions $(t+1)L,\dots,(t+1)L+b$, which form the next delimiter or lie beyond the end. Branch B starts
+at block $t$, passes the first sub-block that is not $g_{M-1}$ (so $t<M^s-1$), and lands on a $0$ of
+a later sub-block, which by Lemma~\ref{lem:carry} is unchanged in $B_{t+1}$, or on a $0$ of the next
+delimiter; the checked position, $L$ further on, holds $0$ or lies past the end. Branch C reads
+$g_{M-1}^ju$ from a delimiter, so sub-block $j$ receives a carry and the checked position holds the
+corresponding bit of $\nxt(u)$, which is $0$ for $r\in F(u)$, or lies past the end when $t=M^s-1$.
+
+\emph{Every rejected $x$ equals $W$.} (1)~By $E_{1a},E_{1b},E_{1c}$, $x$ starts with $\#1$, ends with
+$1\#$ and contains no $0^{b+2}$. (2)~After any prefix $\#1v_1\cdots v_m$ with $v_i\in S$ the next
+$b$ symbols exist (else $(\Sig^?)^{b-1}$ matches) and either form a word of $S$ or equal
+$10^{b-1}$; in the latter case the next two symbols exist and are $00$ (otherwise $10^{b-1}0^?$ or
+$10^{b-1}(1+01)\Sig^*$ matches), so $1\#$ follows. Iterating, and using $E_{1c}$ and $E_{1d}$, $x$
+factors as $\#1C_01\#1C_11\#\cdots\#1C_{N-1}1\#$ with $C_t\in S^{s_t}$, $s_t\ge1$. (3)~$E_{\mathrm{len},p}$
+forces $s_t\equiv s\pmod p$ for all moduli, hence modulo their $\mathrm{lcm}$, which exceeds $s$;
+so $s_t\ge s$. (4)~By induction the $t$-th delimiter is at $tL$: if it is, then $s_t\ge s$ puts the
+next one at $p_{t+1}\ge(t+1)L$, and Branch A forces $0^{b+1}$ at $(t+1)L$; a delimiter cannot sit
+inside $1C_t1$, so $p_{t+1}=(t+1)L$ and $s_t=s$. (5)~$E_{\mathrm{start}}$ gives $C_0=g_0^s$. If $C_t\ne
+g_{M-1}^s$, Branch C forces the zeros of $\nxt(u_j)$ into sub-block $j$ of $C_{t+1}$ for the sub-blocks
+up to the first one that is not $g_{M-1}$, and Branch B forces the zeros of $u_j$ for the later ones;
+Lemma~\ref{lem:weight} gives equality, and Lemma~\ref{lem:carry} identifies the result with the
+successor block. So $C_t=B_t$, and $E_{\mathrm{end}1},E_{\mathrm{end}2}$ give $N=M^s$.
+\end{proof}
+
+\begin{lemma}[Width]\label{lem:width}
+$|\alphw(E(b,s,(m_i)))|\le 2sb+b2^b+M\bigl(\tfrac34b^2+\tfrac{13}2b+3b\sum_i m_i\bigr)+2b^2+36b+73+(2b+8)\ell$.
+Moreover $0\in L(E)$, so adding $+0$ repeatedly pads $E$ to any larger width without changing $L(E)$.
+\end{lemma}
+
+\begin{proof}
+Counting symbols component by component: $E_{1a},E_{1b}$ have width $(b+2)(b+4)$ each,
+$E_{1c}$ $b+6$, $E_{1d}$ $2b+8$, $E_{1e}$ $b2^b+4b+10$, $E_{\mathrm{len},p}$ at most $3pbM+2b+8$,
+$E_{\mathrm{start}}$ $bM+b+4$, $E_{\mathrm{end}}$ $2bM+6b+16$, and $E_{\mathrm{step}}$ at most
+$2k+M(\frac34b^2+\frac72b)+10b+13$, using $\sum_{r\in F(u)}2r\le\sum_{r=b/2+1}^{b}2r$. The word $0$ is a
+proper prefix of $\#1$.
+\end{proof}
+
+The Lean formalization proves the coarser bound $2sb+\Omega(b,(m_i))$ with
+$\Omega=b2^b+M(2b^2+10b)+6b^2+80b+120+3bM\sum m_i+(2b+8)\ell$, which suffices for the limit.
+
+\begin{lemma}\label{lem:analytic}
+(1)~$\binom{2m}{m}\ge 4^m/(2\sqrt m)$ for $m\ge1$. (2)~$\vartheta(x)=\sum_{p\le x}\ln p>x/2$ for
+$x\ge11$.
+\end{lemma}
+
+\begin{proof}
+(1)~Induction, since $\bigl(\frac{2m+1}{2m+2}\bigr)^2>\frac m{m+1}$. (2)~Rosser and
+Schoenfeld~\cite{RS} give $\vartheta(x)>0.84x$ for $x\ge101$; the range $11\le x\le100$ is checked
+directly.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+$\log_2 h_1(n)\ge\frac n2-(\frac14+o(1))\frac{n\log_2\log_2 n}{\log_2 n}$.
+\end{theorem}
+
+\begin{proof}
+Let $b=2\lfloor\frac12\log_2 n-2\log_2\log_2 n\rfloor$, so $2^b\le n/(\log_2 n)^4$, and let the moduli
+be the primes up to $x=\max(11,\lceil2\ln(n+1)\rceil)$; by Lemma~\ref{lem:analytic}(2) their product
+exceeds $n\ge s$, and their sum is $O((\ln n)^2)$. The $s$-independent part of the width bound is then
+$\Omega=O(n/\log_2 n)$. Take $s=\lfloor(n-\Omega)/(2b)\rfloor$ and pad. With $k=sb=\frac n2-O(n/\log_2 n)$,
+Theorem~\ref{thm:singleton} and Lemma~\ref{lem:analytic}(1) give
+\[
+h_1(n)\ge|W_{b,s}|>M^s\ge\Bigl(\frac{2^b}{\sqrt{2b}}\Bigr)^{k/b}=2^{k-\frac k{2b}\log_2(2b)},
+\]
+and $\frac k{2b}\log_2(2b)=(\frac14+o(1))\frac{n\log_2\log_2n}{\log_2n}$.
+\end{proof}
+
+Theorems~\ref{thm:upper} and~\ref{thm:lower} prove Theorem~\ref{thm:main}. For the limit alone, a
+fixed block width suffices: with $b=2^c$, $Nc\le b$ and the two moduli $q,q+1$ ($q=\lfloor\sqrt n\rfloor+2$,
+$\mathrm{lcm}=q(q+1)>n$), the overhead is $O_b(\sqrt n)$ and $M\ge2^{b-c}$, so $|W|\ge2^e$ with
+$e\ge(\frac12-\frac1N)n$ for large $n$. This is the version formalized in Lean.
+
+\section{Formal and computational verification}
+
+The Lean~4 file \texttt{lean/Conjectures/EllulShallitLssnsExponent.lean} (Mathlib, standard axioms
+only) works with Mathlib's \texttt{RegularExpression Bool} and proves: the languages and widths of the
+building blocks; that the branches of $E_{\mathrm{step}}$ share one $\Sig^{k+2}$; the definition of
+$E(b,s,(m_i))$ (lexicographic enumeration, arbitrary moduli) with the width bound $2sb+\Omega$ and the
+membership $0\in L(E)$; the definition and length of $W_{b,s}$ and $M=\binom b{b/2}$;
+Lemmas~\ref{lem:weight} and~\ref{lem:carry} and their combination in step~(5); step~(3);
+$\lssns(E)=|W|$ for a singleton complement and the padding lemma; the rate statement of the previous
+paragraph assuming Theorem~\ref{thm:singleton}; and, for an NFA with the class structure of
+Lemma~\ref{lem:glushkov}, Lemma~\ref{lem:pigeon}, the counts~\eqref{eq:A} and~\eqref{eq:B} given a
+trajectory bound, the counting step of Lemma~\ref{lem:unary}, inequality~\eqref{eq:bal}, and their
+combination. Theorem~\ref{thm:singleton}, the Glushkov construction, the existence of the period
+$P\le g(m)$ in Lemma~\ref{lem:unary}, Landau's theorem and the prime-sum asymptotics are proved here
+only.
+
+The script \texttt{verify.py} builds Glushkov automata for $E(b,s,(m_i))$ and determines the
+complement exactly (product automaton, acyclicity and path count) for
+$(b,s)\in\{(4,1),(4,2),(4,3),(6,1)\}$ with prime and composite moduli and with both enumerations,
+confirming Theorem~\ref{thm:singleton} and both width bounds there. It also checks the finite lemmas
+of the Lean file, Lemma~\ref{lem:unary} on extremal and random unary automata, and
+Lemma~\ref{lem:analytic} in the stated ranges.
+
+\section{Open questions}
+
+The second-order term is open: our bounds place $\log_2 h(n)-\frac n2$ between
+$-(\frac14+o(1))\frac{n\log_2\log_2 n}{\log_2 n}$ and $O(\sqrt{n\log n})$. It is natural to ask
+whether $h(n)\ge2^{n/2}$ for large $n$, as holds for the state complexity of the conversion to
+DFAs~\cite{MO}, and whether $h_1(n)$ and $h(n)$ differ by more than a subexponential factor.
+
+\begin{thebibliography}{9}
+\bibitem{EKSW} K.~Ellul, B.~Krawetz, J.~Shallit and M.-w.~Wang, Regular expressions: new results and
+open problems, \emph{J. Autom. Lang. Comb.} 10 (2005), 407--437.
+\bibitem{Glushkov} V.~M.~Glushkov, The abstract theory of automata, \emph{Russian Math. Surveys} 16
+(1961), no.~5, 1--53.
+\bibitem{Landau} E.~Landau, \"Uber die Maximalordnung der Permutationen gegebenen Grades,
+\emph{Arch. Math. Phys.} 5 (1903), 92--103.
+\bibitem{MO} O.~Martynova and A.~Okhotin, From regular expressions to deterministic finite automata:
+$2^{n/2+\sqrt n(\log n)^{\Theta(1)}}$ states are necessary and sufficient, arXiv:2504.20555 (2025).
+\bibitem{NW} A.~Nijenhuis and H.~S.~Wilf, \emph{Combinatorial Algorithms}, Academic Press, 1975.
+\bibitem{RS} J.~B.~Rosser and L.~Schoenfeld, Approximate formulas for some functions of prime numbers,
+\emph{Illinois J. Math.} 6 (1962), 64--94.
+\end{thebibliography}
+
+\end{document}
