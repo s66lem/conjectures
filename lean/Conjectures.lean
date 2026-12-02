@@ -213,3 +213,7 @@ import Conjectures.Kourovka143CentralUnits
 import Conjectures.BallicoGasparimEulerRange
 import Conjectures.OkamotoBicriteriaMst
 import Conjectures.CabelloDistanceBalanced
+import Conjectures.BracciOktenKobayashiHorosphere
+import Conjectures.GarciaRamosTorusUniqueMME
+import Conjectures.FrankPositiveDensityLiebThirring
+import Conjectures.AvkhadievWeightedHardyThreshold

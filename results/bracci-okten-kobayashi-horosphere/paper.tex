@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\re}{\mathrm{Re}\,}
+\newcommand{\im}{\mathrm{Im}\,}
+\newcommand{\artanh}{\mathrm{arctanh}}
+
+\title{Non-visible geodesics and boundary segments in bounded convex domains:\\
+counterexamples to a conjecture of Bracci and \"Okten}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bracci and \"Okten conjectured (Conjecture~3.5 of their 2025 problem paper) that if $p\neq q$
+are boundary limit points of a sequence of non-visible Kobayashi geodesic segments in a bounded
+convex domain $\Omega\subset\C^N$, then either the open segment $(p,q)$ lies in $\Omega$, or the
+closed segment $[p,q]$ lies in $\partial\Omega$ and the complex line through $p,q$ misses
+$\Omega$. We give two counterexamples in $\C^2$: the product of a half-disc and the unit disc,
+and an explicit bounded convex domain whose boundary contains no nonconstant holomorphic disc.
+In the second example the endpoints are not even essentially visible: every geodesic between the
+chosen approximating points avoids any given compact set. We also note that the literal
+topology in their Conjecture~3.11 makes the family of unit-speed geodesics equicontinuous on
+every bounded domain, show that the intended compactified condition is equivalent to a uniform
+Cauchy condition at infinity, prove that visibility implies it, and show that it fails on an
+explicit smooth non-visible convex domain. The geometric parts of the constructions are
+formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Setting}
+
+For a bounded convex domain $\Omega\subset\C^N$ let $k_\Omega$ and $\kappa_\Omega$ be its
+Kobayashi distance and Kobayashi--Royden metric, normalized so that
+$\kappa_\D(\zeta;v)=|v|/(1-|\zeta|^2)$ and $k_\D(0,r)=\artanh r$. A geodesic segment is an
+absolutely continuous $\gamma:[0,1]\to\Omega$ with
+$\int_s^t\kappa_\Omega(\gamma;\gamma')=k_\Omega(\gamma(s),\gamma(t))$ for $s\le t$.
+Following \cite{BO25}, a sequence $\{\gamma_k\}$ of geodesic segments is \emph{non-visible} if
+it eventually leaves every compact subset of $\Omega$ and $\gamma_k(0)\to p$,
+$\gamma_k(1)\to q$ with $p\ne q$ in $\partial\Omega$; the points $p,q$ are \emph{essentially
+visible} if some compact $K$ meets, for all $k$, some geodesic segment joining any given
+$z_k\to p$ and $w_k\to q$.
+
+\begin{conjecture}[{\cite[Conjecture~3.5]{BO25}}]
+Let $\{\gamma_k\}$ be non-visible geodesic segments in a bounded convex
+$\Omega\subset\C^N$, and let $\Gamma(\{\gamma_k\})$ be the set of boundary limit points of
+$\gamma_{k_n}(t_{k_n})$. If $p\ne q$ lie in $\Gamma(\{\gamma_k\})$ then either
+$\{tp+(1-t)q:0<t<1\}\subset\Omega$, or $\{tp+(1-t)q:0\le t\le1\}\subset\partial\Omega$ and
+$(\C(p-q)+q)\cap\Omega=\emptyset$.
+\end{conjecture}
+
+\"Okten proved the conjecture when $\partial\Omega$ is $\mathcal C^{1+\varepsilon}$
+\cite{Okt24}; smooth convex domains without boundary analytic discs on which the Denjoy--Wolff
+property fails are constructed in \cite{BO25b}. In both examples below the boundary is flat near $p$ and has a corner at $q$.
+
+\begin{lemma}\label{lem:alt}
+If $\Omega$ is open, $[p,q]\subset\partial\Omega$ and $q+c(p-q)\in\Omega$ for some $c\in\C$,
+then both alternatives of the conjecture fail for $p,q$.
+\end{lemma}
+
+\begin{proof}
+The midpoint of $[p,q]$ lies in $\partial\Omega$, hence not in the open set $\Omega$; the
+second alternative is contradicted by $q+c(p-q)$.
+\end{proof}
+
+\section{The product of a half-disc and the disc}
+
+Let $D=\{|z|<1,\ \re z>0\}$ and $\Omega_A=D\times\D$. It is open, convex and bounded. Put
+$p=(i/2,0)$, $q=(-i/2,1)$, $q_0=(-i/2,0)$.
+
+\begin{lemma}
+The map $\Phi=c\circ u\circ(\cdot)^2\circ w$ with $w(z)=\frac{1+iz}{1-iz}$,
+$u(\omega)=\frac{\omega-1/9}{9-\omega}$, $c(\upsilon)=\frac{\upsilon-i}{\upsilon+i}$ is
+holomorphic on $D$ with values in $\D$; it is a biholomorphism $D\to\D$ extending to a
+homeomorphism of closures with $\Phi(i/2)=-1$, $\Phi(-i/2)=1$.
+\end{lemma}
+
+\begin{proof}
+$w$ maps $D$ into the open first quadrant (direct computation of real and imaginary parts),
+squaring maps it into the upper half-plane, $\im u(\omega)=\frac{80}{9}\im\omega/|9-\omega|^2>0$,
+and $|c(\upsilon)|<1$ for $\im\upsilon>0$. Each step is a biholomorphism of the indicated
+regions, and the boundary correspondence follows from the Jordan curve extension.
+\end{proof}
+
+\begin{theorem}\label{thm:A}
+\begin{enumerate}
+\item The segments $[p,q]$ and $[p,q_0]$ lie in $\partial\Omega_A$, while
+$q+(1-i/2)(p-q)=(\frac12+\frac i2,\frac i2)$ and $q_0+(1-i/2)(p-q_0)=(\frac12+\frac i2,0)$ lie
+in $\Omega_A$. Hence both alternatives fail for $(p,q)$ and for $(p,q_0)$.
+\item Let $z_k=(\frac1k+\frac i2,0)$, $L_k=k_D(\frac1k+\frac i2,\frac1k-\frac i2)$ and
+$w_k=(\frac1k-\frac i2,\tanh L_k)$, $k\ge3$. The geodesic segment from $z_k$ to $w_k$ is unique
+up to parametrization, lies in a complex geodesic, and these segments form a non-visible
+sequence from $p$ to $q$. In particular $p$ and $q$ are not essentially visible.
+\item With $B_r(\zeta)=\frac{\zeta^2-r^2}{1-r^2\zeta^2}$ and $r_k=1-\frac1k$, the maps
+$\zeta\mapsto(\Phi^{-1}(\zeta),B_{r_k}(\zeta))$ are complex geodesics of $\Omega_A$ whose images
+leave every compact subset of $\Omega_A$; their restrictions to $[-r_k,r_k]$ form a non-visible
+sequence from $p$ to $q_0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $tp+(1-t)q=((t-\frac12)i,1-t)$ has zero real first coordinate and lies in the closure of
+$\Omega_A$; the witnesses are checked directly, and Lemma~\ref{lem:alt} applies.
+
+(2) By the product formulas $k_{\Omega_A}=\max(k_D,k_\D)$ and
+$\kappa_{\Omega_A}=\max(\kappa_D,\kappa_\D)$ \cite{JP13}, and since $k_\D(0,\tanh L_k)=L_k$, a
+unit-speed geodesic $(\alpha,\beta)$ from $z_k$ to $w_k$ has both coordinates unit-speed
+geodesics of $D$ and $\D$. These are unique, so the segment is $s\mapsto
+(\Phi^{-1}(m_k(\tanh s)),\tanh s)$ for the automorphism $m_k$ of $\D$ with $m_k(0)=\Phi(z_{k,1})$,
+$m_k(\tanh L_k)=\Phi(w_{k,1})$, and $\zeta\mapsto(\Phi^{-1}m_k(\zeta),\zeta)$ is a complex geodesic
+with left inverse $(z,w)\mapsto w$. If $K\subset K_1\times K_2$ is compact and
+$M=\max_{K_2}k_\D(0,\cdot)$, then $\tanh s\in K_2$ forces $s\le M$, while
+$k_D(z_{k,1},K_1)>M$ for large $k$; so the segment misses $K$.
+
+(3) $B_r$ maps $\D$ into $\D$ and $(z,w)\mapsto\Phi(z)$ is a left inverse, so these maps are
+complex geodesics. If $|\Phi|\le R$ and $|w|\le R<1$ on $K$, then for $|\zeta|\le R$,
+\[
+|B_r(\zeta)+1|=\frac{(1-r^2)|1+\zeta^2|}{|1-r^2\zeta^2|}\le\frac{2(1-r^2)}{1-R^2},
+\]
+which is $<1-R$ once $k>4/((1-R)(1-R^2))$; then $|B_{r_k}(\zeta)|>R$. Hence the graph misses $K$.
+\end{proof}
+
+\section{A convex domain with no analytic discs in the boundary}
+
+Let $f(u)=\exp(-\exp(1/u))$ for $u>0$ and $f(u)=0$ for $u\le0$. Set
+\[
+s_1(w)=\tfrac12(|w+\tfrac14|+|w-\tfrac54|)-\tfrac34,\qquad
+s_2(z)=\tfrac12(|z-\tfrac{3i}4|+|z+\tfrac{3i}4|)-\tfrac34,
+\]
+$\phi_1=f(s_1/4)$, $\phi_2=f(s_2/4)$, and
+\[
+\Omega_B=\{(z,w):|z-\tfrac12|^2+|w-\tfrac12|^2<1,\ \re z>\phi_1(w),\ \re w<1-\phi_2(z)\}.
+\]
+$s_1\ge0$ vanishes exactly on $I_1=[-\frac14,\frac54]$ and $s_2$ exactly on
+$[-\frac{3i}4,\frac{3i}4]$.
+
+\begin{lemma}\label{lem:f}
+$f$ is continuous, strictly increasing on $[0,\infty)$, convex on $[0,\frac12]$,
+$f(u)\le u$ for $u\ge0$, and $f(u)\le\exp(-e^m)$ for $u\le1/m$. Moreover
+$2\exp(-e^{2k})<\exp(-e^k)$ for $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+For $u>0$, $f'(u)=u^{-2}\exp(u^{-1}-e^{1/u})$; with $t=1/u\ge2$, the function
+$t^2e^{t-e^t}$ is nonincreasing, as $(s+\delta)^2\le s^2e^\delta$ and
+$e^{s+\delta}-e^s\ge2\delta$ for $s\ge2$, $\delta\ge0$. So $f'$ is monotone on $(0,\frac12)$.
+The other claims are direct.
+\end{proof}
+
+On $|w-\frac12|\le1$ one has $s_1,s_2\le2$, so $\phi_j=f(s_j/4)$ only evaluates $f$ on
+$[0,\frac12]$; as $s_j$ is convex (an average of norms), $\phi_j$ is convex there, and
+$\Omega_B$ is convex. The functions $\phi_j$ are $\mathcal C^\infty$ and flat to infinite order
+on their zero sets; smoothness is not used below.
+
+\begin{theorem}\label{thm:B}
+\begin{enumerate}
+\item $\Omega_B$ is a nonempty bounded convex domain.
+\item Every holomorphic map $h:\D\to\partial\Omega_B$ is constant.
+\item $p=(i/2,0)$ and $q=(-i/2,1)$ satisfy $[p,q]\subset\partial\Omega_B$ and
+$q+(1-\frac i{100})(p-q)=(\frac1{100}+\frac i2,\frac i{100})\in\Omega_B$; both alternatives fail.
+\item Let $\varepsilon_k=\exp(-e^k)$, $\eta_k=(2k)^{-1/2}$, $z_k=(\varepsilon_k+\frac i2,0)$,
+$w_k=(\frac{\eta_k}2-\frac i2,1-\varepsilon_k)$. For every compact $K\subset\Omega_B$ there is
+$k_0$ such that for $k\ge k_0$ every geodesic segment from $z_k$ to $w_k$ misses $K$. Hence $p,q$
+are not essentially visible, and every such sequence is non-visible with $p,q\in\Gamma$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Convexity follows from Lemma~\ref{lem:f}; $(\frac12,\frac12)\in\Omega_B$.
+
+(2) Let $h$ be nonconstant. Choose a real supporting functional $\re L$ of $\Omega_B$ at
+$h(0)$, with $L$ complex linear. Then $\re L\circ h\le\re L(h(0))$ on $\D$, so by the open
+mapping theorem $L\circ h$ is constant, and $h(\D)$ lies in the complex line
+$h(0)+\C d$, $d\ne0$. Writing $h=h(0)+\varphi d$ with $\varphi$ holomorphic, nonconstant and
+$\varphi(0)=0$, the open mapping theorem gives $\varepsilon>0$ with
+$h(0)+\tau d\in\partial\Omega_B$ for $|\tau|<\varepsilon$. At $h(0)$ one defining inequality is
+an equality. All three defining functions are convex, so midpoint convexity along $\pm\tau d$
+shows that this one vanishes for all $|\tau|<\varepsilon$. For the sphere this is impossible,
+since $g_0(x+\tau d)+g_0(x-\tau d)=2g_0(x)+2|\tau|^2|d|^2$. For the face
+$\re z=\phi_1(w)$ it gives $\phi_1(w_0+\tau d_2)=\re(\alpha+\tau\beta)$. If $d_2=0$ then
+$\re(\tau d_1)\equiv0$, so $d=0$. Otherwise pick $\tau_0$ with $w=w_0+\tau_0d_2\ne-\frac14$. In the
+direction $i(w+\frac14)$ the norm $|\cdot+\frac14|$ is strictly midpoint convex, so $s_1$ is too.
+Since $f$ is strictly increasing and convex, $\phi_1(w_0+\tau d_2)$ is strictly midpoint convex
+in $\tau$ at $\tau_0$, contradicting real-affinity. The face $\re w=1-\phi_2(z)$ is symmetric.
+
+(3) $tp+(1-t)q=((t-\frac12)i,1-t)$ satisfies $\phi_1(1-t)=0=\re((t-\frac12)i)$, and
+$x_\delta=(\delta+(t-\frac12)i,1-t-\delta)\in\Omega_B$ for $0<\delta\le\frac1{100}$ since
+$s_2(\delta+iy)\le\delta$ for $|y|\le\frac12$. The witness uses $s_1(iv)\le|v|$,
+$s_2(x+\frac i2)\le|x|$ and $f(u)\le u$.
+
+(4) For $k\ge200$ the product
+$R^{(1)}_k\times R^{(2)}_k$ of the rectangles
+$(\frac{\varepsilon_k}2,\eta_k)\times i(-\frac12-\eta_k,\frac12+\eta_k)$ and
+$(-\eta_k,1-\frac{\varepsilon_k}2)\times i(-\eta_k,\eta_k)$ lies in $\Omega_B$, using
+$s_1(u+iv)\le\frac52v^2$, $s_2(x+iy)\le\frac52x^2$ on these sets and
+$f(1/(2k))\le\exp(-e^{2k})<\varepsilon_k/2$. Contractivity and disc chains give
+$k_{\Omega_B}(z_k,w_k)\le\frac12e^k+3\sqrt{2k}$. The two disc-chain ratios
+$\frac{r+d}{r-d}$ are at most $1/\varepsilon_k$.
+If $x\in K$, the projections $z\mapsto z$ and $w\mapsto1-w$ into the right half-plane give
+$k_{\Omega_B}(z_k,x)+k_{\Omega_B}(x,w_k)\ge e^k+\frac12\log(\alpha_K\beta_K)$, where
+$\alpha_K=\min_K\re z$ and $\beta_K=\min_K(1-\re w)$. This exceeds the upper bound for large
+$k$, so no geodesic from $z_k$ to $w_k$ passes through $K$.
+\end{proof}
+
+\section{Conjecture 3.11}
+
+Let $\G_{z_0}$ be the unit-speed geodesic segments and rays from $z_0$.
+
+\begin{conjecture}[{\cite[Conjecture~3.11]{BO25}}]
+$\Omega$ is visible if and only if $\G_{z_0}$ is uniformly equicontinuous from
+$[0,+\infty)$ with the Euclidean topology to $\C^N$.
+\end{conjecture}
+
+\begin{proposition}\label{prop:lip}
+If $\Omega\subset\overline B(z,D)$ for every $z\in\Omega$, then $\kappa_\Omega(z;v)\ge|v|/D$,
+and every curve of Kobayashi speed at most $1$ is $D$-Lipschitz. In particular $\G_{z_0}$ is
+uniformly equicontinuous for the Euclidean topology on every bounded domain.
+\end{proposition}
+
+\begin{proof}
+If $h:\D\to\Omega$ is holomorphic with $h(0)=z$ and $h'(0)=\lambda v$, the Schwarz lemma gives
+$\lambda|v|\le D$. The Lipschitz bound follows from the mean value inequality.
+\end{proof}
+
+The bidisc is not visible, and $\gamma(s)=(\tanh s,\frac12\sin s)$ is a unit-speed geodesic
+ray of $\D^2$ that does not land, since
+$\kappa_\D(\tanh s;\mathrm{sech}^2s)=1$, $\kappa_\D(\frac12\sin s;\frac12\cos s)\le\frac23$, and
+$\frac12\sin s$ has no limit. So the stated topology is not the intended one. We use
+$d_{\tanh}(s,t)=|\tanh s-\tanh t|$.
+
+\begin{proposition}\label{prop:uc}
+For a family of uniformly $D$-Lipschitz maps on subsets of $[0,\infty)$, uniform
+$d_{\tanh}$-equicontinuity is equivalent to
+\[
+(\mathrm{UC}_\infty)\quad\forall\varepsilon>0\ \exists T\ \forall\gamma\ \forall s,t\ge T:\
+|\gamma(s)-\gamma(t)|<\varepsilon .
+\]
+If $\Omega$ is visible then $\G_{z_0}$ satisfies $(\mathrm{UC}_\infty)$.
+\end{proposition}
+
+\begin{proof}
+One direction uses $1-\tanh T\to0$. For the other, take $T$ for $\varepsilon$ and use
+$\tanh t-\tanh s\ge4(t-s)/(e^{2(T+1)}+1)^2$ for $0\le s\le t\le T+1$. If
+$(\mathrm{UC}_\infty)$ fails for $\G_{z_0}$, there are $\gamma_k$ and $k\le s_k<t_k$ with
+$|\gamma_k(s_k)-\gamma_k(t_k)|\ge\varepsilon_0$. A subsequence converges to distinct boundary
+points, and $\gamma_k|_{[s_k,t_k]}$ stays at Kobayashi distance $\ge k$ from $z_0$, contradicting
+visibility.
+\end{proof}
+
+\begin{proposition}\label{prop:sm}
+Let $\tilde f=e^{e^4}f$, $s_0(w)=\frac12(|w-1|+|w+1|)-1$, and
+$\Omega_{\mathrm{sm}}=\{|z+1|^2+\tilde f(s_0(w)/4)<1,\ s_0(w)<1\}$. Then $\Omega_{\mathrm{sm}}$ is a
+bounded convex domain, $\{-\varepsilon_k\}\times((-\frac34,\frac34)+i(-\eta_k,\eta_k))
+\subset\Omega_{\mathrm{sm}}$ for $k\ge3$, the points $(0,\pm\frac12)$ are not essentially visible,
+and $\G_{(-1,0)}$ fails $(\mathrm{UC}_\infty)$.
+\end{proposition}
+
+\begin{proof}
+Convexity and boundedness are as for $\Omega_B$, and the slice inclusion uses
+$s_0(x+iy)\le2y^2$ for $|x|\le\frac34$ and $e^{e^4}\exp(-e^{4k})<\varepsilon_k$. The defining
+function $|z+1|^2+\tilde f(s_0(w)/4)-1$ is smooth and convex near the closure with nonzero
+gradient on the boundary, and a holomorphic disc in the boundary has both summands harmonic,
+hence is constant. The geodesics
+$\gamma_k$ from $(-1,0)$ to $(-\varepsilon_k,\frac12)$ have length within $\artanh(\varepsilon_k/2)\le
+\varepsilon_k$ of $\artanh(1-\varepsilon_k)$, using
+$\artanh(\frac1{1+\varepsilon})-\artanh(1-\varepsilon)=\artanh(\frac\varepsilon2)$. By Montel's and
+Fatou's theorems and Schwarz--Pick, the complex geodesics through them converge to
+$\zeta\mapsto(\zeta-1,0)$. So for each fixed $T$,
+$|\gamma_k(R_k)-\gamma_k(T)|\to\sqrt{(1-\tanh T)^2+\frac14}\ge\frac12$.
+\end{proof}
+
+\section{Formalization}
+
+The Lean file \texttt{lean/Conjectures/BracciOktenKobayashiHorosphere.lean} proves, with only the
+standard axioms: Lemma~\ref{lem:alt}; part (1) of Theorem~\ref{thm:A}, holomorphy of $\Phi$ and
+$\Phi(D)\subset\D$, the Blaschke estimate, and escape of the graphs
+$z\mapsto(z,B_{r_k}(\Phi z))$ from every compact subset; Lemma~\ref{lem:f} except smoothness;
+parts (1)--(3) of Theorem~\ref{thm:B}, including the absence of nonconstant holomorphic discs in
+$\partial\Omega_B$; the rectangle inclusion, the disc-chain ratios and the final distance gap
+of part (4); the Schwarz bound and Lipschitz estimate of Proposition~\ref{prop:lip}, the bidisc
+ray computations; the equivalence in Proposition~\ref{prop:uc}; and, for
+Proposition~\ref{prop:sm}, convexity, boundedness, openness, the slice inclusion, the
+$\artanh$ identities and the final jump bound.
+
+The following are proved in this paper only: the Kobayashi distance and its product formula,
+Lempert's theorem and uniqueness of disc geodesics, the half-plane lower bound, contractivity
+and disc chains in part (4) of Theorem~\ref{thm:B}, part (2) of Theorem~\ref{thm:A}, surjectivity
+and boundary behaviour of $\Phi$, the smoothness of $\phi_j$, the forward implication in
+Proposition~\ref{prop:uc}, and the Montel--Fatou limit argument and boundary smoothness in
+Proposition~\ref{prop:sm}.
+
+\section{Remaining questions}
+
+The converse of the compactified Conjecture~3.11, Conjecture~3.5 for $\mathcal C^1$ or Dini
+boundaries, and the other conjectures and questions of \cite{BO25} are not addressed.
+
+\begin{thebibliography}{9}
+\bibitem{BO25} F.~Bracci and A.~Y.~\"Okten, Some open questions and conjectures about visibility
+and iteration in bounded convex domains in $\C^N$, \emph{Complex Anal. Synerg.} \textbf{11}
+(2025), 23; arXiv:2507.19967.
+\bibitem{BO25b} F.~Bracci and A.~Y.~\"Okten, On the failure of the Denjoy--Wolff theorem in
+convex domains, \emph{Proc. Amer. Math. Soc.} \textbf{154} (2026), 3303--3317.
+\bibitem{JP13} M.~Jarnicki and P.~Pflug, \emph{Invariant Distances and Metrics in Complex
+Analysis}, 2nd ed., de Gruyter, 2013.
+\bibitem{Okt24} A.~Y.~\"Okten, On non-visibility of Kobayashi geodesics and the geometry of the
+boundary, \emph{J. Geom. Anal.} \textbf{34} (2024), 371.
+\end{thebibliography}
+
+\end{document}

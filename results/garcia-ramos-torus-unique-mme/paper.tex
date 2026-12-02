@@ -1,0 +1,385 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\htop}{h_{\mathrm{top}}}
+\newcommand{\Lip}{\mathrm{Lip}}
+
+\title{A smooth topologically exact endomorphism of $\T^2$\\ whose measure of maximal entropy is not fully supported}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the collection \emph{Open questions in descriptive set theory and dynamical systems}
+(arXiv:2305.00248), Section~2.1 by F.~Garc\'ia-Ramos asks whether the measure of maximal
+entropy is fully supported for every smooth mixing map $f\in C^\infty(\T^2,\T^2)$. We construct
+an explicit non-invertible $f\in C^\infty(\T^2,\T^2)$, a skew product over a parabolic degree-$3$
+circle map, which is topologically exact (hence topologically mixing), has
+$\htop(f)=\log M$ with $M=80000$, and has a unique measure of maximal entropy; this measure is
+Bernoulli and its support is the segment $[1/4,3/4]\times\{0\}$. This answers the question
+as stated, for endomorphisms, in the negative. The analogous question for $C^\infty$
+diffeomorphisms of $\T^2$, which is the setting of the Buzzi--Crovisier--Sarig theorem quoted
+in the motivation, remains open. The construction of $f$, its smoothness, the descent to the
+torus, the invariance of the segment, the conjugacy of the zero fiber to a full $M$-branch tent
+map, the topological exactness of the base map and several of the analytic estimates are
+formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+For a manifold $X$ let $C^k(X,X)$ be the space of $C^k$ maps $X\to X$ with the uniform topology.
+In Section~2.1 (\emph{Completely positive entropy}) of \cite{openq}, Garc\'ia-Ramos discusses
+whether the set of $C^k$ maps of $\T^n$ with completely positive entropy is Borel. For $k=\infty$
+and $n=2$ he recalls the theorem of Buzzi, Crovisier and Sarig \cite{bcs} that mixing smooth
+surface diffeomorphisms of positive entropy have a unique measure of maximal entropy, which is
+Bernoulli, and notes that full support of this measure would settle the Borel question. He then
+asks:
+
+\begin{quote}
+\textbf{Question [Garc\'ia-Ramos].} \emph{Is the measure of maximal entropy fully supported for
+every smooth mixing map on the torus ($f\in C^\infty(\T^2,\T^2)$)?}
+\end{quote}
+
+Here $\T^2=(\R/\Z)^2$ and \emph{mixing} is topological mixing.
+
+\begin{theorem}\label{thm:main}
+There is an explicit $f\in C^\infty(\T^2,\T^2)$ such that
+\begin{enumerate}
+\item $f$ is topologically exact: for every nonempty open $U\subset\T^2$ there is $N$ with
+$f^n(U)=\T^2$ for all $n\ge N$; in particular $f$ is topologically mixing;
+\item $\htop(f)=\log M>0$, $M=80000$;
+\item $f$ has a unique measure of maximal entropy $\mu$, and $(\T^2,f,\mu)$ is isomorphic to the
+one-sided Bernoulli shift with $M$ equally likely symbols;
+\item $\supp(\mu)=[1/4,3/4]\times\{0\}$, which is nowhere dense in $\T^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}\label{rem:scope}
+The map $f$ is a skew product over a degree-$3$ circle map and is therefore not invertible.
+Theorem~\ref{thm:main} answers the question as stated, where $C^\infty(\T^2,\T^2)$ is the space of
+all smooth self-maps. The invertible version, whether every topologically mixing
+$f\in\mathrm{Diff}^\infty(\T^2)$ with $\htop(f)>0$ has a fully supported measure of maximal
+entropy, is not addressed here and remains open. The problem catalog entry that covers
+\cite{openq} as a whole (FORM-21805) has an open specification-audit pull request (\#1853) that
+proposes Gao's Question~1.6 on conjugacy of Cantor minimal systems as the canonical item of that
+entry; the present note concerns Question~2.6 of Section~2.1 only and says nothing about
+Question~1.6.
+\end{remark}
+
+The map is $f(x,y)=(g_y(x),E(y))$. The base map $E$ is expanding except at a parabolic fixed point
+$0$. Over $y=0$ the fiber map restricted to $J=[1/4,3/4]$ is a rescaled Chebyshev polynomial,
+conjugate to the full $M$-branch tent map, so $J\times\{0\}$ carries a Bernoulli measure of
+entropy $\log M$. Near $y=0$ the fiber maps are contracted by a factor $1-\phi(y)$; away from
+$y=0$ they are the fixed map $g_{\mathrm{mix}}$, which is topologically exact but has Lipschitz
+constant much smaller than $M$ in a suitable metric. An induced-map estimate shows that every
+ergodic measure not supported on the zero fiber has entropy at most
+$\log M-0.94\,\mu(\T^1\times R)<\log M$.
+
+\section{The construction}
+
+Fix $M=80000$, $A=20$, $\varepsilon_1=1-10^{-5}$, $\eta_0=1/(100M^2)$ and $K=200M^2$ (so
+$K\eta_0=2$). Write $\T^1=\R/\Z$. All maps below are given by lifts to $\R$ or $\R^2$.
+
+\subsection{The base map}
+Let
+\[
+E(y)=3y-\frac{4}{3\pi}\sin(2\pi y)+\frac{1}{6\pi}\sin(4\pi y).
+\]
+
+\begin{lemma}\label{lem:E}
+(1) $E(y+1)=E(y)+3$, $E(-y)=-E(y)$, $E(0)=0$, $E(1/2)=3/2$.
+(2) $E'(y)=1+\frac{16}{3}\sin^4(\pi y)$; so $E'(0)=1$, $E'(1/2)=19/3$, $E'>1$ off $\Z$.
+(3) $E(y)\le y+A_0y^5$ for $y\ge0$, $A_0=16\pi^4/15$.
+(4) $E(3/4)-E(1/4)=\frac32+\frac{8}{3\pi}>2$, so $E([1/4,3/4])=\T^1$.
+(5) $E$ is topologically exact on $\T^1$.
+\end{lemma}
+
+\begin{proof}
+(1) and (4) are direct. For (2), with $t=\cos 2\pi y$ one has
+$E'=3-\frac83t+\frac23(2t^2-1)=1+\frac43(1-t)^2=1+\frac{16}3\sin^4\pi y$. For (3), integrate
+$E'(s)\le 1+\frac{16}{3}(\pi s)^4$. For (5), put $G(y)=E(y)-y$. Then $G'=\frac{16}3\sin^4\pi y\ge0$
+vanishes only on $\Z$, so $G$ is strictly increasing. For fixed $L>0$ the function
+$a\mapsto G(a+L)-G(a)$ is continuous, positive and $1$-periodic, hence bounded below by some
+$c>0$. If $a<b$ and $a_n=E^n(a)$, $b_n=E^n(b)$, then $b_n-a_n\ge b-a$ and
+$b_{n+1}-a_{n+1}=b_n-a_n+G(b_n)-G(a_n)\ge b_n-a_n+c$ with $L=b-a$, so $b_n-a_n\ge(b-a)+nc$.
+Once $b_n-a_n\ge1$ the image of $[a,b]$ under $E^n$ covers $\T^1$.
+\end{proof}
+
+Fix $\delta_1\in(0.019,0.021)$ with $\pm\frac43\delta_1\notin\bigcup_{k\ge0}E^{-k}(1/2)$ (a countable
+set) and put $R=\T^1\setminus(-\delta_1,\delta_1)$.
+
+\subsection{Cutoffs}
+Let $\eta(t)=\exp(-1/(t(1-t)))$ for $t\in(0,1)$ and $\eta(t)=0$ otherwise, and
+$\beta(v)=\int_0^v\eta/\int_0^1\eta$. Then $\beta\in C^\infty(\R)$, $\beta=0$ on $(-\infty,0]$,
+$\beta=1$ on $[1,\infty)$, $\beta>0$ on $(0,\infty)$, $\beta<1$ on $(-\infty,1)$, and
+$\beta(1-v)=1-\beta(v)$. Put $\chi_0(u)=\beta(4(1-u)/3)$, so $\chi_0=1$ on $(-\infty,1/4]$ and
+$\chi_0=0$ on $[1,\infty)$.
+
+\subsection{The fiber profile}
+Let $T_M$ be the Chebyshev polynomial, $T_M(\cos\theta)=\cos M\theta$. Since $M$ is even,
+$T_M(-u)=T_M(u)$. Put
+\[
+P(x)=\tfrac14\bigl(1-T_M(4x-2)\bigr),\quad Q(t)=\tfrac14\bigl(T_M(1+4t)-1\bigr),\quad
+H(t)=\int_0^t\chi_0(s/\eta_0)Q'(s)\,ds,\quad \alpha=H(\eta_0).
+\]
+Then $H=Q$ on $[0,\eta_0/4]$ and $H=\alpha$ on $[\eta_0,\infty)$. Let $R_f=1/4-\eta_0$ and
+$b(x)=\frac{\alpha}{4}\exp(-1/(R_f^2-x^2))$ for $|x|<R_f$, $b=0$ otherwise; one checks
+$\max b\le\alpha/4$ and $\max|b'|\le 1/100$. The profile $F\colon\T^1\to\R$ is
+\[
+F(x)=\begin{cases}
+P(x), & x\in J=[1/4,3/4],\\
+-H(1/4-x), & x\in[1/4-\eta_0,1/4],\\
+-H(x-3/4), & x\in[3/4,3/4+\eta_0],\\
+-(\alpha-b(x)), & |x|\le R_f \ (\mathrm{mod}\ 1).
+\end{cases}
+\]
+To see that $F$ is smooth, let $\kappa(x)=\chi_0((1/4-x)/\eta_0)\chi_0((x-3/4)/\eta_0)$ and
+$\tilde F(x)=P(1/2)+\int_{1/2}^x\kappa P'$. Then $\tilde F$ is smooth, $\tilde F=P$ on $J$,
+$\tilde F(3/4+t)=-H(t)$ and, using $T_M'(-u)=-T_M'(u)$, $\tilde F(1/4-t)=-H(t)$ for $t\ge0$.
+So $\tilde F+\alpha$ vanishes for $|x-1/2|\ge 1/4+\eta_0$, and
+$F=-\alpha+\sum_{n\in\Z}\bigl[(\tilde F+\alpha)(x+n)+b(x+n)\bigr]$ is a locally finite sum of
+smooth functions with disjoint supports.
+
+\subsection{The fiber maps}
+Let $\Phi(z)=z+\frac{\sin 4\pi z}{4\pi}$, a homeomorphism of $\T^1$ with $\Phi'(z)=2\cos^2(2\pi z)$,
+fixing $0,1/4,1/2,3/4$, and $g_{\mathrm{mix}}(x)=\Phi(\frac12+A\sin 2\pi x)$. Let
+$\phi(y)=\varepsilon_1(1-\exp(-y^2/(\delta_1^2-y^2)))$ for $|y|<\delta_1$, and
+$s_1(v)=\beta((v-\delta_1)/(\delta_1/3))$, $s_2(v)=\beta((v-\frac43\delta_1)/(\frac23\delta_1))$.
+For $|y|\le 1/2$ (distance to $0$ in $\T^1$) define
+\[
+g_y(x)=\begin{cases}
+\frac14+(1-\phi(y))F(x), & |y|<\delta_1,\\
+\frac14+(1-s_1(|y|))(1-\varepsilon_1)F(x), & \delta_1\le|y|\le\frac43\delta_1,\\
+\Phi\bigl(\frac14+s_2(|y|)(\frac14+A\sin2\pi x)\bigr), & \frac43\delta_1\le|y|\le2\delta_1,\\
+g_{\mathrm{mix}}(x), & 2\delta_1\le |y|\le\frac12,
+\end{cases}
+\]
+and $f(x,y)=(g_y(x),E(y))$. A single smooth formula covers all four cases:
+$g_y(x)=\gamma(y)F(x)+\Phi\bigl(\frac14+s(y)(\frac14+A\sin 2\pi x)\bigr)$ with the $1$-periodic
+smooth functions
+\begin{align*}
+\gamma(y)&=(1-\varepsilon_1)\beta\!\left(4-\tfrac{3y}{\delta_1}\right)\beta\!\left(4+\tfrac{3y}{\delta_1}\right)
++\varepsilon_1 e\,\exp\!\left(\frac{-1}{1-y^2/\delta_1^2}\right)\mathbf 1_{|y|<\delta_1},\\
+s(y)&=1-\beta\!\left(3-\tfrac{3y}{2\delta_1}\right)\beta\!\left(3+\tfrac{3y}{2\delta_1}\right)
+\end{align*}
+on $|y|\le1/2$, extended periodically. Indeed $e\exp(-1/(1-y^2/\delta_1^2))=\exp(-y^2/(\delta_1^2-y^2))$,
+and the symmetry of $\beta$ turns the products into $1-s_1$ and $s_2$.
+
+\begin{proposition}\label{prop:smooth}
+The lift $(x,y)\mapsto(g_y(x),E(y))$ is $C^\infty$ on $\R^2$, $1$-periodic in $x$ and $y$ in the
+first coordinate and $E(y+1)=E(y)+3$; hence $f\in C^\infty(\T^2,\T^2)$. The fiber map $g_y$ has no
+interval of constancy unless $|y|=\frac43\delta_1$. Moreover $f(J\times\{0\})=J\times\{0\}$, and on
+$J$ the map $g_0(x)=\frac12-\frac14T_M(4x-2)$ satisfies $g_0\circ\Theta=\Theta\circ\hat T$ with
+$\Theta(\theta)=\frac12+\frac14\cos\theta$ and $\hat T(\theta)=\arccos(-\cos M\theta)$, the full
+$M$-branch tent map of slope $\pm M$ on $[0,\pi]$.
+\end{proposition}
+
+\begin{proof}
+Smoothness follows from the single formula above. On $|y|<\frac43\delta_1$ one has $\gamma>0$ and $F$ is
+nonconstant on every arc ($F'$ has finitely many zeros); for $|y|>\frac43\delta_1$, $s>0$ and $\Phi$
+is a homeomorphism. Since $g_0=\frac14+F$ and $P(J)\subset[0,\frac12]$, $g_0(J)\subset J$;
+surjectivity and the conjugacy follow from $T_M(\cos\theta)=\cos M\theta$. On
+$[k\pi/M,(k+1)\pi/M]$, $\hat T(\theta)=|M\theta-(2i+1)\pi|$ with $k\in\{2i,2i+1\}$.
+\end{proof}
+
+\section{Topological exactness}
+
+\begin{lemma}\label{lem:gmix}
+$g_{\mathrm{mix}}$ is topologically exact on $\T^1$.
+\end{lemma}
+
+\begin{proof}
+$g_{\mathrm{mix}}$ is conjugate by $\Phi$ to $\hat g(z)=\frac12+A\sin(2\pi\Phi(z))$, with
+$\hat g'(z)=4\pi A\cos(2\pi\Phi(z))\cos^2(2\pi z)$, which vanishes only at $1/4,3/4$; both map to
+the fixed point $1/2$. Let $w(z)=|\cos\pi z|^{-5/6}$, which is integrable, and
+$\Lambda(z)=w(\hat g(z))|\hat g'(z)|/w(z)$. Using
+$\cos(\pi\hat g(z))=-\sin(\pi A\sin 2\pi\Phi(z))$ one checks $\Lambda\ge2.2$ on
+$[0,1/2]\setminus\{1/4,1/2\}$ in four zones, and by symmetry everywhere:
+on $[0,0.1]$, $\Lambda>68$; on $[0.1,0.4]$, writing $u=2\pi|\Phi(z)-1/4|$ and using
+$|\sin(\pi A(1-\cos u))|\le\frac{\pi A}2u^2$ and $\cos^2(2\pi z)\ge0.96\,u^{2/3}$, the powers of $u$
+cancel and $\Lambda>4.9$; on $[0.4,0.47]$, $\Lambda>10$; on $[0.47,0.5)$, with $s=1/2-z$,
+$|\sin(\pi A\sin\theta)|\le4\pi^2As$ and $|\cos\pi z|\ge3.13s$ give $\Lambda>2.24$.
+If an arc $U$ contains both $1/4$ and $3/4$ then $\hat g(U)=\T^1$. Otherwise remove the at most one
+critical point from $U$; on the remaining sub-arc $U'$, with $\int_{U'}w\ge\frac12\int_Uw$,
+$\hat g$ is monotone, and either $\hat g(U')=\T^1$ or
+$\int_{\hat g(U)}w\ge2.2\int_{U'}w\ge1.1\int_Uw$. Since $\int_{\T^1}w<\infty$ the second
+alternative cannot hold forever.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+$f$ is topologically exact.
+\end{theorem}
+
+\begin{proof}
+Let $I_x\times I_y\subset U$ be an open rectangle. By Lemma~\ref{lem:E}(5) choose $n_1$ and
+$y_0\in I_y$ with $E^{n_1}(y_0)=1/2$. By the choice of $\delta_1$, no $E^j(y_0)$, $j<n_1$, equals
+$\pm\frac43\delta_1$, so $g^{(n_1)}_{y_0}=g_{E^{n_1-1}y_0}\circ\cdots\circ g_{y_0}$ maps $I_x$ to a
+nondegenerate arc. Lifting $(x,y)\mapsto g_y^{(n_1)}(x)$ to $\R$ on a small rectangle and using
+uniform continuity and the intermediate value theorem, there are a nondegenerate arc $J_x'$ and an
+interval $J_y'\ni1/2$ in $(3/8,5/8)$ with $J_x'\times J_y'\subset f^{n_1}(U)$. On
+$\T^1\times[2\delta_1,1-2\delta_1]\supset\T^1\times[1/4,3/4]$ we have $f=g_{\mathrm{mix}}\times E$.
+By Lemma~\ref{lem:gmix} pick $m$ with $g^m_{\mathrm{mix}}(J'_x)=\T^1$ and shrink $J'_y$ so that
+$E^r(J'_y)\subset(3/8,5/8)$ for $r\le m$; then $f^{n_1+m}(U)\supset\T^1\times J_0$ with
+$J_0\ni1/2$ an interval. Since $E'\ge7/3$ on $[1/4,3/4]$ and $E(1/2)=1/2$, the intervals
+$J_{r+1}=E(J_r)\cap[1/4,3/4]$ reach $[1/4,3/4]$, and
+$f(\T^1\times[1/4,3/4])=\T^2$ because $g_{\mathrm{mix}}$ is onto and $E([1/4,3/4])=\T^1$. As $f$ is
+onto, $f^n(U)=\T^2$ for all large $n$.
+\end{proof}
+
+\section{The entropy gap}
+
+Let $\tilde\rho(x)=(1-(4x-2)^2)^{-1/2}$ on $(1/4,3/4)$,
+$\tilde\rho(x)=(8t)^{-1/2}e^{-K\min(t,2\eta_0)}$ where $t$ is the distance from $x$ to
+$\{1/4,3/4\}$ on $[1/4-\alpha,1/4)\cup(3/4,3/4+\eta_0]$, and
+$\tilde\rho=(8\alpha)^{-1/2}e^{-4}$ elsewhere. It is integrable and
+$\tilde\rho\ge\tilde\rho_{\min}>0.0641$ (using $\alpha\le0.0102$). Let $\Psi$ be its normalized
+distribution function and $\tilde g_y=\Psi\circ g_y\circ\Psi^{-1}$. The derivative of $\tilde g_y$
+at $\Psi(x)$ is $D(x)=\tilde\rho(g_y(x))|g_y'(x)|/\tilde\rho(x)$.
+
+\begin{lemma}\label{lem:alpha}
+For $t\in[0,\eta_0]$: $M^2\le Q'(t)\le1.014M^2$ and $Q'(t)\le M^2(1+2M^2t)$ on $[0,\eta_0/4]$.
+Consequently $\frac1{400}\le\alpha\le0.0102$, and
+$\sqrt t\,H'(t)/\sqrt{H(t)}\le M(1+2M^2t)$ on $(0,\eta_0/4]$ and $\le2.028M$ on
+$[\eta_0/4,\eta_0]$.
+\end{lemma}
+
+\begin{proof}
+With $1+4t=\cosh\xi$, $Q'(t)=M\sinh(M\xi)/\sinh\xi=M^2\frac{\sinh(M\xi)/(M\xi)}{\sinh\xi/\xi}$ and
+$M\xi\le\sqrt{8/100}<0.283$; use monotonicity of $\sinh s/s$.
+\end{proof}
+
+\begin{lemma}\label{lem:lip}
+$\Lip(\tilde g_y)\le M\sqrt{1-\phi(y)}$ for $|y|\le\delta_1$, and $\Lip(\tilde g_y)\le M/14$ for
+$y\in R$.
+\end{lemma}
+
+\begin{proof}
+On $J$, with $4x-2=\cos\theta$, $\omega=M\theta/2$, $\gamma=1-\varepsilon$ and
+$u=-1+\gamma(1-\cos2\omega)$, one has $1-u^2=4\gamma\sin^2\omega(\varepsilon+\gamma\cos^2\omega)$, so
+$D=M\sqrt\gamma\sqrt{\gamma\cos^2\omega/(\gamma\cos^2\omega+\varepsilon)}\le M\sqrt\gamma$.
+On the collars the factor $e^{-K(\min(s,2\eta_0)-t)}$, $s=\gamma H(t)\ge64000\,t$, absorbs the
+excess $1+2M^2t$ of Lemma~\ref{lem:alpha}; on the flat part $D\le\frac{2e^4}{100\sqrt3}\sqrt\gamma$.
+For $\delta_1\le|y|\le\frac43\delta_1$, $\gamma\le10^{-5}$ gives $D<0.048M$. For
+$|y|\ge\frac43\delta_1$, the inequality $(1-\cos u)^2\le2(u-\sin u)$ gives
+$\sup\tilde\rho(\Phi(z))\Phi'(z)\le\sqrt{2\pi}$, hence $D\le40\pi\sqrt{2\pi}/0.0641<4915<M/14$.
+\end{proof}
+
+\begin{lemma}\label{lem:gibbs}
+Let $\tau$ be the first return time to $R$ under $E$ and $\tilde G_z$ the composition of the
+$\tilde g_{E^jz}$, $0\le j<\tau(z)$. The return partition has $3$ atoms with $\tau=1$ and $4$ atoms
+with $\tau=k+1$ for each $k\ge1$, and
+$a_k=4\sup_{\tau(z)=k+1}(\Lip\tilde G_z+2)M^{-(k+1)}$ satisfies $S=\sum_ka_k<0.39$, so
+$\log S<-0.94$.
+\end{lemma}
+
+\begin{proof}
+For $0<y_1<\dots<y_k<\delta_1\le y_{k+1}$ along an excursion, Lemma~\ref{lem:E}(3) gives
+$y_j^{-4}-y_{j+1}^{-4}\le4A_0$, so $y_{k+1-r}^{-4}\le\delta_1^{-4}(1+\lambda r)$ with
+$\lambda=4A_0\delta_1^4<10^{-4}$. The bound $\phi(y)\ge\varepsilon_1y^2/\delta_1^2$ then gives
+$\phi(y_{k+1-r})\ge\varepsilon_1/\sqrt{1+\lambda r}$. For $r\le1000$ this exceeds $0.95$, so each
+factor $\sqrt{1-\phi}$ is below $1/4$; for $r>1000$ use $\sqrt{1-\phi}\le e^{-0.49/\sqrt r}$. Summing,
+$\sum_{k\ge1}\sup\prod_j\sqrt{1-\phi(y_j)}<0.34$ and
+$S\le\frac4{14}(1+0.34)+\frac8{M-1}<0.39$.
+\end{proof}
+
+\begin{theorem}\label{thm:gap}
+Every ergodic $f$-invariant $\mu$ whose projection $\nu$ to the base is not $\delta_0$ satisfies
+$h_\mu(f)\le\log M+\mu(\T^1\times R)\log S<\log M$.
+\end{theorem}
+
+\begin{proof}
+Conjugate by $\Psi\times\mathrm{id}$. Since $\nu\ne\delta_0$ is ergodic, $\nu(\{0\})=0$ and
+$W=\T^1\times R$ is a sweep-out set of measure $\varepsilon=\nu(R)>0$. By Kac's lemma
+$\sum(k+1)p_k=1/\varepsilon$ for $p_k=\nu_R(\tau=k+1)$, and Abramov's formula (valid for
+endomorphisms through the natural extension) gives $h_\mu(f)=\varepsilon h_{\mu_R}(f_R)$. With the
+partition $\mathcal P_q$ generated by $q$ equal arcs in the fiber and the return partition in the
+base, the conditional entropy of the fiber coordinate is at most
+$\int\log(\Lip\tilde G_z+2)\,d\nu_R$, because $\tilde G_z$ maps an arc of length $1/q$ into at most
+$\Lip\tilde G_z+2$ arcs. The partitions generate since $E_R'\ge1+\frac{16}3\sin^4(\pi\delta_1)>1$.
+Hence $h_{\mu_R}(f_R)\le\sum p_k\log(4/p_k)+\sum p_k\log(\frac{a_k}4M^{k+1})\le\frac{\log M}{\varepsilon}+\log S$
+by Gibbs' inequality.
+\end{proof}
+
+\section{The measure of maximal entropy}
+
+\begin{theorem}\label{thm:mme}
+The arcsine measure $\mu_0=\Theta_*(d\theta/\pi)$ on $J$ is the unique measure of maximal entropy of
+$g_0$, it has entropy $\log M$, $(J,g_0,\mu_0)$ is isomorphic to the uniform Bernoulli shift on $M$
+symbols, and $\mu=\mu_0\times\delta_0$ is the unique measure of maximal entropy of $f$.
+\end{theorem}
+
+\begin{proof}
+The coding of $\hat T$ by its $M$ laps is a semiconjugacy from the full $M$-shift which is
+injective off a countable set; Lebesgue measure on $[0,\pi]$ is the image of the uniform Bernoulli
+measure, and every ergodic measure of entropy $\ge\log M$ is non-atomic, so lifts to a shift-invariant
+measure of entropy $\ge\log M$, which is the uniform Bernoulli measure. Off $J$, every point of the
+right collar enters the left collar in one step, the left collar is pushed into the flat region
+($H(t)\ge2t$), and $g_0$ contracts the flat region ($|b'|\le1/100$) to an attracting fixed point;
+so the only other ergodic measure on the zero fiber is a Dirac mass. Measures not on the zero fiber
+have entropy $<\log M$ by Theorem~\ref{thm:gap}. The variational principle and ergodic
+decomposition give $\htop(f)=\log M$ and uniqueness of $\mu$, and
+$\supp\mu=[1/4,3/4]\times\{0\}$.
+\end{proof}
+
+Theorem~\ref{thm:main} follows from Proposition~\ref{prop:smooth} and
+Theorems~\ref{thm:exact}, \ref{thm:gap} and \ref{thm:mme}.
+
+\section{Verification}
+
+The Lean~4 file \texttt{GarciaRamosTorusUniqueMME.lean} (Lean v4.33.1, Mathlib) defines the lift
+\texttt{fLift} with the smooth formula of Section~2 for every $\delta\in(0,1/8)$, together with
+\texttt{ELift}, \texttt{beta}, \texttt{Fprof}, \texttt{gam}, \texttt{s2}, \texttt{Phi},
+\texttt{gMix} and the torus map \texttt{fTorus} on \texttt{UnitAddCircle}${}^2$. It proves: the
+smoothness of the lift; its periodicity and the descent to $\T^2$; the four regimes of $g_y$ and the
+four pieces of $F$; Lemma~\ref{lem:E} including the exactness of $E$ on $\T^1$; the invariance
+$f(J\times\{0\})=J\times\{0\}\ne\T^2$; the conjugacy $g_0\circ\Theta=\Theta\circ\hat T$ and the
+bijectivity of each of the $M$ laps; the product structure on $\T^1\times[2\delta,1-2\delta]$,
+$f(\T^1\times[1/4,3/4])=\T^2$ and surjectivity of $f$; the inequality
+$\phi(y)\ge\varepsilon_1y^2/\delta^2$; the identity and inequality behind the bound on $J$ in
+Lemma~\ref{lem:lip}; the inequality $(1-\cos u)^2\le2(u-\sin u)$; $\lambda<10^{-4}$; the first
+regime of Lemma~\ref{lem:gibbs}; and the final numerical bound on $S$. Every theorem depends only on
+the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The following steps are proved in this paper only: Lemma~\ref{lem:gmix}, the remaining steps of
+Theorem~\ref{thm:exact} (the choice of $\delta_1$, the non-degeneracy of $g_y^{(n_1)}(I_x)$ and the
+lifting argument), Lemma~\ref{lem:alpha}, the bounds of Lemma~\ref{lem:lip} off $J$, the
+summation in Lemma~\ref{lem:gibbs}, Theorem~\ref{thm:gap} (Kac, Abramov, conditional entropy) and
+Theorem~\ref{thm:mme} (coding, variational principle, ergodic decomposition).
+
+The script \texttt{verify.py} (Python standard library) checks the derivative identity and the
+parabolic bound for $E$, the bound $\phi\ge\varepsilon_1y^2/\delta^2$, the arcsine contraction
+identity, the collar and flat-region constants including $\frac1{400}\le\alpha\le0.0102$ and the
+$2.028M$ bound, $\sup\tilde\rho(\Phi)\Phi'\le\sqrt{2\pi}$, the expansion
+$\Lambda\ge2.2$ on a fine grid and the four zone bounds, the Gibbs sum (analytically and along exact
+backward orbits for $\delta_1\in\{0.019,0.020,0.021\}$), invariance of the arcsine measure, and the
+agreement of the single smooth formulas for $\gamma$ and $s$ with the four regimes.
+
+\begin{thebibliography}{9}
+\bibitem{openq} J.~Buzzi, N.~Chandgotia, M.~Foreman, S.~Gao, F.~Garc\'ia-Ramos, A.~Gorodetski,
+F.~Le~Maitre, F.~Rodriguez~Hertz, M.~Sabok and B.~Seward, Open questions in descriptive set theory
+and dynamical systems, arXiv:2305.00248, 2023.
+\bibitem{bcs} J.~Buzzi, S.~Crovisier and O.~Sarig, Measures of maximal entropy for surface
+diffeomorphisms, \emph{Ann. of Math.} 195 (2022), 421--508; arXiv:1811.02240.
+\bibitem{walters} P.~Walters, \emph{An Introduction to Ergodic Theory}, Springer, 1982.
+\end{thebibliography}
+
+\end{document}

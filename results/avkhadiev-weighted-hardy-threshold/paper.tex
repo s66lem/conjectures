@@ -1,0 +1,380 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\oR}{\overline{\mathbb{R}^n}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Ann}{\mathrm{Ann}}
+
+\title{Weighted $p$-Hardy constants above the critical exponent\\ and boundary-separating spherical shells}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a domain $\Omega\subsetneq\R^n$, $\rho=\mathrm{dist}(\cdot,\partial\Omega)$, $p\ge1$ and
+$s\in\R$, let $c_p(s,\Omega)$ be the sharp constant in
+$\int_\Omega|\nabla u|^p\rho^{p-s}\ge c\int_\Omega|u|^p\rho^{-s}$, $u\in C^1_0(\Omega)$. It is
+known that $c_p(s,\Omega)\ge((s-n)/p)^p$ for $s>n$. Avkhadiev asked (Problem~10 of his 2021
+survey) whether, for $n\ge3$, finiteness of the maximal modulus $M_0(\Omega)$ of spherical shells
+separating the boundary forces the strict inequality $c_p(s,\Omega)>((s-n)/p)^p$. We show that
+for all $n\ge2$, $p\ge1$ and $s>n$ the conditions $M_0(\Omega)<\infty$, $c_p(n,\Omega)>0$ and
+$c_p(s,\Omega)>((s-n)/p)^p$ are equivalent. For $p>1$ the excess is bounded below explicitly
+in terms of $c_p(n,\Omega)$ by a ground-state argument; the endpoint $p=1$ uses a compactness
+and rigidity argument for sets of finite perimeter. The geometric, algebraic and limit steps
+of the argument are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Omega\subsetneq\R^n$, $n\ge2$, be a domain, $\rho(x)=\mathrm{dist}(x,\partial\Omega)$,
+$p\in[1,\infty)$ and $s\in\R$. Following Avkhadiev~\cite{avkhadiev2021}, let $c_p(s,\Omega)$ be
+the supremum of all $c\ge0$ such that
+\begin{equation}\label{eq:hardy}
+\int_\Omega\frac{|\nabla u|^p}{\rho^{s-p}}\dd x\ \ge\ c\int_\Omega\frac{|u|^p}{\rho^s}\dd x
+\qquad\text{for all }u\in C^1_0(\Omega).
+\end{equation}
+View $\Omega$ in $\oR=\R^n\cup\{\infty\}$ and assume that its boundary in $\oR$ has at least two
+points. Let $\Ann(\Omega)$ be the set of shells $A(x_0;r,R)=\{r<|x-x_0|<R\}\subset\Omega$,
+$0<r<R<\infty$, $x_0\in\partial\Omega\cap\R^n$, such that both $\{|x-x_0|\le r\}$ and
+$\oR\setminus B_R(x_0)$ meet the boundary of $\Omega$ in $\oR$, and let
+$M_0(\Omega)=\sup_{\Ann(\Omega)}\frac1{2\pi}\log\frac Rr$ ($M_0=0$ if $\Ann(\Omega)=\emptyset$).
+For unbounded $\Omega$ the point $\infty$ belongs to the boundary in $\oR$.
+
+For $s>n$ the bound $c_p(s,\Omega)\ge((s-n)/p)^p$ holds for every proper open set
+(Avkhadiev~\cite{avkhadiev2006}). In the plane Avkhadiev proved, using the hyperbolic radius and
+the Beardon--Pommerenke theorem~\cite{beardonpommerenke1978}, that $M_0(\Omega)<\infty$ is
+equivalent to the strict inequality. Since conformal radii are unavailable for $n\ge3$, he
+asked:
+
+\medskip\noindent\textbf{Problem 10 (\cite{avkhadiev2021}).} \emph{Suppose that $n\ge3$,
+$p\in[1,\infty)$, $n<s<\infty$, and $\Omega\subset\R^n$ is a domain having at least two boundary
+points. Does $M_0(\Omega)<\infty$ imply $c_p(s,\Omega)>((s-n)/p)^p$?}
+
+\begin{theorem}\label{thm:main}
+Let $n\ge2$, $p\in[1,\infty)$, $s\in(n,\infty)$, and let $\Omega\subsetneq\R^n$ be a domain whose
+boundary in $\oR$ has at least two points. The following are equivalent:
+\begin{enumerate}
+\item $M_0(\Omega)<\infty$;
+\item $c_p(n,\Omega)>0$;
+\item $c_p(s,\Omega)>((s-n)/p)^p$.
+\end{enumerate}
+In particular the answer to Problem~10 is yes. For $p>1$ the excess
+$c_p(s,\Omega)-((s-n)/p)^p$ has an explicit positive lower bound in terms of $n,p,s,M_0(\Omega)$.
+\end{theorem}
+
+\paragraph{Prior work.} The equivalence (1)$\Leftrightarrow$(2) is essentially known: for $p=n$
+it is the classical correspondence between the $n$-Hardy inequality and uniformly perfect
+(uniformly fat) boundaries of Ancona~\cite{ancona1986} and Lewis~\cite{lewis1988}; for general
+$p$ it follows from the weighted Hardy criteria of Lehrb\"ack~\cite{lehrback2008} and
+Koskela--Lehrb\"ack~\cite{koskelalehrback2009} combined with the positive-dimension theorem for
+uniformly perfect sets of J\"arvi--Vuorinen~\cite{jarvivuorinen1996}. We include a short
+self-contained proof with an explicit constant (Theorem~\ref{thm:crit}). Positivity of
+$c_p(n,\Omega)$ alone does not give the strict excess at $s>n$; that step is new here. The
+ground-state substitution and the vector $p$-convexity inequalities follow
+Barbatis--Filippas--Tertikas~\cite{bft2004}, and the distance-function identity is
+Avkhadiev's~\cite{avkhadiev2006}.
+
+\begin{remark}
+The point $\infty$ must be counted in the outer separation condition: otherwise
+$\Omega=\R^n\setminus\overline{B_1(0)}$ would have $M_0=0$, while the shells $A(0;1,R)$ give
+$c_p(s,\Omega)=((s-n)/p)^p$ by Theorem~\ref{thm:converse}.
+\end{remark}
+
+\section{Boundary companions and a Frostman measure}
+
+Assume $M_0(\Omega)<\infty$ and fix $\lambda$ with $\lambda>e^{2\pi M_0(\Omega)}$ and
+$\lambda\ge2$ (for instance $\lambda=2e^{2\pi M_0(\Omega)}$). No separating shell
+$A(x_0;a,b)\subset\Omega$ has $b/a\ge\lambda$.
+
+\begin{lemma}\label{lem:companion}
+Let $x\in\Omega$, $r=\rho(x)$, and $x_0\in\partial\Omega$ with $|x-x_0|=r$. For every
+$t\in(0,2r]$ there is $y\in\partial\Omega$ with $t/\lambda<|y-x_0|<t$.
+\end{lemma}
+
+\begin{proof}
+Let $e=(x-x_0)/r$ and $A=A(x_0;t/\lambda,t)$. The points $x_0+ue$, $0<u<2r$, lie in
+$B_r(x)\subset\Omega$, so $A\cap\Omega\ne\emptyset$. The inner ball contains $x_0$. If $\Omega$ is
+unbounded, $\infty$ lies outside $B_t(x_0)$; if $\Omega$ is bounded, the ray $x_0+ue$, $u\ge r$,
+leaves $\Omega$ at some boundary point $x_0+u_*e$, and $u_*\ge2r\ge t$ because the ray stays in
+$B_r(x)$ for $u<2r$. Hence $A$ separates, and $A\not\subset\Omega$ since its ratio is $\lambda$.
+The shell is connected ($n\ge2$), so it meets $\partial\Omega$.
+\end{proof}
+
+\begin{lemma}\label{lem:frostman}
+Let $x,r,x_0$ be as in Lemma~\ref{lem:companion} and $Q=\log2/\log(6\lambda)\in(0,1)$. There is a
+compact $K\subset\partial\Omega\cap B_{r/2}(x_0)$ and a Borel probability measure $\mu$ on $K$ with
+$\mu(B_\delta(z))\le2\cdot3^n\cdot2^Q(\delta/r)^Q$ for all $z\in\R^n$, $\delta>0$.
+\end{lemma}
+
+\begin{proof}
+Let $r_k=(r/2)(6\lambda)^{-k}$. We build boundary points $p_w$, $w\in\{0,1\}^k$, with
+$\overline{B}(p_{w\alpha},r_{k+1})\subset B(p_w,r_k)$ and distinct level-$k$ balls at distance
+$>r_k$. Put $p_\emptyset=x_0$. Given $p=p_w$, the shell $A_w=A(p;r_k/(2\lambda),r_k/2)$ separates:
+for $k=0$ Lemma~\ref{lem:companion} applies directly; for $k\ge1$ the sibling of $p$ is a
+boundary point at distance $>r_{k-1}/(2\lambda)=3r_k$. It meets $\Omega$: a point of $\Omega$
+close to $p$ and the point $x$ (at distance $>r/2$ from $p$) are joined by a path in $\Omega$,
+which crosses $A_w$. Its ratio is $\lambda$, so it meets $\partial\Omega$ at some $q$; put
+$p_{w0}=p$, $p_{w1}=q$. Since $r_k/(2\lambda)=3r_{k+1}$ and $\lambda\ge2$, the children are
+nested and separated by more than $r_{k+1}$. Let $K$ be the limit set and $\mu$ the measure
+giving mass $2^{-k}$ to each level-$k$ ball. If $r_{k+1}<\delta\le r_k$, at most $3^n$ level-$k$
+balls meet $B_\delta(z)$, and $2^{-k-1}=(2r_{k+1}/r)^Q<(2\delta/r)^Q$ because
+$(6\lambda)^Q=2$.
+\end{proof}
+
+\section{The critical exponent}
+
+\begin{theorem}\label{thm:crit}
+If $M_0(\Omega)<\infty$ then $c_1(n,\Omega)\ge c_*(n,\lambda)$, where
+\[
+c_*(n,\lambda)^{-1}=\Big(\frac43\Big)^n\frac{2^n}{n}\cdot
+\frac{2\cdot3^n4^Q}{1-2^{Q-(n-1)}}\cdot\frac{\omega_n(800\sqrt n/3)^n\,6^Q}{1-2^{-Q}},
+\]
+and $c_p(n,\Omega)\ge(c_*(n,\lambda)/p)^p>0$ for all $p\ge1$.
+\end{theorem}
+
+\begin{proof}
+Take a Whitney decomposition $\{Q_j\}$ with $4d_j\le\mathrm{dist}(Q_j,\partial\Omega)\le20d_j$,
+centres $x_j$, $r_j=\rho(x_j)$, so $\frac34r_j\le\rho\le\frac54r_j$ on $Q_j$. Let $\mu_j$ be the
+measure of Lemma~\ref{lem:frostman} at $x_j$. For $w\in C^1_0(\Omega)$ and $y\in K_j$, $w(y)=0$
+and integrating along rays from $y$ gives
+$r_j^{-n}\int_{Q_j}|w|\le\frac{2^n}{n}\int_{B_{3r_j}(x_{0,j})}|\nabla w(z)|
+\int|z-y|^{1-n}\dd\mu_j(y)\dd z$. Splitting into dyadic shells around $z$ and using
+Lemma~\ref{lem:frostman},
+\[
+\int\frac{\dd\mu_j(y)}{|z-y|^{n-1}}\le\sum_{m\ge0}\frac{2\cdot3^n2^Q(2^{m+1}d/r_j)^Q}{(2^md)^{n-1}}
+=\frac{2\cdot3^n4^Q}{1-2^{Q-(n-1)}}\Big(\frac d{r_j}\Big)^Q d^{1-n},\qquad d=\rho(z).
+\]
+Summing over $j$, at most $C_{\mathrm{ov}}(n)=\omega_n(800\sqrt n/3)^n$ cubes of each dyadic scale
+$2^k\le r_j<2^{k+1}$ have $z\in B_{3r_j}(x_{0,j})$, and $\rho(z)/2^{k_0}<6$ at the smallest such
+scale, so $\sum_j(\rho(z)/r_j)^Q<C_{\mathrm{ov}}(n)6^Q/(1-2^{-Q})$. This gives the bound for
+$p=1$. For $p>1$ apply it to $(|u|^2+\varepsilon^2)^{p/2}-\varepsilon^p$, let
+$\varepsilon\to0$, and use H\"older's inequality:
+$c_1\int|u|^p\rho^{-s}\le p\big(\int|\nabla u|^p\rho^{p-s}\big)^{1/p}
+\big(\int|u|^p\rho^{-s}\big)^{(p-1)/p}$, which gives $c_p(s,\Omega)\ge(c_1(s,\Omega)/p)^p$.
+\end{proof}
+
+\section{Strict excess for $p>1$}
+
+\begin{lemma}[\cite{avkhadiev2006}]\label{lem:potential}
+$\Phi(x)=\frac12|x|^2-\frac12\rho(x)^2=\sup_{y\in\partial\Omega}(\ip xy-\frac12|y|^2)$ is convex,
+so $\nu=\Delta\Phi\ge0$ is a Radon measure, and for $s>n$ and $0\le v\in C^1_0(\Omega)$
+\begin{equation}\label{eq:div}
+\int_\Omega\rho^{1-s}\nabla\rho\cdot\nabla v\dd x=(s-n)\int_\Omega v\rho^{-s}\dd x
++\int_\Omega v\rho^{-s}\dd\nu.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Mollify: $\Phi_\varepsilon=\Phi*\eta_\varepsilon$, $\rho_\varepsilon=(|x|^2-2\Phi_\varepsilon)^{1/2}$
+near $\mathrm{supp}\,v$. With $u_\varepsilon=\rho_\varepsilon^2/2$,
+$\mathrm{div}(-\rho_\varepsilon^{-s}\nabla u_\varepsilon)
+=(s|\nabla\rho_\varepsilon|^2-n)\rho_\varepsilon^{-s}+\rho_\varepsilon^{-s}\Delta\Phi_\varepsilon$.
+Integrate against $v$ and let $\varepsilon\to0$, using $|\nabla\rho|=1$ a.e.\ and weak
+convergence $\Delta\Phi_\varepsilon\dd x\to\nu$.
+\end{proof}
+
+\begin{lemma}\label{lem:pconv}
+For $A,B\in\R^n$: $|A+B|^p\ge|A|^p+p|A|^{p-2}\ip AB$ for $p\ge1$;
+$|A+B|^p-|A|^p-p|A|^{p-2}\ip AB\ge\kappa_p|B|^p$ for $p\ge2$, with $\kappa_2=1$ and
+$\kappa_p=2^{-p}(p-1)^{-1}$ for $p>2$; and for $1<p<2$ the left side is at least
+$\frac{p(p-1)}2|B|^2(|A|+|B|)^{p-2}$.
+\end{lemma}
+
+\begin{proof}
+The first inequality follows from Cauchy--Schwarz and Bernoulli's inequality
+$(1+t)^p\ge1+pt$, $t\ge-1$. For the others write the left side as
+$\int_0^1(1-t)f''(t)\dd t$ with $f(t)=|A+tB|^p$ and bound $f''$ from below:
+for $p>2$ by $p|A+tB|^{p-2}|B|^2\ge p|t-t_*|^{p-2}|B|^p$, integrating over the half of $[0,1]$
+away from $t_*$; for $1<p<2$ by $p(p-1)(|A|+|B|)^{p-2}|B|^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:excess}
+Let $p>1$, $s>n$, $\alpha=(s-n)/p$, and let $\Omega\subsetneq\R^n$ be open. If $p\ge2$ then
+$c_p(s,\Omega)\ge\alpha^p+\kappa_pc_p(n,\Omega)$. If $1<p<2$ then
+\[
+c_p(s,\Omega)\ge\alpha^p+\min\Big\{1,\ \frac{p(p-1)}2\,
+\frac{c_p(n,\Omega)^{2/p}}{[2^{p-1}((2^p+1)\alpha^p+1)]^{(2-p)/p}}\Big\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Normalize $\int|u|^p\rho^{-s}=1$ and put $w=\rho^{-\alpha}u$, so $\int|w|^p\rho^{-n}=1$ and
+$\int|\nabla w|^p\rho^{p-n}\ge c_p(n,\Omega)$. Write $\nabla u=A+B$ with
+$A=\alpha(u/\rho)\nabla\rho$, $B=\rho^\alpha\nabla w$. Pointwise,
+\[
+\rho^{p-s}(|A|^p+p|A|^{p-2}\ip AB)
+=\alpha^{p-1}\rho^{1-s}\nabla\rho\cdot\nabla|u|^p-(p-1)\alpha^p|u|^p\rho^{-s}.
+\]
+By~\eqref{eq:div} with $v=|u|^p$ and $s-n=p\alpha$, the integral of the left side is
+$\alpha^p+\alpha^{p-1}\int|u|^p\rho^{-s}\dd\nu\ge\alpha^p$. Hence the excess
+$R(u)=\int|\nabla u|^p\rho^{p-s}-\alpha^p$ is at least
+$\int\rho^{p-s}(|A+B|^p-|A|^p-p|A|^{p-2}\ip AB)$. For $p\ge2$, Lemma~\ref{lem:pconv} and
+$\rho^{p-s}|B|^p=\rho^{p-n}|\nabla w|^p$ give $R(u)\ge\kappa_pc_p(n,\Omega)$. For $1<p<2$ we may
+assume $R(u)<1$; H\"older's inequality with exponents $2/p$, $2/(2-p)$ gives
+$c_p(n,\Omega)\le(R(u)/\kappa)^{p/2}M^{(2-p)/2}$ with $\kappa=p(p-1)/2$ and
+$M=2^{p-1}((2^p+1)\alpha^p+1)\ge\int\rho^{p-s}(|A|+|B|)^p$, which rearranges to the claim.
+\end{proof}
+
+\section{The endpoint $p=1$}
+
+\begin{lemma}\label{lem:coarea}
+Let $E\Subset\Omega$ be open with smooth boundary, $\mathcal H^{n-1}(\partial E\cap\Sigma)=0$
+($\Sigma$ the non-differentiability set of $\rho$) and $\nu(\partial E)=0$. Then
+\[
+\int_{\partial E}\rho^{1-s}\dd\mathcal H^{n-1}-(s-n)\int_E\rho^{-s}\dd x
+=\int_{\partial E}\rho^{1-s}(1+\nabla\rho\cdot\nu_E)\dd\mathcal H^{n-1}+\int_E\rho^{-s}\dd\nu,
+\]
+and both terms on the right are nonnegative.
+\end{lemma}
+
+This is the Gauss--Green form of~\eqref{eq:div} on $E$, obtained by the same mollification.
+
+\begin{lemma}\label{lem:local}
+Let $n\ge2$, $\lambda\ge2$, $\eta>0$. There is $K=K(n,\lambda,\eta)$ such that whenever
+$0\in\partial\Omega$, $B_1(e_n)\subset\Omega$, some $y_1\in\partial\Omega$ has
+$\frac1{2\lambda}<|y_1|<\frac12$, and $E$ is as in Lemma~\ref{lem:coarea},
+\[
+|E\cap B_{1/4}(e_n)|\le K\Big(\nu(E\cap B_2)+\int_{\partial E\cap B_2}(1+\nabla\rho\cdot\nu_E)\Big)
++\eta\,\mathcal H^{n-1}(\partial E\cap B_2).
+\]
+\end{lemma}
+
+\begin{proof}
+If $|E\cap B_{1/4}(e_n)|$ is small, the relative isoperimetric inequality gives the bound. Otherwise
+take a counterexample sequence with $K=k\to\infty$. The perimeters in $B_2$ are bounded, so by
+Blaschke selection and $BV$ compactness the complements converge in the Hausdorff metric to a
+compact $K_\infty\ni0,y_1$ disjoint from $B_1(e_n)$, the sets $E_k$ converge in $L^1$ to $E_\infty$
+with $|E_\infty\cap B_{1/4}(e_n)|>0$, and $\rho_k\to\rho_\infty=\mathrm{dist}(\cdot,K_\infty)$
+uniformly with $\nabla\rho_k\to\nabla\rho_\infty$ a.e. Passing to the limit in
+Lemma~\ref{lem:coarea} (localized by a test function $\chi\ge0$, with $s_0=n+1$) and testing with
+$\chi=\eta_0(|x|)\zeta_\delta(\rho_\infty)\rho_\infty^{s_0-1}$, where $\eta_0$ is a decreasing
+cutoff supported in $B_{1.9}$, gives, for $v_\delta=\mathbf 1_{E_\infty}\zeta_\delta(\rho_\infty)$,
+\[
+\int\eta_0\Big(1-\frac x{|x|}\cdot\sigma_\delta\Big)\dd|Dv_\delta|
++(n-1)\int_{E_\infty}\eta_0\zeta_\delta\Big(\frac1{\rho_\infty}-\frac1{|x|}\Big)
++\int_{E_\infty}\zeta_\delta(-\eta_0')\Big(1-\frac x{|x|}\cdot\nabla\rho_\infty\Big)\le0.
+\]
+All three integrands are nonnegative ($|\sigma_\delta|=1$, $\rho_\infty\le|x|$,
+$|\nabla\rho_\infty|=1$), so all vanish. Then $v_{1/10}$ is radially symmetric on
+$\{\frac1{20}<|x|<1.9\}$ and vanishes on $E_\infty\cap\{\rho_\infty<|x|\}$. On the cap
+$\{\frac34<|w|<\frac54,\ \ip{w/|w|}{y_1/|y_1|}>\frac12\}$ one has
+$|w-y_1|<|w|-\frac1{20\lambda}$, so $v_{1/10}=0$ there, hence on the whole annulus
+$\{\frac34<|x|<\frac54\}\supset B_{1/4}(e_n)$, where $\zeta_{1/10}(\rho_\infty)=1$. Thus
+$|E_\infty\cap B_{1/4}(e_n)|=0$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:pone}
+If $M_0(\Omega)<\infty$ and $s>n$, there is $\varepsilon_0=\varepsilon_0(n,s,M_0(\Omega))>0$ with
+$c_1(s,\Omega)\ge s-n+\varepsilon_0$, and hence
+$c_p(s,\Omega)\ge((s-n+\varepsilon_0)/p)^p>((s-n)/p)^p$ for all $p\ge1$.
+\end{theorem}
+
+\begin{proof}
+By coarea it suffices to show $I_1\ge(s-n+\varepsilon_0)I_0$ for admissible superlevel sets $E$,
+where $I_1=\int_{\partial E}\rho^{1-s}$ and $I_0=\int_E\rho^{-s}$. Rescale Lemma~\ref{lem:local} to
+each Whitney cube (Lemma~\ref{lem:companion} at $t=r_j/2$ supplies $y_1$) and sum; the overlap
+count of Theorem~\ref{thm:crit} gives a constant $A(n,s)$ with
+$(\frac34)^sI_0\le KA(I_1-(s-n)I_0)+\eta AI_1$, using Lemma~\ref{lem:coarea}. With
+$\eta=(\frac34)^s/(2A(s-n+1))$: either $I_1\ge(s-n+1)I_0$, or $\eta AI_1<\frac12(\frac34)^sI_0$
+and then $I_1-(s-n)I_0\ge(\frac34)^sI_0/(2KA)$. Take
+$\varepsilon_0=\min\{1,(\frac34)^s/(2KA)\}$. The bound for $p>1$ follows from the H\"older step
+of Theorem~\ref{thm:crit}.
+\end{proof}
+
+\section{The converse}
+
+\begin{theorem}\label{thm:converse}
+If $M_0(\Omega)=\infty$ then $c_p(n,\Omega)=0$ and $c_p(s,\Omega)=((s-n)/p)^p$ for all $p\ge1$,
+$s>n$.
+\end{theorem}
+
+\begin{proof}
+Take separating shells $A(x_k;r_k,R_k)\subset\Omega$ with $R_k/r_k\to\infty$ and set
+$a_k=r_k^{3/4}R_k^{1/4}$, $b_k=r_k^{1/4}R_k^{3/4}$, so $L_k=\log(b_k/a_k)=\frac12\log(R_k/r_k)$
+and $r_k/a_k=b_k/R_k=\delta_k=(R_k/r_k)^{-1/4}$. On $A(x_k;a_k,b_k)$ every boundary point lies in
+$\{|y-x_k|\le r_k\}\cup\{|y-x_k|\ge R_k\}$, so
+$(1-\delta_k)|x-x_k|\le\rho(x)\le|x-x_k|$. With $\alpha=(s-n)/p$ and a plateau function $h_k$ on
+$[0,L_k]$ ($h_k=1$ on $[1,L_k-1]$, $|h_k'|\le2$), the test function
+$u_k=|x-x_k|^\alpha h_k(\log(|x-x_k|/a_k))$ has radial derivative
+$r^{\alpha-1}(\alpha h_k+h_k')$, and its Rayleigh quotient is at most
+\[
+(1-\delta_k)^{-|s-p|}\,\frac{\alpha^p(L_k-2)+2(\alpha+2)^p}{L_k-2}\ \longrightarrow\ \alpha^p.
+\]
+With $s=n$ this gives $c_p(n,\Omega)=0$; for $s>n$ it gives $c_p(s,\Omega)\le\alpha^p$, and the
+reverse inequality holds for all proper open sets.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(1)$\Rightarrow$(2) is Theorem~\ref{thm:crit}; (2)$\Rightarrow$(3) for $p>1$ is
+Theorem~\ref{thm:excess} and (1)$\Rightarrow$(3) for $p\ge1$ is Theorem~\ref{thm:pone};
+$\neg$(1)$\Rightarrow\neg$(2) and $\neg$(1)$\Rightarrow\neg$(3) are Theorem~\ref{thm:converse}.
+\end{proof}
+
+\section{Formalization and verification}
+
+The Lean~4 file \texttt{AvkhadievWeightedHardyThreshold.lean} (Lean \texttt{v4.33.1}, Mathlib)
+defines $c_p(s,\Omega)$ as the supremum in~\eqref{eq:hardy} over $C^1$ compactly supported
+functions with support in $\Omega$, and $M_0(\Omega)$ as an extended-real supremum over separating
+shells, with $\infty$ in the outer separation condition encoded by unboundedness of $\Omega$. It
+proves, in a real inner product space of dimension at least two: Lemma~\ref{lem:companion} and the
+inductive step of Lemma~\ref{lem:frostman} (connectedness of shells, crossing of $\partial\Omega$,
+the far boundary point of a bounded domain); the nesting and separation estimates, the identity
+$(6\lambda)^Q=2$, the Frostman bound, the Riesz and Whitney series and positivity of $c_*$; the
+H\"older step for sharp constants; convexity of $\Phi$ and the pointwise divergence identity;
+the tangent and $p=2$ cases of Lemma~\ref{lem:pconv}; the pointwise ground-state identity, the
+integrated lower bound and the abstract excess bounds of Theorem~\ref{thm:excess} for $p\ge2$
+and $1<p<2$; the case split of Theorem~\ref{thm:pone}, the cap exclusion and the sign of the
+rigidity integrands; the distance bounds, middle radii, radial derivative and limit of the
+Rayleigh bound in Theorem~\ref{thm:converse}; and the logical assembly of Theorem~\ref{thm:main}
+from its components. All theorems depend only on \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+Not formalized: the Whitney decomposition and the measure-theoretic construction of $\mu$; the
+mollification limits in Lemmas~\ref{lem:potential} and~\ref{lem:coarea} (the distributional
+Laplacian $\nu$); the $p>2$ and $1<p<2$ cases of Lemma~\ref{lem:pconv}; the coarea formula, the
+$BV$ compactness and rigidity argument of Lemma~\ref{lem:local}; and the integral form of the test
+function estimates. A Python script checks the convexity inequalities on grids and random
+vectors, explicit Cantor trees with the Frostman and Riesz bounds, the $p=2$ ground-state
+identity with singular and absolutely continuous $\nu$, convergence of the shell quotients, the
+excess on $\R^3\setminus[0,\infty)e_1$ (where $c_2(3)\approx0.254$), and the formalized
+identities on random inputs.
+
+\begin{thebibliography}{9}
+\bibitem{ancona1986} A.~Ancona, On strong barriers and an inequality of Hardy for domains in
+$\R^n$, \emph{J. London Math. Soc.} (2) 34 (1986), 274--290.
+\bibitem{avkhadiev2006} F.~G.~Avkhadiev, Hardy type inequalities in higher dimensions with
+explicit estimate of constants, \emph{Lobachevskii J. Math.} 21 (2006), 3--31.
+\bibitem{avkhadiev2021} F.~G.~Avkhadiev, Selected results and open problems on Hardy--Rellich and
+Poincar\'e--Friedrichs inequalities, \emph{Anal. Math. Phys.} 11 (2021), Article 134.
+\bibitem{bft2004} G.~Barbatis, S.~Filippas and A.~Tertikas, A unified approach to improved $L^p$
+Hardy inequalities with best constants, \emph{Trans. Amer. Math. Soc.} 356 (2004), 2169--2196.
+\bibitem{beardonpommerenke1978} A.~F.~Beardon and Ch.~Pommerenke, The Poincar\'e metric of plane
+domains, \emph{J. London Math. Soc.} (2) 18 (1978), 475--483.
+\bibitem{jarvivuorinen1996} P.~J\"arvi and M.~Vuorinen, Uniformly perfect sets and quasiregular
+mappings, \emph{J. London Math. Soc.} (2) 54 (1996), 515--529.
+\bibitem{koskelalehrback2009} P.~Koskela and J.~Lehrb\"ack, Weighted pointwise Hardy
+inequalities, \emph{J. London Math. Soc.} (2) 79 (2009), 757--779.
+\bibitem{lehrback2008} J.~Lehrb\"ack, Pointwise Hardy inequalities and uniformly fat sets,
+\emph{Proc. Amer. Math. Soc.} 136 (2008), 2193--2200.
+\bibitem{lewis1988} J.~L.~Lewis, Uniformly fat sets, \emph{Trans. Amer. Math. Soc.} 308 (1988),
+177--196.
+\end{thebibliography}
+
+\end{document}
