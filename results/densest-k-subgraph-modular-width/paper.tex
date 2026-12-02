@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\hbadness=10000
+\vbadness=10000
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\mw}{\mathrm{mw}}
+\newcommand{\DkS}{\textsc{Densest $k$-Subgraph}}
+\newcommand{\PSI}{\textsc{PSI}}
+
+\title{Densest $k$-Subgraph is W[1]-hard parameterized by modular-width}
+\author{Salem Levinstein}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Dagstuhl report \emph{Open Problems in (Hyper)Graph Decomposition} (Seminar 23331,
+arXiv:2310.11812, Section~6.3) asks whether \DkS{} is fixed-parameter tractable parameterized by
+modular-width. We answer negatively, assuming $\mathrm{FPT}\neq\mathrm{W}[1]$. A polynomial-time
+reduction maps a $d$-regular instance of Partitioned Subgraph Isomorphism with pattern on $q$
+vertices to an equivalent \DkS{} instance whose graph is a single substitution of
+$(d+2)q+4$ threshold graphs into a quotient graph; its modular-width is at most $(d+2)q+4$. With
+$F=K_q$ this is a parameterized reduction from \textsc{Multicolored Clique}. With cubic patterns
+and Marx's lower bound it rules out, under the Exponential Time Hypothesis, algorithms with
+running time $f(\mw)\,|V|^{o(\mw/\log\mw)}$; the standard dynamic program over the modular
+decomposition runs in time $O((k+1)^{\mw}|V|)$. The same bounds hold for \textsc{Sparsest
+$k$-Subgraph}. The graph model, the construction, its equivalence with the source instance and
+the modular-width bound are formalized in Lean~4; the complexity-theoretic transfer steps are
+proved here only.
+\end{abstract}
+
+\section{The question}
+
+Modular-width is defined through the operations (O1) introduce a vertex, (O2) disjoint union,
+(O3) complete join, and (O4) substitution of graphs $G_1,\dots,G_n$ for the vertices of a graph
+$H$ on $n$ vertices. The width of a parse tree is the largest $n$ used in (O4), and $\mw(G)$ is
+the least width of a parse tree producing $G$. \DkS{} asks, for a graph $G$ and integers $k,T$,
+whether some set of at most $k$ vertices induces at least $T$ edges. The question in
+\cite{dagstuhl} (Section~6.3, first open question) is whether \DkS{} is FPT parameterized by
+$\mw(G)$; it is FPT for neighbourhood diversity and twin cover and W[1]-hard for clique-width.
+
+We use Partitioned Subgraph Isomorphism (\PSI): given a $d$-regular pattern $F$ on $[q]$ and a host
+graph $G_{\mathrm{in}}$ on $V_1\sqcup\dots\sqcup V_q$ with $|V_i|=n$, decide whether there are
+$v_i\in V_i$ with $v_iv_j\in E(G_{\mathrm{in}})$ for every $ij\in E(F)$. For $F=K_q$ this is
+\textsc{Multicolored Clique}, which is W[1]-complete \cite{pietrzak,fhrv}; for cubic $F$ it has no
+$f(q)\,n^{o(q/\log q)}$ algorithm under ETH \cite{marx}.
+
+\section{Results}
+
+\begin{theorem}\label{thm:main}
+There is a polynomial-time algorithm that maps a $d$-regular \PSI{} instance ($d\ge1$,
+$m=dq/2$ edges) to a \DkS{} instance $(G,k,T^*)$ such that
+\begin{enumerate}
+\item $(F,G_{\mathrm{in}})$ is a yes-instance iff $G$ has at most $k$ vertices inducing at least
+$T^*$ edges;
+\item $G$ is one substitution of $2q+2m+4=(d+2)q+4$ threshold graphs into a quotient graph, so
+$\mw(G)\le(d+2)q+4$;
+\item $|V(G)|$ is polynomial in $q$ and $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}
+\DkS{} is W[1]-hard parameterized by modular-width, even on single substitutions of threshold
+graphs. Assuming ETH, no algorithm solves it in time $f(\mw(G))\,|V(G)|^{o(\mw(G)/\log\mw(G))}$.
+Both statements also hold for \textsc{Sparsest $k$-Subgraph}.
+\end{corollary}
+
+\begin{proof}[Proof of the corollary]
+With $F=K_q$ ($d=q-1$) Theorem~\ref{thm:main} is a parameterized reduction from
+\textsc{Multicolored Clique} with parameter $q^2+q+4$. With cubic $F$ an algorithm in time
+$f(w)|V|^{o(w/\log w)}$ for $w\le 5q+4$ and $|V|=\mathrm{poly}(q)\,n^2$ would solve cubic \PSI{} in
+time $f'(q)\,n^{o(q/\log q)}$, contradicting \cite{marx}. Complementation preserves modular-width
+(swap union and join and complement every quotient graph) and
+$|E(\overline G[S])|=\binom{|S|}{2}-|E(G[S])|$, so the problems are equivalent for exact size $k$.
+\end{proof}
+
+\section{Ingredients}
+
+\begin{lemma}[exact size]\label{lem:exact}
+For $k\le|V(G)|$, a set of at most $k$ vertices with at least $T$ edges exists iff a set of
+exactly $k$ vertices with at least $T$ edges exists.
+\end{lemma}
+Adding vertices never removes edges.
+
+\begin{lemma}[Sidon encoding]\label{lem:sidon}
+Let $p>2qn$ be prime and $a(t)=2(2pt+(t^2\bmod p))$ for $1\le t\le qn$. Every $a(t)$ is even and
+lies in $[2,4p^2]$, and $a(t_1)+a(t_2)=a(t_3)+a(t_4)$ implies $\{t_1,t_2\}=\{t_3,t_4\}$.
+\end{lemma}
+\begin{proof}
+Halving and dividing by $2p$ gives $t_1+t_2=t_3+t_4$ and $t_1^2+t_2^2\equiv t_3^2+t_4^2\pmod p$.
+Since $p$ is odd, $t_1t_2\equiv t_3t_4$, so $(t_1-t_3)(t_1-t_4)\equiv0$, and $t_s<p$ gives the claim.
+\end{proof}
+
+\begin{lemma}[threshold graphs]\label{lem:thr}
+Let $T(L;d)$ have a clique $u_1,\dots,u_L$ and independent vertices $v_1,\dots,v_N$ with
+$N(v_t)=\{u_1,\dots,u_{d_t}\}$. Every nonempty vertex set of $T(L;d)$ contains a vertex adjacent to
+all or to none of the others, so $T(L;d)$ is produced by (O1)--(O3). If $L\ge d_1\ge\dots\ge d_N$,
+the maximum number of edges on $s$ vertices is $f_T(s)=\binom s2$ for $s\le L$ and
+$\binom L2+\sum_{t\le s-L}d_t$ for $s\ge L$, attained by $\{u_1,\dots,u_{\min(s,L)},v_1,\dots\}$.
+\end{lemma}
+\begin{proof}
+For the first claim take the clique vertex of least index in the set; if it misses some $v_t$ in
+the set then $d_t$ is at most that index and $v_t$ is isolated in the set. For the second, a set
+with $a$ clique vertices and independent vertices $B$ induces at most
+$a(a-1)/2+\sum_{v_t\in B}\min(a,d_t)$ edges; the sum is at most the sum over the first $|B|$
+indices because $\min(a,d_t)$ is non-increasing, and moving one vertex from $B$ into the clique
+does not decrease the bound while $a<\min(L,s)$.
+\end{proof}
+
+\begin{lemma}[chord interpolation]\label{lem:chord}
+Let $\kappa\ge1$, let $a_1<\dots<a_r$ be even integers in $[1,N]$, and let $K=\kappa N+2$. Define
+$d_u=K+1-\kappa a_1/2$ for $u\le a_1$ and $d_u=K-\kappa(a_j+a_{j+1})/2$ for $a_j<u\le a_{j+1}$.
+Let $L\ge(\kappa+1)\sigma+\kappa N+3$, $B=\kappa L+\kappa N+2$ and
+$2R(s)=2f_T(s)+\kappa s^2-2Bs$. Then on $[L-\sigma,L+a_r]$ the residual $R$ is at most
+$R(L+a_1)$, with equality exactly at $s=L+a_j$. For $\kappa=0$, $T(L;1,\dots,1)$ with $B=1$ and
+$L\ge\sigma+3$, the residual is constant on $[L,L+N]$ and smaller on $[L-\sigma,L)$.
+\end{lemma}
+\begin{proof}
+For $s=L+\tau$ the doubled residual equals a constant plus
+$E(\tau)=2\sum_{u\le\tau}d_u+\kappa\tau^2-2K\tau$. On $[0,a_1]$,
+$2a_1-E(\tau)=(a_1-\tau)(2+\kappa\tau)$; on $[a_j,a_{j+1}]$,
+$E(\tau)-E(a_j)=-\kappa(\tau-a_j)(a_{j+1}-\tau)$. Below $L$ the residual is
+$s(s-1)/2+\kappa s^2/2-Bs$, and $R(L)-R(s)=\tfrac12(L-s)\bigl((\kappa+1)(L+s)-1-2B\bigr)>0$ for
+$s\ge L-\sigma$. The case $\kappa=0$ is direct.
+\end{proof}
+
+\section{The construction}
+
+Let $p$ be the least prime above $2qn$, $A=4p^2$, $C=3A$, and label $V(G_{\mathrm{in}})$ by
+$1,\dots,qn$. Put $S_{X_i}=\{a(v):v\in V_i\}\subseteq[2,A]$ and, for $e=ij\in E(F)$,
+$S_{Y_e}=\{C-a(u)-a(v):uv\in E(V_i,V_j)\}\subseteq[A,3A-4]$. If some $S_{Y_e}$ is empty the
+instance is a no-instance and we output an edgeless graph on two vertices with $k=2$, $T=1$. Set
+$\sigma=q(A+C)+2mC$,
+\begin{gather*}
+L_X=(d+2)\sigma+(d+1)A+10,\qquad L_Y=3\sigma+C+10,\\
+L_Z=\max(2\sigma+10,L_X-L_Y+2\sigma+10),\qquad L_U=L_Y+L_Z-L_X,
+\end{gather*}
+$C_1=2L_X+L_Y+C$, $C_2=L_Y+L_Z+C=C_3=L_X+L_U+C$, $B_X=dL_X+dA+2$, $B_Y=L_Y+C+2$,
+$Q_X=dC_1+C_3-B_X$, $Q_Y=C_1+C_2-B_Y$, $Q_Z=C_2-1$.
+
+The modules are: $X_i$, the Lemma~\ref{lem:chord} graph for $(\kappa,N,S)=(d,A,S_{X_i})$ with clique
+$L_X$; $Y_e$, the one for $(1,C,S_{Y_e})$ with clique $L_Y$; $Z_e=T(L_Z;1^{C})$;
+$U_i=T(L_U;1^{C})$; and cliques $W_{\mathrm{anc}},W_X,W_Y,W_Z$ of sizes $2N_{\mathrm{rest}}+1$,
+$Q_X$, $Q_Y$, $Q_Z$, where $N_{\mathrm{rest}}$ is the number of vertices in $X,Y,Z,U$. In the
+quotient graph the $W$'s form a clique; $W_X$ sees the $X_i$, $W_Y$ the $Y_e$, $W_Z$ the $Z_e$ and
+$U_i$, and $W_{\mathrm{anc}}$ no core module. Two core modules are adjacent unless they form one of
+the pairs $X_iX_j$, $X_iY_e$, $X_jY_e$, $Y_eZ_e$ ($e=ij$) or $X_iU_i$. Finally
+$k_{\mathrm{core}}=qC_3+mC_2$, $k=Q_{\mathrm{tot}}+k_{\mathrm{core}}$ and $T^*=\lceil D/2\rceil$
+with
+\[
+D=Q_{\mathrm{tot}}(Q_{\mathrm{tot}}-1)+k_{\mathrm{core}}^2+m(C_1^2+C_2^2)+qC_3^2+\sum_p 2M_p ,
+\]
+$2M_p$ the peak value of the doubled residual of core module $p$. On yes-instances $D$ is twice an
+edge count, so $T^*=D/2$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{Edge count of a substitution.} If $S$ meets module $p$ in $s_p$ vertices then
+$2|E(G[S])|\le\sum_p 2f_p(s_p)+\sum_{p\ne p',\,pp'\in E(H)}s_ps_{p'}$, with equality for prefix sets
+(Lemma~\ref{lem:thr}).
+
+\paragraph{Anchor swap.} Let $S$ maximize $|E(G[S])|$ among $k$-sets. If a clique-module vertex
+$u$ is missing, $S$ contains a core vertex $v$, and with $A=S\setminus\{v\}$ the vertex $u$ has at
+least $|A\cap W|$ neighbours in $A$ while $v$ has at most $|A|-|A\cap W_{\mathrm{anc}}|$. Since
+$|W_{\mathrm{anc}}|=2N_{\mathrm{rest}}+1$, $|A\cap W_{\mathrm{anc}}|>|A\cap\mathrm{core}|$, and
+swapping $v$ for $u$ gains edges. So every maximizer contains all four cliques.
+
+\paragraph{Sum of squares.} If the cliques are full and the core sizes sum to $k_{\mathrm{core}}$,
+then, writing $x_i,u_i,y_e,z_e$ for the core sizes,
+\[
+2|E|=D-\sum_{e=ij}(x_i+x_j+y_e-C_1)^2-\sum_e(y_e+z_e-C_2)^2-\sum_i(x_i+u_i-C_3)^2
+-\sum_p(2M_p-2R_p(s_p)),
+\]
+using $d$-regularity, $C_2=C_3$ and the choice of $Q_X,Q_Y,Q_Z$. Every core size lies in
+$[L_p-\sigma,L_p+N_p]$, where Lemma~\ref{lem:chord} makes every defect non-negative.
+
+\paragraph{Completeness.} For a solution $(v_i)$ take $x_i=L_X+a(v_i)$, $u_i=L_U+C-a(v_i)$,
+$y_e=L_Y+C-a(v_i)-a(v_j)$, $z_e=L_Z+a(v_i)+a(v_j)$ and prefix sets; all squares and defects
+vanish and $2|E|=D$.
+
+\paragraph{Soundness.} If some $k$-set has at least $T^*$ edges, a maximizer has $2|E|\ge D$, so
+all squares and defects vanish. Lemma~\ref{lem:chord} gives $x_i-L_X=a(v_i)$ with $v_i\in V_i$ and
+$y_e-L_Y=C-a(u_e)-a(w_e)$ for an edge $u_ew_e$; the square for $e$ gives
+$a(v_i)+a(v_j)=a(u_e)+a(w_e)$, and Lemma~\ref{lem:sidon} gives $\{v_i,v_j\}=\{u_e,w_e\}$.
+
+\paragraph{Width and size.} Each module is a threshold graph, hence produced by (O1)--(O3), and
+one (O4) node of size $2q+2m+4=(d+2)q+4$ produces $G$. All parameters are polynomial in $q$ and
+$p\le4qn$ (Bertrand), so $|V(G)|=Q_{\mathrm{tot}}+N_{\mathrm{rest}}$ is polynomial.
+
+\section{Upper bound}
+
+Bottom-up over a modular decomposition tree, store for each node $\nu$ and $s\le k$ the maximum
+number of edges on $s$ vertices of its module. Union and join nodes combine children by a
+$(\max,+)$ convolution; a prime node with quotient graph on $r\le\mw$ vertices enumerates the at
+most $(k+1)^r$ size vectors. This gives $O((k+1)^{\mw}|V|)$, so the ETH bound is tight up to the
+$\log\mw$ factor in the exponent.
+
+\section{Formal verification}
+
+The Lean~4 file \texttt{lean/Conjectures/DensestKSubgraphModularWidth.lean} (Mathlib, standard
+axioms only) contains: parse trees for (O1)--(O4) and the predicate ``modular-width at most $w$'';
+Lemma~\ref{lem:thr} (cograph construction and the exact value $f_T$); Lemma~\ref{lem:exact};
+Lemma~\ref{lem:sidon}; Lemma~\ref{lem:chord}; the edge count of a substitution; the explicit
+construction; the anchor swap; the sum-of-squares identity; completeness and soundness; the width
+bound $(d+2)q+4$; the trivial no-instance; and the doubled complement identity
+$2|E(\overline G[S])|+2|E(G[S])|=|S|(|S|-1)$. Not formalized: running-time and parameterized
+reduction statements (W[1]-hardness, the ETH transfer through \cite{marx}, the dynamic program),
+the polynomial size bound beyond the exact formula $|V(G)|=Q_{\mathrm{tot}}+N_{\mathrm{rest}}$,
+and the invariance of modular-width under complementation. The script \texttt{verify.py} checks
+the construction exactly on multicolored-clique and cubic instances.
+
+\begin{thebibliography}{9}
+\bibitem{dagstuhl} \emph{Open Problems in (Hyper)Graph Decomposition}, Dagstuhl Seminar 23331,
+arXiv:2310.11812 (2023).
+\bibitem{marx} D.~Marx, Can you beat treewidth?, \emph{Theory of Computing} 6 (2010), 85--112.
+\bibitem{pietrzak} K.~Pietrzak, On the parameterized complexity of the fixed alphabet shortest
+common supersequence and longest common subsequence problems, \emph{J. Comput. System Sci.} 67
+(2003), 757--771.
+\bibitem{fhrv} M.~R.~Fellows, D.~Hermelin, F.~Rosamond, S.~Vialette, On the parameterized
+complexity of multiple-interval graph problems, \emph{Theoret. Comput. Sci.} 410 (2009), 53--61.
+\bibitem{gajarsky} J.~Gajarsk\'y, M.~Lampis, S.~Ordyniak, Parameterized algorithms for
+modular-width, \emph{IPEC 2013}, LNCS 8246, 163--176.
+\bibitem{tedder} M.~Tedder, D.~Corneil, M.~Habib, C.~Paul, Simpler linear-time modular
+decomposition via recursive factorizing permutations, \emph{ICALP 2008}, 634--645.
+\end{thebibliography}
+
+\end{document}
