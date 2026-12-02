@@ -221,3 +221,5 @@ import Conjectures.BuragoIvanovMetricGraphApproximation
 import Conjectures.ComanGuedjZeriahiComplexMongeAmpere
 import Conjectures.FreixasKurzTradeRobustness
 import Conjectures.LezamaSasAlgebras
+import Conjectures.VolumeSamplingRayleigh
+import Conjectures.DensestKSubgraphModularWidth

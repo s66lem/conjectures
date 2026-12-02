@@ -233,6 +233,8 @@ Each result directory contains a self-contained proof (`PROOF.md`), an internal 
 | **221.** [Monge–Ampère domains of definition on compact Kähler surfaces (Coman–Guedj–Zeriahi §§5.2–5.3 / `ARXM-30009`)](results/coman-guedj-zeriahi-complex-monge-ampere/) | Proved $\mathrm{DMA}(X,\omega) \subset \mathcal{E}(\omega,\omega)$ on every compact Kähler surface (and $\mathrm{DMA}_2 \subset \mathcal{E}(\omega^{n-1},\omega)$), resolved $\varphi_\alpha \in \mathrm{DMA}(\mathbb{P}^2,\omega) \iff \alpha \in (0,1)$, and characterized toric $\mathcal{E}(\omega,\omega)$ | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **222.** [Trade robustness of complete simple games (Freixas–Freixas–Kurz Section 8, Question 8.5 / `ARXC-30163`)](results/freixas-kurz-trade-robustness/) | Answered Question 8.5 positively for all $t \ge 5, k \ge 2$ (lowering the record from $t = 9$), constructed $(3,4)$ and $(4,4)$ exact-gap games, and proved Lemma 8.3 for all parameters | Pending | **Lean 4** · Cross-Model Audit · Python |
 | **223.** [Disproof of Lezama's Problems 4 and 5 on semi-graded Artin–Schelter regular algebras (Lezama 2021 / `FORM-20308`)](results/lezama-sas-algebras/) | Resolved both negatively: ring-indecomposable $\mathcal{SAS}$ algebra $T$ of GK-dim $1$ that is neither left noetherian nor a domain (Problem 4), and non-cancellative smooth/non-PI $\mathcal{SAS}$ domains $D_1 \otimes C$ and $A_1(K) \otimes D_1$ via Danielewski cylinder isomorphism (Problem 5) | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **224.** [Volume sampling versus optimal column subset selection (Amsel et al. Simons Workshop Problem 4.7 / `FORM-21771`)](results/volume-sampling-rayleigh/) | Proved two-sided bound $\frac{n}{(k+1)(n-k)} y_k \le x_k \le y_k$, exact equality characterization $x_k \equiv y_k \iff k \in \{1, n-1\}$, Johnson-graph Rayleigh bound for the Stiefel minimax constant, and unconditional $F(4,2) = 3 + \sqrt{5}$ | Pending | **Lean 4** · Cross-Model Audit · Python |
+| **225.** [Densest $k$-Subgraph is W[1]-hard parameterized by modular-width (Dagstuhl 23331 §6.3 Q1 / `ARXC-30020`)](results/densest-k-subgraph-modular-width/) | Resolved negatively (assuming FPT $\ne$ W[1]): explicit polynomial-time PSI reduction with modular-width $\le (d+2)q+4$ over threshold graphs via even Sidon encoding, chord-interpolated slopes, and anchor cliques, excluding $f(\mathrm{mw}) |V|^{o(\mathrm{mw}/\log \mathrm{mw})}$ under ETH | Pending | **Lean 4** · Cross-Model Audit · Python |
 
 ## Reproduction
 
@@ -462,6 +464,8 @@ python3 results/burago-ivanov-metric-graph-approximation/verify.py
 python3 results/coman-guedj-zeriahi-complex-monge-ampere/verify.py
 python3 results/freixas-kurz-trade-robustness/verify.py
 python3 results/lezama-sas-algebras/verify.py
+python3 results/volume-sampling-rayleigh/verify.py
+python3 results/densest-k-subgraph-modular-width/verify.py
 ```
 
 To check the Lean 4 formalizations (Lean `v4.33.1` + Mathlib):
