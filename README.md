@@ -1,6 +1,6 @@
 # Solved conjectures in combinatorics, graph theory, and number theory
 
-[![Zenodo](https://img.shields.io/badge/Zenodo-All%20Preprints-blue?logo=zenodo)](https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Levinstein%2C+Salem%22&sort=newest)
+[![Zenodo](https://img.shields.io/badge/Zenodo-All%20Preprints-blue?logo=zenodo)](https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Levinstein%2C+Salem%22&sort=newest) [![ORCID](https://img.shields.io/badge/ORCID-0009--0007--1952--2772-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0007-1952-2772)
 
 Mathematical proofs, counterexamples, and reproducible verification code for open conjectures in combinatorics, algorithmic game theory, graph theory, and number theory.
 

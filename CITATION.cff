@@ -6,6 +6,7 @@ authors:
   - family-names: Levinstein
     given-names: Salem
     alias: s66lem
+    orcid: "https://orcid.org/0009-0007-1952-2772"
 url: "https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Levinstein%2C+Salem%22&sort=newest"
 repository-code: "https://github.com/s66lem/conjectures"
 date-released: "2026-11-26"
